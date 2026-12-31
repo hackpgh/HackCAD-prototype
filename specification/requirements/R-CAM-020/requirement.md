@@ -3,7 +3,7 @@ id: R-CAM-020
 title: Simulation finds what could go wrong
 status: active
 version: pending
-rev: 1
+rev: 2
 page: REQ.CAM
 slot: reqs
 order: 20
@@ -11,12 +11,14 @@ source: [F-CAM-4.AC2, F-CAM-4.AC6, F-CAM-4.C2, F-CAM-4.C3]
 constrained_by: [A-CAM-2, A-CAM-1]
 design: [SCR-CAM-03.E4, SCR-CAM-03.E5, SCR-CAM-03.S3, SCR-CAM-03.S4, SCR-CAM-03.I2, SCR-CAM-03.I3, SCR-CAM-03.E6]
 requires: [R-CAM-012, R-CAM-004]
-hash: f3232cef52af
+hash: 1e87fea8e16c
 pins: [specification@0.21.4]
 refs: [A-CAM-2, A-UI-1]
 ---
 
 C1: A-CAM-2 MUST report a gouge where the tool cuts more than 0.1 mm into the finished part.
+C15: A-CAM-2 MUST report a gouge where a cut goes more than 0.1 mm deeper into the board under the blank than its operation is meant to: 6 mm for the holes of registration pins.
+C16: A-CAM-2 MUST report contact, or a distance of less than 1 mm, between the moving tool or holder and a registration pin, and MUST count the pin as standing in the lower half of the blank.
 C2: A-CAM-2 MUST report uncut stock where more than 0.1 mm is left in a place that an operation was to clear.
 C3: A-CAM-2 MUST list what the shape of the chosen bit leaves (the rounding in inside corners, and the round ends and the ridges of engraved lines) as a note, not as a finding.
 C4: A-CAM-2 MUST report every rapid move during which any part of the tool or the holder touches stock that is still there at that moment.

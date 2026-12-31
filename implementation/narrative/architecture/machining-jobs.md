@@ -18,8 +18,8 @@ so are the toolpaths for [pockets and contours](toolpaths.md) and for [holes, li
 - The **zero** is a marker with three coloured axes on the blank. It starts at the top, front-left corner. Another corner, the middle of an edge or the
   centre is chosen in the panel, by a click on the blank, or by dragging the marker there; **Pick a point** takes any place on the blank.
   What the zero and the stock margin are is explained in one line on hover and on keyboard focus.
-- The properties show the job: machine, blank and fit in one line, then the setups with their operations. **Add setup** adds one on the same side,
-  flipped on X or flipped on Y. Alt+Up and Alt+Down change the order of the operations, the right-click menu turns them off and deletes them.
+- The properties show the job: machine, blank and fit in one line, then the setups with their operations. **Add setup** asks [how the blank is turned](two-sided-jobs.md)
+  and puts pins into its margin. Alt+Up and Alt+Down change the order of the operations, the right-click menu turns them off and deletes them.
 - An operation is planned with its bit and speeds, and the job lists its bits as T1, T2 and so on ([Tool library and speeds](tool-library.md)).
 - A project can have several jobs. Everything is an undo step.
 
@@ -89,7 +89,7 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 
 - **The travel was not compared with the real machine.** Nobody has measured it yet. That has to be done before the first cut (R-CAM-004 TC-M1), and so
   has a look at which router, Z axis and firmware settings the machine at the space has.
-- **No G-code.** Relief, Post G-code and Setup sheet stand in the toolbar and say that they come in a later version.
+- **No G-code.** Relief and Post G-code stand in the toolbar and say that they come in a later version.
 - **No new machine in the app.** A machine is added as a file. The form for it comes later.
 - **The blank is a box** along the axes of the model. A blank body, such as a casting, counts with its outer box, for the paths too; only the [simulation](toolpath-simulation.md) and the check of the grip take its real shape.
 - **Room for clamps** beside the blank is not part of this check; nor is the height of the blank against the travel in Z. The simulation finds a move that goes further than the machine, also in Z.
@@ -110,3 +110,4 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 | 7 | 2026-12-30 | Holes, lines and facing have toolpaths too (#93) |
 | 8 | 2026-12-30 | From where depths count, whatever the zero is (#423) |
 | 9 | 2026-12-30 | What holds the blank is part of a setup, and the simulation has its own page (#95) |
+| 10 | 2026-12-31 | Add setup asks how the blank is turned; both sides have their own page (#94) |

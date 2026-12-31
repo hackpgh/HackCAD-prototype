@@ -340,12 +340,15 @@ A profile of the space or of the member takes the place of the shipped one with 
 - The toolpath engine must refuse to place pins when the margin is narrower than the pin's diameter plus 6 mm, giving the margin that is needed.
 - The toolpath engine must make drilling the pin holes the first operation of the first setup, through the stock and 6 mm into the spoilboard.
 - The toolpath engine must work out where each pin hole lies after the flip and report an error naming the pin and the distance when it misses its hole by more than 0.05 mm.
-- The toolpath engine must treat a failed pin check as a reason that blocks posting.
-- The toolpath engine must move the outline cut to the last setup and cut it last there.
+- The toolpath engine must treat a failed pin check as a reason that blocks posting; a turned setup after the first that has no two pins must count as failed.
+- The toolpath engine must move the outline cut to the last setup and cut it last there when it places pins.
+- The toolpath engine must not give a path to a cut that comes closer than 1 mm to a pin, must name the pin, and for an outline must name the margin that the bit needs.
+- The toolpath engine must refuse a typed pin hole that leaves less than 3 mm to the edge of the blank or to the side of the part; it must take a pin that stands in the part and say that its hole stays there.
+- The toolpath engine must give all pins of a job one diameter, and must say how long a pin may be: 6 mm in the spoilboard and half the thickness of the blank.
 
-**Rationale.** The flip axis and the pins are easy to get wrong (UF-27, SRC-20#p26), and an error ruins the second side. The 3 mm wall, the 6 mm depth in the spoilboard and the 0.05 mm tolerance are assumed.
+**Rationale.** The flip axis and the pins are easy to get wrong (UF-27, SRC-20#p26), and an error ruins the second side. The 3 mm wall, the 6 mm depth in the spoilboard, the 0.05 mm tolerance, the 1 mm between a bit and a pin and the longest pin are assumed. As built (#94), the margin of the third clause has room for the pin but not always for the bit of the outline beside it: a 1/4 in pin and a 1/4 in bit take 0.658 in, so that the router table's 1/2 in margin holds the pins and its outline gets no path until the margin is wider or the bit narrower. Two pins that lie evenly about the middle also fit when the blank is turned about the other axis; the marked front edge and the sentence of R-CAM-018 are what guards against that.
 
-**Verification.** GoogleTest works through the router table's numbers and moves a pin off the axis. The router table's pins are at (0.25, 7.5) and (20.75, 7.5) in, and land on themselves after the flip.
+**Verification.** GoogleTest works through the router table's numbers, moves a pin off the axis, and checks random blanks, parts, zeros, turns and pins with a separate calculation. The router table's pins are at (0.25, 7.5) and (20.75, 7.5) in, and land on themselves after the flip.
 
 ---
 
@@ -355,12 +358,13 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Requirement.** The member sees the blank turn over, reads in words which edge goes where, and finds the same words on the printed sheet.
 
-- The viewport must show the blank turning about the chosen axis in 1 to 2 s with its front edge marked, and must repeat the animation on request.
+- The viewport must show the blank turning about the chosen axis in 1 to 2 s with its front edge marked, and for a turn on Y its left edge as well, and must repeat the animation on request.
 - The app window must show three still pictures instead when the system asks for reduced motion.
 - The toolpath engine must produce the flip's sentence from the axis: X, "Turn the blank over so that the front edge goes to the back."; Y, "Turn the blank over so that the left edge goes to the right."
 - The app window must show the same sentence in the panel and on the setup sheet, and the result of the pin check beside it.
+- The toolpath engine must produce a sentence of the same kind for a blank that is turned half round on the table, for one that stays as it lies, and for a first setup that cuts the underside.
 
-**Rationale.** A two-sided job most often fails at the machine because the blank was turned the wrong way (SRC-20#p26). One sentence from one source cannot contradict itself.
+**Rationale.** As built (#94), Replay is in the panel, the part stays where it is and is drawn faint while the blank turns over it, and the setup sheet is a preview on the screen, marked NOT READY TO RUN; it is printed with the rest of the sheet (R-CAM-023 and later). A two-sided job most often fails at the machine because the blank was turned the wrong way (SRC-20#p26). One sentence from one source cannot contradict itself.
 
 **Verification.** Qt Test reads the sentences and compares the animation's last picture with setup B. The words, the animation and the second setup's coordinates describe the same turn.
 
@@ -373,11 +377,12 @@ A profile of the space or of the member takes the place of the shipped one with 
 **Requirement.** Members who use other CAM software can take each side as a drawing whose layers say how deep to cut.
 
 - The importer and exporter must write one DXF or SVG file per setup, with the outlines as that side is seen from above and the setup's zero as the origin.
-- The importer and exporter must put outlines of different operations or depths on different layers named operation-depth-unit, such as POCKET-9.525MM, and through cuts on OUTLINE-THROUGH.
+- The importer and exporter must put outlines of different operations or depths on different layers named operation-depth-unit, such as POCKET-9.525MM, and through cuts on OUTLINE-THROUGH, or for a hole on its own such as DRILL-THROUGH; the depth counts from the top of the blank as it lies in that setup and is always given in mm.
 - The importer and exporter must write finished outlines, not toolpaths, and the pin holes on a layer of their own named PINS.
 - The importer and exporter must refuse to write an outline that is open by more than 0.001 mm, and must name the operation.
+- The importer and exporter must name every operation that a drawing cannot show, such as a relief, and must refuse a side that cuts nothing.
 
-**Rationale.** Per-side export with depth layers is a Must (MX-3, SRC-15#p20). The closing tolerance is the export pipeline's (SRC-15#p52).
+**Rationale.** Per-side export with depth layers is a Must (MX-3, SRC-15#p20). The closing tolerance is the export pipeline's (SRC-15#p52). As built (#94), a face operation is drawn as the edge of the blank, and a drawing shows the shape that is asked for, also where a round bit cannot reach a corner.
 
 **Verification.** GoogleTest reads the files back with a separate reader. Both files of the router table, opened in another program, line up on the pin holes.
 
@@ -390,6 +395,8 @@ A profile of the space or of the member takes the place of the shipped one with 
 **Requirement.** The simulation runs every move of every setup against the real blank, the finished part, the bit with its holder, the workholding and the machine's travel. It reports six kinds of problem, and only a complete run with no findings counts as a pass.
 
 - The simulation must report a gouge where the tool cuts more than 0.1 mm into the finished part.
+- The simulation must report a gouge where a cut goes more than 0.1 mm deeper into the board under the blank than its operation is meant to: 6 mm for the holes of registration pins.
+- The simulation must report contact, or a distance of less than 1 mm, between the moving tool or holder and a registration pin, and must count the pin as standing in the lower half of the blank.
 - The simulation must report uncut stock where more than 0.1 mm is left in a place that an operation was to clear, and must list what the shape of the chosen bit leaves (the rounding in inside corners, and the round ends and the ridges of engraved lines) as a note, not as a finding.
 - The simulation must report every rapid move during which any part of the tool or the holder touches stock that is still there at that moment.
 - The simulation must report a tool that is too short when the cut is deeper than its cutting length, or when its shank or holder touches the stock or the part.
@@ -403,7 +410,7 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Rationale.** This check decides whether G-code may be written, so it runs in the core at a fixed precision and does not depend on what the screen can draw. A cancelled or partial run must never look like a pass. The six kinds are from SRC-15#p54; **assumed:** the 0.1 mm limits and the 2 mm distance from clamps. The travel check compares sizes only, because HackCAD does not know where zero lies on the machine.
 
-**As built.** The simulation runs in the core on the processor alone, on a field of heights with cells of 0.1 mm, and starts from the blank that the earlier setups leave. A click on a point, a drill or a bit with a slope is taken with its real shape. When the memory for the cells would pass 3 GiB the run fails as "not simulated". Values that nobody published are **assumed**, and the result names them: a holder 35 mm wide, 400 mm/s² where the machine profile gives no acceleration, and 118° for the point of a drill. What it cannot know is listed with every result: a bit that bends, wobbles or is worn, a part or an offcut that comes loose, a blank of another size than entered, a zero that is set wrong, and clamps that nobody placed. The moves that a G-code program adds, such as those before the first cut, are not among the moves that are checked (#96).
+**As built.** The simulation runs in the core on the processor alone, on a field of heights with cells of 0.1 mm, and starts from the blank that the earlier setups leave. A click on a point, a drill or a bit with a slope is taken with its real shape. When the memory for the cells would pass 3 GiB the run fails as "not simulated". Values that nobody published are **assumed**, and the result names them: a holder 35 mm wide, 400 mm/s² where the machine profile gives no acceleration, and 118° for the point of a drill. What it cannot know is listed with every result: a bit that bends, wobbles or is worn, a part or an offcut that comes loose, a blank of another size than entered, a zero that is set wrong, and clamps that nobody placed. The moves that a G-code program adds, such as those before the first cut, are not among the moves that are checked (#96). Jobs with two sides (#94): every setup is simulated on the blank as it lies after the turn of R-CAM-018, with the pin holes in it. The pins stand in every setup after the one that drills them, unless the blank stays as it lies. Nobody can measure how far a pin really stands out, so the result says which height was counted, and names a blank that nothing holds in its place.
 
 **Verification.** GoogleTest keeps a pair of jobs for each kind, one wrong and one right, and runs them with and without drawing a picture, at 1x and at 50x; no part of the check uses the GPU. A sweep of the bit that is worked out apart from it in the test checks what is left. Cancelled and failed runs are tested as "not simulated". A job made to contain each problem is caught, and its corrected twin is clean.
 
@@ -438,12 +445,13 @@ A profile of the space or of the member takes the place of the shipped one with 
 - The toolpath engine must let the member choose spoilboard and clamps, a vise with soft jaws, or tape, and place clamps or pick the gripped face.
 - The simulation must work out the contact area between the jaws and the stock body itself, not its bounding box.
 - The simulation must warn when the contact is less than 50% of the jaw's area, when the gripped wall is thinner than 6 mm, or when the gripped face is an as-cast surface that is not flat within 0.5 mm, naming the cause and the value.
-- The toolpath engine must require the member to confirm a grip warning for this setup before posting, and must ask for the confirmation again when the stock, the part, the face or the workholding changes.
+- The simulation must warn when a clamp or a jaw stands on a registration pin or where its hole is drilled, naming both, and when a vise holds a blank that is placed on registration pins.
+- The toolpath engine must require the member to confirm a grip warning for this setup before posting, and must ask for the confirmation again when the stock, the part, the face, the workholding or a registration pin changes.
 - The toolpath engine must ask for confirmation when no workholding has been chosen, when tape is chosen, and when a clamp or the gripped face is still missing, and must not treat missing workholding as a passed check.
 
 **Rationale.** Soft jaws on a casting are a guess today (UF-43, SRC-22#p21). It is a warning and not a block, because HackCAD cannot measure clamping force. The three limits are assumed.
 
-**As built.** A clamp is a box with its place on the blank, its two sizes and its height; a new one starts at 40 x 20 mm and 15 mm above the blank, which is a start to type over and not the size of a real clamp. Placed clamps need no confirmation, and the text says that only the member can tell whether they hold tight. The jaws are 100 x 25 mm until other sizes are typed, and count as 50 mm thick (**assumed**); a surface within 0.5 mm of a jaw counts as touching it. What the vise looks like below its jaws is not known. The contact is measured on the blank as cast or as delivered; when the setup itself cuts at the jaws, a reason says that this is not counted. The job tells whether each setup is confirmed, and posting (#96) asks it.
+**As built.** A clamp is a box with its place on the blank, its two sizes and its height; a new one starts at 40 x 20 mm and 15 mm above the blank, which is a start to type over and not the size of a real clamp. Placed clamps need no confirmation unless one stands on a registration pin, and the text says that only the member can tell whether they hold tight. The jaws are 100 x 25 mm until other sizes are typed, and count as 50 mm thick (**assumed**); a surface within 0.5 mm of a jaw counts as touching it. What the vise looks like below its jaws is not known. The contact is measured on the blank as cast or as delivered; when the setup itself cuts at the jaws, a reason says that this is not counted. The job tells whether each setup is confirmed, and posting (#96) asks it.
 
 **Verification.** GoogleTest with the as-cast plate and modified copies. The side plate in soft jaws on its rib side passes, and a thin flange does not.
 

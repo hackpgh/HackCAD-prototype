@@ -28,6 +28,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Cutting parts from stock](architecture/stock-cuts.md)
 - [Metal stock](architecture/metal-stock.md)
 - [Machining jobs](architecture/machining-jobs.md)
+- [Jobs that cut both sides](architecture/two-sided-jobs.md)
 - [Tool library and speeds](architecture/tool-library.md)
 - [Toolpaths for pockets and contours](architecture/toolpaths.md)
 - [Simulation of a job](architecture/toolpath-simulation.md)

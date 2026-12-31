@@ -60,17 +60,26 @@ The blank is a field of heights with cells of 0.1 mm or smaller, one height for 
 
 | Finding | When |
 |---|---|
-| Gouge | The bit goes more than 0.1 mm into the finished part |
+| Gouge | The bit goes more than 0.1 mm into the finished part, or more than 0.1 mm deeper into the board under the blank than intended |
 | Uncut material | After the last setup more than 0.1 mm stands on a face that an operation was to cut |
 | Rapid move through stock | A move above the blank meets material, with the bit or its holder |
 | Bit too short | The holder or the shank would rub on the blank |
-| Too close to a clamp | The bit or its holder comes nearer than 2 mm to a clamp or a jaw that was entered |
+| Too close to a clamp or pin | The bit or its holder comes nearer than 2 mm to a clamp or a jaw that was entered, or nearer than 1 mm to a registration pin |
 | Out of travel | The setup needs more way than the machine has |
 
 What the round or pointed shape of a bit leaves in a corner is a note under "Good to know" and no problem.
 The limits are fixed, and all of it runs on the processor. The findings are therefore the same on every computer and at every speed of playback.
 
 A warning too many was preferred to one that is missing. When a check could not be made, because a machine does not say its travel, no clamp was placed or the thickness of the blank [is not certain](toolpaths.md#what-the-setups-before-leave), the result says that nobody checked it.
+
+## Jobs with two sides
+
+A second setup goes through the same [turn](two-sided-jobs.md) as its paths, its sentence and its animation. The simulation cuts it on the blank as it then lies, with the pin holes and everything else that setup A took away.
+
+- **Pins are obstacles** in every setup after the one that drills their holes, as round posts. They count as standing in the lower half of the blank, which is the length that the setup sheet asks for. A longer pin is not known, and the result says so.
+- **Holes for pins** go 6 mm into the board, and other cuts through the blank a little. That is no problem; more than 0.1 mm deeper than intended is a gouge "deeper into the board than intended".
+- **A pin hole in the part**, which a member has to choose, is a note and no gouge.
+- **A blank that no two pins hold** in its place is simulated as if it lay exactly right. The result says that nobody can tell.
 
 ## Run time
 
@@ -89,9 +98,10 @@ The 60 frames a second of R-CAM-021 on the minimum hardware were not measured. W
 
 - **Vise.** The picked face is measured on the blank that lies in the setup: the part, the plate, or a body such as the as-cast one. The check warns when a jaw touches with less than 50 % of its area, when the wall between the jaws is thinner than 6 mm, or when the face is more than 0.5 mm out of flat. It gives the cause and the value.
 - **Clamps.** They stand where the member put them. The simulation keeps the bit away from them. Whether they hold tight is not checked.
+- **Pins.** A clamp or a jaw that stands on a registration pin, or where its hole is drilled, is named with the pin. A vise under a blank on pins gets a warning, because the pins need a board to stand in.
 - **Tape, no clamp, no choice.** Nobody can check these, so they are never green. The member confirms with **I have checked the grip**.
 
-A confirmation holds for exactly this blank and this holding. After a change of the part, the blank or the clamps the question comes again.
+A confirmation holds for exactly this blank and this holding. After a change of the part, the blank, the clamps or the pins the question comes again.
 The three limits are assumptions, and so are the 50 mm that a jaw is thick.
 
 ## For G-code
@@ -107,13 +117,14 @@ Moves that a file adds of its own, such as a way to a place for changing the bit
 - **The picture is coarser** than the check: its cells are larger for a large blank, and the blank has the colour of wood whatever it is made of.
 - **Clamps are blocks.** Their shape, their screws and the inside of a vise are not known.
 - **Two results at once** are not kept: another job has to be simulated again.
-- **Registration pins** (#94) are not made yet, so they are not checked.
+- **Registration pins** count with the length that the setup sheet asks for, and the view draws them as square posts. The board under the blank is not drawn, and its thickness is not known.
 
 ## Tests
 
 | Test | What it checks |
 |---|---|
 | `simulation_test.cpp` | One planted fault for each kind of finding, with its number, place and size; what is left of the blank against an independent sweep of the bit |
+| `simulated_pins_test.cpp` | Bit and holder beside a pin, holes that go too deep into the board, a pin in the part; on 24 random jobs with two setups, both sides against the independent sweep |
 | `playback_test.cpp` | Any moment of the router table equals playing up to it; the run time against an independent calculation |
 | `grip_test.cpp` | The cast side plate, each bad grip with its cause, what nobody checked, confirming and asking again |
 | `stock_picture_test.cpp` | The triangles enclose what is left; only changed tiles are renewed; the time of a frame |
@@ -126,3 +137,4 @@ Moves that a file adds of its own, such as a way to a place for changing the bit
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The page: checks, playback, run time and workholding (#95) |
+| 2 | 2026-12-31 | Jobs with two sides: the turned blank, registration pins, the board, a clamp on a pin (#94) |

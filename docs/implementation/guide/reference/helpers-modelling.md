@@ -67,7 +67,7 @@ These helpers came from walking the tutorials as a new member. Each one saves a 
 |---|---|---|
 | Zero and stock margin | Job setup | One line on hover or focus says what each is; zero shows as a marker on the stock that you can drag to another corner, edge or the centre (UF-26) |
 | Blank and travel | Job setup | Says the size of the blank beside the travel of the machine, and refuses a blank that does not fit |
-| Flip check | Two-sided setups | Animates the flip, checks that pin holes line up and prints the flip direction (UF-27) |
+| Flip check | Two-sided setups | Shows the blank turning, checks that the pin holes line up, and says which edge goes where in the panel and on the setup sheet (UF-27) |
 | Tool library | Settings ▸ Tool library; Choose another in Plan a cut | The bits of the space with shop name and drawer, your own, and a starter set to pick from. A starter bit counts as yours after you save it; look in the drawer first |
 | Recommended bit | CAM tab ▸ Plan a cut | Names one bit for the cut and says why. For a pocket or a contour the depth and the narrowest place come from the model; for other cuts you type them |
 | Cuts from the model | CAM tab ▸ the job | Finds the pockets, openings, holes and the outline that can be cut from this side, in a safe order. Each cut gets its path once it has a bit |

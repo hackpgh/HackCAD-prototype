@@ -7,9 +7,10 @@ HStack(alignment: .top, spacing: 20) {
   VStack(alignment: .leading, spacing: 20) {
     HStack(alignment: .top, spacing: 8) {
       VStack(alignment: .leading, spacing: 4) {
-        HStack { Text("Setup sheet · router-table-top").font(.title2).bold(); Spacer(); Text("DRY RUN").font(.largeTitle).bold() }
+        Text("Setup sheet · router-table-top · Job 1 · B").font(.title2).bold()
         Text("Shapeoko 3 XL · 14 Dec 2026 · Member: ____________________")
-        Text("Files: router-table-top_A.nc and router-table-top_B.nc")
+        Text("NOT READY TO RUN").font(.largeTitle).bold()
+        Text("There are no files for the machine yet. This sheet shows how the blank lies, how it is turned and where the pins are.")
       }
       .frame(maxWidth: .infinity).id("E1")
       Callout(1)
@@ -17,7 +18,7 @@ HStack(alignment: .top, spacing: 20) {
     Divider()
     HStack(alignment: .top, spacing: 18) {
       VStack(alignment: .leading, spacing: 6) {
-        HStack(spacing: 6) { Text("Zero: top, front-left corner").bold(); Callout(2) }
+        HStack(spacing: 6) { Text("Zero").bold(); Callout(2) }
         VStack(alignment: .leading, spacing: 4) {
           Image("SCR-CAM-04/zero.svg").resizable().frame(width: 330, height: 240)
           Text("Clear space needed from zero: X 21 in, Y 15 in, Z 2 in")
@@ -27,22 +28,22 @@ HStack(alignment: .top, spacing: 20) {
       VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 6) { Text("Steps").bold(); Callout(3) }
         VStack(alignment: .leading, spacing: 9) {
-          Text("1  Fix the blank to the spoilboard, outside the part outline")
-          Text("2  Fit the first bit: T3, 1/8 in flat")
-          Text("3  Touch off at zero")
-          Text("4  Run file A. Change the bit at each pause")
-          Text("5  Flip the blank as shown below")
-          Text("6  Fit the bit T1 and touch off Z on the new top")
-          Text("7  Run file B")
+          Text("1. Take the blank off the board and put the pins into their holes in the board.")
+          Text("2. Turn the blank over so that the front edge goes to the back. Put it on the two pins.")
+          Text("3. Fix the blank to the board. Keep clamps and screws away from what is cut.")
+          Text("4. Touch off the bit at the zero that the picture shows.")
+          Text("5. Pocket · recess with T1, 1/4 in flat upcut")
+          Text("6. Outline with T1, 1/4 in flat upcut")
         }
         .id("E3")
       }
     }
     VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 6) { Text("Step 5: flip").bold(); Callout(4) }
-      HStack(alignment: .center, spacing: 18) {
-        Image("SCR-CAM-04/flip.svg").resizable().frame(width: 400, height: 156)
-        Text("Turn the blank over so that the front edge goes to the back. Put it on the two pins.").font(.title3).bold().frame(width: 270)
+      HStack(spacing: 6) { Text("How to turn the blank").bold(); Callout(4) }
+      VStack(alignment: .leading, spacing: 4) {
+        Image("SCR-CAM-04/flip.svg").resizable().frame(width: 472, height: 160)
+        Text("Turn the blank over so that the front edge goes to the back.").bold()
+        Text("Pin holes line up")
       }
       .id("E4").ref("F-CAM-1.AC5")
     }
@@ -74,8 +75,8 @@ HStack(alignment: .top, spacing: 20) {
     HStack(spacing: 6) { Text("Setup sheet").bold(); Callout(7) }
     VStack(alignment: .leading, spacing: 10) {
       FormLayout { FormRow("Paper:") { ComboBox(items: ["Letter", "A4"], currentText: "Letter") } }
-      Text("One page").foregroundStyle(.secondary)
-      PushButton("Print", default: true)
+      Text("2 pages").foregroundStyle(.secondary)
+      HStack(spacing: 8) { PushButton("Print"); PushButton("Close", default: true) }
     }
     .id("E7")
   }

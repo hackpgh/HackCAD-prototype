@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (80)
+## Partly implemented (81)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -25,6 +25,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ASM-009 | Interference and tightest gap | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
 | R-CAM-011 | Outline cuts with holding tabs | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
 | R-CAM-012 | Toolpaths keep up with the model | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
+| R-CAM-018 | Flip animation and flip wording | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
 | R-DRW-001 | Sheets, projection and scale | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-30 | #419 |
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
@@ -89,7 +90,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (77)
+## Not started (74)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -99,9 +100,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
 | R-ASM-011 | Positioning constraints for parts | — | 0.2.0 |  |  |
 | R-ASM-012 | Placed, partly placed and free | — | 0.2.0 |  |  |
-| R-CAM-017 | Flipped setup on registration pins | — | 0.2.0 |  |  |
-| R-CAM-018 | Flip animation and flip wording | — | 0.2.0 |  |  |
-| R-CAM-019 | Export a side with layers by depth | — | 0.2.0 |  |  |
 | R-CAM-023 | Nothing unsafe can be posted | — | 0.3.0 |  |  |
 | R-CAM-024 | Motion rules in every G-code file | — | 0.2.0 |  |  |
 | R-CAM-025 | Dialect templates and the file's summary | — | 0.2.0 |  |  |
@@ -171,7 +169,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (252)
+## Implemented (254)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -226,6 +224,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-014 | Countersink, engrave and V-carve | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
 | R-CAM-015 | Facing | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
 | R-CAM-016 | Operation names explain themselves | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
+| R-CAM-017 | Flipped setup on registration pins | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
+| R-CAM-019 | Export a side with layers by depth | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
 | R-CAM-020 | Simulation finds what could go wrong | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |
 | R-CAM-021 | Simulation playback and run time | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |
 | R-CAM-022 | Workholding and grip check | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |

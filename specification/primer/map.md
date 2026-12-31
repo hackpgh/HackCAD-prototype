@@ -5,7 +5,7 @@ id | kind | status | version r# | page | title
 A-API-1 | architecture | active | 0.21.3 r24 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | pending r3 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
-A-CAM-1 | architecture | active | pending r3 | ARCH.1 | Toolpath engine
+A-CAM-1 | architecture | active | pending r4 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
 A-DOC-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Document store and command log
@@ -130,12 +130,12 @@ R-CAM-013 | requirements | active | pending r1 | REQ.CAM | Hole operations from 
 R-CAM-014 | requirements | active | pending r1 | REQ.CAM | Countersink, engrave and V-carve
 R-CAM-015 | requirements | active | pending r1 | REQ.CAM | Facing
 R-CAM-016 | requirements | active | pending r1 | REQ.CAM | Operation names explain themselves
-R-CAM-017 | requirements | active | 0.2.0 r0 | REQ.CAM | Flipped setup on registration pins
-R-CAM-018 | requirements | active | 0.2.0 r0 | REQ.CAM | Flip animation and flip wording
-R-CAM-019 | requirements | active | 0.2.0 r0 | REQ.CAM | Export a side with layers by depth
-R-CAM-020 | requirements | active | pending r1 | REQ.CAM | Simulation finds what could go wrong
+R-CAM-017 | requirements | active | pending r1 | REQ.CAM | Flipped setup on registration pins
+R-CAM-018 | requirements | active | pending r1 | REQ.CAM | Flip animation and flip wording
+R-CAM-019 | requirements | active | pending r1 | REQ.CAM | Export a side with layers by depth
+R-CAM-020 | requirements | active | pending r2 | REQ.CAM | Simulation finds what could go wrong
 R-CAM-021 | requirements | active | pending r1 | REQ.CAM | Simulation playback and run time
-R-CAM-022 | requirements | active | pending r1 | REQ.CAM | Workholding and grip check
+R-CAM-022 | requirements | active | pending r2 | REQ.CAM | Workholding and grip check
 R-CAM-023 | requirements | active | 0.3.0 r1 | REQ.CAM | Nothing unsafe can be posted
 R-CAM-024 | requirements | active | 0.2.0 r0 | REQ.CAM | Motion rules in every G-code file
 R-CAM-025 | requirements | active | 0.2.0 r0 | REQ.CAM | Dialect templates and the file's summary

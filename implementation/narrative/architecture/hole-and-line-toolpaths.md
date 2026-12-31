@@ -96,11 +96,10 @@ The setups after it [count on the thinner blank](toolpaths.md#what-the-setups-be
 ## Known limits
 
 - **Never run on a machine.**
-- **Pin holes have no path.** How deep they go into the board under the blank is not settled.
 - **Clamps are unknown.** This matters most for facing, which runs over the whole top.
 - **The starter set has no drill, countersink or tap**, and no speeds for taps. A member adds their own.
 - **Tapping needs a machine whose feed is locked to the spindle.** Turning the spindle back for the way up belongs to G-code (#96).
-- **No setup sheet.** Notes stand on the operation only.
+- **Notes stand on the operation only**, not on the [setup sheet](two-sided-jobs.md).
 - **A V-bit without a tip width counts as sharp.** The cut says so. A blunt tip makes the lines wider than drawn.
 - **A mark or a countersink can end a little higher than its number.** A bit that is not marked as one that cuts straight down goes round and round and stays 0.05 mm beside the middle, so with a 90 degree
   bit the tip of the cone is 0.05 mm less deep. It is never deeper.
@@ -130,3 +129,4 @@ The setups after it [count on the thinner blank](toolpaths.md#what-the-setups-be
 | 1 | 2026-12-30 | The page: holes, countersinks, engraving, V-carve and facing (#93) |
 | 2 | 2026-12-30 | Typed depths count from the top of the blank, as the shown ones do (#423) |
 | 3 | 2026-12-30 | Facing makes the blank thinner for the setups after it (#425) |
+| 4 | 2026-12-31 | Pin holes have a path, described with the [jobs that cut both sides](two-sided-jobs.md) (#94) |

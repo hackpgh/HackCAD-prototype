@@ -1,1 +1,3 @@
 The flip is the step most often done wrong at the machine, so it is shown, checked and later printed.
+
+**As built (#94).** The pins are typed as a distance from the edge of the blank and are not dragged in the view: the axis is fixed, so one number says it all. The panel also tells how long the pins may be, because a longer one stands in the way of the bit. The outline is cut around the part, so its bit needs room between the part and the pins; when it does not have it, the panel says which margin is enough. The first setup can be turned as well; then nothing was cut before it and no pins are needed.

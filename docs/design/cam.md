@@ -635,7 +635,11 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
 
 **Kind:** Panel · **Use cases:** [UC-CAM-01](#uc-cam-01) · **Status:** draft
 
-**Purpose.** The flip is the step most often done wrong at the machine, so it is shown, checked and later printed.
+**Purpose.**
+
+The flip is the step most often done wrong at the machine, so it is shown, checked and later printed.
+
+**As built (#94).** The pins are typed as a distance from the edge of the blank and are not dragged in the view: the axis is fixed, so one number says it all. The panel also tells how long the pins may be, because a longer one stands in the way of the bit. The outline is cut around the part, so its bit needs room between the part and the pins; when it does not have it, the panel says which margin is enough. The first setup can be turned as well; then nothing was cut before it and no pins are needed.
 
 **Mockup.**
 
@@ -645,7 +649,7 @@ import "hackcad/shell"
 import "hackcad/cam"
 @Screen(title: "router-table-top — HackCAD", id: "DLG-CAM-02", device: .wide)
 
-AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "Pins sit in the margin outside the part · the flip axis runs through both") tools: {
+AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "The pins stand beside the part, on the line around which the blank is turned") tools: {
   CamTools(on: "Add setup")
 } left: {
   Label("Job").bold()
@@ -661,11 +665,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "Pins sit 
   }
   .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator)
 } viewport: {
-  ZStack(alignment: .bottomLeading) {
-    Viewport(picture: "DLG-CAM-02/flip.svg", cube: "shared/cube-iso.svg")
-    PushButton("Replay").padding(12)
-  }
-  .id("E2").ref("F-CAM-1.AC4")
+  Viewport(picture: "DLG-CAM-02/flip.svg", cube: "shared/cube-iso.svg").id("E2").ref("F-CAM-1.AC4")
 } right: {
   Label("Add setup")
   VBoxLayout(alignment: .leading, spacing: 12) {
@@ -675,20 +675,22 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "Pins sit 
     }
     .id("E1")
     HStack(alignment: .top, spacing: 6) {
-      Text("Turn the blank over so that the front edge goes to the back").frame(maxWidth: .infinity, alignment: .leading).id("E5").ref("F-CAM-1.AC5")
+      Text("Turn the blank over so that the front edge goes to the back.").frame(maxWidth: .infinity, alignment: .leading).id("E5").ref("F-CAM-1.AC5")
       Callout(5)
     }
+    PushButton("Replay")
     HStack(spacing: 6) { Text("Registration pins").bold(); Callout(3) }
     FormLayout {
-      FormRow("Pin diameter:") { LineEdit("1/4 in") }
-      FormRow("Pin 1:") { LineEdit("1/4 in from the left edge") }
-      FormRow("Pin 2:") { LineEdit("1/4 in from the right edge") }
+      FormRow("Pin diameter:") { LineEdit("1/4") }
+      FormRow("Pin 1:") { HStack(spacing: 6) { LineEdit("1/4"); Text("from the left edge") } }
+      FormRow("Pin 2:") { HStack(spacing: 6) { LineEdit("1/4"); Text("from the right edge") } }
     }
     .id("E3")
     HStack(spacing: 6) {
       VStack { GreenLine(text: "Pin holes line up") }.frame(maxWidth: .infinity).id("E4")
       Callout(4)
     }
+    Text("Cut the pins to 0.61 in or shorter. A longer one stands in the way of the bit.").frame(maxWidth: .infinity, alignment: .leading)
     Spacer()
     HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Add setup", default: true).id("E6"); Callout(6) }
   }
@@ -701,7 +703,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "Pins sit 
 
 **States.**
 
-- state no room: the margin is too small for the pins → "The margin must be at least 12.4 mm for these pins" with Use this margin
+- state no room: the margin is too small for the pins → "The margin must be at least 0.487 in for these pins." with Use this margin, which a blank with a margin has; for any other blank the line asks for a larger one
 - state pins wrong: E4 reports an error → the setup can be added, but posting stays blocked
 
 **Elements.**
@@ -710,18 +712,18 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "Pins sit 
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Flip | - | On X axis, On Y axis, or Same side up |
-| Flip animation | stock and axis | The blank turns over in the viewport with front and back marked; Replay repeats it |
-| Registration pins | job | Pin diameter (1/4 in), and two pins placed in the margin on the flip axis; they drag only along the axis |
-| Pin check | both setups | "Pin holes line up" with a check mark, or "Pin 1 lands 1.0 in from its hole" with Put pins on the axis |
-| Flip wording | axis | "Turn the blank over so that the front edge goes to the back", also printed on the setup sheet |
-| Add setup button | - | Creates the setup, adds the pin holes first in the first setup and the outline last in the last |
+| Flip | - | On X axis, On Y axis, or Same side up, each with the edge that goes over on hover |
+| Flip animation | stock and axis | The blank turns over in the viewport in 1.5 s, with its front edge marked and named and for a turn on the Y axis its left edge as well; the two pins stand still, and the part is drawn faintly as the model has it and does not turn; Replay in the panel repeats it |
+| Registration pins | job | Pin diameter (1/4 in), and two pins placed in the margin on the flip axis; for each its distance from the edge of the blank along the axis, which is typed |
+| Pin check | both setups | "Pin holes line up ✓", or "Pin 1 lands 1.0 in from its hole" with Put pins on the axis; below it a pin that stands in the part and how long the pins may be, so that the bit passes over them |
+| Flip wording | axis | "Turn the blank over so that the front edge goes to the back." or "Turn the blank over so that the left edge goes to the right.", also on the setup sheet |
+| Add setup button | - | Add setup, or Save when an existing setup is changed; creates the setup, adds the pin holes first in the first setup and the outline last in the last |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Add setup in the toolbar; Escape cancels
+- entry: Add setup in the toolbar, or Change setup… in the right-click menu of a setup; Escape cancels
 
 ### DLG-CAM-03 Post G-code { #dlg-cam-03 }
 
@@ -1262,11 +1264,13 @@ The place where a job is built. The setup list stands in the properties panel, s
 
 **As built (#92).** A new job already lists what the model asks to be cut, in a safe order; each cut waits for its bit. The list is narrow: the whole line of a cut, with its bit and state, is on hover and in the line below when the cut is selected. The mark for "out of date" (S4) comes with the simulation (#95).
 
-**As built (#93).** Every cut from the top has a toolpath and a tool of its own, now also spot drilling, tapping and countersinking. There is no tool for peck drilling, because Drill lifts a deep hole's chips out by itself. Pin holes have no toolpath yet: how deep they go into the board under the blank is not settled. Reliefs follow with #94.
+**As built (#93).** Every cut from the top has a toolpath and a tool of its own, now also spot drilling, tapping and countersinking. There is no tool for peck drilling, because Drill lifts a deep hole's chips out by itself. Reliefs are not built.
 
 **As built (#425).** A setup counts on what the setups before leave of the blank. That is an assumption, because the program does not know what was really cut. So the setup says what has to be cut first and how thick the blank is then (S8).
 
 **As built (#427).** All cuts of the setups before count together, not only one over the whole face. Sometimes the program cannot tell how thick the blank is, for example when only a strip at one edge stands higher. Then the line says so, and asks to measure instead of naming a number that may be wrong (S8).
+
+**As built (#94).** Pin holes have a toolpath now: they go through the blank and 6 mm into the board under it. They are the first cut of the first setup and appear with the first setup that turns the blank. Setup sheet opens a preview of the pages (SCR-CAM-04).
 
 **Mockup.**
 
@@ -1290,10 +1294,12 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
     ZStack { ZStack { ZStack { Viewport(picture: "SCR-CAM-01/viewport.svg", cube: "shared/cube-iso.svg") }.id("E5") }.id("E6") }.id("E7")
     VStack(alignment: .leading, spacing: 6) {
       VStack(alignment: .leading, spacing: 8) {
-        Text("Export side as DXF")
-        Text("Export side as SVG")
+        Text("Change setup…")
+        Text("Export side as DXF…")
+        Text("Export side as SVG…")
+        Text("Delete")
       }
-      .padding(8).frame(width: 136).background(.surface).border(.separator).id("E8").ref("F-CAM-1.AC6")
+      .padding(8).frame(width: 150).background(.surface).border(.separator).id("E8").ref("F-CAM-1.AC6")
       Callout(8)
     }
     .padding(.bottom, 242)
@@ -1304,13 +1310,13 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
   HBoxLayout(spacing: 6) { Label("Setups").bold(); Callout(3); Spacer(); Label("State"); Callout(4) }
   VStack(alignment: .leading, spacing: 0) {
     SetupRow(name: "Setup A · top")
-    OpRow(name: "1 Drill · pin holes", bit: "T3 · 1/8 in flat")
+    OpRow(name: "1 Pin holes", bit: "T3 · 1/8 in flat")
     OpRow(name: "2 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut", selected: true)
     OpRow(name: "3 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
     OpRow(name: "4 Drill · screw holes", bit: "T3 · 1/8 in flat")
     VStack(spacing: 0) { OpRow(name: "5 Countersink · screws", bit: "T5 · 82° countersink", state: "Needs a bit") }.id("E4")
     OpRow(name: "6 Engrave · fence scale", bit: "T2 · 60° V-bit", state: "Calculating")
-    SetupRow(name: "Setup B · flip on X")
+    SetupRow(name: "Setup B · bottom, flipped on X")
     OpRow(name: "7 Pocket · recess", bit: "T1 · 1/4 in flat upcut")
     OpRow(name: "8 Contour · outline, tabs", bit: "T1 · 1/4 in flat upcut")
     Spacer()
@@ -1349,14 +1355,14 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief, Post G-code and Setup sheet are not built yet and say on hover that they come in a later version |
+| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief and Post G-code are not built yet and say on hover that they come in a later version |
 | Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits" |
 | Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Change cut…, Move up, Move down, Turn off or Turn on, and Delete |
 | Operation state mark | simulation and toolpath state | Ready (check mark) with its time, Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock) |
 | Zero marker | job zero | Three-colour axes with the word Zero at the chosen point on the stock; drag it to another corner, edge middle or centre |
 | Stock outline | job stock | Translucent blank around the part, with its size on hover |
 | Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; with an operation selected the others are faded and amber crosses mark where its bit does not get in; with a setup selected all of its paths are drawn at full strength |
-| Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth |
+| Export side | setup | In a setup's right-click menu: Change setup…, Export side as DXF…, Export side as SVG… and Delete; the drawing has the side as seen from above, with a layer per depth and the pins on one of their own |
 | Job buttons | job | Below the setup list Plan a cut, and Cuts from the model while shapes that this side reaches have no cut yet, with a line that counts them; Change, New job and Delete; the time, the notes and the problem of the selected cut in one line above them; with more than one job, a list of the jobs above the job line |
 | Tools of the job | job | Below the setup list, each bit that the cuts use with its number, such as T1 1/4 in flat upcut; with a gap in the numbers the line which are skipped and Renumber tools; when the job was posted before that, the line that the posted files no longer match and have to be posted again |
 
@@ -1365,7 +1371,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 **Entry and exit.**
 
 - entry: the CAM tab (Ctrl/Cmd+4); a face selected in Model is already selected for a new operation; a new job gets the cuts of its model at once
-- A double-click on an operation, Enter, its menu, or Plan a cut opens SCR-CAM-02; Job setup opens DLG-CAM-01; Add setup opens DLG-CAM-02
+- A double-click on an operation, Enter, its menu, or Plan a cut opens SCR-CAM-02; Job setup opens DLG-CAM-01; Add setup and Change setup… open DLG-CAM-02
 - Simulate opens SCR-CAM-03; Post G-code opens DLG-CAM-03
 - Moving an operation that must come first (pin holes) or last (the outline) is refused with the reason, such as "The outline is cut last, while the blank still holds the part."
 - A setup that is the only one of its job cannot be deleted; the reason is on hover
@@ -1682,7 +1688,11 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "
 
 **Kind:** Printed page · **Use cases:** [UC-CAM-05](#uc-cam-05) · **Status:** draft
 
-**Purpose.** Carries the whole procedure to the machine on one page.
+**Purpose.**
+
+Carries the whole procedure to the machine, one page for each setup.
+
+**As built (#94).** The sheet shows how the blank lies in each setup, where the zero and the pins are and how the blank is turned. It cannot be printed yet, because a page beside the machine must not look ready while there are no files to run. A setup has a page of its own, so that the member turns the page when the blank is turned. Speeds, file names, clear space and the safety check follow with the files for the machine (#96); the mockup already has room for them.
 
 **Mockup.**
 
@@ -1696,9 +1706,10 @@ HStack(alignment: .top, spacing: 20) {
   VStack(alignment: .leading, spacing: 20) {
     HStack(alignment: .top, spacing: 8) {
       VStack(alignment: .leading, spacing: 4) {
-        HStack { Text("Setup sheet · router-table-top").font(.title2).bold(); Spacer(); Text("DRY RUN").font(.largeTitle).bold() }
+        Text("Setup sheet · router-table-top · Job 1 · B").font(.title2).bold()
         Text("Shapeoko 3 XL · 14 Dec 2026 · Member: ____________________")
-        Text("Files: router-table-top_A.nc and router-table-top_B.nc")
+        Text("NOT READY TO RUN").font(.largeTitle).bold()
+        Text("There are no files for the machine yet. This sheet shows how the blank lies, how it is turned and where the pins are.")
       }
       .frame(maxWidth: .infinity).id("E1")
       Callout(1)
@@ -1706,7 +1717,7 @@ HStack(alignment: .top, spacing: 20) {
     Divider()
     HStack(alignment: .top, spacing: 18) {
       VStack(alignment: .leading, spacing: 6) {
-        HStack(spacing: 6) { Text("Zero: top, front-left corner").bold(); Callout(2) }
+        HStack(spacing: 6) { Text("Zero").bold(); Callout(2) }
         VStack(alignment: .leading, spacing: 4) {
           Image("SCR-CAM-04/zero.svg").resizable().frame(width: 330, height: 240)
           Text("Clear space needed from zero: X 21 in, Y 15 in, Z 2 in")
@@ -1716,22 +1727,22 @@ HStack(alignment: .top, spacing: 20) {
       VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 6) { Text("Steps").bold(); Callout(3) }
         VStack(alignment: .leading, spacing: 9) {
-          Text("1  Fix the blank to the spoilboard, outside the part outline")
-          Text("2  Fit the first bit: T3, 1/8 in flat")
-          Text("3  Touch off at zero")
-          Text("4  Run file A. Change the bit at each pause")
-          Text("5  Flip the blank as shown below")
-          Text("6  Fit the bit T1 and touch off Z on the new top")
-          Text("7  Run file B")
+          Text("1. Take the blank off the board and put the pins into their holes in the board.")
+          Text("2. Turn the blank over so that the front edge goes to the back. Put it on the two pins.")
+          Text("3. Fix the blank to the board. Keep clamps and screws away from what is cut.")
+          Text("4. Touch off the bit at the zero that the picture shows.")
+          Text("5. Pocket · recess with T1, 1/4 in flat upcut")
+          Text("6. Outline with T1, 1/4 in flat upcut")
         }
         .id("E3")
       }
     }
     VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 6) { Text("Step 5: flip").bold(); Callout(4) }
-      HStack(alignment: .center, spacing: 18) {
-        Image("SCR-CAM-04/flip.svg").resizable().frame(width: 400, height: 156)
-        Text("Turn the blank over so that the front edge goes to the back. Put it on the two pins.").font(.title3).bold().frame(width: 270)
+      HStack(spacing: 6) { Text("How to turn the blank").bold(); Callout(4) }
+      VStack(alignment: .leading, spacing: 4) {
+        Image("SCR-CAM-04/flip.svg").resizable().frame(width: 472, height: 160)
+        Text("Turn the blank over so that the front edge goes to the back.").bold()
+        Text("Pin holes line up")
       }
       .id("E4").ref("F-CAM-1.AC5")
     }
@@ -1763,8 +1774,8 @@ HStack(alignment: .top, spacing: 20) {
     HStack(spacing: 6) { Text("Setup sheet").bold(); Callout(7) }
     VStack(alignment: .leading, spacing: 10) {
       FormLayout { FormRow("Paper:") { ComboBox(items: ["Letter", "A4"], currentText: "Letter") } }
-      Text("One page").foregroundStyle(.secondary)
-      PushButton("Print", default: true)
+      Text("2 pages").foregroundStyle(.secondary)
+      HStack(spacing: 8) { PushButton("Print"); PushButton("Close", default: true) }
     }
     .id("E7")
   }
@@ -1775,8 +1786,8 @@ HStack(alignment: .top, spacing: 20) {
 
 **States.**
 
-- state too long: the job does not fit one page → steps stay on page 1 and the bit list continues on page 2, with "1 of 2"
-- state blocked: the job cannot be posted → the sheet can be previewed with "NOT READY TO RUN" across it, and not printed
+- state too long: a setup does not fit one page → what does not fit goes on on the next page
+- state blocked: the job cannot be posted, which is every job before #96 → the sheet is shown with "NOT READY TO RUN" at the top of each page, and not printed
 
 **Elements.**
 
@@ -1784,13 +1795,13 @@ HStack(alignment: .top, spacing: 20) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Title | job | Project, machine, date, member, file names, and "DRY RUN" in large letters when the files are dry-run files |
-| Zero picture | job | The blank from above with the zero marked, its edges named, and the clear space needed from zero in X, Y and Z |
-| Steps | job | Numbered: fix the blank, fit the first bit, touch off, run file A, flip, run file B |
-| Flip step | setup | Picture and words: "Turn the blank over so that the front edge goes to the back. Put it on the two pins." |
-| Bits | job tools | Number, shop name, drawer, spindle speed and how much must stick out of the collet |
-| Safety check | fixed text and profile | Eye and ear protection, clamps clear of the path, emergency stop within reach, someone else present for a first run, and spindle switched off by hand where the machine needs it |
-| Print | - | Letter or A4, one page |
+| Title | job | Project, job, setup, machine and date, and a line for the member; file names, and "DRY RUN" in large letters when the files are dry-run files, come with the files for the machine (#96) |
+| Zero picture | job | The blank from above as it lies in the setup, with the zero marked, its edges named and the pins where they stand; the clear space needed from zero in X, Y and Z comes with #96 |
+| Steps | job | Numbered, for each setup on a page of its own: turn the blank and put it on the pins, fix it to the board, touch off, and each cut with its bit; running a file comes with #96 |
+| Flip step | setup | Three pictures, before, halfway and after, with the front edge marked, and the sentence of DLG-CAM-02 with the result of the pin check below it; as a step "Turn the blank over so that the front edge goes to the back. Put it on the two pins." |
+| Bits | job tools | Number, shop name and drawer; spindle speed and how much must stick out of the collet come with #96 |
+| Safety check | fixed text and profile | Eye and ear protection, clamps clear of the path, emergency stop within reach, someone else present for a first run, and spindle switched off by hand where the machine needs it; not built before #96, as nothing can be run yet |
+| Print | - | Letter or A4, with the pages shown and their number; Print comes with #96, until then the window only has Close |
 
 </div>
 

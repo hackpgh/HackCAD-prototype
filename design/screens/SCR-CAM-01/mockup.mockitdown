@@ -17,10 +17,12 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
     ZStack { ZStack { ZStack { Viewport(picture: "SCR-CAM-01/viewport.svg", cube: "shared/cube-iso.svg") }.id("E5") }.id("E6") }.id("E7")
     VStack(alignment: .leading, spacing: 6) {
       VStack(alignment: .leading, spacing: 8) {
-        Text("Export side as DXF")
-        Text("Export side as SVG")
+        Text("Change setup…")
+        Text("Export side as DXF…")
+        Text("Export side as SVG…")
+        Text("Delete")
       }
-      .padding(8).frame(width: 136).background(.surface).border(.separator).id("E8").ref("F-CAM-1.AC6")
+      .padding(8).frame(width: 150).background(.surface).border(.separator).id("E8").ref("F-CAM-1.AC6")
       Callout(8)
     }
     .padding(.bottom, 242)
@@ -31,13 +33,13 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
   HBoxLayout(spacing: 6) { Label("Setups").bold(); Callout(3); Spacer(); Label("State"); Callout(4) }
   VStack(alignment: .leading, spacing: 0) {
     SetupRow(name: "Setup A · top")
-    OpRow(name: "1 Drill · pin holes", bit: "T3 · 1/8 in flat")
+    OpRow(name: "1 Pin holes", bit: "T3 · 1/8 in flat")
     OpRow(name: "2 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut", selected: true)
     OpRow(name: "3 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
     OpRow(name: "4 Drill · screw holes", bit: "T3 · 1/8 in flat")
     VStack(spacing: 0) { OpRow(name: "5 Countersink · screws", bit: "T5 · 82° countersink", state: "Needs a bit") }.id("E4")
     OpRow(name: "6 Engrave · fence scale", bit: "T2 · 60° V-bit", state: "Calculating")
-    SetupRow(name: "Setup B · flip on X")
+    SetupRow(name: "Setup B · bottom, flipped on X")
     OpRow(name: "7 Pocket · recess", bit: "T1 · 1/4 in flat upcut")
     OpRow(name: "8 Contour · outline, tabs", bit: "T1 · 1/4 in flat upcut")
     Spacer()

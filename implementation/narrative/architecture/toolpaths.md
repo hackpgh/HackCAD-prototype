@@ -7,7 +7,7 @@ title: Toolpaths for pockets and contours
 How HackCAD finds the cuts of a part and works out where the bit goes for pockets and contours, as the code is built (#92).
 It implements R-CAM-009 to R-CAM-012 on the screens SCR-CAM-01 and SCR-CAM-02 and is the toolpath part of A-CAM-1 (P1). It builds on the
 [machining jobs](machining-jobs.md) and takes bit, depth per pass and speeds from the [tool library](tool-library.md).
-[Holes, lines and facing](hole-and-line-toolpaths.md) have a page of their own. The [simulation](toolpath-simulation.md) cuts the blank along them on the screen. Reliefs and two-sided work (#94) and G-code (#96) come later.
+[Holes, lines and facing](hole-and-line-toolpaths.md) have a page of their own. The [simulation](toolpath-simulation.md) cuts the blank along them on the screen. [Two-sided jobs](two-sided-jobs.md) turn the blank over between two setups. Reliefs (#98, #99) and G-code (#96) come later.
 
 !!! warning "Nobody has cut along these paths"
     The paths are checked by calculation against the shape of the part. No machine has run one, and HackCAD cannot write G-code yet.
@@ -64,7 +64,7 @@ A path is never saved. The project keeps the faces, the bit and the settings of 
 ## Which cuts a part asks for
 
 One step of the history gives one operation, so a pattern of slots is one pocket. A step counts when the setup reaches its shape from above.
-What looks down is listed for the other side and gets no operation. Holes, countersinks and engraving [get an operation too](hole-and-line-toolpaths.md); only pin holes have no path yet.
+What looks down is listed for the other side and gets no operation. Holes, countersinks and engraving [get an operation too](hole-and-line-toolpaths.md), and [pin holes](two-sided-jobs.md) come with the pins.
 A new operation has no bit until the member picks one.
 
 The order is pin holes, facing, pockets, openings, holes, countersinks, engraving, outline. A move that would put the outline before another cut, or anything before the
@@ -164,9 +164,9 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 - **A piece of 3/4 in** needs 19.55 mm of cutting length to be cut through, 0.5 mm more than its thickness. A bit with a cutting length of 3/4 in does not do it.
 - **One narrow slot stops its pattern.** A pattern of slots is one operation; when the bit does not fit in one of the slots at all, the whole operation is a problem.
 - **Faces only.** The view offers faces for a cut, not single edges.
-- **An outline stays in its setup.** When a second setup is added later, an outline that is already in the first one is not moved.
+- **An outline moves only with pins.** A second setup that is added with pins takes the outline over. Without pins the outline stays in its setup.
 - **Tabs cannot be dragged** along the outline, and their places are not shown one by one in the panel.
-- **No setup sheet.** The warning about missing tabs stands on the operation only.
+- **The warning about missing tabs** stands on the operation only, not on the setup sheet.
 - **Lying on the part's own steps.** A part that is turned over onto its own higher half, or onto a boss, may tilt. The setup does not say so.
 - **Loose by two outlines.** A part that two outlines from both sides free together is not noticed as loose, only one outline through the blank without tabs. A zero on a frame that was cut loose is not noticed either.
 - **Tabs and other cuts.** Only facing from the other side is checked against the tabs, not a pocket or a hole there.
@@ -198,4 +198,5 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 | 2 | 2026-12-30 | Holes, lines and facing have a page of their own (#93) |
 | 3 | 2026-12-30 | Depths count from the top of the blank, shown and typed (#423) |
 | 4 | 2026-12-30 | A setup starts from what the setups before leave of the blank (#425) |
+| 5 | 2026-12-31 | Pins, their holes and the outline in the last setup (#94) |
 | 5 | 2026-12-30 | All cuts of the setups before count together; a thickness that is not certain is said (#427) |

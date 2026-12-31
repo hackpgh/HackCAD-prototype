@@ -250,7 +250,7 @@ Two steps turn the model into a printed, dimensioned plan with a cut list, for t
 
 Eight steps set up the Shapeoko job, check every operation's bit, add the flipped setup for the bottom recess, simulate, and post two G-code files with a printed setup sheet.
 
-Of this part, the job, its cuts and bits, a flipped setup and the simulation work so far. The registration pins of step 20 and G-code come in later versions; the pictures show what they will be.
+Of this part, the job, its cuts and bits, the flipped setup of step 20 with its registration pins and the simulation of both sides work so far. With 1/4 in pins and a 1/4 in bit for the outline, take a margin of 0.658 in or more; with less the outline gets no path and says so. G-code comes in a later version; the pictures show what it will be.
 
 ### Step 16 · Create the CAM job
 

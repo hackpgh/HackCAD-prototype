@@ -3,20 +3,20 @@ id: A-CAM-1
 title: Toolpath engine
 status: active
 version: pending
-rev: 3
+rev: 4
 page: ARCH.1
 slot: elements
 order: 17
 level: component
 realizes: [F-CAM-1, F-CAM-2, F-CAM-3, F-CAM-7, F-CAM-8]
-hash: 74bb167cdae9
+hash: f0584783b910
 refs: [A-DOC-1, A-ELEC-1, A-EVAL-1, A-KERN-1, A-PROF-1, A-XCH-1]
 ---
 
-P1: provides: the view `toolpaths` — for each operation its moves, layers, time, warnings and the places that the bit does not reach, or the reason why there is no path; cancellable, and only what changed is worked out again; built for every cut from above with a flat, a pointed or a drilling bit; not for pin holes, reliefs and circuit boards
+P1: provides: the view `toolpaths` — for each operation its moves, layers, time, warnings and the places that the bit does not reach, or the reason why there is no path; cancellable, and only what changed is worked out again; built for every cut from above with a flat, a pointed or a drilling bit, pin holes included; not for reliefs and circuit boards
 P2: provides: operations from model features, and the explanation of each
 P3: provides: tool recommendation with its reason, and feeds and speeds in Gentle, Normal and Fast
-P4: provides: two-sided setups — flip axis, registration pins and pin alignment check
+P4: provides: two-sided setups — the commands `add_setup` and `change_setup` with flip axis and registration pins, the pin alignment check, and the views `setup_turn`, which gives the turn as words and pictures, and `side_export`, which draws one side as DXF or SVG
 P5: provides: height fields — from images, models and meshes; not built
 P6: provides: board milling job — isolation per side, one drill operation per hole size, and outline with tabs last; not built
 P7: provides: machining jobs — the commands that add, change and delete jobs, setups and operations, and the views `jobs` and `job_plan`, which work out the blank, the zero, the reach of the machine and the reasons a job is not ready
