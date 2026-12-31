@@ -81,6 +81,8 @@ QStringList CutListPage::notes() const {
         lines << tr("Made another way, not listed: %1").arg(other.join(u", "_s));
     if (const auto unfinished = textsIn(m_list["unfinished"_L1]); !unfinished.isEmpty())
         lines << tr("Cannot be computed, not listed: %1").arg(unfinished.join(u", "_s));
+    if (const auto left = textsIn(m_list["notPlaced"_L1]); !left.isEmpty())
+        lines << tr("Not placed in Assembly, not listed: %1").arg(left.join(u", "_s));
     return lines;
 }
 

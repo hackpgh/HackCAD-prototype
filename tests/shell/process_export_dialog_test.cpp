@@ -29,6 +29,7 @@ private slots:
     void theMillStand();
     void askedBeforeReplacing();
     void aRowSelectsItsBodies();
+    void asOftenAsPlaced();
     void nothingToMake();
     void stoppedByCancel();
     void oneReferencePickedByHand();
@@ -160,6 +161,26 @@ void ProcessExportDialogTest::aRowSelectsItsBodies() {
         QCOMPARE(bodies, (QStringList{u"extrude-14"_s, u"extrude-15"_s, u"extrude-16"_s}));
         rowsOf(dialog)[3]->click(); // the wires are no bodies, so the choice stays
         QCOMPARE(shop.window->selection().items().size(), 3);
+        dialog.reject();
+    }));
+}
+
+// SCR-WOOD-09: a row counts what is made for the assembly and names what is not placed.
+// trace: R-FAB-003.TC-5
+void ProcessExportDialogTest::asOftenAsPlaced() {
+    Shop shop(false);
+    QVERIFY(runCommand(shop.project, "create_part", R"({"name":"Shelf"})") && runCommand(shop.project, "create_part", R"({"name":"Spare"})"));
+    QVERIFY(runCommand(shop.project, "add_extrude", R"({"part":"part-1","width":"200","depth":"100","distance":"18"})"));
+    QVERIFY(runCommand(shop.project, "add_extrude", R"({"part":"part-2","width":"200","depth":"100","distance":"18"})"));
+    QVERIFY(runCommand(shop.project, "set_process", R"({"bodies":["extrude-1","extrude-2"],"process":"cut"})"));
+    for (int i = 0; i < 3; ++i)
+        QVERIFY(runCommand(shop.project, "insert_instance", R"({"part":"part-1"})"));
+    QVERIFY(shop.withDialog([&](ProcessExportDialog &dialog) {
+        QVERIFY(planned(dialog));
+        QCOMPARE(rowsOf(dialog).size(), 1);
+        const auto *row = rowsOf(dialog).first();
+        QVERIFY2(row->accessibleName().startsWith(u"Cut · 3 parts · "_s), qPrintable(row->accessibleName()));
+        QVERIFY2(row->accessibleDescription().contains(u"Shelf × 3 · Not placed in Assembly: Spare"_s), qPrintable(row->accessibleDescription()));
         dialog.reject();
     }));
 }

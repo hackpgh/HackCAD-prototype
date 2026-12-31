@@ -12,6 +12,7 @@
 #include "core/json.h"
 #include "core/model.h"
 
+#include <cstddef>
 #include <functional>
 #include <map>
 #include <memory>
@@ -33,6 +34,8 @@ struct Made {
     Source source;
     std::string part;  ///< The ID of its part.
     std::string stock; ///< The name of the stock that it is made from; empty when none is chosen.
+    std::size_t count = 1;   ///< How often it is made: as its part is placed (assembly::Placings), or printed (print::quantity_of()).
+    bool not_placed = false; ///< Its part stands nowhere in the assembly.
 };
 
 /** The bodies of one process, or the wiring of the project. */

@@ -141,6 +141,12 @@ std::string about_grams(double grams) {
     return "about " + std::to_string(static_cast<long long>(std::llround(grams))) + " g";
 }
 
+int usual_quantity(const assembly::Placings &placings, const std::string &part) { return std::max(1, static_cast<int>(placings.of(part))); }
+
+int quantity_of(const assembly::Placings &placings, const std::string &part, const json::Object &entry) {
+    return number_in(entry, "quantity", usual_quantity(placings, part));
+}
+
 json::Value read_slot_map(const Session &session, const json::Value & /*args*/) { return slot_map_of(*session.document().snapshot()); }
 
 std::string filament_of(const Model &model, const std::string &body) {
@@ -158,12 +164,13 @@ json::Value slot_map_of(const Model &model) {
     const int on_printer = printer_slots(model);
     const auto bodies_list = list_of(model, "bodies");
     const auto named = attach::bodies_of(model);
+    const assembly::Placings placings(model);
     std::map<int, double> total;
     std::set<int> used;
     json::Array bodies, notes;
     for (const auto &body : printed_bodies(model)) { // a reference is not printed, nor a body made otherwise (R-TYPE-010)
         const auto entry = entry_of(bodies_list, "body", json::Value{body.id});
-        const int slot = number_in(entry, "slot", 1), quantity = number_in(entry, "quantity", 1);
+        const int slot = number_in(entry, "slot", 1), quantity = quantity_of(placings, body.part, entry);
         const auto held = filament(slot);
         const double one = grams_of(model, body.id, density_of(held.material));
         total[slot] += one * quantity; // faces in other slots count in the body's (R-PRT-005 C4)
@@ -177,6 +184,8 @@ json::Value slot_map_of(const Model &model) {
                           {"quantity", number(quantity)}, {"colour", {held.colour}},
                           {"grams", number(one)},      {"faces", {std::move(faces.found)}},
                           {"toCheck", {std::move(faces.guessed)}}, {"lostFaces", number(faces.lost)}};
+        if (placings.placed())
+            item.emplace("placed", number(static_cast<double>(placings.of(body.part))));
         if (slot > on_printer)
             item.emplace("message", json::Value{"slot " + std::to_string(slot) + " is not on this printer"});
         if (faces.lost > 0)

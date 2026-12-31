@@ -41,7 +41,7 @@ Bought rough_lumber(Bought line, const std::vector<Piece> &pieces, const CutSett
     const auto sold = values_of(*line.stock);
     line.buy = by_the_piece ? Buy::pieces : Buy::feet;
     for (const auto &piece : pieces) {
-        if (piece.size.length > sold.length + CLOSE && sold.length > 0)
+        if (piece.size.length > sold.length + CLOSE && sold.length > 0 && !piece.again)
             line.too_large.push_back(piece.name);
         if (!by_the_piece) {
             line.net += rough_feet(piece);
@@ -66,10 +66,11 @@ Bought ready_boards(Bought line, const std::vector<Piece> &pieces, const CutSett
     const auto sold = values_of(*line.stock);
     std::vector<double> lengths;
     for (const auto &piece : pieces) {
-        if (piece.size.length > sold.length + CLOSE || piece.size.width > sold.width + CLOSE)
-            line.too_large.push_back(piece.name);
-        else
+        const bool too_large = piece.size.length > sold.length + CLOSE || piece.size.width > sold.width + CLOSE;
+        if (!too_large)
             lengths.push_back(piece.size.length);
+        else if (!piece.again)
+            line.too_large.push_back(piece.name);
     }
     line.buy = Buy::lengths;
     line.count = lengths_for(std::move(lengths), sold.length, settings.kerf);
@@ -125,7 +126,7 @@ std::vector<Bought> lumber_order(const Pieces &pieces, const CutSettings &settin
         return {};
     std::vector<Bought> order;
     std::vector<std::vector<Piece>> parts;
-    for (const auto &piece : pieces.all) {
+    for (const auto &piece : each_made(pieces.all)) {
         if (!piece.stock)
             continue;
         const auto at = static_cast<std::size_t>(std::ranges::find(order, piece.stock->id, [](const Bought &one) { return one.stock->id; }) - order.begin());
@@ -144,7 +145,8 @@ std::vector<Bought> lumber_order(const Pieces &pieces, const CutSettings &settin
             line.buy = Buy::sheets;
             line.count = laid->layout.sheets.size();
             for (const auto index : laid->layout.too_large)
-                line.too_large.push_back(laid->pieces[index].name);
+                if (!laid->pieces[index].again)
+                    line.too_large.push_back(laid->pieces[index].name);
         } else {
             line = form == "rough" ? rough_lumber(std::move(line), parts[i], settings) : ready_boards(std::move(line), parts[i], settings);
         }

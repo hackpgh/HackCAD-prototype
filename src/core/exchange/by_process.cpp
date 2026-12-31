@@ -1,5 +1,6 @@
 #include "core/exchange/by_process.h"
 
+#include "core/assembly/placings.h"
 #include "core/cutting/layout.h"
 #include "core/cutting/profile.h"
 #include "core/cutting/sources.h"
@@ -13,6 +14,8 @@
 #include "core/kernel/measure.h"
 #include "core/messages.h"
 #include "core/print/process.h"
+#include "core/print/slot_store.h"
+#include "core/print/slots.h"
 #include "core/stock/cut_list.h"
 
 #include <algorithm>
@@ -193,7 +196,8 @@ ProcessPlan plan_laser(const ProcessGroup &group, const Outline &outline, const 
             sheets.emplace_back();
         }
         if (auto laid = laid_of(body.source, outline, faults))
-            lay_beside(sheets[index], std::move(*laid));
+            for (std::size_t copy = 0; copy < body.count; ++copy)
+                lay_beside(sheets[index], *laid);
     }
     ProcessPlan plan{.files = {}, .problem = faults.told()};
     const auto files = file_names(names, "dxf");
@@ -326,6 +330,16 @@ std::optional<json::Value> write_group(const std::filesystem::path &folder, cons
     return about("process not written", {names.at(end.file)}, without_stop(end.refusal->reason));
 }
 
+/**
+ * How often a body is made. The cut list leaves out what is not placed; the other files have it once, because somebody chose how it is made
+ * and may want to try one before the assembly.
+ */
+std::size_t made_count(const Model &model, const assembly::Placings &placings, const eval::Body &body, std::string_view process) {
+    if (process == "print")
+        return static_cast<std::size_t>(print::quantity_of(placings, body.part, print::entry_of(print::list_of(model, "bodies"), "body", json::Value{body.id})));
+    return process == "cut" ? placings.of(body.part) : std::max<std::size_t>(1, placings.of(body.part));
+}
+
 } // namespace
 
 std::variant<cutting::Flat, json::Value> sheet_outline(const Source &body) {
@@ -369,6 +383,7 @@ ProcessJob take_by_process(std::shared_ptr<const Model> model, const eval::Resul
     for (const auto &body : print::bodies_for(*job.model, print::Output::files))
         ids.push_back(body.id);
     const auto all = built ? sources(*job.model, *built, ids) : std::vector<Source>{};
+    const assembly::Placings placings(*job.model);
     for (const auto process : ORDER) {
         ProcessGroup group{.process = std::string(process), .bodies = {}};
         for (const auto &source : all) {
@@ -377,7 +392,11 @@ ProcessJob take_by_process(std::shared_ptr<const Model> model, const eval::Resul
                 continue;
             const auto part = std::ranges::find(job.model->parts, body->part, [](const auto &one) { return one->id; });
             const auto stock = part != job.model->parts.end() && (*part)->stock ? (*part)->stock : job.model->stock;
-            group.bodies.push_back({.source = source, .part = body->part, .stock = stock ? stock->name : std::string()});
+            group.bodies.push_back({.source = source,
+                                    .part = body->part,
+                                    .stock = stock ? stock->name : std::string(),
+                                    .count = made_count(*job.model, placings, *body, process),
+                                    .not_placed = placings.forgotten(body->part)});
         }
         if (!group.bodies.empty())
             job.groups.push_back(std::move(group));
@@ -441,8 +460,14 @@ json::Value to_json(const ProcessJob &job, const std::vector<ProcessPlan> &plan)
     json::Array groups;
     for (std::size_t i = 0; i < plan.size(); ++i) {
         json::Array bodies, files;
-        for (const auto &body : job.groups[i].bodies)
-            bodies.push_back({json::Object{{"id", {body.source.id}}, {"name", {body.source.name}}, {"part", {body.part}}}});
+        for (const auto &body : job.groups[i].bodies) {
+            json::Object one{{"id", {body.source.id}}, {"name", {body.source.name}}, {"part", {body.part}}};
+            if (body.count != 1)
+                one.emplace("count", json::Value{static_cast<double>(body.count)});
+            if (body.not_placed)
+                one.emplace("notPlaced", json::Value{true});
+            bodies.push_back({std::move(one)});
+        }
         for (const auto &file : plan[i].files)
             files.push_back({file.name});
         json::Object group{{"process", {job.groups[i].process}}, {"bodies", {std::move(bodies)}}, {"files", {std::move(files)}}};

@@ -276,7 +276,7 @@ std::optional<Packed> packed(const std::vector<Panel> &panels, double length, do
 
 std::optional<std::vector<StockSheets>> sheet_layout(const Pieces &pieces, const CutSettings &settings, const std::function<bool()> &stop) {
     std::vector<StockSheets> all;
-    for (const auto &piece : pieces.all) {
+    for (const auto &piece : each_made(pieces.all)) {
         if (!piece.stock || form_of(*piece.stock) != "sheet")
             continue;
         auto found = std::ranges::find(all, piece.stock->id, [](const StockSheets &one) { return one.stock->id; });
@@ -311,6 +311,8 @@ json::Value read_sheet_layout(const core::Model &model, const json::Value & /*ar
             sheets.push_back(sheet_json(sheet, one, sold, model.units));
         for (const auto index : one.layout.too_large) {
             const auto &piece = one.pieces[index];
+            if (piece.again)
+                continue;
             too_large.push_back({json::Object{{"name", {piece.name}},
                                               {"body", {piece.body}},
                                               {"size", {plain_length(piece.size.length, model.units) + " × " + length_text(piece.size.width, model.units)}}}});

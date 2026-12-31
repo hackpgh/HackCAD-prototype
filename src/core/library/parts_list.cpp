@@ -1,6 +1,6 @@
 #include "core/library/parts_list.h"
 
-#include "core/assembly/instances.h"
+#include "core/assembly/placings.h"
 #include "core/bodies.h"
 #include "core/csv.h"
 #include "core/eval/model_footprints.h"
@@ -23,7 +23,6 @@
 #include <functional>
 #include <map>
 #include <optional>
-#include <set>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -119,34 +118,7 @@ Line line_of(const Model &model, const std::string &part, const std::string &siz
     return line;
 }
 
-/** How often each part of the project is needed. */
-class Placings {
-  public:
-    explicit Placings(const Model &model) : placed_(!model.instances.empty()) {
-        for (const auto &leaf : assembly::leaves(model)) {
-            if (leaf.missing)
-                continue;
-            seen_.insert(leaf.instance->source);
-            if (!leaf.reference)
-                ++count_[leaf.instance->source];
-        }
-    }
-
-    /** Whether the assembly says how often: else each part of the project is made once. */
-    bool placed() const { return placed_; }
-    /** Hidden ones count: what is hidden is made all the same. */
-    std::size_t of(const std::string &part) const {
-        const auto found = count_.find(part);
-        return !placed_ ? 1 : found == count_.end() ? 0 : found->second;
-    }
-    /** Whether a part stands nowhere, not as a reference either, so that somebody may have forgotten it. */
-    bool forgotten(const std::string &part) const { return placed_ && !seen_.contains(part); }
-
-  private:
-    bool placed_;
-    std::map<std::string, std::size_t, std::less<>> count_;
-    std::set<std::string, std::less<>> seen_;
-};
+using assembly::Placings;
 
 void add_once(std::vector<std::string> &all, const std::string &one) {
     if (std::ranges::find(all, one) == all.end())
@@ -254,10 +226,8 @@ Needed needed_for(const Model &model, const std::function<bool()> &stop) {
     if (stop())
         return needed;
     auto pieces = stock::pieces_of(model).all;
-    for (auto &piece : pieces)
-        piece.count = placings.of(piece.part);
     std::erase_if(pieces, [&](const stock::Piece &piece) {
-        return piece.count == 0 || std::ranges::any_of(needed.lines, [&](const Line &line) { return line.belt && std::ranges::find(line.bodies, piece.body) != line.bodies.end(); });
+        return std::ranges::any_of(needed.lines, [&](const Line &line) { return line.belt && std::ranges::find(line.bodies, piece.body) != line.bodies.end(); });
     });
     needed.cuts = stock::grouped(pieces);
     return needed;

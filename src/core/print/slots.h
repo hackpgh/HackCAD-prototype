@@ -6,6 +6,7 @@
  */
 #pragma once
 
+#include "core/assembly/placings.h"
 #include "core/commands.h"
 #include "core/json.h"
 #include "core/queries.h"
@@ -47,6 +48,14 @@ std::string about_grams(double grams);
 json::Value read_slot_map(const Session &session, const json::Value &args);
 /** That of a model, as the export of 3MF reads it (R-XCH-004 C2, C3). */
 json::Value slot_map_of(const Model &model);
+
+/**
+ * How many of a body are printed (R-PRT-005 C4): the number a member chose, else as often as its part is placed in the assembly. One that
+ * is not placed is printed once, because somebody gave it the process print: a test piece comes before the assembly.
+ */
+int quantity_of(const assembly::Placings &placings, const std::string &part, const json::Object &entry);
+/** The number while nobody chose one. */
+int usual_quantity(const assembly::Placings &placings, const std::string &part);
 
 /** The material of the slot that a body is printed from; empty when its slot has none. */
 std::string filament_of(const Model &model, const std::string &body);

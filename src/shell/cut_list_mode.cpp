@@ -133,6 +133,7 @@ void CutListMode::read() {
 void CutListMode::takeList(const QJsonObject &list) {
     m_panel->list().showList(list);
     m_key = list["key"_L1].toString();
+    m_panel->showNotPlaced(list["notPlaced"_L1].toVariant().toStringList());
     const auto settings = list["settings"_L1].toObject();
     m_panel->order().showWaste(settings);
     m_panel->layoutPage().showSettings(settings);
@@ -219,7 +220,7 @@ void CutListMode::print() {
     const auto name = m_host.project.name();
     const auto tab = m_panel->tab();
     const auto pages = tab == CutListPanel::List    ? m_panel->list().pages(name, isOnLetter())
-                       : tab == CutListPanel::Order ? m_panel->order().pages(name, isOnLetter())
+                       : tab == CutListPanel::Order ? m_panel->order().pages(name, m_panel->notPlaced(), isOnLetter())
                                                     : m_panel->layoutPage().pages(name, isOnLetter());
     if (pages.isEmpty() || (tab == CutListPanel::Layout && m_panel->layoutPage().state() != SheetLayoutPage::State::current)) {
         m_panel->say(tr("There is no layout to print. Click Optimise first"));

@@ -134,9 +134,11 @@ void LumberOrderPage::showShown() {
     m_waste->setEditText(m_shown);
 }
 
-QList<PaperPage> LumberOrderPage::pages(const QString &project, bool onLetter) const {
+QList<PaperPage> LumberOrderPage::pages(const QString &project, const QString &notCounted, bool onLetter) const {
     QStringList below{tr("Waste for rough lumber: %1").arg(m_shown)};
     if (m_tooLarge->isVisibleTo(this))
         below << m_tooLarge->text().split(u'\n');
+    if (!notCounted.isEmpty())
+        below << notCounted;
     return CutTables::pages(*m_table, tr("%1 · lumber order").arg(project), {0.45, 0.43, 0.12}, below, onLetter);
 }

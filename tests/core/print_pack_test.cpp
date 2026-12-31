@@ -211,6 +211,22 @@ TEST(print_pack, kept_and_out_of_date) {
     EXPECT_FALSE(*view(session, "print_plates").member("packed")->as<bool>());
 }
 
+// R-PRT-008 C1, C10: as many copies as are placed, and one more placing makes the plates out of date.
+TEST(print_pack, copies_follow_the_assembly) {
+    core::Session session;
+    boxes(session, {20, 30});
+    run(session, choose("prusa-mk4"));
+    packed(session);
+    const auto put = [&] { run(session, commands::make("insert_instance", R"({"part":"part-1"})")); };
+    put();
+    EXPECT_FALSE(*view(session, "print_plates").member("outOfDate")->as<bool>()) << "it is still printed once";
+    put();
+    EXPECT_TRUE(*view(session, "print_plates").member("outOfDate")->as<bool>());
+    const auto plates = packed(session);
+    EXPECT_FALSE(*plates.member("outOfDate")->as<bool>());
+    EXPECT_EQ(plates_of(plates).front().member("bodies")->as<json::Array>()->size(), 3u) << "two of the first and the one that is not placed";
+}
+
 // R-TYPE-010 TC-2 and SCR-PRINT-01 I5: a body moved on its plate keeps its place; it cannot leave the bed or lie on another.
 TEST(print_pack, moved_on_a_plate) {
     core::Session session;

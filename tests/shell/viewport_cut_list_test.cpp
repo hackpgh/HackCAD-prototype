@@ -141,6 +141,7 @@ private slots:
     void aPartWithoutAStock();
     void aPartMadeAnotherWay();
     void theListFollowsTheModel();
+    void theListsFollowTheAssembly();
     void roughSizes();
     void theTableIsSaved();
     void theWasteWithItsGrade();
@@ -236,6 +237,41 @@ void ViewportCutListTest::theListFollowsTheModel() {
     QVERIFY(on.ready());
     QCOMPARE(length(), u"30 in"_s);
     QVERIFY2(on.list().table().item(0, 0)->text().endsWith(u" · 1 sheet, 48 × 96 in"_s), qPrintable(on.list().table().item(0, 0)->text()));
+}
+
+// SCR-WOOD-08 S2, S4: a placing alone changes what is cut, bought and laid out; what is not placed is named on each tab.
+// trace: R-WOOD-016.C10, R-WOOD-017.C9, R-WOOD-018.C9, R-WOOD-018.C11
+void ViewportCutListTest::theListsFollowTheAssembly() {
+    using State = SheetLayoutPage::State;
+    Shop on;
+    QVERIFY(on.use(u"mdf-3-4"_s));
+    for (const auto &name : {u"Shelf"_s, u"Spare"_s})
+        QVERIFY(run(on.project, u"add_stock_cut"_s, {{u"name"_s, name}, {u"length"_s, name == u"Shelf"_s ? u"24 in"_s : u"20 in"_s}, {u"width"_s, u"12 in"_s}}));
+    const auto place = [&] { return run(on.project, u"insert_instance"_s, {{u"part"_s, u"part-1"_s}}) && on.ready(); };
+    const auto shelves = [&] { return on.list().table().item(Shop::rowOf(on.list().table(), u"Shelf"_s), 1)->text(); };
+    QVERIFY(on.open());
+    QCOMPARE(shelves(), u"1"_s);
+    QCOMPARE(on.words(u"notInCutList"_s), QString());
+    on.openTab(CutListPanel::Layout);
+    QVERIFY(on.ready());
+    QCOMPARE(on.layout().state(), State::current);
+    QCOMPARE(on.words(u"notPlacedToCut"_s), QString());
+
+    QVERIFY(place());
+    QVERIFY(place());
+    QCOMPARE(on.layout().state(), State::outOfDate);
+    QCOMPARE(on.words(u"notPlacedToCut"_s), u"Not placed in Assembly, not counted: Spare"_s);
+    on.openTab(CutListPanel::Order);
+    QCOMPARE(on.words(u"notPlacedToCut"_s), u"Not placed in Assembly, not counted: Spare"_s);
+    on.click(u"printCutList"_s);
+    QVERIFY(!on.printed.isEmpty());
+    const pdf::File printed(pagesToPdf(on.printed, u"Order"_s));
+    QVERIFY2(printed.pages.first().words.contains(u"Not placed in Assembly, not counted: Spare"_s), qPrintable(printed.pages.first().words.join(u'\n')));
+    on.openTab(CutListPanel::List);
+    QCOMPARE(on.words(u"notPlacedToCut"_s), QString()); // the list says it below its rows
+    QCOMPARE(on.words(u"notInCutList"_s), u"Not placed in Assembly, not listed: Spare"_s);
+    QCOMPARE(shelves(), u"2"_s);
+    QCOMPARE(Shop::rowOf(on.list().table(), u"Spare"_s), -1);
 }
 
 // trace: R-WOOD-016.C4

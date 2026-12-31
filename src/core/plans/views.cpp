@@ -51,6 +51,8 @@ std::vector<TableRow> cut_rows(const Model &model, const stock::Pieces &pieces) 
         rows.push_back({.cells = {"Made another way, not listed: " + joined(pieces.other)}});
     if (!pieces.unfinished.empty())
         rows.push_back({.cells = {"Cannot be computed, not listed: " + joined(pieces.unfinished)}});
+    if (!pieces.not_placed.empty())
+        rows.push_back({.cells = {"Not placed in Assembly, not listed: " + joined(pieces.not_placed)}});
     return rows;
 }
 
@@ -64,6 +66,7 @@ struct Set {
     std::vector<Joinery> joints;
     std::vector<TableRow> rows;
     std::vector<std::string> unfinished; ///< The names of the parts that have no shape, and so no page.
+    std::vector<std::string> not_placed; ///< The names of the parts that are drawn but stand nowhere in the assembly: they have no page either.
     std::size_t rows_each = 1;
     json::Value layout;
     std::vector<std::pair<std::size_t, std::size_t>> layout_sheets; ///< The stock in `layout` and the sheet in it.
@@ -140,6 +143,7 @@ std::optional<Set> set_of(const Model &model, const assembly::Scene &scene, cons
     auto pieces = stock::pieces_of(model);
     set.rows = cut_rows(model, pieces);
     set.unfinished = std::move(pieces.unfinished);
+    set.not_placed = std::move(pieces.not_placed);
     set.rows_each = static_cast<std::size_t>((core::drawing::paper_of(choice.paper, true)->y - AROUND) / ROW);
     find_layout(set, model, stop);
     if (stop() || !find_templates(set, model, stop))
@@ -324,11 +328,12 @@ json::Value read_plan_set(const Model &model, const json::Value &args, const Sto
         return stopped();
     result.insert_or_assign("places", whole(places->size()));
     result.insert_or_assign("sheets", sheets_json(*set));
-    if (!set->unfinished.empty()) {
+    for (const auto &[key, left_out] : {std::pair("unfinished", &set->unfinished), std::pair("notPlaced", &set->not_placed)}) {
         json::Array names;
-        for (const auto &name : set->unfinished)
+        for (const auto &name : *left_out)
             names.push_back(text(name));
-        result.emplace("unfinished", json::Value{std::move(names)});
+        if (!names.empty())
+            result.emplace(key, json::Value{std::move(names)});
     }
     if (const auto *counted = args.member("counted"); counted && *counted->as<bool>())
         return {std::move(result)};

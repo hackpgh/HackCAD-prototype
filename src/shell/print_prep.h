@@ -97,7 +97,7 @@ private:
     QStringList m_printed; ///< The IDs of the printed bodies.
     QPointer<QWidget> m_bar, m_empty, m_panel; ///< Belong to the window once it has put them in place.
     QToolButton *m_orientButton, *m_supportsButton, *m_packButton, *m_exportButton;
-    QLabel *m_supportsLine, *m_treeLine, *m_said;
+    QLabel *m_supportsLine, *m_treeLine, *m_said, *m_placed;
     QSpinBox *m_quantity;
     int m_shownQuantity = 1;
     QPointer<OrientPanel> m_orient;

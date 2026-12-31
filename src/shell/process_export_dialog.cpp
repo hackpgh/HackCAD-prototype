@@ -43,21 +43,34 @@ constexpr int CHIP_COLUMN = 66; ///< As wide as the widest chip, so that the tex
 
 QString text(const QJsonValue &value, const char *key) { return value.toObject()[QLatin1String(key)].toString(); }
 
-/** "Board × 12, Rail": each name once, with how many bodies have it. */
+/** How often a body is made. */
+int countOf(const QJsonValue &body) { return body.toObject()[QLatin1String("count")].toInt(1); }
+
+/** "Board × 12, Rail": each name once, with how many of it are made; then those that stand nowhere in the assembly. */
 QString namesOf(const QJsonArray &bodies) {
     QList<std::pair<QString, int>> names;
+    QStringList notPlaced;
     for (const auto &body : bodies) {
         const auto name = text(body, "name");
+        if (body.toObject()[QLatin1String("notPlaced")].toBool() && !notPlaced.contains(name))
+            notPlaced << name;
+        if (countOf(body) == 0)
+            continue;
         const auto found = std::ranges::find(names, name, &std::pair<QString, int>::first);
         if (found == names.end())
-            names.emplace_back(name, 1);
+            names.emplace_back(name, countOf(body));
         else
-            ++found->second;
+            found->second += countOf(body);
     }
     QStringList said;
     for (const auto &[name, count] : std::as_const(names))
         said << (count == 1 ? name : ProcessExportDialog::tr("%1 × %2").arg(name).arg(count));
-    return said.join(QStringLiteral(", "));
+    QStringList parts;
+    if (!said.isEmpty())
+        parts << said.join(QStringLiteral(", "));
+    if (!notPlaced.isEmpty())
+        parts << ProcessExportDialog::tr("Not placed in Assembly: %1").arg(notPlaced.join(QStringLiteral(", ")));
+    return parts.join(QStringLiteral(" · "));
 }
 
 QStringList filesOf(const QJsonObject &group) {
@@ -71,7 +84,9 @@ QStringList filesOf(const QJsonObject &group) {
 QString titleOf(const QJsonObject &group) {
     const auto process = group[QLatin1String("process")].toString();
     const auto files = filesOf(group);
-    const auto count = process == ELECTRONICS ? files.size() : group[QLatin1String("bodies")].toArray().size();
+    auto count = process == ELECTRONICS ? files.size() : 0;
+    for (const auto &body : group[QLatin1String("bodies")].toArray())
+        count += countOf(body);
     QStringList parts{processGroup(process)};
     if (process == ELECTRONICS)
         parts << (count == 1 ? ProcessExportDialog::tr("1 list") : ProcessExportDialog::tr("%1 lists").arg(count));

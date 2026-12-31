@@ -67,7 +67,7 @@ private:
     void showSheets();
     void showPages(const QJsonObject &plans);
     void showWarning(int places);
-    void showUnfinished(const QStringList &names);
+    void showLeftOut(const QStringList &unfinished, const QStringList &notPlaced);
     void showState();
     void choose(const QString &sheet, bool isChosen);
     void move(const QString &sheet, const QString &before);

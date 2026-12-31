@@ -64,7 +64,7 @@ std::string fingerprint(const Model &model, const std::vector<PrintedBody> &bodi
         hash.add(body.id).add(body.key ? eval::text_of(*body.key) : std::string("none"));
         const auto down = chosen_down(body.entry);
         hash.add(down ? json::write(vector_json(*down)) : std::string("auto"));
-        hash.add(static_cast<double>(number_in(body.entry, "quantity", 1))).add(group_name(group_of(model, body.entry)));
+        hash.add(static_cast<double>(body.quantity)).add(group_name(group_of(model, body.entry)));
     }
     return eval::text_of(hash.key());
 }
@@ -219,7 +219,7 @@ std::optional<Lying> lying_bodies(const Model &model, const std::vector<PrintedB
         const auto group = group_of(model, body.entry);
         result.groups.emplace(group_name(group), group);
         result.bodies.emplace(body.id, std::pair{&body, *down});
-        for (int copy = 1; copy <= number_in(body.entry, "quantity", 1); ++copy)
+        for (int copy = 1; copy <= body.quantity; ++copy)
             result.pieces.push_back({.body = body.id, .copy = copy, .size = size, .group = group_name(group)});
     }
     return result;

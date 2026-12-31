@@ -49,6 +49,7 @@ private slots:
     void changedPlatesAreDimmedUntilUndone();
     void theToolsSayWhyTheyWait();
     void copiesArePackedAndKept();
+    void theQuantityFollowsTheAssembly();
 };
 
 VIEWPORT_INIT_TEST_CASE(PrintPrepTest)
@@ -400,6 +401,42 @@ void PrintPrepTest::copiesArePackedAndKept() {
     at.settle();
     QCOMPARE(at.mode().quantity().value(), 4);
     QCOMPARE(at.placed().size(), 4);
+}
+
+// SCR-PRINT-01 E4: a body is printed as often as it is placed, the panel says so, and a chosen number stays.
+// trace: R-PRT-005.TC-4, R-PRT-008.C10
+void PrintPrepTest::theQuantityFollowsTheAssembly() {
+    Prep at(u"prusa-mk4"_s);
+    print_scenes::Blocks blocks(at.project);
+    QVERIFY(runCommand(at.project, "create_part", R"({"name":"Foot"})") && runCommand(at.project, "create_part", R"({"name":"Knob"})"));
+    QVERIFY(blocks.add(0, 0, 20, 20, 20) && blocks.add(40, 0, 10, 10, 10, 0, {}, "join", "part-2"));
+    at.settle();
+    at.select("extrude-1");
+    at.workspaces().go(WorkspaceSwitch::Print);
+    at.settle();
+    QVERIFY(!at.label(u"printPlaced"_s).isVisible()); // nothing is placed
+    at.pack();
+    QCOMPARE(at.placed().size(), 2);
+
+    for (int i = 0; i < 4; ++i)
+        QVERIFY(runCommand(at.project, "insert_instance", R"({"part":"part-1"})"));
+    at.settle();
+    auto &quantity = at.mode().quantity();
+    QCOMPARE(quantity.value(), 4);
+    QCOMPARE(at.label(u"printPlaced"_s).text(), u"As placed in Assembly: 4"_s);
+    QVERIFY(at.label(u"printPlaced"_s).isVisible());
+    QCOMPARE(quantity.accessibleDescription(), u"As placed in Assembly: 4"_s);
+    QVERIFY(at.coreView(u"print_plates"_s)[u"outOfDate"].toBool());
+    at.pack();
+    QCOMPARE(at.placed().size(), 5);
+
+    quantity.setValue(1);
+    at.settle();
+    QCOMPARE(at.label(u"printPlaced"_s).text(), u"Assembly needs 4"_s);
+    at.select("extrude-2");
+    at.settle();
+    QCOMPARE(quantity.value(), 1);
+    QCOMPARE(at.label(u"printPlaced"_s).text(), u"Not counted in Assembly"_s);
 }
 
 QTEST_MAIN(PrintPrepTest)

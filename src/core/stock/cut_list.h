@@ -36,7 +36,8 @@ struct Piece {
     std::string note;   ///< What a joint adds, such as `+1 in tenon, 2 ends` (R-WOOD-007 C3); empty for none.
     std::string part = {};    ///< The part of the project that the body belongs to.
     std::string process = {}; ///< How it is made.
-    std::size_t count = 1;
+    std::size_t count = 1;    ///< How often it is made, as its part is placed (assembly::Placings).
+    bool again = false;       ///< One of several placings after the first, in each_made().
 };
 
 /** What is cut, and what is not in the list. */
@@ -44,12 +45,16 @@ struct Pieces {
     std::vector<Piece> all;              ///< In history order.
     std::vector<std::string> unfinished; ///< The names of parts that have no shape now.
     std::vector<std::string> other;      ///< The names of parts with a stock that are made in another way, such as by a CNC router, and of those from metal.
+    std::vector<std::string> not_placed = {}; ///< The names of those that would be in one of these lists if their part stood in the assembly, each once.
 };
 Pieces pieces_of(const core::Model &model);
 
+/** The same pieces with each one as often as it is made, one after the other: what is laid on sheets and cut from boards. */
+std::vector<Piece> each_made(const std::vector<Piece> &pieces);
+
 /**
  * All that is drawn in the project and made or bought (R-ASM-010 C1, C2), measured in the same way: each separate solid of a body once,
- * a glued-up panel whole. Parts of the library are left out. One without a shape is there too, without a size, and in `unfinished`.
+ * a glued-up panel whole, and not counted as they are placed. Parts of the library are left out. One without a shape is there too, without a size, and in `unfinished`.
  */
 Pieces drawn_parts(const core::Model &model, const std::function<bool()> &stop);
 

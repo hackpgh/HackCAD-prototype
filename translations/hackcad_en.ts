@@ -3275,6 +3275,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not placed in Assembly, not listed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 · %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3355,6 +3359,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Prints each sheet on a page of its own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not placed in Assembly, not counted: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11863,6 +11871,10 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not placed in Assembly, no page and not in the cut list: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The pages are being drawn</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12390,6 +12402,18 @@ Drag it to another place, or press Alt and an arrow key</source>
 <context>
     <name>PrintPrep</name>
     <message>
+        <source>Not counted in Assembly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As placed in Assembly: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assembly needs %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Print tools</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12730,6 +12754,10 @@ Drag it to another place, or press Alt and an arrow key</source>
     <name>ProcessExportDialog</name>
     <message>
         <source>%1 × %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not placed in Assembly: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

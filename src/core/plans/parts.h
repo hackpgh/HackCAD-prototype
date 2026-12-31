@@ -22,7 +22,7 @@ namespace plans {
 struct Part {
     std::vector<std::string> bodies; ///< The equal ones, in history order.
     std::vector<std::string> names;  ///< Of these bodies.
-    std::size_t count = 0;           ///< How often it is made: a body of a pattern has several.
+    std::size_t count = 0;           ///< How often it is made: a body of a pattern has several, each as often as its part is placed.
     std::shared_ptr<const core::Source> stock;
     bool grain = false;
     std::string note;                ///< What joints add to its length.

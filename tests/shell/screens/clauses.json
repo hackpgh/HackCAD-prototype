@@ -892,7 +892,7 @@
     "clauses": {
       "E1": "Printer chip | the project's printer | name and bed size; click opens DLG-PRINT-01",
       "E2": "Filaments list | one row per slot of the printer | slot number, material, colour swatch, \"about 34 g\"; the material and colour are chosen in the row",
-      "E3": "Bodies list | bodies with the print process | name, swatch, quantity, and \"fits\" or \"too big\"",
+      "E3": "Bodies list | bodies with the print process | name, swatch, quantity, and \"fits\" or \"too big\"; the quantity is as often as the part is placed until the member chooses one",
       "E4": "Toolbar | — | \"Orient\", \"Supports\", \"Pack\" with the choices \"Auto\" and \"Pack variants\", \"Export 3MF\"",
       "E5": "Plate view | the packed plates | the bed to scale with its bodies in print colours; one thumbnail per plate with its material, \"Plate 1 · PETG\"",
       "E6": "Bed check line | the last check | in the status bar: \"fits the Prusa MK4 (250 × 210)\" in green with a check mark, or \"Baseplate is 44 mm too wide\" in red with a warning triangle"
@@ -1226,7 +1226,7 @@
       "E1": "Chip | every body in the model tree, in a column at the right of the names; also in the properties of a selected body | icon and word: \"print\" blue, \"cut\" amber, \"laser\" red, \"CNC\" orange, \"cast\" slate, \"bought\" pink, \"ref\" grey",
       "E2": "Chip menu | — | the seven processes, each with its icon, one line and at the right the word of its chip: \"Reference only: checked, never made\"; the one that the body has is marked; \"Process\" in the context menu of a body opens the same menu",
       "E3": "Process filter | top of the model tree | \"All\" and the processes in use; it is there once the project has a body",
-      "E4": "By process | export window, a window of its own | one row per process with its bodies and its files: \"Cut · ‹n› parts · cut-list.csv, plans.pdf\", \"Laser · 1 part · ‹stock›.dxf\", \"3D print · ‹n› parts · ‹project›.3mf\"; a project with a circuit or a board also has \"Electronics · 1 list · wiring-list.csv\"; the names of the bodies stand under the title",
+      "E4": "By process | export window, a window of its own | one row per process with its bodies and its files: \"Cut · ‹n› parts · cut-list.csv, plans.pdf\", \"Laser · 1 part · ‹stock›.dxf\", \"3D print · ‹n› parts · ‹project›.3mf\"; a project with a circuit or a board also has \"Electronics · 1 list · wiring-list.csv\"; the names of the bodies stand under the title; ‹n› counts each part as often as it is placed",
       "E5": "Folder | — | \"Save to\" with the folder the member exported to last, else the folder of the project, and \"Browse…\""
     },
     "not_in_mockup": []

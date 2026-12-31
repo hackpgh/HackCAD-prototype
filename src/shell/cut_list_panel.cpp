@@ -31,7 +31,7 @@ using namespace Qt::StringLiterals;
 CutListPanel::CutListPanel(Project &project, QWidget *parent)
     : QWidget(parent), m_tabs(new QTabBar), m_tools(new QWidget), m_rough(new QCheckBox(tr("Rough sizes"))), m_save(new QPushButton(tr("Save CSV"))),
       m_print(new QPushButton(tr("Print"))), m_pages(new QStackedWidget), m_list(new CutListPage), m_order(new LumberOrderPage),
-      m_layout(new SheetLayoutPage(project)), m_said(new QLabel) {
+      m_layout(new SheetLayoutPage(project)), m_said(new QLabel), m_notPlaced(quietLabel({}, true)) {
     nameScreenPart(*this, QLatin1StringView("SCR-WOOD-08"), tr("Cut list"));
     m_tabs->setObjectName(u"cutListTabs"_s);
     m_tabs->setAccessibleName(tr("Cut list, lumber order and sheet layout"));
@@ -63,6 +63,10 @@ CutListPanel::CutListPanel(Project &project, QWidget *parent)
     showsWordsFrom(*m_said, WordsFrom::core);
     colourWords(*m_said, checkColour(palette()));
     m_said->hide();
+    m_notPlaced->setObjectName(u"notPlacedToCut"_s);
+    m_notPlaced->setTextFormat(Qt::PlainText);
+    m_notPlaced->setWordWrap(true);
+    showsWordsFrom(*m_notPlaced, WordsFrom::data);
 
     auto *tools = newFormRow();
     m_tools->setLayout(tools);
@@ -87,6 +91,7 @@ CutListPanel::CutListPanel(Project &project, QWidget *parent)
     rows->addLayout(top);
     rows->addWidget(m_said);
     rows->addWidget(m_pages, 1);
+    rows->addWidget(m_notPlaced);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     setAutoFillBackground(true); // in a low window it lies over the lower edge of the view
 
@@ -135,6 +140,7 @@ bool CutListPanel::wantsRough() const { return m_rough->isChecked(); }
 void CutListPanel::showTab() {
     m_pages->setCurrentIndex(tab());
     m_rough->setVisible(tab() == List);
+    m_notPlaced->setVisible(tab() != List && !notPlaced().isEmpty());
     const auto words = std::array{tr("Prints the cut list"), tr("Prints the lumber order"), tr("Prints each sheet on a page of its own")};
     m_print->setToolTip(words[tab()]);
 }
@@ -149,6 +155,14 @@ void CutListPanel::say(const QString &words) {
 }
 
 QString CutListPanel::said() const { return m_said->text(); }
+
+// trace: R-WOOD-017.C1, R-WOOD-018.C1
+void CutListPanel::showNotPlaced(const QStringList &names) {
+    m_notPlaced->setText(names.isEmpty() ? QString() : tr("Not placed in Assembly, not counted: %1").arg(names.join(u", "_s)));
+    m_notPlaced->setVisible(tab() != List && !names.isEmpty());
+}
+
+QString CutListPanel::notPlaced() const { return m_notPlaced->text(); }
 
 void CutListPanel::setSaving(bool isSaving) { m_save->setEnabled(!isSaving); }
 

@@ -190,7 +190,7 @@ std::optional<std::vector<Part>> parts_of(const core::Model &model, const std::f
                 const auto lying = eval::model_stock::lying(*step);
                 axes = {lying.along, lying.across, lying.up};
             }
-            Part like{.bodies = {body.id}, .names = {}, .count = 1, .stock = piece->stock, .grain = piece->grain, .note = piece->note,
+            Part like{.bodies = {body.id}, .names = {}, .count = piece->count, .stock = piece->stock, .grain = piece->grain, .note = piece->note,
                       .turned = std::ranges::any_of(body.steps, [](const auto &one) { return one.type == eval::model_turning::TYPE; }), .shape = solids[i], .key = {}, .size = {}};
             const auto suffix = eval::text_of(*report->key) + "/" + std::to_string(i);
             like.names.push_back(core::body_name(model, body.id, body.name, body.part));
@@ -209,7 +209,7 @@ std::optional<std::vector<Part>> parts_of(const core::Model &model, const std::f
             const auto same = std::ranges::find_if(all, [&](const Found &one) { return equal(*found, one); });
             const auto before = known.find(volume);
             if (same == all.end() && before != known.end() && !same_size(all[before->second].part.size, found->part.size)) {
-                ++all[before->second].part.count; // a copy that is turned in another way than its step lies
+                all[before->second].part.count += piece->count; // a copy that is turned in another way than its step lies
                 continue;
             }
             if (same == all.end()) {
@@ -218,7 +218,7 @@ std::optional<std::vector<Part>> parts_of(const core::Model &model, const std::f
                 continue;
             }
             known.emplace(volume, static_cast<std::size_t>(same - all.begin()));
-            ++same->part.count;
+            same->part.count += piece->count;
             if (std::ranges::find(same->part.bodies, body.id) == same->part.bodies.end()) {
                 same->part.bodies.push_back(body.id);
                 same->part.names.push_back(found->part.names.front());

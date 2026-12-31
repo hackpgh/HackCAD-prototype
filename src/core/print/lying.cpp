@@ -6,6 +6,7 @@
 #include "core/history/stoppable.h"
 #include "core/print/process.h"
 #include "core/print/slot_store.h"
+#include "core/print/slots.h"
 
 #include <algorithm>
 #include <array>
@@ -49,11 +50,15 @@ std::optional<std::vector<PrintedBody>> printed_now(const Model &model, const st
     if (!results || (stop && stop()))
         return std::nullopt;
     const auto list = list_of(model, "bodies");
+    const assembly::Placings placings(model);
     std::vector<PrintedBody> result;
     for (const auto &body : bodies) {
+        auto entry = entry_of(list, "body", json::Value{body.id});
+        const int quantity = quantity_of(placings, body.part, entry);
         PrintedBody one{.id = body.id,
                         .name = body_name(model, body.id, body.name, body.part),
-                        .entry = entry_of(list, "body", json::Value{body.id}),
+                        .entry = std::move(entry),
+                        .quantity = quantity,
                         .solid = std::nullopt,
                         .key = std::nullopt};
         if (const auto *report = results->body(body.id); report && report->solid) {

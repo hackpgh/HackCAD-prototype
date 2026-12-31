@@ -4,7 +4,7 @@
  */
 #pragma once
 
-#include <QString>
+#include <QStringList>
 #include <QWidget>
 
 class CutListPage;
@@ -37,6 +37,10 @@ public:
     /** Says something under the tabs, also to screen readers; empty for nothing. */
     void say(const QString &words);
     QString said() const;
+    /** Names the parts that are not bought and not laid out because they stand nowhere in the assembly; the tab with the list says it itself. */
+    void showNotPlaced(const QStringList &names);
+    /** What it says of them; empty for nothing. */
+    QString notPlaced() const;
     /** Save CSV waits while the file is made. */
     void setSaving(bool isSaving);
 
@@ -66,5 +70,5 @@ private:
     CutListPage *m_list;
     LumberOrderPage *m_order;
     SheetLayoutPage *m_layout;
-    QLabel *m_said;
+    QLabel *m_said, *m_notPlaced;
 };

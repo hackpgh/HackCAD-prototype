@@ -1,5 +1,6 @@
 #include "core/stock/cut_list.h"
 
+#include "core/assembly/placings.h"
 #include "core/attach/attachment.h"
 #include "core/bodies.h"
 #include "core/csv.h"
@@ -21,6 +22,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -272,6 +274,7 @@ json::Value read_cut_list(const Model &model, const json::Value &args, const std
     return {json::Object{{"groups", {std::move(groups)}},
                          {"unfinished", texts_of(pieces.unfinished)},
                          {"madeOtherwise", texts_of(pieces.other)},
+                         {"notPlaced", texts_of(pieces.not_placed)},
                          {"key", {layout_key(pieces, settings)}},
                          {"settings", to_json(settings, model.units)}}};
 }
@@ -306,17 +309,26 @@ Pieces pieces_of(const Model &model) {
     std::set<std::string, std::less<>> cut;
     for (const auto &body : core::print::bodies_for(model, core::print::Output::cut_lists))
         cut.insert(body.id);
+    const assembly::Placings placings(model);
     Pieces result;
+    // Whether a part is made; one that is only a reference is meant to be left out, one that stands nowhere may be forgotten.
+    const auto made = [&](const eval::Body &body, const std::string &name) {
+        if (placings.forgotten(body.part) && std::ranges::find(result.not_placed, name) == result.not_placed.end())
+            result.not_placed.push_back(name);
+        return placings.of(body.part) > 0;
+    };
     for (const auto &body : measuring.plan().bodies) {
         if (!body.merged_into.empty())
             continue;
         const auto name = core::body_name(model, body.id, body.name, body.part);
         const auto stock = stock_of(model, body);
         if (!cut.contains(body.id) || (stock && is_metal(form_of(*stock)))) { // metal has no board feet, grain or sheets (R-MACH-001)
-            if (const auto process = core::print::process_of(model, measuring.plan(), body); stock && process != "ref" && process != "bought")
+            if (const auto process = core::print::process_of(model, measuring.plan(), body); stock && process != "ref" && process != "bought" && made(body, name))
                 result.other.push_back(name);
             continue;
         }
+        if (!made(body, name))
+            continue;
         const auto shape = core::shape(model, body.id);
         const auto its = longer.find(body.id);
         const Piece like{.body = body.id,
@@ -326,7 +338,8 @@ Pieces pieces_of(const Model &model) {
                          .grain = stock && entry_of(*stock).grain,
                          .note = its == longer.end() ? std::string() : its->second.note,
                          .part = body.part,
-                         .process = "cut"};
+                         .process = "cut",
+                         .count = placings.of(body.part)};
         auto pieces = shape && *shape ? body_pieces(measuring, body, **shape, like) : std::vector<Piece>{};
         if (pieces.empty())
             result.unfinished.push_back(name);
@@ -334,6 +347,17 @@ Pieces pieces_of(const Model &model) {
             result.all.push_back(std::move(piece));
     }
     return result;
+}
+
+std::vector<Piece> each_made(const std::vector<Piece> &pieces) {
+    std::vector<Piece> all;
+    for (const auto &piece : pieces)
+        for (std::size_t i = 0; i < piece.count; ++i) {
+            all.push_back(piece);
+            all.back().count = 1;
+            all.back().again = i > 0;
+        }
+    return all;
 }
 
 Pieces drawn_parts(const Model &model, const std::function<bool()> &stop) {
@@ -427,6 +451,8 @@ std::string layout_key(const Pieces &pieces, const CutSettings &settings) {
         for (const double side : {piece.size.thickness, piece.size.width, piece.size.length})
             hash.add(static_cast<double>(std::llround(side / SAME)));
         hash.add(static_cast<std::uint64_t>(piece.grain));
+        if (piece.count != 1) // a layout from before parts were counted as they are placed keeps its key
+            hash.add(static_cast<std::uint64_t>(piece.count));
     }
     return eval::text_of(hash.key());
 }

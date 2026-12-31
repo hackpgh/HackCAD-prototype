@@ -244,7 +244,7 @@ void PlanSetDialog::take(const QJsonObject &plans) {
     showSheets();
     showPages(plans);
     showWarning(plans[u"places"].toInt());
-    showUnfinished(plans[u"unfinished"].toVariant().toStringList());
+    showLeftOut(plans[u"unfinished"].toVariant().toStringList(), plans[u"notPlaced"].toVariant().toStringList());
     m_problem->hide();
     if (!m_nothing.isEmpty())
         say(m_nothing);
@@ -331,9 +331,14 @@ void PlanSetDialog::showWarning(int places) {
 
 /** Names the parts that have no page, because the file alone would not tell that they are missing. */
 // trace: R-WOOD-019.C8
-void PlanSetDialog::showUnfinished(const QStringList &names) {
-    m_unfinished->setText(tr("Cannot be computed, no page and not in the cut list: %1").arg(names.join(u", "_s)));
-    m_unfinished->setVisible(!names.isEmpty());
+void PlanSetDialog::showLeftOut(const QStringList &unfinished, const QStringList &notPlaced) {
+    QStringList lines;
+    if (!unfinished.isEmpty())
+        lines << tr("Cannot be computed, no page and not in the cut list: %1").arg(unfinished.join(u", "_s));
+    if (!notPlaced.isEmpty())
+        lines << tr("Not placed in Assembly, no page and not in the cut list: %1").arg(notPlaced.join(u", "_s));
+    m_unfinished->setText(lines.join(u'\n'));
+    m_unfinished->setVisible(!lines.isEmpty());
 }
 
 /** How many pages there are, also before they are drawn, and whether they can be saved. */

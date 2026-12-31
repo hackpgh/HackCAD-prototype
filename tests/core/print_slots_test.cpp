@@ -201,6 +201,39 @@ TEST(print_slots, totals_follow_slots_and_quantity) {
               "A body is printed at least once. To leave it out, change its process.");
 }
 
+// R-PRT-005 C4, C7: a body is printed as often as its part is placed, until somebody chooses a number.
+TEST(print_slots, the_quantity_follows_the_assembly) {
+    core::Session session;
+    run(session, commands::part("Foot"));
+    run(session, commands::extrude("part-1", 20, 20, 20));
+    run(session, commands::part("Knob"));
+    run(session, commands::extrude("part-2", 10, 10, 10));
+    run(session, choose("prusa-mk4"));
+    const auto count = [&](const char *body, const char *name) {
+        const auto map = slot_map(session);
+        const auto *value = body_of(map, body)->member(name);
+        return value ? *value->as<double>() : -1;
+    };
+    EXPECT_EQ(count("extrude-1", "placed"), -1) << "nothing is placed";
+    const auto once = grams(slot_map(session), 1);
+    for (int i = 0; i < 4; ++i)
+        run(session, commands::make("insert_instance", R"({"part":"part-1"})"));
+    EXPECT_EQ(count("extrude-1", "quantity"), 4);
+    EXPECT_EQ(count("extrude-1", "placed"), 4);
+    EXPECT_EQ(count("extrude-2", "quantity"), 1) << "somebody marked it for printing, so it is not left out";
+    EXPECT_EQ(count("extrude-2", "placed"), 0);
+    EXPECT_GT(grams(slot_map(session), 1), 3 * once);
+
+    run(session, commands::make("set_quantity", R"({"body":"extrude-1","quantity":1})"));
+    EXPECT_EQ(count("extrude-1", "quantity"), 1) << "a test piece";
+    run(session, commands::make("insert_instance", R"({"part":"part-1"})"));
+    EXPECT_EQ(count("extrude-1", "quantity"), 1) << "a chosen number stays";
+    EXPECT_EQ(count("extrude-1", "placed"), 5);
+    run(session, commands::make("set_quantity", R"({"body":"extrude-1","quantity":5})"));
+    run(session, commands::make("delete_instances", R"({"instances":["inst-1"]})"));
+    EXPECT_EQ(count("extrude-1", "quantity"), 4) << "the number of the assembly follows it again";
+}
+
 // R-PRT-005 C5, C6: what the list says in words.
 TEST(print_slots, words_of_the_list) {
     EXPECT_EQ(core::print::about_grams(4.68), "about 5 g");

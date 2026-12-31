@@ -61,12 +61,10 @@ json::Array other_faces(const json::Object &entry, const attach::Body *named, st
     return kept;
 }
 
-/** Leaves out what has the default: slot 1, printed once, no faces of its own. */
+/** Leaves out what has the default: slot 1, no faces of its own. */
 void tidy(json::Object &entry) {
     if (number_in(entry, "slot", 1) == 1)
         entry.erase("slot");
-    if (number_in(entry, "quantity", 1) == 1)
-        entry.erase("quantity");
     if (const auto found = entry.find("faces"); found != entry.end() && found->second.as<json::Array>() && found->second.as<json::Array>()->empty())
         entry.erase(found);
 }
@@ -145,7 +143,10 @@ Outcome set_quantity(const Model &before, const json::Value &args) {
         return Refusal{std::string("A body is printed at least once. To leave it out, change its process.")};
     auto entry = entry_of(list_of(before, "bodies"), "body", body_key(body->id));
     entry.insert_or_assign("body", body_key(body->id));
-    entry.insert_or_assign("quantity", json::Value{static_cast<double>(quantity)});
+    if (quantity == usual_quantity(assembly::Placings(before), body->part))
+        entry.erase("quantity"); // it follows the assembly again
+    else
+        entry.insert_or_assign("quantity", json::Value{static_cast<double>(quantity)});
     tidy(entry);
     Applied result{before, body_name(before, body->id, body->name, body->part)};
     store_entry(result.model, "bodies", "body", std::move(entry));

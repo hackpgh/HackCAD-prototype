@@ -31,7 +31,8 @@ public:
 
     QComboBox &waste() const { return *m_waste; }
     QTableWidget &table() const { return *m_table; }
-    QList<PaperPage> pages(const QString &project, bool onLetter) const;
+    /** To print, with a line about the parts that are not counted, if there is one. */
+    QList<PaperPage> pages(const QString &project, const QString &notCounted, bool onLetter) const;
 
 signals:
     /** Another waste was chosen or typed, in percent. */

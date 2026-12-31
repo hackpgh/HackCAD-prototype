@@ -53,7 +53,7 @@ target_link_libraries(cut_list_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(cut_list_tests)
 
 # The printed plans (R-WOOD-019).
-add_executable(plans_tests core/plans/plans_test.cpp core/plans/plans_work.h)
+add_executable(plans_tests core/plans/placed_test.cpp core/plans/plans_test.cpp core/plans/plans_work.h)
 target_compile_definitions(plans_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
 target_include_directories(plans_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
 target_link_libraries(plans_tests PRIVATE hackcad_core hackcad_warnings)

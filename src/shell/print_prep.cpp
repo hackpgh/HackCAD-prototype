@@ -1,6 +1,7 @@
 #include "print_prep.h"
 
 #include "bed_line.h"
+#include "cards.h"
 #include "export_mode.h"
 #include "interface_scale.h"
 #include "orient_panel.h"
@@ -31,6 +32,7 @@
 #include <QVariant>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
@@ -62,6 +64,13 @@ void allow(QToolButton &button, bool allowed, const QString &use, const QString 
     button.setAccessibleDescription(button.toolTip());
 }
 
+/** Where the quantity comes from, for a body of a project that has an assembly. */
+QString placedText(int placed, int quantity) {
+    if (placed == 0)
+        return PrintPrep::tr("Not counted in Assembly");
+    return quantity == placed ? PrintPrep::tr("As placed in Assembly: %1").arg(placed) : PrintPrep::tr("Assembly needs %1").arg(placed);
+}
+
 } // namespace
 
 bool hasPrintTab(const Project &project) {
@@ -70,7 +79,7 @@ bool hasPrintTab(const Project &project) {
 
 PrintPrep::PrintPrep(const ModeHost &host)
     : m_project(host.project), m_selection(host.selection), m_viewport(host.viewport), m_workspaces(host.workspaces), m_showModel(host.showModel),
-      m_bar(new QWidget), m_empty(new QWidget), m_panel(new QWidget), m_supportsLine(new QLabel), m_treeLine(new QLabel), m_said(new QLabel),
+      m_bar(new QWidget), m_empty(new QWidget), m_panel(new QWidget), m_supportsLine(new QLabel), m_treeLine(new QLabel), m_said(new QLabel), m_placed(quietLabel({}, true)),
       m_quantity(new QSpinBox), m_orient(new OrientPanel(host.project, host.viewport)), m_supports(new PrintSupports(host.project, host.viewport, this)),
       m_plates(new PlateStrip),
       m_job([](const Asked &asked, const JobToken &token) { return Project::readApart(*asked.apart, token.flag()); },
@@ -132,6 +141,8 @@ PrintPrep::PrintPrep(const ModeHost &host)
     for (auto *label : {m_supportsLine, m_treeLine, m_said})
         label->setWordWrap(true);
     showsWordsFrom(*m_said, WordsFrom::core);
+    m_placed->setObjectName(u"printPlaced"_s);
+    m_placed->setWordWrap(true);
     m_quantity->setObjectName(u"printQuantity"_s);
     m_quantity->setAccessibleName(tr("Quantity"));
     m_quantity->setRange(0, MOST_COPIES);
@@ -146,6 +157,7 @@ PrintPrep::PrintPrep(const ModeHost &host)
     column->addWidget(m_supportsLine);
     column->addWidget(m_treeLine);
     column->addLayout(quantityRow);
+    column->addWidget(m_placed);
     column->addWidget(m_said);
     m_panel->hide();
     host.properties.insertWidget(host.properties.count() - 1, m_orient);
@@ -290,15 +302,23 @@ void PrintPrep::showPanel() {
     m_treeLine->setText(m_supports->treeLine());
     m_treeLine->setVisible(m_supports->isOn() && !m_supports->treeLine().isEmpty());
     int quantity = 1;
+    std::optional<int> placed;
     if (!body.isEmpty())
         for (const auto &value : viewOf(m_project, u"slot_map"_s)[u"bodies"].toArray())
-            if (value[u"id"].toString() == body)
+            if (value[u"id"].toString() == body) {
                 quantity = value[u"quantity"].toInt(1);
+                if (const auto often = value[u"placed"]; often.isDouble())
+                    placed = often.toInt();
+            }
     m_shownQuantity = quantity;
     {
         const QSignalBlocker quiet(m_quantity);
+        m_quantity->setMaximum(std::max(MOST_COPIES, quantity));
         m_quantity->setValue(quantity);
     }
+    m_placed->setText(placed ? placedText(*placed, quantity) : QString());
+    m_placed->setVisible(placed.has_value());
+    m_quantity->setAccessibleDescription(m_placed->text());
     m_quantity->setEnabled(!body.isEmpty());
     m_panel->setVisible(shown && any);
 }
@@ -361,8 +381,8 @@ void PrintPrep::setQuantity(int quantity) {
     if (body.isEmpty() || quantity == m_shownQuantity)
         return;
     if (m_project.execute(commandText(u"set_quantity"_s, {{u"body"_s, body}, {u"quantity"_s, quantity}}, {}))) {
-        m_shownQuantity = quantity;
         m_said->clear();
+        showPanel();
         return;
     }
     m_said->setText(m_project.problem());

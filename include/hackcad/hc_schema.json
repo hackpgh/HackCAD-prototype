@@ -2809,7 +2809,7 @@
       }
     },
     "command:set_quantity": {
-      "description": "Sets how many of a body are printed (R-PRT-005 C4). 0 is refused: a body that is not printed gets another process.",
+      "description": "Sets how many of a body are printed (R-PRT-005 C4). The number that its part is placed in the assembly, or 1 while it is not placed, is not stored: the quantity then follows the assembly. 0 is refused: a body that is not printed gets another process.",
       "properties": {
         "type": { "const": "set_quantity" },
         "args": {
@@ -9300,7 +9300,8 @@
               "name": { "type": "string" },
               "part": { "$ref": "#/$defs/id" },
               "slot": { "$ref": "#/$defs/slot_number" },
-              "quantity": { "type": "integer" },
+              "quantity": { "description": "The number that was chosen, else as often as its part is placed in the assembly, and at least 1.", "type": "integer", "minimum": 1 },
+              "placed": { "description": "How often its part is made for the assembly; missing while nothing is placed.", "type": "integer", "minimum": 0 },
               "colour": { "description": "Of its slot.", "type": "string" },
               "grams": { "description": "Of one.", "type": "number" },
               "message": { "description": "slot 3 is not on this printer (C4). Missing when it is.", "type": "string" },
@@ -9896,7 +9897,7 @@
       }
     },
     "process_export": {
-      "description": "What hc_plan_process_export() and hc_write_process_export() give (R-FAB-003): the name of the project's folder, and the groups in the order cut, laser, print, cnc, cast and electronics, which has wiring instead of bodies. `files` are the names in the folder of the group: those it will have, or after writing those that were written. `problem` tells why the group is not written, and `later` that HackCAD cannot make its files yet.",
+      "description": "What hc_plan_process_export() and hc_write_process_export() give (R-FAB-003): the name of the project's folder, and the groups in the order cut, laser, print, cnc, cast and electronics, which has wiring instead of bodies. `count` of a body is how often it is made, as its part is placed in the assembly or in the quantity chosen for the print, and is missing for once; `notPlaced` marks one whose part stands nowhere in the assembly. `files` are the names in the folder of the group: those it will have, or after writing those that were written. `problem` tells why the group is not written, and `later` that HackCAD cannot make its files yet.",
       "type": "object",
       "required": ["folder", "groups"],
       "additionalProperties": false,
@@ -9916,7 +9917,7 @@
                   "type": "object",
                   "required": ["id", "name", "part"],
                   "additionalProperties": false,
-                  "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "part": { "$ref": "#/$defs/id" } }
+                  "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "part": { "$ref": "#/$defs/id" }, "count": { "type": "integer", "minimum": 0 }, "notPlaced": { "type": "boolean" } }
                 }
               },
               "files": { "type": "array", "items": { "type": "string" } },
@@ -12301,6 +12302,7 @@
         "paper": { "enum": ["Letter", "Tabloid"] },
         "places": { "type": "integer", "minimum": 0, "description": "How many places Test fit reports as open or clashing (C7)." },
         "unfinished": { "type": "array", "items": { "type": "string" }, "description": "The names of the parts that cannot be computed: they have no page of their own and are not in the cut list." },
+        "notPlaced": { "type": "array", "items": { "type": "string" }, "description": "The names of the parts that are drawn but stand nowhere in the assembly: they have no page either." },
         "sheets": {
           "type": "array",
           "items": {
@@ -12625,9 +12627,9 @@
       }
     },
     "view:cut_list": {
-      "description": "What hc_query() gives for `cut_list` (R-WOOD-016): the parts that are cut, below their stock in the order of the history, those without a stock last. Equal parts are one row named after the first; `size` is in mm with the length along the grain, `note` what joints added (R-WOOD-007 C3). `unfinished` names the parts that cannot be computed, `madeOtherwise` those with a stock that another process makes. `key` changes when a sheet layout made before is out of date.",
+      "description": "What hc_query() gives for `cut_list` (R-WOOD-016): the parts that are cut, below their stock in the order of the history, those without a stock last. Equal parts are one row named after the first; `size` is in mm with the length along the grain, `note` what joints added (R-WOOD-007 C3), `count` how often it is made: each of its bodies as often as its part is placed in the assembly, and once while nothing is placed. `notPlaced` names the parts that are drawn but stand nowhere in the assembly, `unfinished` names the parts that cannot be computed, `madeOtherwise` those with a stock that another process makes. `key` changes when a sheet layout made before is out of date.",
       "type": "object",
-      "required": ["groups", "unfinished", "madeOtherwise", "key", "settings"],
+      "required": ["groups", "unfinished", "madeOtherwise", "notPlaced", "key", "settings"],
       "additionalProperties": false,
       "properties": {
         "groups": {
@@ -12665,6 +12667,7 @@
         },
         "unfinished": { "type": "array", "items": { "type": "string" } },
         "madeOtherwise": { "type": "array", "items": { "type": "string" } },
+        "notPlaced": { "type": "array", "items": { "type": "string" } },
         "key": { "type": "string" },
         "settings": { "$ref": "#/$defs/cut_list_settings" }
       }
@@ -12712,7 +12715,7 @@
               "stock": { "$ref": "#/$defs/cut_stock" },
               "buy": { "enum": ["feet", "pieces", "lengths", "sheets"] },
               "parts": { "$ref": "#/$defs/count" },
-              "count": { "$ref": "#/$defs/count" },
+              "count": { "description": "0 when each of its parts is too large for it.", "type": "integer", "minimum": 0 },
               "net": { "type": "number" },
               "exact": { "type": "number" },
               "size": { "type": "string" },

@@ -30,6 +30,7 @@ private slots:
     void keysMoveASheet();
     void lookFirst();
     void theOrderFromTestFit();
+    void onlyWhatIsPlaced();
     void nothingToPrint();
     void aFileThatCannotBeWritten();
     void waysIn();
@@ -301,6 +302,20 @@ void PlanSetTest::theOrderFromTestFit() {
 }
 
 // DLG-WOOD-03.S1
+// R-WOOD-019 C1, C8; DLG-WOOD-03 S3: only the parts that are placed have a page, the others are named
+void PlanSetTest::onlyWhatIsPlaced() {
+    Shop app([](Project &project) {
+        return bookshelf::make(project) && runCommand(project, "insert_instance", R"({"part":"part-1"})") && runCommand(project, "insert_instance", R"({"part":"part-2"})");
+    });
+    QVERIFY(app.isMade);
+    app.inPlans([](PlanSetDialog &dialog) {
+        QVERIFY(in(dialog, u"planUnfinished"_s).isVisible());
+        QCOMPARE(in<QLabel>(dialog, u"planUnfinished"_s).text(), u"Not placed in Assembly, no page and not in the cut list: Shelf, Shelf 2, Shelf 3"_s);
+        QVERIFY(names(dialog).contains(u"3 Side"_s));
+        QVERIFY2(!names(dialog).contains(u"4 Shelf"_s), qPrintable(names(dialog).join(u'|')));
+    });
+}
+
 void PlanSetTest::nothingToPrint() {
     Shop app([](Project &) { return true; });
     app.inPlans([](PlanSetDialog &dialog) {

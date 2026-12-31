@@ -24,6 +24,7 @@ namespace core::print {
 struct PrintedBody {
     std::string id, name;
     json::Object entry;          ///< Its entry of `print_setup.bodies`; empty when it has none.
+    int quantity = 1;            ///< How many are printed (quantity_of()).
     std::optional<Solid> solid;  ///< Null when it has no shape now.
     std::optional<eval::Key> key; ///< Of its shape: when it changes, the body did.
 };

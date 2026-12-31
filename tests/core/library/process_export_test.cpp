@@ -232,6 +232,32 @@ TEST(process_export, one_file_each) {
     EXPECT_NE(dxf.find("205"), std::string::npos) << "the second part lies 5 mm beside the first";
 }
 
+// R-FAB-003 C3, C6: as often as the parts are placed: the sheet has each copy, and what is not placed is said.
+TEST(process_export, as_often_as_placed) {
+    Work work;
+    for (const char *name : {"Window", "Lid", "Shelf", "Spare"})
+        work.good(commands::part(name));
+    for (int i = 1; i <= 4; ++i)
+        work.good(commands::extrude("part-" + std::to_string(i), 100, 60, 6));
+    work.good(made_as(R"("extrude-1","extrude-2")", "laser"));
+    work.good(made_as(R"("extrude-3","extrude-4")", "cut"));
+    for (const char *part : {"part-1", "part-1", "part-1", "part-3", "part-3"})
+        work.good(commands::make("insert_instance", R"({"part":")" + std::string(part) + "\"}"));
+    const auto built = *eval::evaluate(eval::plan_of(work.model()), {.cache = work.cache});
+    const auto job = take_by_process(std::make_shared<const core::Model>(work.model()), &built, "box", *find_quality("draft"), Slicer::prusa);
+    std::map<std::string, std::pair<std::size_t, bool>> counts;
+    for (const auto &group : job.groups)
+        for (const auto &body : group.bodies)
+            counts[body.source.name] = {body.count, body.not_placed};
+    EXPECT_EQ(counts, (std::map<std::string, std::pair<std::size_t, bool>>{{"Window", {3, false}}, {"Lid", {1, true}}, {"Shelf", {2, false}}, {"Spare", {0, true}}}));
+    const auto plan = plan_by_process(job, built_in_makers());
+    ASSERT_TRUE(plan);
+    fits(to_json(job, *plan), "process_export");
+    Temporary place;
+    EXPECT_FALSE(write_by_process(job, *plan, disk::utf8(place.folder()), false).exists);
+    EXPECT_EQ(count_of(bytes_of(place.path("box/laser/6 mm sheet.dxf")), "\nLINE\r\n"), 16U) << "three windows and the lid";
+}
+
 // R-FAB-003 C4: a body that failed keeps only its group from being written; and a place that cannot be written is told.
 TEST(process_export, reasons) {
     const MillStand stand;
