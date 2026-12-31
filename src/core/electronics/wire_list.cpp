@@ -81,6 +81,22 @@ void add_shortest(NetPins &all, PinPlaces &places, const Stances &stand, std::ve
     }
 }
 
+/** The wires that run in a cable take its length and its way. */
+void run_in_cables(WireList &list) {
+    for (auto &row : list.rows) {
+        const auto *cable = cable_with(list.cables, row.from, row.to);
+        if (!cable || !cable->placed)
+            continue;
+        const auto *chain = list.cables.chain_of(cable->cable.id);
+        const bool chained = chain && chain->problem.empty();
+        row.length = cable->length;
+        row.how = chained ? "chain" : "cable";
+        row.open_ended = cable->open_ended;
+        row.points = cable->points;
+        row.model_points = cable->model_points;
+    }
+}
+
 /** What a list depends on; two models with the same have the same list. */
 using Key = std::vector<std::shared_ptr<const void>>;
 
@@ -244,6 +260,11 @@ std::shared_ptr<const WireList> wire_list(const Model &model, const Stop &stop) 
     for (const auto &row : list->rows)
         typed.push_back(row.length);
     Lengths(whole, places, stop).fill(list->rows);
+    std::vector<std::pair<std::string, std::string>> pairs;
+    for (const auto &row : list->rows)
+        pairs.emplace_back(row.from, row.to);
+    list->cables = cable_plan(whole, places, pairs, stop);
+    run_in_cables(*list);
     for (std::size_t i = 0; i < typed.size(); ++i) {
         auto &row = list->rows[i];
         if (typed[i]) {
@@ -319,6 +340,8 @@ std::string wiring_csv(const Model &model, const Stop &stop) {
         std::string note = row.typed ? "length typed" : row.length ? "" : "no length: a pin is not in the model";
         for (const auto &joint : row.open_ended)
             note += (note.empty() ? "" : "; ") + joint + " slides without a limit";
+        if (const auto *cable = cable_with(list->cables, row.from, row.to))
+            note += (note.empty() ? "" : "; ") + std::string("in ") + cable->cable.name + (row.how == "chain" ? ", through a cable chain" : "");
         const auto *net = net_with(*whole.netlist, row.net);
         text += csv::line({said(row.from), said(row.to), csv::field(shown_name(*net)), row.colour, size(row.length), size(row.spare()), csv::field(note)});
     }

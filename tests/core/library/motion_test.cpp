@@ -274,7 +274,7 @@ TEST(motion_shelf, every_part_is_cut_or_bought) {
         ++(sawn ? cut : bought);
     }
     EXPECT_EQ(cut, 8);
-    EXPECT_EQ(bought, 17);
+    EXPECT_EQ(bought, 18);
 }
 
 // F-LIB-1 N2: the process of a part is where it starts; people choose another one for the body, and its own one again.

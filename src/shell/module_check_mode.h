@@ -1,6 +1,7 @@
 /**
  * @file
- * Design check of the modules in the view: the room around them and the holes for their ports (R-ELEC-023 C6 and C7).
+ * Design check of the electronics in the view: emergency stops (R-ELEC-035), batteries (R-ELEC-036), cables (R-ELEC-037), and the room
+ * around modules with the holes for their ports (R-ELEC-023 C6 and C7).
  */
 #pragma once
 
@@ -13,7 +14,7 @@
 class BoardMode;
 class Selection;
 
-/** Takes the tool "design_check" while no board is open and the project has modules. It checks beside the window. */
+/** Takes the tool "design_check" while no board is open and the project has something that it looks at. It checks beside the window. */
 class ModuleCheckMode : public QObject, public PanelMode {
     Q_OBJECT
 public:

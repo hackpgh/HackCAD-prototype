@@ -41,6 +41,9 @@ inline Hole gpio(int number, const std::string &note = {}, bool analog = false) 
 
 inline Hole ground(const std::string &number) { return {number, "GND", "ground"}; }
 inline Hole supply(const std::string &number, const std::string &name) { return {number, name, "supply"}; }
+/** The supply of the motors of a driver, and an output that passes it on to a motor. */
+inline Hole motor_supply(const std::string &number) { return {number, number, "supply", power("motor")}; }
+inline Hole motor_output(const std::string &number, const std::string &name = {}) { return {number, name, {}, power("switched")}; }
 
 inline const std::string AT_START = "it is read when the board starts";
 inline const std::string USB_USES_IT = "the USB connection uses it for programs and messages";

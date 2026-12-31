@@ -115,7 +115,7 @@ AddBoardDialog *BoardMode::dialog() const { return m_dialog; }
 
 bool BoardMode::isShown() const { return m_page && !m_page->isHidden(); }
 
-bool BoardMode::hasModules() const { return !answerOf(m_host.project, u"modules"_s, {})["boards"_L1].toArray().isEmpty(); }
+bool BoardMode::hasModules() const { return answerOf(m_host.project, u"modules"_s, {})["checks"_L1].toBool(); }
 
 bool BoardMode::isUnderMap() const { return m_host.tools.active() == "pin_map"_L1; }
 
@@ -158,7 +158,7 @@ void BoardMode::buildTools() {
             m_panel->setRouting(false);
     }, this);
     tools.build(u"design_check"_s, [this] {
-        if (!isShown() && hasModules()) { // the modules in the view, where no board is open
+        if (!isShown() && hasModules()) { // the electronics in the view, where no board is open
             emit modulesWanted();
             return;
         }
@@ -572,7 +572,7 @@ void BoardMode::check() {
 void BoardMode::takeCheck(const QJsonObject &check) {
     if (check.isEmpty() || m_isNew)
         return;
-    m_panel->showCheck(check);
+    m_panel->showCheck(check, hasModules());
     if (std::exchange(m_revealsCheck, false))
         m_panel->revealCheck();
     m_page->paper().setFindings(check[u"errors"].toArray());
@@ -594,7 +594,11 @@ void BoardMode::followProject() {
     const auto listed = netlist[u"parts"].toArray();
     for (const auto &part : listed)
         parts << part[u"designator"].toString();
-    m_host.tree.showBoards(rows, parts, tr("%1 parts, %2 nets").arg(parts.size()).arg(netlist[u"nets"].toArray().size()));
+    QList<ModelTree::Cable> cables;
+    const auto allCables = netlist[u"cables"].toArray();
+    for (const auto &cable : allCables)
+        cables.append({.name = cable[u"name"].toString(), .isInChain = cable[u"way"].toString() == "chain"_L1});
+    m_host.tree.showBoards(rows, parts, cables, tr("%1 parts, %2 nets").arg(parts.size()).arg(netlist[u"nets"].toArray().size()));
     setMark(m_mark); // of which a part or the net can be gone
 }
 

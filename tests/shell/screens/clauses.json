@@ -486,7 +486,7 @@
       "E1": "Groups | processes | Print, Cut, Laser, CNC, Cast and Buy, each with its word and a chip; empty groups are left out",
       "E2": "Rows | parts and library data | \"Qty\", \"Name\", size or cut length, \"Material\" and, where a part has one, the supplier part; equal parts are added through all sub-assemblies",
       "E3": "Cut list | stock parts | \"Cut list\" beside the Cut group: stock, length in project units and pieces",
-      "E4": "Cables and belts | belts of the library, wires of the wiring list | \"Cables and belts\" with the length to buy and the spare that is included; wires are one line for each colour, such as \"Red wire\" with how many, and \"Not known\" when none of them has a length; there are no cables in HackCAD yet (#123)",
+      "E4": "Cables and belts | belts of the library, wires, cables and cable chains of the wiring list | \"Cables and belts\" with the length to buy and the spare that is included; wires are one line for each colour, such as \"Red wire\" with how many, and \"Not known\" when none of them has a length; a cable and a cable chain are a line each, by name",
       "E5": "Print, PDF, CSV | - | \"Print\", \"PDF\" and \"CSV\", and at the left \"Letter\" or \"A4\"; at the top right is on how many pages it prints"
     },
     "not_in_mockup": []
@@ -609,7 +609,7 @@
       "E5": "Part panel | the selected part | X, Y, Rotation, Side (Top, Bottom), Height and Take off the board; X and Y are measured from the board's centre to the middle of the part, for a control to the middle of its shaft or lever",
       "E6": "Rules | width and clearance from the bit | two fields, below them \"From the 30° V-bit at 0.1 mm\" and \"Change bit\" with the kind, angle, tip or diameter and depth of the bit; a smaller value is refused with the smallest allowed, which a button takes",
       "E7": "Route panel | the selected trace, via or keep-out area, or the traces that are drawn next | its net, Assist, Width, Layer on a two-layer board, Lock, Delete, and Via while drawing. Assist is not built yet (#118)",
-      "E8": "Design check result | the last check | \"0 errors · 0 unrouted\", or a list; clicking a row zooms to the place and offers what repairs it",
+      "E8": "Design check result | the last check | \"0 errors · 0 unrouted\", or a list; clicking a row zooms to the place and offers what repairs it; a line below says that emergency stops, batteries, cables and modules are checked with the board closed",
       "E9": "Airwires | connections not yet made | dashed blue lines from pad to pad, on the paper",
       "E10": "Auto layout | \"Whole board\", \"Selected parts\" | runs the layout and opens SCR-ELEC-05. Not built yet (#131)",
       "E11": "Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132)",
@@ -645,7 +645,7 @@
       "E3": "Paste pin list | the clipboard, or a text box | shows what will be added before it is added",
       "E4": "Wires in the model | — | thin lines in the net's colour, along the body that both parts are on or straight; the check box Show wires hides them",
       "E5": "Total | all rows | \"7 connections · 2.9 m with spare\", and how many have no length",
-      "E6": "Cable path | the moving cable's row | \"Free cable\", \"Cable chain\"; asked for when one end moves",
+      "E6": "Cable path | the chosen connection, or the first cable that a joint moves | \"Free cable\", \"Cable chain\"; asked for when one end moves, with Thickness, Smallest bend and the points that the cable goes through",
       "E7": "Length field | the routed length | typing a value replaces it and marks it \"typed\", until Work the length out measures it again"
     },
     "not_in_mockup": []
@@ -665,12 +665,13 @@
   "SCR-ELEC-09": {
     "title": "Electronics design check",
     "clauses": {
-      "E1": "Result list | the last check | errors (red), warnings (amber) and passes (green), each with one sentence and the name of the module",
-      "E2": "E-stop row | each emergency stop | \"The E-stop breaks the mill's power through the relay.\" or \"The E-stop only tells the ESP32. It must cut motor power itself, or through a relay.\" Not built yet (#123)",
-      "E3": "Battery checklist | each battery pocket | \"Protected cell\", \"Fuse fitted\", \"No sharp edges near the pocket\", each to be ticked. Not built yet (#123)",
-      "E4": "Cable row | each cable | \"Display cable bends to 8 mm. It needs at least 12 mm.\" Not built yet (#123)",
+      "E1": "Result list | the last check | errors (red), warnings (amber), what was not checked, and passes (green), each with one sentence and the name of the module",
+      "E2": "E-stop row | each emergency stop | \"The E-stop breaks the mill's power through the relay.\" or \"It must cut motor power itself, or through a relay.\"; without an emergency stop the row reads \"Not checked\"",
+      "E3": "Battery checklist | each battery | \"Protected cell\", \"Fuse fitted\", \"No sharp edges near the pocket\", each to be ticked",
+      "E4": "Cable row | each cable | a bend that is too tight with both radii, a part that the cable goes through, and what is missing to check it",
       "E5": "Clearance row | each module inside a body, and each of its ports | \"3 mm clear around every part\" and \"USB port lines up with the side hole\"; an error \"Touches a part or cuts into it\"; warnings for a gap that is too small, a port off the middle of its hole by more than 1 mm, and a wall without a hole before a port. A module that is in no case reads \"Not checked\"",
-      "E6": "Cable chain | the moving cable | length, links, bend radius and the travel it covers. Not built yet (#123)"
+      "E6": "Cable chain | the moving cable | length, links, bend radius and the travel it covers",
+      "E7": "Limits | the last check | \"This check helps you to find mistakes. It does not certify a machine.\", and what was not looked at"
     },
     "not_in_mockup": []
   },

@@ -148,6 +148,8 @@ QStringList namesIn(const Project &project) {
         names << net[u"name"].toString() << net[u"shown"].toString();
     for (const auto &part : circuit[u"parts"].toArray())
         names << part[u"designator"].toString();
+    for (const auto &cable : circuit[u"cables"].toArray())
+        names << cable[u"name"].toString();
     names.removeAll(QString());
     names.removeDuplicates();
     std::sort(names.begin(), names.end(), [](const QString &a, const QString &b) { return a.size() > b.size(); }); // "Extrude 12" before "Extrude 1"

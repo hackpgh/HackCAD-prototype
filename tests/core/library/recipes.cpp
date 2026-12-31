@@ -430,6 +430,8 @@ std::vector<File> all() {
         files.push_back(std::move(one));
     for (auto &one : electronic_boards())
         files.push_back(std::move(one));
+    for (auto &one : safety_parts())
+        files.push_back(std::move(one));
     std::sort(files.begin(), files.end(), [](const File &a, const File &b) { return a.name < b.name; });
     return files;
 }

@@ -25,6 +25,7 @@
 #include <cmath>
 #include <cstddef>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <set>
@@ -276,6 +277,8 @@ json::Value to_buy(const Line &line, Units units) {
 /** The wires that no board makes, by colour (R-ELEC-031 C6). */
 struct Wires {
     std::vector<electronics::WireStock> stock;
+    std::vector<std::pair<std::string, double>> cables; ///< Each cable by its name with the length to buy, 0 while it is not known (R-ELEC-037).
+    std::vector<electronics::ChainReport> chains;       ///< Only those that can be had.
     std::vector<std::string> once; ///< The names of parts that are placed more than once: the circuit has each only once, and so its wires.
 };
 
@@ -283,7 +286,10 @@ Wires wires_of(const Model &model, const std::function<bool()> &stop) {
     if (!model.netlist)
         return {};
     const auto list = electronics::wire_list(model, stop);
-    Wires wires{.stock = electronics::wire_stock(*list), .once = {}};
+    Wires wires{.stock = electronics::wire_stock(*list), .cables = {}, .chains = {}, .once = {}};
+    for (const auto &one : list->cables.cables)
+        wires.cables.emplace_back(one.cable.name, one.placed ? electronics::with_spare(one.length) : 0);
+    std::ranges::copy_if(list->cables.chains, std::back_inserter(wires.chains), [](const auto &one) { return one.problem.empty(); });
     if (model.instances.empty())
         return wires;
     auto whole = model;
@@ -301,12 +307,12 @@ Wires wires_of(const Model &model, const std::function<bool()> &stop) {
     return wires;
 }
 
-/** What to buy of the wires of one colour, as a member reads it; empty when none of them has a length. Tenths of an inch, rounded up, as nobody cuts wire closer. */
-std::string wire_text(const electronics::WireStock &wires, Units units) {
-    if (!(wires.length > 0))
+/** What to buy of a wire or a cable, as a member reads it; empty when it has no length. Tenths of an inch, rounded up, as nobody cuts wire closer. */
+std::string cut_text(double length, Units units) {
+    if (!(length > 0))
         return {};
     constexpr double TENTH = 2.54, ROUNDING = 1e-6;
-    return units == Units::mm ? stock::length_text(wires.length, units) : stock::decimals(std::ceil(wires.length / TENTH - ROUNDING) / 10) + " in";
+    return units == Units::mm ? stock::length_text(length, units) : stock::decimals(std::ceil(length / TENTH - ROUNDING) / 10) + " in";
 }
 
 std::string wire_note(const electronics::WireStock &wires) {
@@ -357,16 +363,30 @@ json::Value parts_list(const Model &model, const std::function<bool()> &stop) {
                         {"unfinished", texts(needed.unfinished)},
                         {"notPlaced", texts(needed.forgotten)}};
     const auto wires = wires_of(model, stop);
+    const double spare = std::round((electronics::WIRE_SPARE - 1) * 100);
     json::Array colours;
     for (const auto &one : wires.stock)
         colours.push_back({json::Object{{"colour", {one.colour}},
                                         {"count", {static_cast<double>(one.count)}},
                                         {"unknown", {static_cast<double>(one.unknown)}},
                                         {"length", {one.length}},
-                                        {"shown", {wire_text(one, model.units)}},
-                                        {"spare", {std::round((electronics::WIRE_SPARE - 1) * 100)}}}});
+                                        {"shown", {cut_text(one.length, model.units)}},
+                                        {"spare", {spare}}}});
     if (!colours.empty())
         result.emplace("wires", json::Value{std::move(colours)});
+    json::Array cables, chains;
+    for (const auto &[name, length] : wires.cables)
+        cables.push_back({json::Object{{"name", {name}}, {"length", {length}}, {"shown", {cut_text(length, model.units)}}, {"spare", {spare}}}});
+    for (const auto &one : wires.chains)
+        chains.push_back({json::Object{{"joint", {one.joint}},
+                                       {"links", {static_cast<double>(one.chain.links)}},
+                                       {"radius", {one.chain.radius}},
+                                       {"length", {one.chain.length}},
+                                       {"shown", {cut_text(one.chain.length, model.units)}}}});
+    if (!cables.empty())
+        result.emplace("cables", json::Value{std::move(cables)});
+    if (!chains.empty())
+        result.emplace("chains", json::Value{std::move(chains)});
     if (!wires.once.empty())
         result.emplace("wiredOnce", texts(wires.once));
     return {std::move(result)};
@@ -382,11 +402,17 @@ std::string parts_list_csv(const Model &model, const std::function<bool()> &stop
                            line.length ? stock::decimals(metric ? *line.length : *line.length / INCH) : std::string(), csv::field(line.material), csv::field(line.supplier),
                            line.length && line.belt ? csv::field(stock::length_text(length_to_buy(*line.length), model.units)) : std::string(), csv::field(line.note)});
     }
-    for (const auto &one : wires_of(model, stop).stock) {
+    const auto wires = wires_of(model, stop);
+    for (const auto &one : wires.stock) {
         auto name = one.colour + " wire";
         name.front() = static_cast<char>(std::toupper(static_cast<unsigned char>(name.front())));
-        text += csv::line({TITLES.back(), std::to_string(one.count), csv::field(name), "", "", "", "", csv::field(wire_text(one, model.units)), csv::field(wire_note(one))});
+        text += csv::line({TITLES.back(), std::to_string(one.count), csv::field(name), "", "", "", "", csv::field(cut_text(one.length, model.units)), csv::field(wire_note(one))});
     }
+    for (const auto &[name, length] : wires.cables)
+        text += csv::line({TITLES.back(), "1", csv::field(name), "", "", "", "", csv::field(cut_text(length, model.units)), csv::field(length > 0 ? "10 % spare included; its wires are counted above" : "without a length")});
+    for (const auto &one : wires.chains)
+        text += csv::line({TITLES.back(), "1", csv::field("Cable chain for " + one.joint), "", "", "", "", csv::field(cut_text(one.chain.length, model.units)),
+                           csv::field(std::to_string(one.chain.links) + " links of 10 mm; bend radius " + stock::length_text(one.chain.radius, model.units) + " or more")});
     return text;
 }
 

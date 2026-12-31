@@ -104,6 +104,17 @@ void forget_bodies(const Model &before, Model &model) {
     model.netlist = std::make_shared<const Netlist>(std::move(netlist));
 }
 
+kernel::Vec3 PinPlaces::up(const std::string &pin) {
+    const auto *part = m_model.netlist ? part_named(*m_model.netlist, designator_of(pin)) : nullptr;
+    const auto library = part ? electronic_part(m_model, part->library) : nullptr;
+    if (!library || !layout_of(part->designator).empty())
+        return kernel::Vec3{0, 0, 1};
+    const auto &ends = library->electronic->offboard;
+    const auto end = std::ranges::find(ends, number_of_pin(pin), &library::WireEnd::pin);
+    const auto stand = stand_of(*part);
+    return kernel::turned_by(stand ? stand->at : kernel::Motion{}, {0, 0, end != ends.end() && end->at.z < 0 ? -1.0 : 1.0});
+}
+
 std::string PinPlaces::layout_of(const std::string &designator) const {
     for (const auto &layout : m_model.layouts)
         if (std::ranges::find(layout->placements, designator, &Placement::part) != layout->placements.end())
@@ -160,6 +171,11 @@ std::optional<PinPlace> PinPlaces::of(const std::string &pin) {
 kernel::Vec3 Stances::of(const PinPlace &place) const {
     const auto found = at.find(place.part);
     return found == at.end() ? place.at : kernel::applied(found->second, place.at);
+}
+
+kernel::Vec3 Stances::turned(const std::string &part, const kernel::Vec3 &way) const {
+    const auto found = at.find(part);
+    return found == at.end() ? way : kernel::turned_by(found->second, way);
 }
 
 std::string Stances::mover(const PinPlace &place) const {

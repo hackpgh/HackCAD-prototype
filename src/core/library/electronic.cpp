@@ -26,9 +26,9 @@ using fields::unknown_entry;
 using kernel::Point2;
 using Known = std::set<std::string, std::less<>>;
 
-const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol", "board"};
+const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol", "board", "rules"};
 const Known LEADS = {"shortest", "longest"};
-const Known PIN = {"number", "name", "role", "can", "called", "note", "reserved", "needs", "signal"};
+const Known PIN = {"number", "name", "role", "can", "called", "note", "reserved", "needs", "signal", "power"};
 const Known WIRE_END = {"pin", "at"};
 const Known PAD = {"pin", "at", "size", "shape", "hole"};
 const Known BORE = {"at", "size"};
@@ -129,7 +129,7 @@ bool is_code_word(const std::string &word) {
 
 /** What a pin says of itself beyond number, name and role (R-ELEC-032 C1). */
 std::optional<Refusal> take_facts(const json::Value &item, Electronic &part) {
-    PinFacts facts{.can = {}, .code = text(item, "called"), .note = text(item, "note"), .reserved = text(item, "reserved"), .needs = text(item, "needs"), .signal = text(item, "signal")};
+    PinFacts facts{.can = {}, .code = text(item, "called"), .note = text(item, "note"), .reserved = text(item, "reserved"), .needs = text(item, "needs"), .signal = text(item, "signal"), .power = text(item, "power")};
     const auto which = "The pin \"" + text(item, "number") + "\"";
     if (const auto *can = item.member("can")) {
         const auto *list = can->as<json::Array>();
@@ -149,6 +149,8 @@ std::optional<Refusal> take_facts(const json::Value &item, Electronic &part) {
         return Refusal{which + " of a controller needs a \"called\" of 1 to 4 digits or capitals, such as 8 or A6."};
     if (!is_code_word(facts.signal))
         return Refusal{which + " has a \"signal\" that is no word of capitals and digits: " + facts.signal};
+    if (!facts.power.empty() && std::ranges::find(POWERS, facts.power) == POWERS.end())
+        return Refusal{which + " has a \"power\" that HackCAD does not know: " + facts.power};
     part.facts.push_back(std::move(facts));
     return std::nullopt;
 }
@@ -242,6 +244,26 @@ std::optional<Refusal> read_board(const json::Value &value, Electronic &part) {
     return std::nullopt;
 }
 
+/** Which rules of the design check hold for the part (R-ELEC-035 C1, R-ELEC-036 C1). */
+std::optional<Refusal> read_rules(const json::Value &value, Electronic &part) {
+    const auto list = list_of(value, "rules", false);
+    if (const auto *refusal = std::get_if<Refusal>(&list))
+        return *refusal;
+    const auto *words = std::get<const json::Array *>(list);
+    if (!words)
+        return std::nullopt;
+    for (const auto &one : *words) {
+        const auto *word = one.as<std::string>();
+        if (!word || std::ranges::find(RULES, *word) == RULES.end() || part.has_rule(*word))
+            return Refusal{"The \"rules\" of an electronic part have a word that HackCAD does not know, or one twice."};
+        part.rules.push_back(*word);
+    }
+    const bool contact = std::ranges::count(part.facts, "contact", &PinFacts::power) >= 2;
+    if (part.has_rule(BREAKS_MOTOR_POWER) && !contact)
+        return Refusal{"A part that breaks the power of motors needs two pins whose \"power\" is contact."};
+    return std::nullopt;
+}
+
 } // namespace
 
 const PinFacts *Electronic::facts_of(std::string_view number) const {
@@ -295,6 +317,8 @@ std::variant<Electronic, Refusal> read_electronic(const json::Value &value) {
     if (auto refusal = each(value, "holes", BORE, take_bore))
         return *refusal;
     if (auto refusal = each(value, "ports", PORT, [&](const json::Value &item) { return take_port(item, part); }))
+        return *refusal;
+    if (auto refusal = read_rules(value, part))
         return *refusal;
     if (auto refusal = read_board(value, part))
         return *refusal;

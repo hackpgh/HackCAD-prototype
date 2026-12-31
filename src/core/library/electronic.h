@@ -14,7 +14,9 @@
  *
  * A pin may also say what its maker states of it (R-ELEC-032 C1): `can`, a list of the words of ABILITIES, for a pin of a controller;
  * `called`, the number that a program uses for it; `note`, what to know before using it; `reserved`, why nothing may be connected to it;
- * and for a pin of any other part `needs`, the one ability it wants of a controller, and `signal`, its word in a program. A pad has the `pin` it belongs to, `at`, `size` along x and y, `shape` round, oval or rect, and
+ * and for a pin of any other part `needs`, the one ability it wants of a controller, and `signal`, its word in a program. `power` is what
+ * the pin does with the current that drives a motor, one of the words of POWERS (R-ELEC-035 C1), and `rules` of the part is a list of the
+ * words of RULES: what the design check asks of a project that has such a part. A pad has the `pin` it belongs to, `at`, `size` along x and y, `shape` round, oval or rect, and
  * `hole`, two numbers, the same for a round hole and different for a slot; a surface pad has none. All in mm in the frame of the
  * part: seen from the side it is on, x to the right, y up.
  */
@@ -85,6 +87,20 @@ struct Leads {
 /** What a pin of a controller can do: read, drive, measure a voltage, drive with pulses, wake the program, and the two wires of I²C. */
 inline constexpr std::array<std::string_view, 7> ABILITIES = {"in", "out", "analog", "pwm", "interrupt", "sda", "scl"};
 
+/**
+ * What a pin does with the current of a motor (R-ELEC-035 C1): it gives it (`source`), takes it for a motor (`motor`), passes it on from
+ * there to a motor under the control of a program (`switched`), is one end of the contact of an emergency stop (`contact`), or belongs to
+ * a relay: the moving contact (`common`), the one that is closed while the coil has current (`open`), the other one (`closed`), and the
+ * two ends from which the coil gets its current (`coil`).
+ */
+inline constexpr std::array<std::string_view, 8> POWERS = {"source", "motor", "switched", "contact", "common", "open", "closed", "coil"};
+
+/** The rule of an emergency stop: its contact has to break the current of every motor (R-ELEC-035 C1). */
+inline constexpr std::string_view BREAKS_MOTOR_POWER = "breaks_motor_power";
+/** The rule of a battery: its place and its list of points are checked (R-ELEC-036). */
+inline constexpr std::string_view BATTERY = "battery";
+inline constexpr std::array<std::string_view, 2> RULES = {BREAKS_MOTOR_POWER, BATTERY};
+
 /** What the maker states of one pin beyond its name (R-ELEC-032 C1); all empty when nothing is known. */
 struct PinFacts {
     std::vector<std::string> can; ///< Of ABILITIES; only pins of a controller have any.
@@ -93,6 +109,7 @@ struct PinFacts {
     std::string reserved;         ///< Why it must stay free, such as that the memory of the board uses it.
     std::string needs;            ///< One of ABILITIES, for a pin that is to be connected to a controller.
     std::string signal;           ///< Such as `IN1`, for names in a program.
+    std::string power;            ///< One of POWERS; empty for a pin of which nothing is said.
 
     bool can_do(std::string_view ability) const { return std::ranges::find(can, ability) != can.end(); }
     /** A digital input that can be no output, as GPIO 34 of an ESP32. */
@@ -124,11 +141,14 @@ struct Electronic {
     std::string word;              ///< Such as `MOTOR`; empty for a part without one.
     std::string symbol;            ///< In a schematic (R-ELEC-015 C2); empty for a box.
     std::optional<ModuleBoard> board; ///< Of a module; nothing for a single component.
+    std::vector<std::string> rules;   ///< Of RULES; empty for most parts.
 
     /** What is known of the pin with a number; null when the part has no such pin. */
     const PinFacts *facts_of(std::string_view number) const;
     /** Whether a program runs on it: its maker states what its pins can do. */
     bool is_controller() const;
+    /** Whether the design check has a rule for it, one of RULES. */
+    bool has_rule(std::string_view rule) const { return std::ranges::find(rules, rule) != rules.end(); }
 };
 
 /** Reads the member `electronic` of a library file; refused with the fault named. */

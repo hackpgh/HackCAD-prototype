@@ -28,6 +28,8 @@ public:
     double length() const { return m_length; }
     /** Shows another length. Does not emit lengthChanged(). */
     void setLength(double length);
+    /** Shows no length, for one that nobody knows; length() is 0 then. */
+    void showNone();
     /** Says what the length is for, in the tooltip above the length in the other system. */
     void explain(const QString &text);
     /** Shows a length that is between the fractions of the project with decimals, such as 0.701 and not 11/16. */

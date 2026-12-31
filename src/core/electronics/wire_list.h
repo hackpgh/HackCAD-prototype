@@ -6,6 +6,7 @@
  */
 #pragma once
 
+#include "core/electronics/cable_plan.h"
 #include "core/electronics/model_parts.h"
 #include "core/electronics/netlist.h"
 #include "core/model.h"
@@ -36,7 +37,7 @@ struct WireRow {
     bool drawn = false;   ///< Whether a member drew this wire; else the shortest one was chosen.
     bool typed = false;   ///< Whether its length was typed.
     std::optional<double> length;      ///< In mm, with both ends; nothing when a pin has no place in the model.
-    std::string how;                   ///< `typed`, `faces`, `straight` or `travel`; empty without a length.
+    std::string how;                   ///< `typed`, `faces`, `straight`, `travel`, `cable` or `chain`; empty without a length.
     std::vector<std::string> open_ended; ///< The joints between its ends that slide without a limit, which the length cannot reckon with.
     std::vector<kernel::Vec3> points;  ///< The line to draw, where the parts stand in the assembly; empty when a pin has no place.
     std::vector<kernel::Vec3> model_points; ///< The same where the parts were drawn, as the Model tab shows them.
@@ -49,6 +50,7 @@ struct WireList {
     std::vector<WireRow> rows; ///< By net; in a net first those that a member drew.
     double length = 0, spare = 0; ///< Of all rows that have one.
     std::size_t unknown = 0;      ///< How many rows have none.
+    CablePlan cables;             ///< R-ELEC-037.
 };
 
 /** Which connections need a wire, without lengths: `places` says what is where. The netlist of the model has its parts already (adopt_parts()). */

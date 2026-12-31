@@ -104,6 +104,7 @@ private:
     QTimer m_later;
     QJsonObject m_list;
     QList<Strand> m_strands;
+    Strand m_cables; ///< Without a colour.
     Shape m_pins, m_first, m_litInModel, m_litInAssembly;
     QColor m_litColour;
     QString m_firstPin;

@@ -22,6 +22,8 @@ public:
 
     /** How high the content is when the area is so wide and has no scroll bar. */
     int contentHeight(int width) const;
+    /** Leaves the room of the scroll bar empty while there is none: for content whose height follows the width it has just now, as a list. */
+    void keepRoomForBar();
 
 protected:
     bool event(QEvent *event) override;
@@ -29,4 +31,25 @@ protected:
 
 private:
     void showBarIfNeeded();
+    void showBar(bool shown);
+
+    bool m_keepsRoom = false;
+};
+
+/** An area as high as its content where there is room, else at least the first lines of it with a scroll bar. */
+class FittingScrollArea : public SteadyScrollArea {
+    Q_OBJECT
+public:
+    explicit FittingScrollArea(QWidget *parent = nullptr);
+
+    /** Whether it may give up room, down to two lines of text. */
+    void mayBeLower(bool may);
+    QSize sizeHint() const override;
+    QSize minimumSizeHint() const override;
+
+protected:
+    bool event(QEvent *event) override;
+
+private:
+    bool m_mayBeLower = false;
 };

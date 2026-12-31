@@ -196,6 +196,15 @@ QList<BillPages::Group> BillPages::groups(const QJsonObject &partsList) {
         byLength.rows << QStringList{QString::number(wires["count"_L1].toInteger()), pin_words::wireName(wires["colour"_L1].toString()), length.isEmpty() ? tr("Not known") : length,
                                      length.isEmpty() ? QString() : tr("%1%").arg(wires["spare"_L1].toDouble())};
     }
+    for (const auto &value : partsList["cables"_L1].toArray()) { // R-ELEC-037; the wires in it stand above
+        const auto cable = value.toObject();
+        const auto length = cable["shown"_L1].toString();
+        byLength.rows << QStringList{u"1"_s, cable["name"_L1].toString(), length.isEmpty() ? tr("Not known") : length, length.isEmpty() ? QString() : tr("%1%").arg(cable["spare"_L1].toDouble())};
+    }
+    for (const auto &value : partsList["chains"_L1].toArray()) {
+        const auto chain = value.toObject();
+        byLength.rows << QStringList{u"1"_s, tr("Cable chain for %1, %2 links").arg(chain["joint"_L1].toString(), QString::number(chain["links"_L1].toInteger())), chain["shown"_L1].toString(), {}};
+    }
     if (!byLength.rows.isEmpty())
         groups << Group{.table = byLength, .beside = {}};
     return groups;

@@ -130,6 +130,7 @@
         { "$ref": "#/$defs/command:edit_mounting_plate" },
         { "$ref": "#/$defs/command:add_reference_board" },
         { "$ref": "#/$defs/command:edit_reference_board" },
+        { "$ref": "#/$defs/command:confirm_battery" },
         { "$ref": "#/$defs/command:add_glue_up" },
         { "$ref": "#/$defs/command:edit_glue_up" },
         { "$ref": "#/$defs/command:add_cabinet" },
@@ -244,6 +245,9 @@
         { "$ref": "#/$defs/command:cut_strip" },
         { "$ref": "#/$defs/command:connect_wire" },
         { "$ref": "#/$defs/command:set_wire_length" },
+        { "$ref": "#/$defs/command:add_cable" },
+        { "$ref": "#/$defs/command:edit_cable" },
+        { "$ref": "#/$defs/command:delete_cable" },
         { "$ref": "#/$defs/command:delete_loose_wire" },
         { "$ref": "#/$defs/command:assign_pin" },
         { "$ref": "#/$defs/command:name_pin" },
@@ -3012,6 +3016,26 @@
         }
       }
     },
+    "battery_points": {
+      "description": "What a member has confirmed of a battery (R-ELEC-036 C4): the cell has a protection circuit, a fuse is fitted, no sharp edges are near the pocket.",
+      "type": "array",
+      "items": { "enum": ["protected", "fuse", "edges"] }
+    },
+    "command:confirm_battery": {
+      "description": "Sets which points of a battery are confirmed. They count for the battery as it is: after an exchange or another size none is.",
+      "properties": {
+        "type": { "const": "confirm_battery" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "points"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "points": { "$ref": "#/$defs/battery_points" }
+          }
+        }
+      }
+    },
     "command:edit_reference_board": {
       "description": "Changes the settings of a board from measurements that are given and keeps the others.",
       "properties": {
@@ -5372,6 +5396,59 @@
         }
       }
     },
+    "command:add_cable": {
+      "description": "Joins two connectors with a cable (R-ELEC-037 C1). Without a `name` it is called after the part at its other end.",
+      "properties": {
+        "type": { "const": "add_cable" },
+        "args": {
+          "type": "object",
+          "required": ["from", "to", "thickness"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "$ref": "#/$defs/pin_reference" },
+            "to": { "$ref": "#/$defs/pin_reference" },
+            "name": { "type": "string", "minLength": 1 },
+            "thickness": { "$ref": "#/$defs/cable_thickness" },
+            "bend": { "oneOf": [{ "$ref": "#/$defs/cable_bend" }, { "type": "null" }] },
+            "way": { "$ref": "#/$defs/cable_way" },
+            "points": { "$ref": "#/$defs/cable_points" }
+          }
+        }
+      }
+    },
+    "command:edit_cable": {
+      "description": "Changes what is given of a cable and keeps the rest; a `bend` of null is one that nobody knows.",
+      "properties": {
+        "type": { "const": "edit_cable" },
+        "args": {
+          "type": "object",
+          "required": ["cable"],
+          "additionalProperties": false,
+          "properties": {
+            "cable": { "$ref": "#/$defs/id" },
+            "name": { "type": "string", "minLength": 1 },
+            "thickness": { "$ref": "#/$defs/cable_thickness" },
+            "bend": { "oneOf": [{ "$ref": "#/$defs/cable_bend" }, { "type": "null" }] },
+            "way": { "$ref": "#/$defs/cable_way" },
+            "points": { "$ref": "#/$defs/cable_points" }
+          }
+        }
+      }
+    },
+    "command:delete_cable": {
+      "description": "Takes a cable away; the wires in it stay.",
+      "properties": {
+        "type": { "const": "delete_cable" },
+        "args": {
+          "type": "object",
+          "required": ["cable"],
+          "additionalProperties": false,
+          "properties": {
+            "cable": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
     "command:set_wire_length": {
       "description": "Types the length of a wire of the wiring list, or with null takes the one worked out again (R-ELEC-031 C5).",
       "properties": {
@@ -5858,10 +5935,32 @@
           "description": "The names in a program that a member gave to pins of a controller (R-ELEC-033 C6).",
           "type": "array",
           "items": { "type": "object", "required": ["pin", "name"], "properties": { "pin": { "$ref": "#/$defs/pin_reference" }, "name": { "type": "string" } } }
+        },
+        "cables": {
+          "description": "The cables between two connectors (R-ELEC-037): `thickness` and the least radius `bend` in mm, the way they travel when a joint moves one end, and the points between, in the axes of the part of the project that `from` is in.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "from", "to", "thickness"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "from": { "$ref": "#/$defs/pin_reference" },
+              "to": { "$ref": "#/$defs/pin_reference" },
+              "thickness": { "$ref": "#/$defs/cable_thickness" },
+              "bend": { "$ref": "#/$defs/cable_bend" },
+              "way": { "$ref": "#/$defs/cable_way" },
+              "points": { "$ref": "#/$defs/cable_points" }
+            }
+          }
         }
       }
     },
     "pin_ability": { "description": "What a pin of a controller can do, or what another pin wants of one (R-ELEC-032 C1).", "enum": ["in", "out", "analog", "pwm", "interrupt", "sda", "scl"] },
+    "cable_thickness": { "description": "How thick a cable is, in mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+    "cable_bend": { "description": "The least radius that a cable may be bent to, from its data sheet, in mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+    "cable_way": { "description": "How a cable travels when a joint moves one end (R-ELEC-037 C4): on its own, in a cable chain, or empty while nobody said.", "enum": ["", "free", "chain"] },
+    "cable_points": { "description": "Where a cable goes between its connectors; at most 50.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
     "wire_length": { "description": "The length of a wire in mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
     "board_place": { "description": "mm from the middle of a milled board, seen from above.", "type": "number", "minimum": -2000, "maximum": 2000 },
     "board_point": { "description": "A point on a milled board: two numbers, x and y.", "type": "array", "items": { "$ref": "#/$defs/board_place" } },
@@ -10036,7 +10135,7 @@
     "view:netlist": {
       "description": "The netlist of the project (R-ELEC-001): its parts, its nets with the name shown (N and the number of an unnamed one) and connections (C5), and its layouts. `netlist` is null and the lists are empty until a layout or part makes one. `electronics` says whether the project is an electronics project, by its type or a tool set.",
       "type": "object",
-      "required": ["netlist", "electronics", "parts", "nets", "connections", "layouts"],
+      "required": ["netlist", "electronics", "parts", "nets", "connections", "layouts", "cables"],
       "additionalProperties": false,
       "properties": {
         "netlist": { "type": ["string", "null"] },
@@ -10073,6 +10172,15 @@
           }
         },
         "connections": { "type": "integer", "minimum": 0 },
+        "cables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "way"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "way": { "$ref": "#/$defs/cable_way" } }
+          }
+        },
         "layouts": {
           "type": "array",
           "items": {
@@ -10097,14 +10205,14 @@
     "view:wiring_list": {
       "description": "The wiring list (R-ELEC-031, SCR-ELEC-06): every connection between two parts that no board makes, with the length of its wire in mm, `how` it was found, and the line to draw in the model. `with_spare` is what to cut (C6). `to_route` counts the connections that the boards do not make yet.",
       "type": "object",
-      "required": ["rows", "pins", "length", "with_spare", "unknown", "to_route"],
+      "required": ["rows", "cables", "questions", "chains", "pins", "length", "with_spare", "unknown", "to_route"],
       "additionalProperties": false,
       "properties": {
         "rows": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["from", "to", "from_label", "to_label", "net", "net_name", "colour", "drawn", "typed", "length", "with_spare", "how", "open_ended", "points", "model_points"],
+            "required": ["from", "to", "from_label", "to_label", "net", "net_name", "colour", "cable", "drawn", "typed", "length", "with_spare", "how", "open_ended", "points", "model_points"],
             "additionalProperties": false,
             "properties": {
               "from": { "type": "string" },
@@ -10114,14 +10222,69 @@
               "net": { "type": "string" },
               "net_name": { "type": "string" },
               "colour": { "description": "As a wire on a board has it.", "type": "string" },
+              "cable": { "description": "The cable that it runs in; empty for none.", "type": "string" },
               "drawn": { "description": "Whether a member drew it; else the shortest wire was chosen.", "type": "boolean" },
               "typed": { "type": "boolean" },
               "length": { "description": "Null when a pin has no place in the model.", "type": ["number", "null"] },
               "with_spare": { "type": ["number", "null"] },
-              "how": { "enum": ["", "typed", "faces", "straight", "travel"] },
+              "how": { "enum": ["", "typed", "faces", "straight", "travel", "cable", "chain"] },
               "open_ended": { "description": "The joints between its ends that slide without a limit.", "type": "array", "items": { "type": "string" } },
               "points": { "description": "The line where the parts stand in the assembly; empty when a pin has no place.", "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
               "model_points": { "description": "The line where the parts were drawn, as the Model tab shows them.", "type": "array", "items": { "type": "array", "items": { "type": "number" } } }
+            }
+          }
+        },
+        "cables": {
+          "description": "The cables (R-ELEC-037). `length` has 20 mm at each end and is the longest over the travel of the joints; null when an end is not in the model. `radius` is the tightest bend, null for a straight cable and for one in a chain.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "from", "to", "from_label", "to_label", "thickness", "bend", "way", "points", "length", "radius", "joint", "line", "model_line"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "from_label": { "type": "string" },
+              "to_label": { "type": "string" },
+              "thickness": { "$ref": "#/$defs/cable_thickness" },
+              "bend": { "oneOf": [{ "$ref": "#/$defs/cable_bend" }, { "type": "null" }] },
+              "way": { "$ref": "#/$defs/cable_way" },
+              "points": { "$ref": "#/$defs/cable_points" },
+              "length": { "type": ["number", "null"] },
+              "radius": { "type": ["number", "null"] },
+              "joint": { "description": "The first joint that moves one end; empty for none.", "type": "string" },
+              "line": { "description": "The curve where the parts stand in the assembly; empty when an end is not in the model.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+              "model_line": { "description": "The curve where the parts were drawn.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
+            }
+          }
+        },
+        "questions": {
+          "description": "Where a joint moves one end and nobody said how the cable travels (C4): `cable` is empty for wires that are in no cable yet. `moves` is the part that moves, as a sentence calls it.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["cable", "from", "to", "moves", "joint"],
+            "additionalProperties": false,
+            "properties": { "cable": { "type": "string" }, "from": { "type": "string" }, "to": { "type": "string" }, "moves": { "type": "string" }, "joint": { "type": "string" } }
+          }
+        },
+        "chains": {
+          "description": "The cable chains (C5): one for all cables that a joint takes along, by their IDs. `problem` says why there is none; it is empty when there is one.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["joint", "travel", "radius", "links", "length", "cables", "problem"],
+            "additionalProperties": false,
+            "properties": {
+              "joint": { "type": "string" },
+              "travel": { "type": "number" },
+              "radius": { "type": "number" },
+              "links": { "type": "integer" },
+              "length": { "type": "number" },
+              "cables": { "type": "array", "items": { "type": "string" } },
+              "problem": { "type": "string" }
             }
           }
         },
@@ -12214,6 +12377,26 @@
               "shown": { "description": "The length as a member reads it; empty when no wire of the colour has one.", "type": "string" }, "spare": { "description": "In percent, included in the length.", "type": "number" } }
           }
         },
+        "cables": {
+          "description": "The cables of the circuit (R-ELEC-037), each once: the length to buy in mm with a tenth to spare; 0 while it is not known. Missing without any.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "length", "shown", "spare"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "length": { "type": "number" }, "shown": { "type": "string" }, "spare": { "description": "In percent, included in the length.", "type": "number" } }
+          }
+        },
+        "chains": {
+          "description": "The cable chains (R-ELEC-037 C5); missing without any.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["joint", "links", "radius", "length", "shown"],
+            "additionalProperties": false,
+            "properties": { "joint": { "type": "string" }, "links": { "type": "integer" }, "radius": { "type": "number" }, "length": { "type": "number" }, "shown": { "type": "string" } }
+          }
+        },
         "wiredOnce": { "description": "The names of parts that are placed more than once and have wires, which are counted for one of them; missing without any.", "type": "array", "items": { "type": "string" } }
       }
     },
@@ -13565,9 +13748,10 @@
     "view:modules": {
       "description": "What hc_query() gives for `modules` (R-ELEC-023, DLG-ELEC-06 E1): the modules from the library, the boards from measurements and the mounting plates of the project. Sizes are in mm; `free` tells whether a mounting plate can carry it.",
       "type": "object",
-      "required": ["boards"],
+      "required": ["boards", "checks"],
       "additionalProperties": false,
       "properties": {
+        "checks": { "description": "Whether the design check has anything to look at: one of these, or a part of the circuit in the model, a cable, a motor or an emergency stop.", "type": "boolean" },
         "boards": {
           "type": "array",
           "items": {
@@ -13610,7 +13794,7 @@
       }
     },
     "view:design_check": {
-      "description": "What hc_query() gives for `design_check` (SCR-ELEC-09): for every module inside a body the room around it, and for each of its ports whether an opening lies in front of it (R-ELEC-023 C6).",
+      "description": "What hc_query() gives for `design_check` (SCR-ELEC-09): what is found of the emergency stops (R-ELEC-035) and of each battery (R-ELEC-036) and of each cable (R-ELEC-037); for every module inside a body the room around it, and for each of its ports whether an opening lies in front of it (R-ELEC-023 C6).",
       "type": "object",
       "required": ["rows"],
       "additionalProperties": false,
@@ -13619,17 +13803,34 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["feature", "name", "kind", "level", "at"],
+            "required": ["name", "kind", "level"],
             "additionalProperties": false,
             "properties": {
-              "feature": { "$ref": "#/$defs/id" },
+              "feature": { "description": "The body it is about; missing for a part that is only in the schematic.", "$ref": "#/$defs/id" },
               "name": { "type": "string" },
-              "kind": { "enum": ["clearance", "port", "unchecked"] },
+              "kind": { "enum": ["clearance", "port", "unchecked", "stop", "battery", "cable"] },
               "level": { "enum": ["ok", "warning", "error"] },
-              "distance": { "description": "The least distance to anything around the module but what holds it, in mm.", "type": "number" },
+              "designator": { "description": "Of the emergency stop, or of the motor without one.", "type": "string" },
+              "motors": { "description": "What the motors are called.", "type": "array", "items": { "type": "string" } },
+              "relay": { "description": "The relay whose contact breaks the power.", "type": "string" },
+              "controller": { "type": "string" },
+              "angle": { "description": "Between the two faces of an edge, inside the material, in degrees.", "type": "number" },
+              "confirmed": { "$ref": "#/$defs/battery_points" },
+              "cable": { "description": "The ID of the cable; missing for wires that are in none.", "$ref": "#/$defs/id" },
+              "radius": { "type": "number" },
+              "bend": { "$ref": "#/$defs/cable_bend" },
+              "joint": { "description": "The joint that is at `position` when it is so; missing for how the parts stand.", "type": "string" },
+              "position": { "description": "In mm, or in degrees for a joint that `turns`.", "type": "number" },
+              "turns": { "type": "boolean" },
+              "reason": { "type": "string" },
+              "distance": { "description": "The least distance to anything around the module but what holds it; from a battery to `other`; in mm.", "type": "number" },
               "other": { "description": "The body that is nearest, or the one in front of the port.", "$ref": "#/$defs/id" },
+              "other_name": { "description": "What people read of `other`.", "type": "string" },
+              "travel": { "description": "How far a cable chain goes, in mm; `length` and `links` are of the chain, and `radius` is its own.", "type": "number" },
+              "length": { "type": "number" },
+              "links": { "type": "integer" },
               "port": { "type": "string" },
-              "state": { "description": "The middle of the port lies within 1 mm of that of an opening, further off, or behind a wall; or nothing is in front of it within 30 mm.", "enum": ["aligned", "off", "blocked", "open"] },
+              "state": { "description": "Of a port: its middle lies within 1 mm of that of an opening, further off, or behind a wall; or nothing is in front of it within 30 mm. Of an emergency stop: it breaks the power of `motors`; it only tells `controller`; `motors` have a way to their supply beside it; a contact is loose; no motor is connected; there is none for `motors`; the supply of `motors` is not known. Of a battery: the nearest board; an edge or a screw near it; the points that are confirmed; `other` could not be looked at. Of a cable: nothing was found; its tightest bend `radius` is below `bend`; it passes through `other`; nobody said how it travels while a joint moves `name`; it runs in a chain, and the way of the chain is not looked at; there is no chain, for the reason in `reason`; its least bend is not known; an end is not in the model; `joint` slides without a limit, so the cable was not looked at along it.", "enum": ["aligned", "off", "blocked", "open", "breaks", "only_tells", "bypassed", "loose", "nothing", "missing", "unsupplied", "room", "edge", "screw", "points", "unknown", "fine", "tight", "through", "asks", "chain", "no_chain", "no_bend", "unplaced", "open_ended"] },
               "offset": { "description": "Between the middle of the port and that of the opening, in mm.", "type": "number" },
               "at": { "description": "The middle of the port, else of the module.", "$ref": "#/$defs/coordinates" }
             }

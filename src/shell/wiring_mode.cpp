@@ -1,6 +1,7 @@
 #include "wiring_mode.h"
 
 #include "board_mode.h"
+#include "cable_panel.h"
 #include "cut_tables.h"
 #include "length_field.h"
 #include "pin_words.h"
@@ -23,6 +24,7 @@
 #include <QTableWidget>
 
 #include <optional>
+#include <tuple>
 #include <utility>
 
 using namespace Qt::StringLiterals;
@@ -53,6 +55,11 @@ WiringMode::WiringMode(const ModeHost &host, WiringPanel *panel)
     connect(panel, &WiringPanel::pasteWanted, this, &WiringMode::paste);
     connect(panel, &WiringPanel::connectWanted, this, &WiringMode::join);
     connect(panel, &WiringPanel::deleteWanted, this, &WiringMode::remove);
+    connect(&panel->cable(), &CablePanel::wanted, this, [this](const QString &command, const QJsonObject &args) {
+        std::tie(m_chosenFrom, m_chosenTo) = m_panel->cable().connection(); // a question that is answered leaves its cable chosen
+        m_panel->tellProblem(execute(command, args) ? QString() : problem());
+    });
+    connect(&panel->cable(), &CablePanel::told, panel, &WiringPanel::tellProblem);
     const auto setLength = [this](const QJsonValue &length) {
         const auto row = chosen();
         const bool isDone = row.isEmpty() || execute(u"set_wire_length"_s, {{u"from"_s, row[u"from"]}, {u"to"_s, row[u"to"]}, {u"length"_s, length}});
@@ -137,6 +144,7 @@ void WiringMode::show() {
         pins << LooseWires::Pin{.id = pin[u"pin"].toString(), .label = pin[u"label"].toString()};
     m_panel->showPins(pins);
     m_panel->showConnection(chosen());
+    m_panel->cable().showList(list, chosen());
 }
 
 QJsonObject WiringMode::chosen() const {
@@ -149,6 +157,7 @@ void WiringMode::showRow() {
     m_chosenFrom = row[u"from"].toString();
     m_chosenTo = row[u"to"].toString();
     m_panel->showConnection(row);
+    m_panel->cable().showList(m_wires->list(), row);
     m_wires->setLit(table().currentRow());
 }
 

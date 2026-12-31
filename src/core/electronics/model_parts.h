@@ -41,6 +41,8 @@ public:
     explicit PinPlaces(const Model &model) : m_model(model) {}
     /** Of a pin as `<designator>.<number>`; nothing when it is in no body of the model. */
     std::optional<PinPlace> of(const std::string &pin);
+    /** The way that a cable leaves a pin, in the axes of the project's part: up from the part, and down from wires that hang below it. */
+    kernel::Vec3 up(const std::string &pin);
     /** The layout that a part is on; empty for none. */
     std::string layout_of(const std::string &designator) const;
 
@@ -62,6 +64,7 @@ struct Stances {
     std::map<std::string, kernel::Motion, std::less<>> at;
 
     kernel::Vec3 of(const PinPlace &place) const;
+    kernel::Vec3 turned(const std::string &part, const kernel::Vec3 &way) const;
     /** What moves as one with a place: the path of its instance, else empty. */
     std::string mover(const PinPlace &place) const;
 };

@@ -1,5 +1,5 @@
 // Modules: the mounting plate (DLG-ELEC-06), the board that is typed from its measurements (DLG-ELEC-07) and the design check of a
-// module in a case (SCR-ELEC-09).
+// module in a case, of an emergency stop, a battery and two cables that move (SCR-ELEC-09).
 #include "screen_states.h"
 
 #include "measure_table.h"
@@ -7,6 +7,7 @@
 #include "module_check_mode.h"
 #include "mounting_plate_mode.h"
 #include "reference_board_mode.h"
+#include "safety_bench.h"
 #include "settings.h"
 #include "start_window.h"
 #include "tool_register.h"
@@ -24,7 +25,8 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-const QString NOTHING = u"no modules"_s, SMALL = u"too small"_s, RECTANGLE = u"rectangle"_s, OUTSIDE = u"hole outside"_s, STALE = u"out of date"_s;
+const QString NOTHING = u"no modules"_s, SMALL = u"too small"_s, RECTANGLE = u"rectangle"_s, OUTSIDE = u"hole outside"_s, STALE = u"out of date"_s,
+              STOP = u"E-stop only tells"_s, BATTERY = u"battery to confirm"_s, CABLES = u"cables that move"_s;
 
 std::unique_ptr<StartWindow> electronicsWindow(Opened &opened, const QString &name) {
     opened.project->create(Project::Start{u"electronics"_s, name, {}, {}});
@@ -88,11 +90,28 @@ void openBoard(Opened &opened, const QString &state) {
     opened.window = std::move(window);
 }
 
+/** What the design check looks at in a state. */
+bool fillForCheck(Project &project, const QString &state) {
+    if (state == STOP)
+        return safety_bench::mill(project) && safety_bench::stopOnlyTells(project);
+    if (state == BATTERY)
+        return module_case::insert(project, u"lipo-battery"_s, 0, 0) &&
+               module_case::run(project, u"confirm_battery"_s, {{u"feature"_s, u"library_part-1"_s}, {u"points"_s, QJsonArray{u"protected"_s}}});
+    if (state != CABLES)
+        return module_case::superMiniInCase(project);
+    const auto add = [&project](const QString &from, const QString &to, const QString &way) {
+        return module_case::run(project, u"add_cable"_s, {{u"from"_s, from}, {u"to"_s, to}, {u"thickness"_s, 6}, {u"bend"_s, 25}, {u"way"_s, way}});
+    };
+    return safety_bench::slide(project) && safety_bench::wire(project, {{u"D1.2"_s, u"D2.2"_s}}) && add(u"D1.1"_s, u"D2.1"_s, u"free"_s) &&
+           add(u"D1.2"_s, u"D2.2"_s, u"chain"_s);
+}
+
 void openCheck(Opened &opened, const QString &state) {
     auto window = electronicsWindow(opened, u"pocket-arcade"_s);
     auto &project = *opened.project;
-    if (!module_case::superMiniInCase(project))
+    if (!fillForCheck(project, state) || !project.waitForRebuild(120000))
         return;
+    settleLayout();
     window->tools().start(u"design_check"_s);
     const auto &mode = *window->findChild<ModuleCheckMode *>();
     if (!QTest::qWaitFor([&] { return !mode.isChecking(); }, 60000))
@@ -116,6 +135,6 @@ ScreenSetup setup(const QString &id, const QStringList &states, void (*open)(Ope
 
 const ScreenRegistration plate(setup(u"DLG-ELEC-06"_s, {NOTHING, SMALL}, openPlate));
 const ScreenRegistration board(setup(u"DLG-ELEC-07"_s, {RECTANGLE, OUTSIDE}, openBoard));
-const ScreenRegistration check(setup(u"SCR-ELEC-09"_s, {STALE}, openCheck));
+const ScreenRegistration check(setup(u"SCR-ELEC-09"_s, {STALE, STOP, BATTERY, CABLES}, openCheck));
 
 } // namespace

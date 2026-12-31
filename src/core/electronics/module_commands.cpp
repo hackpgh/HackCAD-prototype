@@ -3,6 +3,7 @@
 #include "core/electronics/module_commands.h"
 
 #include "core/command_support.h"
+#include "core/electronics/battery_check.h"
 #include "core/electronics/design_check.h"
 #include "core/electronics/mounting_plate.h"
 #include "core/electronics/standoffs.h"
@@ -237,7 +238,8 @@ std::vector<Command> module_commands() {
     return {{"add_mounting_plate", &add_mounting_plate, &always_needs_bodies},
             {"edit_mounting_plate", &edit_mounting_plate, &always_needs_bodies},
             {"add_reference_board", &add_reference_board, &always_needs_bodies},
-            {"edit_reference_board", &edit_reference_board}};
+            {"edit_reference_board", &edit_reference_board},
+            {"confirm_battery", &confirm_battery}};
 }
 
 std::vector<NamedView> module_views() {

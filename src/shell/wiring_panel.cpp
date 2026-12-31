@@ -1,5 +1,6 @@
 #include "wiring_panel.h"
 
+#include "cable_panel.h"
 #include "cards.h"
 #include "interface_scale.h"
 #include "length_field.h"
@@ -44,7 +45,7 @@ QString pinOf(const QComboBox &list) { return list.itemData(list.findText(list.c
 } // namespace
 
 WiringPanel::WiringPanel(Project &project, Settings &settings)
-    : m_presets(new PresetRow(project, "SCR-ELEC-06.E2"_L1, "presetBox"_L1)), m_from(pinList(u"wiringFrom"_s, tr("From"))), m_to(pinList(u"wiringTo"_s, tr("To"))),
+    : m_presets(new PresetRow(project, "SCR-ELEC-06.E2"_L1, "presetBox"_L1)), m_cable(new CablePanel(project)), m_from(pinList(u"wiringFrom"_s, tr("From"))), m_to(pinList(u"wiringTo"_s, tr("To"))),
       m_connect(new QPushButton(tr("Connect"))), m_clear(new QPushButton(tr("Work the length out"))), m_problem(new WrappedLabel), m_chosen(new QWidget),
       m_name(new WrappedLabel), m_length(new LengthField(project)), m_typed(quietLabel(tr("typed"))) {
     auto *layout = operation_panel::panelLayout(*this);
@@ -84,6 +85,7 @@ WiringPanel::WiringPanel(Project &project, Settings &settings)
     chosen->addWidget(remove, 0, Qt::AlignLeft);
     column->addWidget(m_chosen);
     m_chosen->hide();
+    column->addWidget(m_cable);
 
     // trace: SCR-ELEC-06.A1
     column->addWidget(operation_panel::headingOf(tr("New connection")));

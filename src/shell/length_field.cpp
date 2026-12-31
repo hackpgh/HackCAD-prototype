@@ -61,6 +61,13 @@ void LengthField::setLength(double length) {
     showLength();
 }
 
+void LengthField::showNone() {
+    m_length = 0;
+    m_shown.clear();
+    clear();
+    showProblem({});
+}
+
 /** Esc brings the length back. */
 void LengthField::keyPressEvent(QKeyEvent *event) {
     if (event->key() != Qt::Key_Escape || text() == m_shown) {

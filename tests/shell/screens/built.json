@@ -1836,6 +1836,7 @@
     "E2": {},
     "E3": {},
     "E5": { "except": { "7 connections · 2.9 m with spare": "an example length; viewport_wiring_test reads the total" } },
+    "E6": { "state": "one end moves" },
     "E7": {}
   },
   "SCR-ELEC-07": {
@@ -1860,6 +1861,11 @@
   },
   "SCR-ELEC-09": {
     "E1": {},
+    "E2": { "state": "E-stop only tells", "in": "E1", "except": { "The E-stop breaks the mill's power through the relay.": "the row adds its level; viewport_safety_test reads the whole sentence", "It must cut motor power itself, or through a relay.": "the row adds its level; viewport_safety_test reads the whole sentence", "Not checked": "the row adds its level; viewport_safety_test reads the whole sentence" } },
+    "E3": { "state": "battery to confirm" },
+    "E4": { "state": "cables that move", "in": "E1" },
+    "E6": { "state": "cables that move", "in": "E1" },
+    "E7": {},
     "E5": { "in": "E1", "except": { "3 mm clear around every part": "the row adds its level and the module; viewport_modules_test reads it", "USB port lines up with the side hole": "the row adds its level and the module; viewport_modules_test reads it", "Touches a part or cuts into it": "the module of the picture stands free; design_check_test finds one that touches", "Not checked": "the module of the picture is in a case; design_check_test has one that is not" } }
   },
   "SCR-ASM-01": {

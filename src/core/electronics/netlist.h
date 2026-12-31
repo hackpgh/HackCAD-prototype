@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/json.h"
+#include "core/kernel/kernel.h"
 #include "core/refusal.h"
 
 #include <cstddef>
@@ -72,6 +73,17 @@ struct CodeName {
     std::string pin, name;
 };
 
+/** A cable between two connectors (R-ELEC-037 C1): a bundle of wires with a thickness, which must not be bent tighter than its maker allows. */
+struct Cable {
+    std::string id;       ///< `cable-1`.
+    std::string name;     ///< Such as `Display cable`.
+    std::string from, to; ///< A pin of each connector, as `<designator>.<number>`; they are of two parts.
+    double thickness = 0; ///< In mm.
+    std::optional<double> bend = {}; ///< The smallest radius it may be bent to, from its data sheet; nothing while nobody knows it.
+    std::string way = {};            ///< How it travels when a joint moves one end (C4): `free`, `chain`, or empty while nobody said.
+    std::vector<kernel::Vec3> points = {}; ///< Where it goes between the connectors, in the axes of the part of the project that `from` is in.
+};
+
 /** The one netlist of a project (A-ELEC-1 K1). */
 struct Netlist {
     std::string id;            ///< `netlist-1`; the layouts name it.
@@ -79,6 +91,7 @@ struct Netlist {
     std::vector<Net> nets;     ///< Likewise; a merged net keeps the place of the older one.
     std::vector<LooseWire> wires = {};
     std::vector<CodeName> names = {}; ///< Of the pins that do not go by the name worked out.
+    std::vector<Cable> cables = {};
     json::Object unknown = {}; ///< As in Part.
 };
 

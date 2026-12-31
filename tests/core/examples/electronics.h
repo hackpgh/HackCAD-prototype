@@ -57,12 +57,17 @@ inline Set electronics() {
              {"name_pin", R"({"pin":"U1.D3","name":"status"})"},
              {"apply_preset", R"({"preset":"stepper-2-axis","controller":"U1"})"},
              {"add_pin_list", R"({"text":"U1 GND1 -> D1 2"})"},
+             {"add_cable", R"({"from":"U1.D2","to":"D1.1","thickness":4})"},
+             {"edit_cable", R"({"cable":"cable-1","name":"Lamp cable","bend":12})"},
+             {"delete_cable", R"({"cable":"cable-1"})"},
              // A module of the library on a plate, and a board from measurements.
              {"insert_part", inserted("buck-converter-5v", R"("as":"part")")},
              {"add_mounting_plate", R"({"modules":["library_part-1"]})"},
              {"edit_mounting_plate", R"({"feature":"mounting_plate-1","thickness":4,"fixing":"screw"})"},
              {"add_reference_board", R"({"length":50,"width":30,"hole":3,"across":40,"along":20,"ports":[{"name":"USB","edge":"left","distance":15,"width":9,"height":3.5,"above":0}]})"},
-             {"edit_reference_board", R"({"feature":"reference_board-1","length":60})"}}};
+             {"edit_reference_board", R"({"feature":"reference_board-1","length":60})"},
+             {"insert_part", inserted("lipo-battery", R"("as":"part")")},
+             {"confirm_battery", R"({"feature":"library_part-2","points":["protected","fuse"]})"}}};
 }
 
 } // namespace examples

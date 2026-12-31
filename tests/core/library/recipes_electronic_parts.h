@@ -15,6 +15,7 @@ namespace recipes {
 
 inline const std::string CHECKED = "; checked 2026-12-28";
 inline const std::string CHECKED_PINS = "; checked 2026-12-30"; ///< Parts and pin facts that came later.
+inline const std::string CHECKED_SAFETY = "; checked 2026-12-31"; ///< What belongs to emergency stops and batteries.
 inline const std::string OUR_COPPER = "; the copper around the holes is HackCAD's own size";
 
 inline std::string mm(double value) { return with_unit(value, false); }
@@ -45,6 +46,9 @@ inline Object needs(const std::string &ability, const std::string &signal = {}, 
         facts["note"] = text(note);
     return facts;
 }
+
+/** What a pin does with the current of a motor, one of library::POWERS. */
+inline Object power(const std::string &what) { return {{"power", text(what)}}; }
 
 /** A pin that must stay free. */
 inline Object reserved(const std::string &reason) { return {{"reserved", text(reason)}}; }

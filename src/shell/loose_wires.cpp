@@ -30,6 +30,7 @@ namespace {
 
 constexpr double REACH = 12;             ///< How far from a pin a click still means it, in pixels.
 constexpr double CLEAR = 4, APART = 8;   ///< A pin this close is meant when the next one is that far off, in pixels.
+constexpr QColor CABLE{0x70, 0x76, 0x7d}; ///< Seen on a light and on a dark view.
 constexpr qsizetype MOST_CHOICES = 12;   ///< In the list of pins that are close together.
 constexpr double MARK = 0.8, FIRST = 2.5; ///< Half the size of the mark of a pin, and of the one picked first, in mm.
 
@@ -101,7 +102,8 @@ void LooseWires::read() {
         return take({});
     if (!m_picks) {
         const auto netlist = m_project.query(u"netlist"_s);
-        if (!netlist || QJsonDocument::fromJson(*netlist)[u"nets"].toArray().isEmpty())
+        const auto circuit = netlist ? QJsonDocument::fromJson(*netlist) : QJsonDocument();
+        if (circuit[u"nets"].toArray().isEmpty() && circuit[u"cables"].toArray().isEmpty())
             return take({});
     }
     m_reader.read({});
@@ -125,6 +127,13 @@ void LooseWires::take(const QJsonObject &list) {
     m_strands.clear();
     for (auto one = lines.cbegin(); one != lines.cend(); ++one)
         m_strands << Strand{.colour = one.key(), .inModel = linesOf(one->inModel), .inAssembly = linesOf(one->inAssembly)};
+    Both cables;
+    const auto all = list[u"cables"].toArray();
+    for (const auto &cable : all) {
+        addLine(cables.inModel, cable[u"model_line"]);
+        addLine(cables.inAssembly, cable[u"line"]);
+    }
+    m_cables = {.colour = {}, .inModel = linesOf(cables.inModel), .inAssembly = linesOf(cables.inAssembly)};
     m_near.reset();
     m_label.reset();
     m_lit = -1;
@@ -201,10 +210,11 @@ void LooseWires::draw(render::View &view, const ViewColours &colours) {
             view.layers.push_back({.body = shape, .fill = {}, .line = colourOf(colour), .width = width, .over = true});
     };
     if (m_settings.showsWires()) {
+        add(inModel ? m_cables.inModel : m_cables.inAssembly, CABLE, 5); // below the wires, whose colours are to be seen
         for (const auto &strand : std::as_const(m_strands)) {
             const auto &shape = inModel ? strand.inModel : strand.inAssembly;
             if (strand.colour == "white"_L1) // which a light view would swallow
-                add(shape, QColor(0x70, 0x76, 0x7d), 3.5);
+                add(shape, CABLE, 3.5);
             add(shape, pin_words::wireColour(strand.colour), 1.5);
         }
         const auto &lit = inModel ? m_litInModel : m_litInAssembly;

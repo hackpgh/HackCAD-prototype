@@ -5,6 +5,7 @@
 #include "joint_ghost.h"
 #include "project.h"
 #include "selection.h"
+#include "sketch_command.h"
 #include "tool_register.h"
 #include "viewport.h"
 
@@ -28,6 +29,9 @@ ModuleCheckMode::ModuleCheckMode(const ModeHost &host, const BoardMode &boards)
     connect(m_panel, &ModuleCheckPanel::closeWanted, this, &ModuleCheckMode::escape);
     connect(m_panel, &ModuleCheckPanel::runWanted, this, &ModuleCheckMode::check);
     connect(m_panel, &ModuleCheckPanel::chosen, this, &ModuleCheckMode::show);
+    connect(m_panel, &ModuleCheckPanel::confirmed, this, [this](const QString &battery, const QStringList &points) {
+        m_host.project.execute(commandText(u"confirm_battery"_s, {{u"feature"_s, battery}, {u"points"_s, QJsonArray::fromStringList(points)}}, {}));
+    });
     const auto age = [this] {
         if (!m_isOpen)
             return;
@@ -78,7 +82,10 @@ void ModuleCheckMode::take(const QJsonObject &answer) {
 
 // trace: SCR-ELEC-09.I2
 void ModuleCheckMode::show(const QJsonObject &row) {
-    m_host.selection.set({render::Item{.body = row["feature"_L1].toString().toStdString(), .kind = render::Kind::body, .number = 0}});
+    if (const auto feature = row["feature"_L1].toString(); !feature.isEmpty())
+        m_host.selection.set({render::Item{.body = feature.toStdString(), .kind = render::Kind::body, .number = 0}});
+    if (!row.contains("at"_L1)) // it is only in the circuit
+        return;
     const auto at = vectorIn(row["at"_L1]);
     zoomTo(m_host.viewport, {at, at});
 }

@@ -350,7 +350,7 @@ TEST(schematic, a_part_without_a_symbol_is_a_box_with_named_pins) {
             for (const auto &pin : part.pins)
                 EXPECT_TRUE(std::ranges::any_of(sheet.parts.front().texts, [&](const Text &text) { return text.text == (pin.name.empty() ? pin.number : pin.name); })) << one.id << " " << pin.number;
     }
-    EXPECT_EQ(symbols, 7u);
+    EXPECT_EQ(symbols, 8u);
 }
 
 // The heart of it: whatever the circuit, the drawing says the netlist and nothing can be read in two ways.

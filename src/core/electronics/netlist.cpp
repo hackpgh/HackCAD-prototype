@@ -1,5 +1,7 @@
 #include "core/electronics/netlist.h"
 
+#include "core/electronics/cables.h"
+
 #include "core/json_fields.h"
 
 #include <algorithm>
@@ -93,6 +95,7 @@ void erase_part(Netlist &netlist, const std::string &designator) {
         std::erase_if(net.pins, of_it);
     std::erase_if(netlist.nets, [](const Net &net) { return net.name.empty() && net.pins.empty(); });
     std::erase_if(netlist.wires, [&](const LooseWire &wire) { return of_it(wire.from) || of_it(wire.to); });
+    std::erase_if(netlist.cables, [&](const Cable &cable) { return of_it(cable.from) || of_it(cable.to); });
     std::erase_if(netlist.names, [&](const CodeName &one) { return of_it(one.pin); });
 }
 
@@ -203,11 +206,13 @@ json::Value to_json(const Netlist &netlist) {
         fields.emplace("wires", std::move(wires));
     if (!names.empty())
         fields.emplace("names", std::move(names));
+    if (!netlist.cables.empty())
+        fields.emplace("cables", cables_json(netlist.cables));
     return joined(netlist.unknown, std::move(fields));
 }
 
 std::variant<Netlist, Refusal> netlist_of(const json::Value &value) {
-    Netlist netlist{.id = text_of(value, "id"), .parts = {}, .nets = {}, .unknown = others(value, {"id", "parts", "nets", "wires", "names"})};
+    Netlist netlist{.id = text_of(value, "id"), .parts = {}, .nets = {}, .unknown = others(value, {"id", "parts", "nets", "wires", "names", "cables"})};
     const auto *parts = value.member("parts")->as<json::Array>();
     const auto *nets = value.member("nets")->as<json::Array>();
     if (parts->size() > MOST_PARTS || nets->size() > MOST_NETS)
@@ -238,6 +243,7 @@ std::variant<Netlist, Refusal> netlist_of(const json::Value &value) {
     if (const auto *names = value.member("names"))
         for (const auto &one : *names->as<json::Array>())
             netlist.names.push_back({.pin = text_of(one, "pin"), .name = text_of(one, "name")});
+    netlist.cables = cables_of(value.member("cables"));
     if (auto refused = check(netlist))
         return *refused;
     return netlist;
@@ -295,6 +301,11 @@ std::optional<Refusal> check(const Netlist &netlist) {
                 return Refusal{"The pin " + pin + " is on two nets; a pin is on one net at most (M-ELEC-1 I1)."};
         }
     }
+    for (const auto &cable : netlist.cables)
+        if (!pins.contains(cable.from) || !pins.contains(cable.to))
+            return Refusal{"The netlist has a cable that does not join two pins: " + cable.name};
+    if (auto problem = cables_problem(netlist.cables))
+        return Refusal{*problem};
     return check_wires(netlist, pins);
 }
 

@@ -77,7 +77,7 @@ File stepper_driver() {
     rows.add({{"DIR", {}, {}, needs("out", "DIR")}, {"STEP", {}, {}, needs("out", "STEP")}, {"UART1", {}, {}}, {"UART2", {}, {}}, {"SPREAD", {}, {}}, {"MS2", {}, {}}, {"MS1", {}, {}},
               {"EN", {}, {}, needs("out", "EN", "low switches the motor on")}},
              {-6.35, 8.89}, {0, -2.54}, 1.0, 1.7);
-    rows.add({ground("GND1"), supply("VIO", "VIO"), {"OB2", "coil B", ""}, {"OB1", "coil B", ""}, {"OA1", "coil A", ""}, {"OA2", "coil A", ""}, ground("GND2"), supply("VM", "VM")},
+    rows.add({ground("GND1"), supply("VIO", "VIO"), motor_output("OB2", "coil B"), motor_output("OB1", "coil B"), motor_output("OA1", "coil A"), motor_output("OA2", "coil A"), ground("GND2"), motor_supply("VM")},
              {6.35, 8.89}, {0, -2.54}, 1.0, 1.7);
     return module_file(facts("tmc2209-driver", "TMC2209 stepper driver", "boards",
                       "Watterott SilentStepStick TMC2209 v2.0, the maker's board file: size, pins and places. VM 5.5 to 28 V for the motor, VIO 3.3 to 5 V for the signals. Boards of other makers "
@@ -93,11 +93,11 @@ File stepper_driver() {
 /** A driver for two small motors. */
 File motor_driver() {
     Rows rows;
-    rows.add({ground("GND1"), {"VMM", {}, {}}, {"BIN1", {}, {}, needs("out", "IN3")}, {"BIN2", {}, {}, needs("out", "IN4")}, {"AIN2", {}, {}, needs("out", "IN2")},
+    rows.add({ground("GND1"), {"VMM", {}, {}, power("motor")}, {"BIN1", {}, {}, needs("out", "IN3")}, {"BIN2", {}, {}, needs("out", "IN4")}, {"AIN2", {}, {}, needs("out", "IN2")},
               {"AIN1", {}, {}, needs("out", "IN1")}, {"SLP", "nSLEEP", {}, needs("out", "SLEEP", "high switches the motors on; the board pulls it high itself")},
               {"FLT", "nFAULT", {}, needs("in", "FAULT")}},
              {-5.08, 8.89}, {0, -2.54}, 1.0, 1.7);
-    rows.add({ground("GND2"), supply("VIN", "VIN"), {"BOUT1", {}, {}}, {"BOUT2", {}, {}}, {"AOUT2", {}, {}}, {"AOUT1", {}, {}}, {"AISEN", {}, {}}, {"BISEN", {}, {}}},
+    rows.add({ground("GND2"), motor_supply("VIN"), motor_output("BOUT1"), motor_output("BOUT2"), motor_output("AOUT2"), motor_output("AOUT1"), {"AISEN", {}, {}}, {"BISEN", {}, {}}},
              {5.08, 8.89}, {0, -2.54}, 1.0, 1.7);
     return module_file(facts("drv8833-driver", "DRV8833 motor driver", "boards",
                       "Pololu 2130, DRV8833 dual motor driver carrier: size, pins, VIN 2.7 to 10.8 V, 1.2 A for each motor. Its dimension diagram md17a of 2018-10-26: rows, thickness and height; "
@@ -143,11 +143,11 @@ File relay() {
                       {"relay", "switch", "module"},
                       wired("K", "RELAY",
                             {{{"IN", "EN", {}, needs("out", "PIN", "high switches the relay on")}, {-13.3, 2.54, 1.57}},
-                             {supply("VDD", "VDD"), {-13.3, 0, 1.57}},
-                             {ground("GND"), {-13.3, -2.54, 1.57}},
-                             {{"NO", {}, {}}, {12, 5, 1.57}},
-                             {{"NC", {}, {}}, {12, 0, 1.57}},
-                             {{"COM", {}, {}}, {12, -5, 1.57}}}),
+                             {{"VDD", "VDD", "supply", power("coil")}, {-13.3, 0, 1.57}},
+                             {{"GND", "GND", "ground", power("coil")}, {-13.3, -2.54, 1.57}},
+                             {{"NO", {}, {}, power("open")}, {12, 5, 1.57}},
+                             {{"NC", {}, {}, power("closed")}, {12, 0, 1.57}},
+                             {{"COM", {}, {}, power("common")}, {12, -5, 1.57}}}),
                       CHECKED_PINS),
                        board);
 }

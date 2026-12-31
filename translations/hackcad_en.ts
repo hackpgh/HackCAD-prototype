@@ -1020,6 +1020,41 @@
     </message>
 </context>
 <context>
+    <name>BatteryPoints</name>
+    <message>
+        <source>Battery checklist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Protected cell</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fuse fitted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No sharp edges near the pocket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The cell has a protection circuit, which stops it from being emptied or charged too far. The maker says whether it has one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A fuse close to the battery ends the current when a wire is damaged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You looked at the printed pocket: nothing that can cut or press into the cell.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BedLine</name>
     <message>
         <source>%1 mm too wide</source>
@@ -1485,6 +1520,10 @@
     </message>
     <message>
         <source>Not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cable chain for %1, %2 links</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2482,6 +2521,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This looked only at the board. For emergency stops, batteries, cables and the modules in the model, close the board and click Design check again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Not on the board yet</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3135,6 +3178,125 @@
     </message>
     <message>
         <source>Add drawers</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CablePanel</name>
+    <message>
+        <source>Free cable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It hangs or bends on its own. The design check looks at both ends of the travel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cable chain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A chain of links leads it. HackCAD works out how long the chain has to be.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a cable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Treats the wires between these two parts as one cable, so that its bends can be checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete cable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The wires in it stay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A place in the model that the cable goes through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cable path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the cable is, with its sheath</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smallest bend radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the data sheet of the cable. A cable that moves often needs a larger one than a cable that stays still.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smallest bend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 moves. How does its cable travel?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cable chain: %1 long, %2 links, bent to %3, for %4 of travel. The radius is a common size that HackCAD assumes. Check the length with the chain that you buy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its tightest bend is %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An end of it is not in the model yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point %1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete point %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how thick the cable is first.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11662,6 +11824,10 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Cable chain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Wires × %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11844,15 +12010,80 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Checking the modules…</source>
+        <source>What the check does not look at</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The modules could not be checked.</source>
+        <source>This check helps you to find mistakes. It does not certify a machine.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking the electronics…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The electronics could not be checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) could not be checked.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Out of date: something changed since this check.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n problem(s) found.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No problems found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ModuleCheckWords</name>
+    <message>
+        <source>the %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 (%3)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11888,34 +12119,151 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Not checked</source>
+        <source>There is no E-stop in the circuit, so nothing breaks the power of %1 in an emergency.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>OK</source>
+        <source>The circuit does not say what supplies %1, so an E-stop could not be checked for it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Error</source>
+        <source>The E-stop %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Warning</source>
+        <source>The E-stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1: %2 (%3)</source>
+        <source>%1&apos;s power</source>
         <translation type="unfinished"></translation>
     </message>
-    <message numerus="yes">
-        <source>%n problem(s) found.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
+    <message>
+        <source>the power of %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No problems found.</source>
+        <source>%1 breaks %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 breaks %2 through the %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 only tells the %2. It must cut motor power itself, or through a relay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 still has a way to its supply that does not go through the E-stop.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has a contact that is connected to nothing, so it stops nothing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is connected, but the circuit has no motor with a supply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery: %1 of 3 points confirmed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery: a sharp edge of %1 is %2 away. An edge can cut into a cell.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery: %1 is %2 away. A screw can pierce a cell.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery: %1 could not be searched for sharp edges. Look at it yourself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery: no board is in the model, so there is no distance to measure.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery: it touches %1 or cuts into it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery: %1 clear to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery: only %1 clear to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> This is with %1 at %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 bends to %2. It needs at least %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 goes through %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 moves. Say in Wiring how its cable travels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is in a cable chain: %2 long, %3 links, bent to %4, for %5 of travel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has no cable chain. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far %1 may be bent is not known. Its data sheet says it; type it in Wiring.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has an end that is not in the model, so its way was not checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 slides without a limit, so %2 was not checked along the way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not bent too far and goes through nothing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a short circuit, a wrong voltage on a pin and what a wire can carry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>whether the E-stop stays pressed in, what current its contacts and the relay can carry, power that a controller gets over USB, and a motor that runs straight from a controller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the state and the charging of the battery, room for it to swell, square edges, and anything sharp that is not in the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the way of a cable chain through the model, two joints that move at once, and the first bit of a cable at each plug</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>; </source>
         <translation type="unfinished"></translation>
     </message>
 </context>

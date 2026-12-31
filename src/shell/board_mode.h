@@ -63,7 +63,7 @@ public:
     void workspaceLeft() override { close(); }
 
 signals:
-    /** The design check was wanted where no board is open, for the modules in the view (R-ELEC-023 C7). */
+    /** The design check was wanted where no board is open, for what is in the view: modules, stops, batteries and cables (R-ELEC-023 C7, R-ELEC-035 C6). */
     void modulesWanted();
 
 private:

@@ -246,6 +246,19 @@ private slots:
         QVERIFY2(words.join(u' ').contains(u"flange"_s) && words.join(u' ').contains(u"slider"_s), qPrintable(words.join(u'|')));
         QVERIFY(words.contains(u"Cables and belts"_s) && words.contains(u"1450 mm"_s) && words.contains(u"5%"_s) && !words.contains(u"1380 mm"_s));
     }
+
+    void listsCablesAndTheirChains() { // R-ELEC-037.C7: with the length to buy, or that it is not known
+        auto list = listOf(1, u"bought"_s);
+        list[u"cables"_s] = QJsonArray{QJsonObject{{u"name"_s, u"Display cable"_s}, {u"length"_s, 440}, {u"shown"_s, u"440 mm"_s}, {u"spare"_s, 10}},
+                                       QJsonObject{{u"name"_s, u"Pump cable"_s}, {u"length"_s, 0}, {u"shown"_s, QString()}, {u"spare"_s, 10}}};
+        list[u"chains"_s] = QJsonArray{QJsonObject{{u"joint"_s, u"Carriage on Rail"_s}, {u"links"_s, 33}, {u"radius"_s, 18}, {u"length"_s, 330}, {u"shown"_s, u"330 mm"_s}}};
+        const auto groups = BillPages::groups(list);
+        const auto &rows = groups.last().table.rows;
+        QCOMPARE(rows.size(), 3);
+        QCOMPARE(rows[0], (QStringList{u"1"_s, u"Display cable"_s, u"440 mm"_s, u"10%"_s}));
+        QCOMPARE(rows[1], (QStringList{u"1"_s, u"Pump cable"_s, u"Not known"_s, QString()}));
+        QCOMPARE(rows[2], (QStringList{u"1"_s, u"Cable chain for Carriage on Rail, 33 links"_s, u"330 mm"_s, QString()}));
+    }
 };
 
 QTEST_MAIN(AssemblyBillTest)

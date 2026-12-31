@@ -68,8 +68,13 @@ public:
         int wires = 0;
         bool operator==(const Board &) const = default;
     };
-    /** Lists the circuit with its `parts`, by designator, and its boards below the parts of the model; the circuit's tooltip is `circuit`. */
-    void showBoards(const QList<Board> &boards, const QStringList &parts, const QString &circuit);
+    struct Cable {
+        QString name;
+        bool isInChain = false;
+        bool operator==(const Cable &) const = default;
+    };
+    /** Lists the circuit with its `parts`, by designator, its cables and its boards below the parts of the model; the circuit's tooltip is `circuit`. */
+    void showBoards(const QList<Board> &boards, const QStringList &parts, const QList<Cable> &cables, const QString &circuit);
     /** Selects the rows of these parts of the circuit, which are lit in the views of the circuit (R-ELEC-014 C3). */
     void showCircuitMark(const QStringList &parts);
 
@@ -160,6 +165,7 @@ private:
     ProcessFilter *m_filter;
     QTreeWidget *m_tree = nullptr;
     QList<Board> m_boards;
+    QList<Cable> m_cables;
     QString m_circuit;
     QStringList m_circuitParts; ///< Of the circuit, by designator.
     QStringList m_litParts;     ///< Those of them that are selected.

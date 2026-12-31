@@ -48,6 +48,28 @@ TEST(library_electronic, every_electronic_part_has_a_footprint) {
     EXPECT_EQ(shelves, (std::set<std::string>{"boards", "components", "controls", "motion", "power"}));
 }
 
+// R-ELEC-035 C1: what the rule about the emergency stop reads is said in the library, for every part that gives, switches or uses motor power.
+TEST(library_electronic, the_parts_say_what_they_do_with_motor_power) {
+    const auto powers = [](const char *id) {
+        std::multiset<std::string> all;
+        const auto part = builtin(id);
+        for (const auto &fact : part.electronic->facts)
+            if (!fact.power.empty())
+                all.insert(fact.power);
+        return all;
+    };
+    using Words = std::multiset<std::string>;
+    EXPECT_EQ(powers("estop-button"), (Words{"contact", "contact"}));
+    EXPECT_EQ(powers("relay-module"), (Words{"closed", "coil", "coil", "common", "open"}));
+    EXPECT_EQ(powers("motor-supply-dc"), Words{"source"});
+    for (const auto &part : library::builtin_library().parts) {
+        const bool breaks = part.electronic && part.electronic->has_rule(library::BREAKS_MOTOR_POWER);
+        EXPECT_EQ(breaks, part.id == "estop-button") << part.id;
+        if (part.id.ends_with("-driver"))
+            EXPECT_EQ(powers(part.id.c_str()).count("switched"), 4U) << part.id;
+    }
+}
+
 // R-ELEC-011 C3: the body stands on the board, as high as the footprint says.
 TEST(library_electronic, bodies_stand_on_the_board) {
     for (const auto &part : library::builtin_library().parts) {
@@ -97,8 +119,8 @@ TEST(library_electronic, wires_begin_on_the_body) {
                 EXPECT_LE(at.*axis, body.high.*axis + 0.001) << pin;
             }
     }
-    EXPECT_EQ(wired, (std::set<std::string>{"buck-converter-5v", "dm542t-driver", "fluidnc-4-axes", "gear-motor-n20", "l298n-driver", "relay-module", "stepper-motor-nema-14",
-                                            "stepper-motor-nema-17", "stepper-motor-nema-23", "ws2812b-stick-8", "ws2812b-strip"}));
+    EXPECT_EQ(wired, (std::set<std::string>{"buck-converter-5v", "dm542t-driver", "estop-button", "fluidnc-4-axes", "gear-motor-n20", "l298n-driver", "lipo-battery", "mill-motor", "motor-supply-dc", "relay-module",
+                                            "stepper-motor-nema-14", "stepper-motor-nema-17", "stepper-motor-nema-23", "ws2812b-stick-8", "ws2812b-strip"}));
 }
 
 // R-ELEC-032 C1: what the pins of every controller can do, as its maker states it.

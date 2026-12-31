@@ -56,7 +56,9 @@ std::shared_ptr<const library::Part> PinBook::library(const Part &part) const {
     const auto says = [](const library::Electronic &one) {
         return std::ranges::any_of(one.facts, [](const auto &facts) { return !facts.can.empty() || !facts.needs.empty() || !facts.signal.empty(); });
     };
-    if (found && built_in && built_in->electronic && !says(*found->electronic) && says(*built_in->electronic))
+    const auto powered = [](const library::Electronic &one) { return !one.rules.empty() || std::ranges::any_of(one.facts, [](const auto &facts) { return !facts.power.empty(); }); };
+    const auto newer = [&](const auto &told) { return !told(*found->electronic) && told(*built_in->electronic); };
+    if (found && built_in && built_in->electronic && (newer(says) || newer(powered)))
         found = std::shared_ptr<const library::Part>(std::shared_ptr<void>(), built_in);
     return m_parts.emplace(part.library, std::move(found)).first->second;
 }

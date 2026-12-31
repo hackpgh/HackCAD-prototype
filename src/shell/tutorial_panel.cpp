@@ -53,32 +53,6 @@ WrappedLabel *quiet(WrappedLabel *label, bool smaller) {
     return label;
 }
 
-/** The words of the panel: as high as they need where there is room, else at least the first lines of them with a scroll bar. */
-class WordsArea : public SteadyScrollArea {
-public:
-    WordsArea() { setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum); }
-
-    void mayBeLower(bool may) {
-        m_mayBeLower = may;
-        updateGeometry();
-    }
-    QSize sizeHint() const override { return {widget()->sizeHint().width(), contentHeight(width())}; }
-    QSize minimumSizeHint() const override {
-        const int all = contentHeight(width());
-        return {widget()->minimumSizeHint().width(), m_mayBeLower ? std::min(all, 2 * fontMetrics().lineSpacing()) : all};
-    }
-
-protected:
-    bool event(QEvent *event) override {
-        if (event->type() == QEvent::LayoutRequest)
-            updateGeometry(); // the words are others, or need other lines
-        return SteadyScrollArea::event(event);
-    }
-
-private:
-    bool m_mayBeLower = false;
-};
-
 } // namespace
 
 TutorialPanel::TutorialPanel(QWidget *parent)
@@ -121,7 +95,7 @@ TutorialPanel::TutorialPanel(QWidget *parent)
     // The words, above the buttons, which are always in sight
     auto *words = new QWidget;
     auto *lines = columnOf(*words);
-    auto *scroll = new WordsArea;
+    auto *scroll = new FittingScrollArea;
     scroll->setObjectName(u"tutorialWords"_s);
     scroll->setAccessibleName(tr("Step"));
     m_words = scroll;
@@ -213,7 +187,7 @@ void TutorialPanel::setFlat(bool flat) {
         row->setDirection(flat ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
     m_rows.first()->setStretch(0, flat ? 1 : 0);
     m_rows.first()->setStretch(1, flat ? 3 : 0);
-    static_cast<WordsArea *>(m_words)->mayBeLower(flat);
+    static_cast<FittingScrollArea *>(m_words)->mayBeLower(flat);
     if (m_endPart->isHidden())
         write();
 }

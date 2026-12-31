@@ -58,12 +58,17 @@ json::Value read_netlist(const Model &model) {
                                         {"width", {layout->width}},
                                         {"height", {layout->height}},
                                         {"wires", {double(layout->wires.size())}}}});
+    json::Array cables;
+    if (model.netlist)
+        for (const auto &cable : model.netlist->cables)
+            cables.push_back({json::Object{{"id", {cable.id}}, {"name", {cable.name}}, {"way", {cable.way}}}});
     return {json::Object{{"netlist", model.netlist ? json::Value{model.netlist->id} : json::Value{}},
                          {"electronics", {is_electronics(model)}},
                          {"parts", {std::move(parts)}},
                          {"nets", {std::move(nets)}},
                          {"connections", {double(model.netlist ? connections(*model.netlist) : 0)}},
-                         {"layouts", {std::move(layouts)}}}};
+                         {"layouts", {std::move(layouts)}},
+                         {"cables", {std::move(cables)}}}};
 }
 
 std::vector<NamedView> views() {

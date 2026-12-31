@@ -18,6 +18,7 @@ class LengthField;
 class Project;
 class ProtoFields;
 class WireFields;
+class WrappedLabel;
 class QComboBox;
 class QDoubleSpinBox;
 class QFormLayout;
@@ -50,7 +51,8 @@ public:
     /** Says how the legs of the part that is held or dragged land, from `hole_preview`; empty when there is none. */
     void showHeld(const QJsonObject &preview);
     /** Shows the answer of the check; empty while it was not asked for. */
-    void showCheck(const QJsonObject &check);
+    /** `hasMore`: whether the model has electronics too, at which this check does not look. */
+    void showCheck(const QJsonObject &check, bool hasMore = false);
     /** Scrolls to the result of the check, as selecting something scrolls to its fields. */
     void revealCheck();
     /** Marks the connection of a board with holes that is made next; an empty one marks none. */
@@ -140,6 +142,7 @@ private:
     WireFields *m_wires;  ///< Shown with those below.
     ProtoFields *m_proto; ///< In place of the other sections for a board with holes.
     QLabel *m_sizeHeading, *m_result;
+    WrappedLabel *m_elsewhere;
     QListWidget *m_findings;
     QListWidget *m_unplaced;
     QLabel *m_heightsWords;

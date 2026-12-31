@@ -51,13 +51,14 @@ constexpr int CHIP = 1;                ///< The column of the mode chip, beside 
 constexpr int PROCESS = 2;             ///< The column of the chip with the process, at the end.
 constexpr QLatin1String NETLIST{"netlist"}; ///< The row of the circuit.
 constexpr QLatin1String LAYOUT{"layout"};   ///< The row of one of its boards.
+constexpr QLatin1String CIRCUIT_CABLE{"circuit_cable"}; ///< The row of a cable, or of the cable chain that it is in.
 constexpr QLatin1String CIRCUIT_PART{"circuit_part"}; ///< The row of one of its parts.
 constexpr int NAME = Qt::UserRole + 3; ///< The name of a step, without what the tree adds to it.
 
 /** Whether a row is the circuit, one of its parts or one of its boards, which are no parts of the model. */
 bool isBoardRow(const QTreeWidgetItem &row) {
     const auto type = row.data(0, TYPE).toString();
-    return type == NETLIST || type == LAYOUT || type == CIRCUIT_PART;
+    return type == NETLIST || type == LAYOUT || type == CIRCUIT_PART || type == CIRCUIT_CABLE;
 }
 
 /** A text for a place that is empty. */
@@ -186,11 +187,12 @@ void ModelTree::showParts() {
     placeField();
 }
 
-void ModelTree::showBoards(const QList<Board> &boards, const QStringList &parts, const QString &circuit) {
-    if (boards == m_boards && parts == m_circuitParts && circuit == m_circuit)
+void ModelTree::showBoards(const QList<Board> &boards, const QStringList &parts, const QList<Cable> &cables, const QString &circuit) {
+    if (boards == m_boards && cables == m_cables && parts == m_circuitParts && circuit == m_circuit)
         return;
     m_circuitParts = parts;
     m_boards = boards;
+    m_cables = cables;
     m_circuit = circuit;
     showParts();
 }
@@ -214,6 +216,13 @@ void ModelTree::addBoards(const QSet<QString> &closed) {
         auto *row = new QTreeWidgetItem(netlist, {part});
         row->setData(0, TYPE, CIRCUIT_PART);
         row->setData(0, NAME, part);
+    }
+    for (const auto &cable : std::as_const(m_cables)) { // trace: R-ELEC-037.C5
+        auto *row = new QTreeWidgetItem(netlist, {cable.name});
+        row->setData(0, TYPE, CIRCUIT_CABLE);
+        if (cable.isInChain)
+            (new QTreeWidgetItem(row, {tr("Cable chain")}))->setData(0, TYPE, CIRCUIT_CABLE);
+        row->setExpanded(true);
     }
     netlist->setExpanded(!closed.contains(NETLIST));
     for (const auto &board : std::as_const(m_boards)) {

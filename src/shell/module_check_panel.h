@@ -1,18 +1,19 @@
 /**
  * @file
- * What the design check found about the modules in their case (SCR-ELEC-09).
+ * What the design check found about emergency stops, batteries, cables and the modules in their case (SCR-ELEC-09).
  */
 #pragma once
 
 #include <QJsonObject>
 #include <QWidget>
 
+class BatteryPoints;
 class Project;
 class WrappedLabel;
 class QListWidget;
 class QPushButton;
 
-/** The rows of the view `design_check`: for each module the room around it, and for each port the hole in front of it. */
+/** The rows of the view `design_check`, errors first, the points to confirm for each battery, and what the check does not look at. */
 class ModuleCheckPanel : public QWidget {
     Q_OBJECT
 public:
@@ -33,13 +34,14 @@ signals:
     void closeWanted();
     /** A row was chosen, as the view gives it. */
     void chosen(const QJsonObject &row);
+    /** The points of a battery that are ticked now. */
+    void confirmed(const QString &battery, const QStringList &points);
 
 private:
-    QString words(const QJsonObject &row) const;
-
     Project &m_project;
     QListWidget *m_rows;
-    WrappedLabel *m_result;
+    WrappedLabel *m_result, *m_limits;
+    BatteryPoints *m_points;
     QPushButton *m_again;
     QString m_found; ///< What the last check says in one line.
 };

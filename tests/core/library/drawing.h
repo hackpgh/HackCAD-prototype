@@ -290,6 +290,9 @@ std::vector<File> electronic_modules();
 /** Finished boards that a project only has to hold (R-ELEC-023, R-LIB-017). */
 std::vector<File> electronic_boards();
 
+/** What a machine has for safety, and what gives or takes its power: an emergency stop, a supply, a mill and a battery (recipes_safety.cpp). */
+std::vector<File> safety_parts();
+
 /** The parts of the shelves Motion and Profiles (recipes_motion.cpp). */
 std::vector<File> motion_and_profiles();
 

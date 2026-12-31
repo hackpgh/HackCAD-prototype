@@ -97,7 +97,7 @@ inline Walk electronics() {
     // place of changes that nothing later needs, so that they may come early.
     const auto wired = std::make_shared<std::size_t>(0);
     walk.waiting.emplace_back([wired](const Step &step, const std::string &chosen) -> std::optional<std::string> {
-        static const std::array<std::pair<const char *, const char *>, 13> plan{{
+        static const std::array<std::pair<const char *, const char *>, 16> plan{{
             {"add_electronic_part", R"({"library":"arduino-nano","prefix":"U","pins":[{"number":"D2"},{"number":"D3"},{"number":"D4"},{"number":"D5"},{"number":"D6"},{"number":"D7"},{"number":"D8"},{"number":"D9"},{"number":"5V","role":"supply"},{"number":"GND1","role":"ground"}],"ratings":{"logic_voltage":5}})"},
             {"add_electronic_part", R"({"library":"tmc2209-driver","prefix":"U","pins":[{"number":"STEP"},{"number":"DIR"},{"number":"EN"},{"number":"VIO"},{"number":"VM","role":"supply"},{"number":"GND1","role":"ground"},{"number":"GND2","role":"ground"},{"number":"OA1"},{"number":"OA2"},{"number":"OB1"},{"number":"OB2"}]})"},
             {"add_electronic_part", R"({"library":"tmc2209-driver","prefix":"U","pins":[{"number":"STEP"},{"number":"DIR"},{"number":"EN"},{"number":"VIO"},{"number":"VM","role":"supply"},{"number":"GND1","role":"ground"},{"number":"GND2","role":"ground"},{"number":"OA1"},{"number":"OA2"},{"number":"OB1"},{"number":"OB2"}]})"},
@@ -111,6 +111,9 @@ inline Walk electronics() {
             {"name_pin", R"({"pin":"U1.D3","name":"status"})"},
             {"apply_preset", R"({"preset":"stepper-2-axis","controller":"U1"})"},
             {"add_pin_list", R"({"text":"U1 GND1 -> D1 2 : LAMP_GND"})"},
+            {"add_cable", R"({"from":"U1.D2","to":"D1.1","thickness":4,"bend":12})"},
+            {"edit_cable", R"({"cable":"cable-1","way":"chain","points":[[10,20,30]]})"},
+            {"delete_cable", R"({"cable":"cable-1"})"},
         }};
         static const std::set<std::string> SPARE{"arrange_parameters", "hide_rules", "paste_parameters", "remove_rules", "rename_feature", "rename_part", "set_corners", "set_origin", "set_type", "set_units"};
         const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
@@ -118,6 +121,24 @@ inline Walk electronics() {
             return std::nullopt;
         const auto &[type, args] = plan[(*wired)++];
         return commands::make(type, args);
+    });
+    // After the plate and the board of below, a battery and what a member confirms of it (R-ELEC-036).
+    const auto confirmed = std::make_shared<std::size_t>(0);
+    walk.waiting.emplace_back([confirmed](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
+        if (*confirmed > 1 || !step.types.count("edit_reference_board") || step.model.parts.empty() || !step.types.count(replaced) || waits(replaced))
+            return std::nullopt;
+        if (*confirmed == 0) {
+            ++*confirmed;
+            return commands::make("insert_part", examples::inserted("lipo-battery", R"("as":"part")"));
+        }
+        for (const auto &part : step.model.parts)
+            for (const auto &feature : part->features)
+                if (const auto id = feature->params.find("part"); feature->type == "library_part" && id != feature->params.end() && id->second.as<std::string>() && *id->second.as<std::string>() == "lipo-battery") {
+                    ++*confirmed;
+                    return commands::make("confirm_battery", R"({"feature":")" + feature->id + R"(","points":["protected","edges"]})");
+                }
+        return std::nullopt;
     });
     // A module of the library on a plate, and a board from measurements, each a part more (R-ELEC-024, R-ELEC-025).
     const auto mounted = std::make_shared<std::size_t>(0);

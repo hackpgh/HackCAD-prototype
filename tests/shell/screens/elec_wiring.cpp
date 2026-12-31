@@ -1,6 +1,7 @@
 // The wiring list (SCR-ELEC-06) in the whole window: seven connections of a lamp with a motor and one of them chosen, a project
-// without a connection (S1), a preset with a part missing (S2), and a pasted pin list with a wrong line (S3).
+// without a connection (S1), a preset with a part missing (S2), a pasted pin list with a wrong line (S3), and a cable that a joint moves (S4).
 #include "circuit_screen.h"
+#include "safety_bench.h"
 
 #include "wiring_mode.h"
 
@@ -15,7 +16,7 @@ using namespace Qt::StringLiterals;
 using circuit_parts::insert;
 using joinery_table::run;
 
-const QString EMPTY = u"empty"_s, INCOMPLETE = u"preset incomplete"_s, PASTED = u"paste problems"_s;
+const QString EMPTY = u"empty"_s, INCOMPLETE = u"preset incomplete"_s, PASTED = u"paste problems"_s, MOVING = u"one end moves"_s;
 
 bool connect(Project &project, const QString &from, const QString &to) {
     return run(project, u"connect_wire"_s, {{u"from"_s, from}, {u"to"_s, to}});
@@ -39,7 +40,7 @@ bool oneDriver(Project &project) {
 }
 
 void openWiring(Opened &opened, const QString &state) {
-    auto window = circuit_screen::open<WiringMode>(opened, u"wiring"_s, state.isEmpty() ? lamp : state == INCOMPLETE ? oneDriver : parts);
+    auto window = circuit_screen::open<WiringMode>(opened, u"wiring"_s, state.isEmpty() ? lamp : state == INCOMPLETE ? oneDriver : state == MOVING ? safety_bench::slide : parts);
     if (!window)
         return;
     auto &mode = *window->findChild<WiringMode *>();
@@ -72,7 +73,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-ELEC-06"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{EMPTY, INCOMPLETE, PASTED};
+    screen.states = QStringList{EMPTY, INCOMPLETE, PASTED, MOVING};
     screen.pictureStates = screen.states;
     screen.open = openWiring;
     return screen;

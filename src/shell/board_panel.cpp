@@ -12,6 +12,7 @@
 #include "theme.h"
 #include "translations.h"
 #include "wire_fields.h"
+#include "wrapped_label.h"
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -381,6 +382,11 @@ QWidget *BoardPanel::makeCheck() {
     m_findings = operation_panel::rowList(u"checkFindings"_s, tr("What the design check found"));
     results->addWidget(m_result);
     results->addWidget(m_findings);
+    m_elsewhere = new WrappedLabel;
+    m_elsewhere->setObjectName(u"checkElsewhere"_s);
+    m_elsewhere->showText(tr("This looked only at the board. For emergency stops, batteries, cables and the modules in the model, close the board and click Design check again."));
+    m_elsewhere->hide();
+    results->addWidget(m_elsewhere);
     layout->addWidget(result);
     m_result->hide();
     m_findings->hide();
@@ -621,8 +627,9 @@ bool BoardPanel::eventFilter(QObject *object, QEvent *event) {
 }
 
 // trace: R-ELEC-010.C5 to C7, SCR-ELEC-02.S3
-void BoardPanel::showCheck(const QJsonObject &check) {
+void BoardPanel::showCheck(const QJsonObject &check, bool hasMore) {
     m_findings->clear();
+    m_elsewhere->setVisible(!check.isEmpty() && hasMore);
     m_result->setVisible(!check.isEmpty());
     if (check.isEmpty()) {
         m_revealed = m_revealed == m_checkBox ? nullptr : m_revealed;

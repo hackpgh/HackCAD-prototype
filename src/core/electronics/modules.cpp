@@ -1,8 +1,10 @@
 #include "core/electronics/modules.h"
 
+#include "core/electronics/model_parts.h"
 #include "core/electronics/mounting_plate.h"
 #include "core/electronics/placed.h"
 #include "core/electronics/standoffs.h"
+#include "core/electronics/stop_rule.h"
 #include "core/electronics/typed_board.h"
 #include "core/eval/model_steps.h"
 
@@ -217,6 +219,17 @@ std::vector<Point2> spread(const std::vector<Box> &boxes, double spacing) {
     return moves;
 }
 
+namespace {
+
+/** Whether the design check has something to say of the circuit: a part of it in the model, a cable, or a motor or an emergency stop. */
+bool has_circuit_to_check(Model model) {
+    adopt_parts(model);
+    return model.netlist && (!model.netlist->cables.empty() || std::ranges::any_of(model.netlist->parts, [](const Part &part) { return !part.body.empty(); }) ||
+                             !check_stops(model).empty());
+}
+
+} // namespace
+
 json::Value read_modules(const Model &model) {
     json::Array rows;
     for (const auto &part : model.parts)
@@ -234,7 +247,8 @@ json::Value read_modules(const Model &model) {
                 rows.push_back({std::move(one)});
             }
         }
-    return {json::Object{{"boards", {std::move(rows)}}}};
+    const bool checks = !rows.empty() || has_circuit_to_check(model);
+    return {json::Object{{"boards", {std::move(rows)}}, {"checks", {checks}}}};
 }
 
 } // namespace core::electronics

@@ -40,7 +40,7 @@ File a4988() {
     rows.add({{"EN", {}, {}, needs("out", "EN", "low switches the motor on")}, {"MS1", {}, {}}, {"MS2", {}, {}}, {"MS3", {}, {}}, {"RST", {}, {}, {}},
               {"SLP", {}, {}}, {"STEP", {}, {}, needs("out", "STEP")}, {"DIR", {}, {}, needs("out", "DIR")}},
              {-6.35, 8.89}, {0, -2.54}, 1.0, 1.7);
-    rows.add({supply("VMOT", "VMOT"), ground("GND1"), {"2B", "coil 2", {}}, {"2A", "coil 2", {}}, {"1A", "coil 1", {}}, {"1B", "coil 1", {}}, supply("VDD", "VDD"), ground("GND2")},
+    rows.add({motor_supply("VMOT"), ground("GND1"), motor_output("2B", "coil 2"), motor_output("2A", "coil 2"), motor_output("1A", "coil 1"), motor_output("1B", "coil 1"), supply("VDD", "VDD"), ground("GND2")},
              {6.35, 8.89}, {0, -2.54}, 1.0, 1.7);
     return module_file(facts("a4988-driver", "A4988 stepper driver", "boards",
                              MEASURE + "Pololu 1182, A4988 stepper motor driver carrier, and its dimension diagram md09b of 2015-12-15: size, rows, thickness, height and pins; VMOT 8 to 35 V "
@@ -80,10 +80,10 @@ File l298n() {
                                        "places of the terminals are read off its picture. The thickness is HackCAD's own",
                              {"motor", "driver", "l298n", "h-bridge", "module"},
                              wired("U", "MOTOR",
-                                   {{supply("5V", "5V"), {-18.2, 13.6, 1.6}}, {ground("GND"), {-18.2, 8.3, 1.6}}, {supply("12V", "12V"), {-18.2, 3.2, 1.6}},
+                                   {{supply("5V", "5V"), {-18.2, 13.6, 1.6}}, {ground("GND"), {-18.2, 8.3, 1.6}}, {motor_supply("12V"), {-18.2, 3.2, 1.6}},
                                     {in("ENA"), {-19, -1.4, 1.6}}, {in("IN1"), {-19, -3.9, 1.6}}, {in("IN2"), {-19, -6.4, 1.6}}, {in("IN3"), {-19, -9, 1.6}}, {in("IN4"), {-19, -11.6, 1.6}},
-                                    {in("ENB"), {-19, -14.1, 1.6}}, {{"A1", "output A", {}}, {-11.1, 17.7, 1.6}}, {{"A2", "output A", {}}, {-6.1, 17.7, 1.6}},
-                                    {{"B1", "output B", {}}, {-11.1, -17.3, 1.6}}, {{"B2", "output B", {}}, {-6.1, -17.3, 1.6}}}),
+                                    {in("ENB"), {-19, -14.1, 1.6}}, {motor_output("A1", "output A"), {-11.1, 17.7, 1.6}}, {motor_output("A2", "output A"), {-6.1, 17.7, 1.6}},
+                                    {motor_output("B1", "output B"), {-11.1, -17.3, 1.6}}, {motor_output("B2", "output B"), {-6.1, -17.3, 1.6}}}),
                              CHECKED_BOARD),
                        {.name = "l298n", .width = 43, .length = 43, .parts = {{14, 0, 15, 24, 25.4}, {-17.5, 8.4, 7.5, 15, 10}, {-8.6, 17.5, 10.5, 7.5, 10}, {-8.6, -17.3, 10.5, 7.5, 10}},
                         .holes = {{-18.5, -18.5}, {18.5, -18.5}, {-18.5, 18.5}, {18.5, 18.5}}, .hole = 3, .version = "MDU-1049", .warm = true});
@@ -96,7 +96,7 @@ File fluidnc() {
                                        "prints which side of the terminal is plus. Drawn with an ESP32 DevKitC in its sockets, the USB socket to the right, and a micro SD card. Heights and the "
                                        "sizes of the openings are HackCAD's own: measure them. The plugs of the motors and switches are not listed as pins",
                              {"cnc", "grbl", "fluidnc", "esp32", "tmc2209", "controller", "stepper", "module"},
-                             wired("U", "CNC", {{supply("VMOT", "VMOT"), {43.2, -24.9, 1.6}}, {ground("GND"), {43.2, -24.9, 1.6}}}), CHECKED_BOARD),
+                             wired("U", "CNC", {{motor_supply("VMOT"), {43.2, -24.9, 1.6}}, {ground("GND"), {43.2, -24.9, 1.6}}}), CHECKED_BOARD),
                        {.name = "fluidnc", .width = 100, .length = 75,
                         .parts = {{25.16, 14.07, 48.26, 27.94, 15.7}, {47, 14.07, 6, 8, 15.3}, {43.2, -24.85, 8, 10, 10}, {42.5, 13.85, 15, 14, 1.8}},
                         .holes = {{-46.75, -34.25}, {46.75, -34.25}, {-46.75, 34.25}, {46.75, 34.25}}, .hole = 3.56, .version = "V2.6",
@@ -112,8 +112,8 @@ File external_driver() {
                              {"stepper", "driver", "dm542", "dm542t", "external", "module"},
                              wired("U", "STEPPER",
                                    {{in("PUL+", "STEP"), {-40, -35, 12}}, {{"PUL-", {}, {}}, {-35, -35, 12}}, {in("DIR+", "DIR"), {-30, -35, 12}}, {{"DIR-", {}, {}}, {-25, -35, 12}},
-                                    {in("ENA+", "EN"), {-20, -35, 12}}, {{"ENA-", {}, {}}, {-15, -35, 12}}, {ground("GND"), {10, -35, 12}}, {supply("+V", "+V"), {15, -35, 12}},
-                                    {{"A+", "coil A", {}}, {20, -35, 12}}, {{"A-", "coil A", {}}, {25, -35, 12}}, {{"B+", "coil B", {}}, {30, -35, 12}}, {{"B-", "coil B", {}}, {35, -35, 12}}}),
+                                    {in("ENA+", "EN"), {-20, -35, 12}}, {{"ENA-", {}, {}}, {-15, -35, 12}}, {ground("GND"), {10, -35, 12}}, {motor_supply("+V"), {15, -35, 12}},
+                                    {motor_output("A+", "coil A"), {20, -35, 12}}, {motor_output("A-", "coil A"), {25, -35, 12}}, {motor_output("B+", "coil B"), {30, -35, 12}}, {motor_output("B-", "coil B"), {35, -35, 12}}}),
                              CHECKED_BOARD),
                        {.name = "dm542t", .width = 118, .length = 75.5, .thickness = 2, .parts = {{0, 0, 104, 75.5, 23.5}},
                         .holes = {{-56, -12.45}, {56, -12.45}, {-56, 10.05}, {56, 10.05}}, .hole = 3.5, .version = "DM542T", .warm = true});

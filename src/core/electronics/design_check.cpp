@@ -152,19 +152,6 @@ ModuleFinding look_at_port(const Front &front, const Module &module, const libra
     return found;
 }
 
-/** The room that the module takes: its body, and for a typed board the block up to its tallest parts. */
-kernel::Result<kernel::Shape> room_of(const Module &module, const PlacedBody &body) {
-    if (!module.part.empty())
-        return body.solid->shape;
-    const auto block = block_of(module.outline, module.height + module.below, module.feature);
-    if (!block)
-        return block.failure();
-    auto lying = kernel::placed(block->shape, kernel::then(kernel::shifted({0, 0, -module.below}), module.at));
-    if (!lying)
-        return lying.failure();
-    return std::move(lying->shape);
-}
-
 /** The least room between a module and the bodies around it. */
 ModuleFinding look_around(const Model &model, const Module &module, const PlacedBody &own, const std::vector<const PlacedBody *> &others) {
     ModuleFinding found{.feature = module.feature, .name = module.name, .kind = ModuleFinding::Kind::unchecked};
@@ -195,18 +182,32 @@ ModuleFinding look_around(const Model &model, const Module &module, const Placed
 
 } // namespace
 
+kernel::Result<kernel::Shape> room_of(const Module &module, const PlacedBody &body) {
+    if (!module.part.empty())
+        return body.solid->shape;
+    const auto block = block_of(module.outline, module.height + module.below, module.feature);
+    if (!block)
+        return block.failure();
+    auto lying = kernel::placed(block->shape, kernel::then(kernel::shifted({0, 0, -module.below}), module.at));
+    if (!lying)
+        return lying.failure();
+    return std::move(lying->shape);
+}
+
 std::optional<std::vector<ModuleFinding>> design_check(const Model &model, const std::function<bool()> &stop) {
     const auto parts = assembly::placed_parts(model, stop);
-    if (!parts)
-        return std::nullopt;
+    return parts ? design_check(model, *parts, stop) : std::nullopt;
+}
+
+std::optional<std::vector<ModuleFinding>> design_check(const Model &model, const assembly::PlacedParts &parts, const std::function<bool()> &stop) {
     std::vector<ModuleFinding> findings;
-    for (const auto &own : parts->bodies) {
+    for (const auto &own : parts.bodies) {
         const auto *step = step_named(model, own.body);
         const auto module = step ? module_of(model, *step) : std::nullopt;
         if (!module || !own.solid || own.solid->mesh)
             continue;
         std::vector<const PlacedBody *> others;
-        for (const auto &other : parts->bodies)
+        for (const auto &other : parts.bodies)
             if (&other != &own && other.solid && !other.solid->mesh)
                 others.push_back(&other);
         if (stop())
@@ -220,30 +221,6 @@ std::optional<std::vector<ModuleFinding>> design_check(const Model &model, const
         }
     }
     return findings;
-}
-
-json::Value read_design_check(const Model &model, const json::Value & /*args*/, const std::function<bool()> &stop) {
-    constexpr std::array LEVELS{"ok", "warning", "error"}, KINDS{"clearance", "port", "unchecked"};
-    constexpr std::array STATES{"aligned", "off", "blocked", "open"};
-    json::Array rows;
-    for (const auto &one : design_check(model, stop).value_or(std::vector<ModuleFinding>())) {
-        json::Object row{{"feature", json::Value{one.feature}},
-                         {"name", json::Value{one.name}},
-                         {"kind", json::Value{std::string(KINDS.at(static_cast<std::size_t>(one.kind)))}},
-                         {"level", json::Value{std::string(LEVELS.at(static_cast<std::size_t>(one.level)))}},
-                         {"at", eval::model_steps::numbers({one.at.x, one.at.y, one.at.z})}};
-        if (!one.other.empty())
-            row.emplace("other", json::Value{one.other});
-        if (one.kind == ModuleFinding::Kind::clearance)
-            row.emplace("distance", json::Value{one.distance});
-        if (one.kind == ModuleFinding::Kind::port) {
-            row.emplace("port", json::Value{one.port});
-            row.emplace("state", json::Value{std::string(STATES.at(static_cast<std::size_t>(one.state)))});
-            row.emplace("offset", json::Value{one.offset});
-        }
-        rows.push_back({std::move(row)});
-    }
-    return {json::Object{{"rows", json::Value{std::move(rows)}}}};
 }
 
 } // namespace core::electronics

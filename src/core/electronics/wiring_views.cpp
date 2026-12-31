@@ -12,11 +12,13 @@
 #include "core/electronics/pin_names.h"
 #include "core/electronics/pins.h"
 #include "core/electronics/presets.h"
+#include "core/electronics/spoken.h"
 #include "core/electronics/wire_list.h"
 #include "core/json_fields.h"
 #include "core/session.h"
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -67,10 +69,67 @@ json::Array placed_pins(const Model &model, const PinBook &book) {
     return pins;
 }
 
+json::Array cable_rows(const PinBook &book, const CablePlan &plan) {
+    json::Array rows;
+    for (const auto &one : plan.cables) {
+        const auto &cable = one.cable;
+        const auto *chain = plan.chain_of(cable.id);
+        const bool bent = one.placed && std::isfinite(one.radius) && !(chain && chain->problem.empty());
+        rows.push_back({json::Object{{"id", {cable.id}},
+                                     {"name", {cable.name}},
+                                     {"from", {cable.from}},
+                                     {"to", {cable.to}},
+                                     {"from_label", {said_pin(book, cable.from)}},
+                                     {"to_label", {said_pin(book, cable.to)}},
+                                     {"thickness", {cable.thickness}},
+                                     {"bend", optional_json(cable.bend)},
+                                     {"way", {cable.way}},
+                                     {"points", line_json(cable.points)},
+                                     {"length", optional_json(one.placed ? std::optional(one.length) : std::nullopt)},
+                                     {"radius", optional_json(bent ? std::optional(one.radius) : std::nullopt)},
+                                     {"joint", {one.joint}},
+                                     {"line", line_json(one.points)},
+                                     {"model_line", line_json(one.model_points)}}});
+    }
+    return rows;
+}
+
+/** Where a joint moves one end and nobody said how the cable travels (R-ELEC-037 C4). */
+json::Array questions(const Model &model, const CablePlan &plan) {
+    const Spoken spoken(model);
+    json::Array all;
+    const auto ask = [&](const std::string &cable, const std::string &from, const std::string &to, const std::string &mover, const std::string &joint) {
+        all.push_back({json::Object{{"cable", {cable}}, {"from", {from}}, {"to", {to}}, {"moves", {spoken.name(mover)}}, {"joint", {joint}}}});
+    };
+    for (const auto &one : plan.cables)
+        if (one.asks)
+            ask(one.cable.id, one.cable.from, one.cable.to, one.mover, one.joint);
+    for (const auto &one : plan.wires)
+        ask({}, one.from, one.to, one.mover, one.joint);
+    return all;
+}
+
+json::Array chain_rows(const CablePlan &plan) {
+    json::Array rows;
+    for (const auto &one : plan.chains)
+        rows.push_back({json::Object{{"joint", {one.joint}},
+                                     {"travel", {one.travel}},
+                                     {"radius", {one.chain.radius}},
+                                     {"links", {double(one.chain.links)}},
+                                     {"length", {one.chain.length}},
+                                     {"cables", text_list(one.cables)},
+                                     {"problem", {one.problem}}}});
+    return rows;
+}
+
 json::Value read_list(const Model &before, const json::Value &, const Stop &stop) {
     const auto model = with_parts(before);
     const auto list = wire_list(before, stop); // not of the copy, so that a list that is known is found again
     const PinBook book(model);
+    const auto cable_of = [&list](const WireRow &row) {
+        const auto *cable = cable_with(list->cables, row.from, row.to);
+        return cable ? cable->cable.id : std::string();
+    };
     json::Array rows;
     for (const auto &row : list->rows) {
         const auto *net = net_of(*model.netlist, row.from);
@@ -81,6 +140,7 @@ json::Value read_list(const Model &before, const json::Value &, const Stop &stop
                                      {"net", {row.net}},
                                      {"net_name", {net ? shown_name(*net) : std::string()}},
                                      {"colour", {row.colour}},
+                                     {"cable", {cable_of(row)}},
                                      {"drawn", {row.drawn}},
                                      {"typed", {row.typed}},
                                      {"length", optional_json(row.length)},
@@ -91,6 +151,9 @@ json::Value read_list(const Model &before, const json::Value &, const Stop &stop
                                      {"model_points", line_json(row.model_points)}}});
     }
     return {json::Object{{"rows", {std::move(rows)}},
+                         {"cables", {cable_rows(book, list->cables)}},
+                         {"questions", {questions(model, list->cables)}},
+                         {"chains", {chain_rows(list->cables)}},
                          {"pins", {placed_pins(model, book)}},
                          {"length", {list->length}},
                          {"with_spare", {list->spare}},
