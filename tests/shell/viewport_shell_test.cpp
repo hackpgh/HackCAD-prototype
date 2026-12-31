@@ -24,6 +24,8 @@ class ViewportShellTest : public QObject {
 private slots:
     void initTestCase();
     void hollowsABlockOpenAtTheTop();
+    void theWallCanBeTypedAtOnce_data();
+    void theWallCanBeTypedAtOnce();
     void twoLayersShowTheirSizes();
     void draftLeansAFaceAndTurnsRound();
 };
@@ -182,6 +184,39 @@ void ViewportShellTest::draftLeansAFaceAndTurnsRound() {
     QVERIFY2(!on.ghost().isFailed(), qPrintable(on.ghost().reason()));
     on.ok();
     QVERIFY(on.hasStep(u"draft-1"_s));
+}
+
+void ViewportShellTest::theWallCanBeTypedAtOnce_data() {
+    QTest::addColumn<int>("width");
+    QTest::newRow("beside the view") << 1600;
+    QTest::newRow("over the view") << 1100;
+}
+
+// SCR-MODEL-05 I2, SCR-MODEL-07 E3 (#424): after a click on a face, or with a body selected first, the keyboard is in the thickness.
+void ViewportShellTest::theWallCanBeTypedAtOnce() {
+    QFETCH(int, width);
+    for (const bool selected : {false, true}) {
+        Opened on(R"("width":40,"depth":20,"distance":10)", {width, 900});
+        if (!QTest::qWaitForWindowActive(&on.window))
+            qWarning("the window did not become active");
+        QVERIFY(on.project.waitForRebuild());
+        on.look(StandardView::top, {20, 10, 5}, 60, false);
+        if (selected)
+            on.window.selection().set({render::Item{.body = "extrude-1", .kind = render::Kind::body, .number = 0}});
+        on.window.tools().start(u"shell"_s);
+        QApplication::processEvents();
+        if (!selected) {
+            on.click(on.seen({20, 10, 10}));
+            QApplication::processEvents();
+        }
+        auto &wall = *on.window.findChild<ShellMode *>()->panel().wallField().line();
+        QCOMPARE(QApplication::focusWidget(), &wall);
+        QCOMPARE(wall.selectedText(), wall.text()); // the first key replaces it
+        QTest::keyClicks(QApplication::focusWidget(), u"3"_s);
+        on.click(on.seen({20, 10, 10})); // a further click leaves it there
+        QCOMPARE(QApplication::focusWidget(), &wall);
+        QCOMPARE(wall.text(), u"3"_s);
+    }
 }
 
 QTEST_MAIN(ViewportShellTest)

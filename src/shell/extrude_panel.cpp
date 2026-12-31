@@ -136,6 +136,7 @@ ExtrudePanel::ExtrudePanel(Project &project, QWidget *parent)
     connect(buttons.ok, &QPushButton::clicked, this, &ExtrudePanel::accepted);
     connect(buttons.cancel, &QPushButton::clicked, this, &ExtrudePanel::cancelled);
 
+    connect(m_distance->line(), &QLineEdit::textEdited, this, &ExtrudePanel::distanceTyped);
     for (auto *field : {m_distance, m_distance2, m_offset}) {
         connect(field, &ValueField::entered, this, &ExtrudePanel::accepted);
         connect(field->line(), &QLineEdit::textEdited, this, &ExtrudePanel::edited);

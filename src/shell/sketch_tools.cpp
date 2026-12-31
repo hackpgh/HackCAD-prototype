@@ -403,7 +403,8 @@ QJsonObject SketchTools::arguments(const std::vector<Vec2> &points) const {
                      {QStringLiteral("shape"), shape.name()},
                      {QStringLiteral("points"), places},
                      {QStringLiteral("automatic"), !m_modifiers.testFlag(Qt::AltModifier)},
-                     {QStringLiteral("reach"), reach(points.back())}};
+                     {QStringLiteral("reach"), reach(points.back())},
+                     {QStringLiteral("outline"), true}};
     shape.points = points;
     const auto sizes = shape.sizes();
     for (int i = 0; i < sizes.size(); ++i) {

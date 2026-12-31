@@ -1196,11 +1196,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Not counted, as it is not placed in the assembly: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Without a size, as it has no shape now: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wires without a length, as a pin is not in the model: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Placed more than once, with wires counted for one: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3236,11 +3248,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The leg joins the base, so that the bracket is one piece.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Choose Join under Operation.</source>
+        <source>The leg joins the base, so that the bracket is one piece. HackCAD chooses Join under Operation by itself, because the leg grows out of the base.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3412,11 +3420,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The outline goes into the wall and takes material away. The minus sign means into it.</source>
+        <source>The outline goes into the wall and takes material away. The minus sign means into it, and HackCAD chooses Cut under Operation by itself.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Choose Cut under Operation.</source>
+        <source>The outline goes into the block and takes material away. The minus sign means into it, and HackCAD chooses Cut under Operation by itself.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3501,10 +3509,6 @@
     </message>
     <message>
         <source>Cut the slot into the block</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The outline goes into the block and takes material away. The minus sign means into it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10683,6 +10687,10 @@ Travel %3</source>
 <context>
     <name>ModelOperationMode</name>
     <message>
+        <source>Building the step…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>This face is not flat. Click a flat one</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12652,6 +12660,54 @@ Travel %3</source>
     </message>
     <message>
         <source>I²C clock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Red wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Black wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yellow wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Green wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orange wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>White wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Purple wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brown wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pink wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turquoise wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grey wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wire</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

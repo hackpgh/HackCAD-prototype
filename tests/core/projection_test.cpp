@@ -244,6 +244,18 @@ TEST(projection, follows_a_rail_that_grows) {
     expect_extent(extent(work.sketch(), ordinary), 50, 30);
 }
 
+// A sketch on an origin plane may show a body that its own part gets only after the sketch.
+TEST(projection, follows_a_body_made_after_the_sketch) {
+    Work work;
+    work.good(commands::part("Plate"));
+    work.good(commands::make("add_sketch", R"({"part":"part-1","entities":[],"constraints":[]})"));
+    work.good(commands::extrude("part-1", 40, 20, 10));
+    work.good(project_edges(upper_edges("extrude-1")));
+    expect_extent(extent(work.sketch(), linked), 40, 20);
+    work.good(commands::make("edit_extrude", R"({"feature":"extrude-1","depth":30})"));
+    expect_extent(extent(work.sketch(), linked), 40, 30);
+}
+
 // R-SKT-026 TC-3
 TEST(projection, is_fixed_and_never_free) {
     Work work;

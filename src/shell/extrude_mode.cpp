@@ -37,6 +37,10 @@ ExtrudeMode::ExtrudeMode(const ModeHost &host)
     connect(m_panel, &ExtrudePanel::accepted, this, [this] { commit(); });
     connect(m_panel, &ExtrudePanel::cancelled, this, [this] { m_tools.endActive(); });
     connect(m_panel, &ExtrudePanel::clearWanted, this, &ExtrudeMode::clear);
+    connect(m_panel, &ExtrudePanel::distanceTyped, this, [this] {
+        if (const auto distance = m_panel->distanceInMm())
+            followSide(*distance); // as when the arrow is dragged
+    });
     connect(m_panel, &ExtrudePanel::edited, this, [this] {
         m_card->close(); // typing answers no (R-FEAT-004 C3)
         preview();       // every keystroke renews the ghost (R-FEAT-009 C1)

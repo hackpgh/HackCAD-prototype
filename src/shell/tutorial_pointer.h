@@ -35,13 +35,16 @@ struct TutorialGesture {
 class TutorialPointer : public QObject, public ViewLayer {
     Q_OBJECT
 public:
-    explicit TutorialPointer(Viewport &viewport);
+    /** For a view and the panel of the tutorial, which the arrow keeps off; both must live longer. */
+    TutorialPointer(Viewport &viewport, const QWidget &panel);
     ~TutorialPointer() override;
 
     /** Marks this place, or nothing. Called again and again, as a control may move: what is the same is not painted again. */
     void pointAt(const TutorialPlace &place);
     /** What is marked now. */
     const TutorialPlace &place() const { return m_place; }
+    /** Where the arrow lies on the screen when it has come to its place; empty while nothing is marked. */
+    QRect arrow() const;
     /** Shows the gestures one after the other, and then the ring again. Nothing is clicked and nothing changes. */
     void show(const QList<TutorialGesture> &gestures);
     /** Whether the hand is moving. */
@@ -73,15 +76,19 @@ private:
     };
     static QRectF boundsOf(const Mark &mark);
     static void paint(QPainter &painter, const Mark &mark, const QPalette &palette);
-    static QPointF awayFrom(const QRectF &area, const QRectF &room, const QRectF &closed);
+    /** The square that the arrow fills beside an area, on the side `away`. */
+    static QRectF arrowAt(const QRectF &area, const QPointF &away);
+    static QPointF awayFrom(const QRectF &area, const QRectF &room, const QList<QRectF> &closed);
     void look();
     void next();
     void watch();
 
     Viewport &m_viewport;
+    const QWidget &m_panel;
     QPointer<Overlay> m_overlay;
     TutorialPlace m_place;
     std::optional<Mark> m_inView; ///< What the layer draws.
+    QRect m_arrow;                ///< On the screen.
     std::shared_ptr<const render::Image> m_image;
     QList<TutorialGesture> m_gestures; ///< Still to show, the first one now.
     QVariantAnimation m_slide;

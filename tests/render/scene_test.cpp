@@ -95,6 +95,26 @@ TEST(scene, a_vertex_comes_before_an_edge_and_an_edge_before_a_face) {
     }
 }
 
+// R-VIEW-003 TC-6
+TEST(scene, the_middle_of_a_narrow_face_is_the_face) {
+    const Scene scene = with(meshes::block(0, 0, 0, 40, 40, 1));
+    for (const double height : {4.0, 6.0, 9.0, 11.0, 15.0}) { // pixels between the lower and the upper edge of the face in front
+        const Camera camera{{20, 0, 0.5}, 0, 0, VIEW.height / height, false};
+        const Vec2 low = camera.project({20, 0, 0}, VIEW).at, high = camera.project({20, 0, 1}, VIEW).at;
+        ASSERT_NEAR(low.y - high.y, height, 1e-6);
+        const auto kind = [&](double share) {
+            const auto hit = scene.pick(camera, VIEW, high + (low - high) * share);
+            return hit ? std::optional(hit->item.kind) : std::nullopt;
+        };
+        EXPECT_EQ(kind(0.5), Kind::face) << height;
+        EXPECT_EQ(kind(0.38), Kind::face) << height;
+        EXPECT_EQ(kind(0.62), Kind::face) << height;
+        EXPECT_EQ(kind(0.28), Kind::edge) << height;
+        EXPECT_EQ(kind(0.72), Kind::edge) << height;
+        EXPECT_EQ(kind(-0.3), Kind::edge) << height; // beside the face the reach is what it was
+    }
+}
+
 TEST(scene, what_is_hidden_is_not_found) {
     Scene scene = with(meshes::block(0, 0, 0, 40, 40, 40));
     scene.set("behind", body(meshes::block(10, 60, 10, 20, 20, 20)));

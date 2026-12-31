@@ -77,8 +77,10 @@ StepEdit::StepEdit(const ModeHost &host)
     host.aboveView.insertWidget(0, m_usedBy); // under the toolbar, above the banner
     connect(m_usedBy, &UsedByStrip::stepWanted, this, &StepEdit::openBehind);
     connect(m_banner, &EditBanner::backWanted, this, [this] {
-        if (m_back)
-            m_back();
+        if (!m_back)
+            return;
+        m_wantsLatest = true;
+        m_back();
     });
     connect(m_sketch, &SketchMode::changed, this, &StepEdit::sketchChanged);
     connect(&host.timeline, &Timeline::editWanted, this, &StepEdit::edit);
@@ -147,6 +149,11 @@ void StepEdit::closed() {
     m_back = nullptr;
     m_banner->hide();
     m_timeline.showEdited({});
+    if (std::exchange(m_wantsLatest, false) && m_behind.isEmpty()) // Back to latest: the later steps are built again (R-HIST-013 C3)
+        QTimer::singleShot(0, this, [this] {
+            if (m_edited.isEmpty())
+                m_timeline.rollToEnd();
+        });
     if (!m_behind.isEmpty() && !m_sketch->sketch()) // back to the sketch that the panel was opened from, once the tool has ended
         QTimer::singleShot(0, this, [this] {
             if (const auto sketch = std::exchange(m_behind, {}); !sketch.isEmpty() && !m_sketch->sketch())

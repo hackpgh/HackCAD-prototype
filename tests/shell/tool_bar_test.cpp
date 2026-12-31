@@ -177,6 +177,17 @@ void ToolBarTest::toolsFollowTheSelection() {
     QVERIFY(tools.action(u"test"_s)->isEnabled());
     app.window.selection().clear();
     QCOMPARE(all(), starting);
+
+    // A body, as the step that was just made leaves it chosen: what drills, raises and rounds it is offered, and starts (#424).
+    app.window.selection().set({render::Item{.body = "extrude-1", .kind = render::Kind::body, .number = 0}});
+    for (const auto &[id, name] : {std::pair{u"extrude"_s, u"Extrude"_s}, {u"hole"_s, u"Hole"_s}, {u"edges"_s, u"Fillet and chamfer"_s},
+                                   {u"turning"_s, QString()}, {u"edge_profile"_s, QString()}, {u"inlay"_s, QString()}}) {
+        QVERIFY2(name.isEmpty() || all().contains(name), qPrintable(id));
+        QVERIFY2(tools.whyNot(id).isEmpty(), qPrintable(id + u": "_s + tools.whyNot(id)));
+        QVERIFY2(tools.action(id)->isEnabled(), qPrintable(id));
+    }
+    app.window.selection().clear();
+    QCOMPARE(all(), starting);
 }
 
 // TC-3

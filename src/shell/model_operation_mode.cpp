@@ -13,15 +13,21 @@
 #include "tool_register.h"
 #include "viewport.h"
 
+#include <QAbstractSpinBox>
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
+#include <QApplication>
 #include <QBoxLayout>
 #include <QComboBox>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSet>
+#include <QTextEdit>
+#include <QTimer>
 #include <QWidget>
 
 #include <algorithm>
@@ -70,8 +76,11 @@ QJsonObject conditionArgs(const QString &feature, const std::optional<ConditionC
 ModelOperationMode::ModelOperationMode(const ModeHost &host)
     : m_project(host.project), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
       m_preview(new PreviewGhost(host.project, this)), m_openProperties(host.openProperties),
-      m_hub(host.modes.find<StepEdit>()) {
+      m_hub(host.modes.find<StepEdit>()), m_slow(new QTimer(this)) {
     setParent(&host.owner);
+    m_slow->setSingleShot(true);
+    m_slow->setInterval(300); // as the line of the rebuild (SCR-MODEL-01 S2)
+    connect(m_slow, &QTimer::timeout, this, [this] { m_building->show(); });
     connect(m_preview, &PreviewGhost::changed, this, [this] {
         if (m_on && m_preview->blocks() && m_waiting.isEmpty())
             refuse(m_preview->reason()); // the red ghost says why in one line (C6)
@@ -89,8 +98,12 @@ void ModelOperationMode::setUp(const QString &tool, QWidget &panel, const ModeHo
     panel.hide();
     // The Condition row is the last row of every panel, before OK and Cancel (R-PRM-013 C1).
     m_condition = new ConditionRow(m_project, &panel);
+    m_building = new QLabel(tr("Building the step…"), &panel);
+    m_building->setObjectName(QStringLiteral("stepBuilding"));
+    m_building->hide();
     if (auto *layout = qobject_cast<QBoxLayout *>(panel.layout()))
-        layout->insertWidget(std::max(0, int(layout->count()) - 1), m_condition);
+        for (QWidget *row : {static_cast<QWidget *>(m_building), static_cast<QWidget *>(m_condition)})
+            layout->insertWidget(std::max(0, int(layout->count()) - 1), row);
     connect(m_condition, &ConditionRow::changed, this, &ModelOperationMode::conditionChanged);
     m_tools.build(tool, [this] { start(); }, [this] { end(); }, this);
     m_viewport.addLayer(*this, Rank::ModelTool);
@@ -131,6 +144,7 @@ void ModelOperationMode::start() {
 
 void ModelOperationMode::end() {
     m_on = false;
+    stopWaiting();
     delete std::exchange(m_question, nullptr);
     if (!m_edited.isEmpty() && std::exchange(m_conditionSent, false) && !m_conditionKept)
         m_project.undo(); // Cancel: the condition that was tried goes back
@@ -160,9 +174,18 @@ std::optional<QJsonObject> ModelOperationMode::faceName(const render::Item &face
 bool ModelOperationMode::openOver(bool picked) {
     // In a narrow window the fields are behind the rail: they come over the view once something is picked.
     if (!picked || !m_openProperties(true))
-        return false;
+        return picked && keysAreFree();
     m_opened = true;
     return true;
+}
+
+/** Whether no field has the keyboard, neither one of the panel nor one elsewhere that somebody types in. */
+bool ModelOperationMode::keysAreFree() const {
+    const auto *focus = QApplication::focusWidget();
+    if (!focus)
+        return true;
+    return !m_panel->isAncestorOf(focus) && focus->window() == m_panel->window() && !qobject_cast<const QLineEdit *>(focus) &&
+           !qobject_cast<const QAbstractSpinBox *>(focus) && !qobject_cast<const QComboBox *>(focus) && !qobject_cast<const QTextEdit *>(focus);
 }
 
 bool ModelOperationMode::clickBody(const QPointF &at) {
@@ -230,8 +253,15 @@ bool ModelOperationMode::run(const QString &type, const QJsonObject &args, const
 /** Waits for the rebuild to tell whether the step could be built. */
 void ModelOperationMode::waitFor(const QString &step) {
     m_waiting = step;
+    m_slow->start();
     if (!m_project.rebuild().isRunning)
         rebuilt();
+}
+
+/** The step is built, or the tool ends: nothing more to say about it. */
+void ModelOperationMode::stopWaiting() {
+    m_slow->stop();
+    m_building->hide();
 }
 
 void ModelOperationMode::preview() {
@@ -298,6 +328,7 @@ void ModelOperationMode::rebuilt() {
     if (m_waiting.isEmpty() || m_project.rebuild().isRunning)
         return;
     const auto step = std::exchange(m_waiting, {});
+    stopWaiting();
     const auto state = readRebuildState(m_project.query(QStringLiteral("rebuild")).value_or(QByteArray()));
     const auto found = std::ranges::find(state.toFix, step, &StepToFix::id);
     if (found != state.toFix.end() && found->failed) {

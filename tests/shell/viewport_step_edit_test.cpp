@@ -43,7 +43,9 @@ private slots:
     void backToLatestKeepsTheChangeAsOneStep();
     void aChangeThatCannotBeBuiltAsks();
     void aFaceListsItsSteps();
+    void everyToolOpensItsStep_data();
     void everyToolOpensItsStep();
+    void backToLatestRollsToTheEnd();
     void theBannerGivesWayWhenThereIsNoRoom();
 };
 
@@ -62,6 +64,13 @@ QByteArray square(double x, double y) {
         all += QByteArray(i ? "," : "") + R"({"id":"line-)" + QByteArray::number(i + 1) + R"(","kind":"line","start":)" + corners[i] +
                R"(,"end":)" + corners[(i + 1) % 4] + "}";
     return all;
+}
+
+// Whether what is typed now goes into a field of the panel.
+bool typesInto(const QWidget &panel) {
+    const auto *focus = QApplication::focusWidget();
+    return focus && panel.isAncestorOf(focus) &&
+           (qobject_cast<const QLineEdit *>(focus) || qobject_cast<const QAbstractSpinBox *>(focus) || qobject_cast<const QComboBox *>(focus));
 }
 
 // A block of 40 x 40 x 20 mm and the steps that the tests add to it.
@@ -159,6 +168,7 @@ void ViewportStepEditTest::anEarlierStepShowsTheBanner() {
 // TC-2: a pocket of 2 mm made 2.5 and then 3 mm; Back to latest keeps 3 mm and closes; one undo gives 2 mm again (C3, C6).
 void ViewportStepEditTest::backToLatestKeepsTheChangeAsOneStep() {
     Steps on;
+    on.window.resize(1600, 800); // the panel stands beside the view
     on.sketch(5, 5);       // sketch-1
     on.cut("sketch-1", 2); // extrude-2
     on.sketch(20, 20);     // sketch-2
@@ -167,6 +177,7 @@ void ViewportStepEditTest::backToLatestKeepsTheChangeAsOneStep() {
     on.timeline().edit(u"extrude-2"_s);
     QTRY_COMPARE(on.shown(), u"Editing step 3 of 4 · Extrude 2"_s);
     QVERIFY(on.extrude().isOn());
+    QCOMPARE(QApplication::focusWidget(), &on.distance()); // typing goes on into it (#424)
     QVERIFY(on.amber(u"extrude-2"_s));
     QCOMPARE(on.distance().text(), u"2"_s); // the settings of the step
     on.type(u"2.5"_s);
@@ -180,6 +191,25 @@ void ViewportStepEditTest::backToLatestKeepsTheChangeAsOneStep() {
     on.project.undo();
     QVERIFY(rebuilt(on.project));
     QCOMPARE(on.distanceOf(u"extrude-2"_s), 2.0);
+}
+
+// R-HIST-013 C3 (#424): opened while the part is rolled back to it, Back to latest closes the step and builds the later ones again.
+void ViewportStepEditTest::backToLatestRollsToTheEnd() {
+    Steps on;
+    on.sketch(5, 5);       // sketch-1
+    on.cut("sketch-1", 2); // extrude-2
+    on.sketch(20, 20);     // sketch-2
+    QVERIFY(rebuilt(on.project));
+    for (const auto &step : {u"extrude-2"_s, u"sketch-1"_s}) { // a panel and a sketch
+        on.timeline().rollBackTo(step);
+        QVERIFY(rebuilt(on.project));
+        QVERIFY(on.timeline().isRolledBack());
+        on.timeline().edit(step);
+        QTRY_VERIFY(on.banner().isVisible());
+        QVERIFY(on.timeline().isRolledBack()); // it opens on the part as it was there
+        on.back();
+        QTRY_VERIFY(!on.timeline().isRolledBack());
+    }
 }
 
 // TC-3: a change that cannot be built asks; Cancel leaves the panel open with the reason, Keep leaves the step red.
@@ -262,10 +292,18 @@ void ViewportStepEditTest::aFaceListsItsSteps() {
     QCOMPARE(QJsonDocument::fromJson(text.value_or(QByteArray())).object()["settings"_L1]["sizeA"_L1].toDouble(), 2.0);
 }
 
+void ViewportStepEditTest::everyToolOpensItsStep_data() {
+    QTest::addColumn<int>("width");
+    QTest::newRow("beside the view") << 1600;
+    QTest::newRow("over the view") << 1280;
+}
+
 // The steps of Hole, Pattern, Mirror, Combine and Revolve open again in their panels as they were made, and Back to latest gives
 // them what the panel shows (R-HIST-013; Extrude and Fillet above).
 void ViewportStepEditTest::everyToolOpensItsStep() {
+    QFETCH(int, width);
     Steps on;
+    on.window.resize(width, 800);
     const QByteArray top = R"({"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"})";
     QVERIFY(runCommand(on.project, "add_hole", R"({"part":"part-1","face":)" + top +
                                                    R"(,"kind":"simple","size":"custom","diameter":4,"depth":6,"positions":[{"x":10,"y":10}]})"));
@@ -287,6 +325,7 @@ void ViewportStepEditTest::everyToolOpensItsStep() {
     auto &holes = *on.window.findChild<HoleMode *>();
     on.hub().edit(u"hole-1"_s);
     QVERIFY(holes.isOn());
+    QVERIFY(typesInto(holes.panel())); // the keyboard is in the panel at once (#424)
     QCOMPARE(on.shown(), u"Editing step 2 of 8 · Hole 1"_s);
     QCOMPARE(holes.panel().positions().size(), 1);
     QCOMPARE(holes.panel().depthField().formula(), u"6"_s);
@@ -298,6 +337,7 @@ void ViewportStepEditTest::everyToolOpensItsStep() {
     auto &patterns = *on.window.findChild<PatternMode *>();
     on.hub().edit(u"pattern-1"_s);
     QVERIFY(patterns.isOn());
+    QVERIFY(typesInto(patterns.panel()));
     QCOMPARE(patterns.body(), u"extrude-1"_s);
     QCOMPARE(patterns.panel().count(1).formula(), u"3"_s);
     patterns.panel().count(1).setFormula(u"4"_s);
@@ -329,6 +369,7 @@ void ViewportStepEditTest::everyToolOpensItsStep() {
     QVERIFY(revolve);
     on.hub().edit(u"revolve-1"_s);
     QVERIFY(revolve->isOn());
+    QVERIFY(typesInto(revolve->panel()));
     QCOMPARE(revolve->axis(), u"line-5"_s);
     QCOMPARE(revolve->panel().angle().value(), 180.0);
     revolve->panel().angle().setValue(90);

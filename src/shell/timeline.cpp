@@ -331,6 +331,7 @@ bool Timeline::run(const QString &type, const QJsonObject &args) {
 
 /** A click: selects what the step made and rolls the part back to it (C6); where the bar already stands nothing changes. */
 void Timeline::choose(const QString &step) {
+    m_rolledTo.clear();
     if (m_clickHandler && m_clickHandler(step)) {
         showSelection();
         return;
@@ -338,10 +339,22 @@ void Timeline::choose(const QString &step) {
     emit partChosen(m_part);
     m_selection.set({bodyOf(step)});
     showSelection(); // a second click unchecks the button but changes no selection
-    if (const auto *part = shownPart(); part && m_order.indexOf(step) + 1 != part->marker)
-        rollBackTo(step);
-    else
+    const auto *part = shownPart();
+    if (!part || m_order.indexOf(step) + 1 == part->marker) {
         emit stepsChosen(m_part, {step}, false);
+        return;
+    }
+    const auto rolled = m_order.indexOf(step) < part->marker ? step : QString();
+    rollBackTo(step);
+    m_rolledTo = rolled;
+}
+
+/** The second click of a double-click: the bar goes back to where it stood before the first one rolled it to this step (R-HIST-008 C6). */
+void Timeline::takeBackRoll(const QString &step) {
+    const auto *part = shownPart();
+    const auto &last = m_project.undoStep();
+    if (std::exchange(m_rolledTo, {}) == step && part && m_order.indexOf(step) + 1 == part->marker && last && last->command == u"roll_back")
+        m_project.undo();
 }
 
 void Timeline::rollBackTo(const QString &step) {

@@ -76,6 +76,10 @@ public:
 
     ValueField &distance() const { return *m_distance; }
 
+signals:
+    /** Somebody typed a distance; comes before edited(). */
+    void distanceTyped();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 

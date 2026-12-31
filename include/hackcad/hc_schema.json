@@ -7558,6 +7558,7 @@
         "automatic": { "type": "boolean" },
         "reach": { "type": "number", "minimum": 0 },
         "across": { "description": "A rectangle that is a slot right across the face of the sketch: it reaches from the edge near its first point to the opposite one, and its `values` are its width and the distance from the nearest edge along it to its centre line. That edge is projected when the distance is typed (R-SKT-030).", "type": "boolean" },
+        "outline": { "description": "Whether the points also go to the corners, middles, centers and edges of the face that the sketch lies on, when nothing drawn is as good a place. The edge is then added as projected construction geometry, and the point follows it.", "type": "boolean" },
         "create": { "$ref": "#/$defs/create" }
       }
     },

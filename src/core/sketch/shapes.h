@@ -43,6 +43,11 @@ struct Request {
     bool automatic = true;                     ///< Whether to add the rules the member most likely means.
     double reach = 0;                          ///< How near a point has to be to a place to be put there, in mm.
     /**
+     * The edges of the face that the sketch lies on, as projected construction geometry that is not in the sketch. A point
+     * goes to them when nothing drawn is as good a place, and an edge that a rule then needs is added (R-SKT-010 C13).
+     */
+    std::vector<Entity> outline = {};
+    /**
      * Whether a `rectangle` is a slot right across its face, from the edge near its first point to the opposite one. Its
      * sizes are then its width, and how far its centre line is from the nearest edge along it (R-SKT-030 C5).
      */

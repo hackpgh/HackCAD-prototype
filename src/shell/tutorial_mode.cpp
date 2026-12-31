@@ -38,7 +38,7 @@ QByteArray jsonOf(const QJsonObject &object) { return QJsonDocument(object).toJs
 
 TutorialMode::TutorialMode(const ModeHost &host)
     : m_host(host), m_panel(new TutorialPanel), m_controls(std::make_unique<TutorialControls>(host, m_panel->exportButton())),
-      m_pointer(new TutorialPointer(host.viewport)), m_goTo(new QAction(tr("Go to the &marked control"), this)) {
+      m_pointer(new TutorialPointer(host.viewport, *m_panel)), m_goTo(new QAction(tr("Go to the &marked control"), this)) {
     setParent(&host.owner);
     m_panel->hide();
     host.properties.insertWidget(0, m_panel);

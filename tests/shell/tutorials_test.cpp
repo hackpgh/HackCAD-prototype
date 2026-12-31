@@ -42,6 +42,7 @@ private slots:
     void playedToTheEnd();
     void pointsWithoutLocking();
     void saysAllInLargeLetters();
+    void theArrowKeepsOffThePanel();
     void leftAndContinued();
     void offeredForTheChosenType();
     void looksBackAndShows();
@@ -339,6 +340,33 @@ void TutorialsTest::pointsWithoutLocking() {
 }
 
 // R-APP-021 TC-3, SCR-HELP-04.S4: left at step 2, it goes on there after a restart, from the card of the start screen.
+// In a narrow window the panel lies under the toolbar, where the arrow of a tool would be.
+void TutorialsTest::theArrowKeepsOffThePanel() {
+    int marked = 0;
+    for (const auto &size : {QSize(900, 700), QSize(1100, 800)}) {
+        School at;
+        at.begin(u"phone-stand"_s);
+        auto &mode = at.tutorial();
+        at.window.resize(size);
+        settleLayout();
+        for (int step = mode.step(); step < 5; mode.skip(), ++step) {
+            QTRY_COMPARE(mode.step(), step);
+            QVERIFY(at.project.waitForRebuild());
+            QTRY_VERIFY(mode.panel().isVisible());
+            QTest::qWait(400); // the ring is put where its control is now a few times each second
+            const auto arrow = mode.pointer().arrow();
+            const auto &place = mode.pointer().place();
+            if (!place || mode.panel().isAncestorOf(place.widget))
+                continue;
+            ++marked;
+            const QRect panel(mode.panel().mapToGlobal(QPoint()), mode.panel().size());
+            QVERIFY2(!arrow.isEmpty() && !arrow.intersects(panel),
+                     qPrintable(u"%1 at step %2, the panel is at %3"_s.arg(place.widget->objectName()).arg(step).arg(panel.top())));
+        }
+    }
+    QVERIFY(marked >= 3);
+}
+
 void TutorialsTest::leftAndContinued() {
     School at;
     auto &start = at.button(u"startTutorial"_s);

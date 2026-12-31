@@ -86,9 +86,9 @@ void FrameTextsTest::idleAndSelected() {
 void FrameTextsTest::aToolBeatsTheSelection() {
     Texts on;
     on.want = {
-        u"Shift-click selects more \u00B7 Esc selects nothing|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
-        u"|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s};
-    on.window.selection().set({faceOf(on.project, "extrude-1", 1600)});
+        u"Extrude is on \u00B7 Esc ends it \u00B7 E|-Extrude|No settings to change here yet|tools 1, sketch 0, marks 0, rules 0"_s,
+        u"|-Extrude|No settings to change here yet|tools 1, sketch 0, marks 0, rules 0"_s};
+    on.window.selection().set({{.body = "extrude-1", .kind = render::Kind::body, .number = 0}}); // Extrude is offered for a body too (#424)
     for (const bool guided : {true, false}) {
         on.guided(guided);
         on.window.tools().action(u"extrude"_s)->trigger();

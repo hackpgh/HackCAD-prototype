@@ -91,6 +91,7 @@ class TimelineTest : public QObject {
 private slots:
     void anEmptyPart();
     void aClickRollsBack();
+    void aDoubleClickLeavesTheBar();
     void newStepsGoAtTheBar();
     void theBarIsDragged();
     void stepsAreSuppressed();
@@ -136,6 +137,40 @@ void TimelineTest::aClickRollsBack() {
     QVERIFY(!app.isFaded(app.step(u"push_pull-1"_s)));
     QVERIFY(!app.find(u"rollToEnd"_s)->isVisible());
     QVERIFY(app.hint() != u"New steps go here · Roll to end to see the finished part"_s);
+}
+
+// R-HIST-008 C6 (#424): the first click of a double-click rolls back; the second opens the step with the bar where it was before.
+void TimelineTest::aDoubleClickLeavesTheBar() {
+    App app;
+    QVERIFY(app.withSteps());
+    QVERIFY(runCommand(app.project, "add_plane", R"({"part":"part-1","base":"top","offset":25})"));
+    QVERIFY(app.settle());
+    const auto twice = [&](const QString &id) {
+        const auto at = app.step(id)->rect().center();
+        QTest::mouseClick(app.step(id), Qt::LeftButton, {}, at);
+        QTest::mouseDClick(app.step(id), Qt::LeftButton, {}, at);
+        return app.settle();
+    };
+    const auto undone = [&] { return app.project.undoStep() ? app.project.undoStep()->command + app.project.undoStep()->name : QString(); };
+    const auto before = undone();
+    QSignalSpy wanted(&app.timeline(), &Timeline::editWanted);
+    QVERIFY(twice(u"push_pull-1"_s));
+    QTRY_COMPARE(wanted.size(), 1);
+    QCOMPARE(app.marker(), 3);
+    QCOMPARE(undone(), before); // nothing is left to undo for it
+
+    // A bar that was put at the step on purpose stays there; before a step that is not built it goes to that step, which can only be changed then.
+    app.step(u"extrude-1"_s)->click();
+    QVERIFY(app.settle());
+    QTest::qWait(QApplication::doubleClickInterval() + 50);
+    QCOMPARE(app.marker(), 1);
+    QVERIFY(twice(u"extrude-1"_s));
+    QTRY_COMPARE(wanted.size(), 2);
+    QCOMPARE(app.marker(), 1);
+    QTest::qWait(QApplication::doubleClickInterval() + 50);
+    QVERIFY(twice(u"push_pull-1"_s));
+    QTRY_COMPARE(wanted.size(), 3);
+    QCOMPARE(app.marker(), 2);
 }
 
 // R-HIST-008: a step made while the part is rolled back goes in at the bar, which stays after it.

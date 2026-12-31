@@ -161,12 +161,27 @@ std::optional<Hit> Scene::pick_seen(const Camera &camera, const Size &size, cons
         }
         return best;
     };
-    if (const auto best = first_seen(corners_near(camera, size, at, reach)))
-        return Hit{{*best->body, Kind::vertex, best->number}, best->point};
-    if (const auto best = first_seen(edges_near(camera, size, at, reach)))
-        return Hit{{*best->body, Kind::edge, best->number}, best->point};
     const Ray ray = camera.ray(at, size);
     const Found face = nearest(ray, ENDLESS, without);
+    const auto edges = edges_near(camera, size, at, reach);
+    // On a narrow face the edges and corners get at most a third of it from each side: the middle third is the face, else nothing could find it.
+    const auto room = [&]() -> double {
+        const auto first = face.body && !face.is_cut ? first_seen(edges) : std::nullopt;
+        if (!first || first->distance < 0.01) // exactly on it
+            return reach;
+        const Vec2 to_first = camera.project(first->point, size).at - at;
+        auto others = edges_near(camera, size, at, 3 * reach);
+        std::erase_if(others, [&](const Candidate &c) {
+            const Vec2 to_other = camera.project(c.point, size).at - at;
+            return dot(to_first, to_other) >= -0.7 * length(to_first) * length(to_other); // not on the other side
+        });
+        const auto second = first_seen(std::move(others));
+        return second ? std::min(reach, (first->distance + second->distance) / 3) : reach;
+    }();
+    if (const auto best = first_seen(corners_near(camera, size, at, room)))
+        return Hit{{*best->body, Kind::vertex, best->number}, best->point};
+    if (const auto best = first_seen(edges); best && best->distance <= room)
+        return Hit{{*best->body, Kind::edge, best->number}, best->point};
     if (!face.body || face.is_cut)
         return std::nullopt;
     return Hit{{*face.body, Kind::face, face.face}, ray.from + ray.direction * face.distance};

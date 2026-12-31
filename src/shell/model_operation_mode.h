@@ -24,7 +24,9 @@ class Drawing;
 }
 class Project;
 class QWidget;
+class QLabel;
 class QMessageBox;
+class QTimer;
 class Selection;
 class StepEdit;
 class ToolRegister;
@@ -127,7 +129,10 @@ protected:
         static_cast<void>(step);
         return false;
     }
-    /** Opens the properties over a narrow window when something is picked; true when it did, so that the fields take the keys. */
+    /**
+     * Opens the properties over a narrow window when something is picked. True when the first field of the panel is to take the keys:
+     * it was opened now, or a pick left them in the view. Not while they are in this panel or in a field elsewhere.
+     */
     bool openOver(bool picked);
     /** Takes the body that clickBody() hit. */
     virtual void useBody(const QString & /*body*/) {}
@@ -172,6 +177,8 @@ private:
     void conditionChanged();
     bool conditionDiffers() const;
     void waitFor(const QString &step);
+    void stopWaiting();
+    bool keysAreFree() const;
     void notChanged(const QString &step, const QString &reason);
 
     QWidget *m_panel = nullptr;
@@ -186,6 +193,8 @@ private:
     QJsonObject m_loaded;         ///< What the panel showed of it when it opened: no change, no command.
     QMessageBox *m_question = nullptr;
     ConditionRow *m_condition = nullptr;
+    QLabel *m_building = nullptr; ///< Says that the step is being built when that takes a while.
+    QTimer *m_slow;               ///< Until it says so.
     QString m_conditionGroup; ///< One step of undo for the condition and the settings of a step opened again.
     std::optional<ConditionChoice> m_loadedCondition; ///< The condition of the step opened again when it opened.
     bool m_conditionSent = false, m_conditionKept = false;

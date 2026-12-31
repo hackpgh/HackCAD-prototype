@@ -1,6 +1,7 @@
 #include "core/sketch/commands.h"
 
 #include "core/attach/attachment.h"
+#include "core/attach/outline.h"
 #include "core/attach/overlays.h"
 #include "core/attach/projection.h"
 #include "core/sketch/args.h"
@@ -362,8 +363,11 @@ std::variant<sketch::Request, Refusal> request_of(const Model &model, const json
         request.automatic = *automatic->as<bool>();
     if (const auto *reach = args.member("reach"))
         request.reach = *reach->as<double>();
+    if (const auto *outline = args.member("outline"); outline && *outline->as<bool>() && request.automatic)
+        request.outline = attach::outline_of(model, text(args, "feature"), request.points, request.reach);
     if (const auto *across = args.member("across"); across && *across->as<bool>()) {
         request.across = true;
+        request.outline.clear(); // it reaches to the edges of the face by itself
         if (const auto feature = attach::feature_of(model, text(args, "feature"))) {
             const auto face = attach::place_of(model, *feature).face;
             request.face = {face.width, face.height};

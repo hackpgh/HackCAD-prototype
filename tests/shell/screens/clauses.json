@@ -572,7 +572,7 @@
     "title": "Interactive tutorial",
     "clauses": {
       "E1": "Panel with the tutorial's name, progress (\"2 of 8\", a bar) and time left (\"9 min left\") | the tutorial file | docked at the right, above the properties; over the view while the right side is folded away",
-      "E2": "Step text: what the step makes, the one action to do now (\"→ Press Finish sketch.\") and one line on why (\"Why: …\") | the tutorial file | the action changes as the member goes on; its control has a ring and an arrow in the window, in a dialog too",
+      "E2": "Step text: what the step makes, the one action to do now (\"→ Press Finish sketch.\") and one line on why (\"Why: …\") | the tutorial file | the action changes as the member goes on; its control has a ring and an arrow in the window, in a dialog too; the arrow keeps off this panel, unless the control is in it",
       "E3": "\"Show me\" button | — | a drawn hand shows over the window where to click and what to type for the action, without doing it",
       "E4": "\"Back\" and \"Skip step\" buttons | — | \"Skip step\" does the step for the member; \"Back\" shows an earlier step again and undoes nothing",
       "E5": "\"Leave tutorial\" button | — | —"
@@ -669,7 +669,7 @@
       "E3": "Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own tools.",
       "E4": "Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds.",
       "E5": "Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | \"Showing the last good model · Shell 1 needs attention\", under it the reason and what to do, with Fix; for several failed steps \"Shell 1 and 2 more need attention\"; without a last good model only \"Shell 1 needs attention\".",
-      "E6": "Properties panel | the active tool, or the selected part, sketch or step | for the active tool its fields, then OK and Cancel; for one selected part, sketch or step a \"Name\" field at the top, which renames it as I6 does when Enter is pressed or the field is left, and Esc puts the old name back; with several selected the field is not shown.",
+      "E6": "Properties panel | the active tool, or the selected part, sketch or step | for the active tool its fields, then OK and Cancel, with the keyboard in the first field once what the tool works on is picked or a step is opened; for one selected part, sketch or step a \"Name\" field at the top, which renames it as I6 does when Enter is pressed or the field is left, and Esc puts the old name back; with several selected the field is not shown.",
       "E7": "Sketch in place | the selected sketch, while no sketch is open | its plane as a rectangle in the plane colour, filled at 12 % with a 1 px border, reaching beyond the sketch's shapes by 15 % of their larger side on every side (an empty sketch: the size of the origin planes, about its origin); its shapes in the accent colour, closed regions lightly filled; at its origin a red X and a green Y arrow and a blue arrow along its normal, on the side a positive extrude goes, each 40 px long; under the rectangle's corner nearest the bottom of the screen (above it where there is no room), centred, the label in the small font on a rounded box of the background colour, such as \"Sketch 1 · on Side 1 of Extrude 1\", in the words the core gives the face; what a body hides of it is drawn dashed at half strength."
     },
     "not_in_mockup": []
@@ -688,7 +688,7 @@
     "title": "Editing banner and Used by strip",
     "clauses": {
       "E1": "Amber banner | above the viewport while a step before the end is edited | \"Editing step 3 of 9 · Sketch 1\".",
-      "E2": "Back to latest | button in the banner | finishes the edit and returns to the end of the history.",
+      "E2": "Back to latest | button in the banner | finishes the edit and returns to the end of the history, wherever the rollback bar stood.",
       "E3": "Result / At this step | two-way switch in the banner, only for a sketch that feeds later steps | Result is the default.",
       "E4": "Used by strip | under the toolbar while such a sketch is open | chips of the steps built on the sketch, in build order: \"Extrude 1 › Fillet 2 › Shell 1\".",
       "E5": "Chip | one step | its name; a click finishes the sketch, opens the step's panel and opens the sketch again when the panel closes.",
@@ -704,7 +704,7 @@
       "E3": "Direction | One side, Symmetric, Two distances | Two distances adds a second field.",
       "E4": "Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face.",
       "E5": "Taper | angle, default 0° | + leans the sides in, − leans them out.",
-      "E6": "Operation | New body, Join, Cut, Intersect, in a drop-down | on a sketch that lies on a face of a body, preselected from the side the extrude goes to (Join out of the body, Cut into it) until one is chosen in the list; a cut shows its icon on the value.",
+      "E6": "Operation | New body, Join, Cut, Intersect, in a drop-down | on a sketch that lies on a face of a body, preselected from the side the extrude goes to (Join out of the body, Cut into it), whether it is dragged or typed, until one is chosen in the list; a cut shows its icon on the value.",
       "E7": "Part it holds | drop-down: None, or a body of the project (\"Extrude 2 · Pin\") | shown only when one flat face is picked; when a body is chosen a Fit row (Clearance, Running, Slip, Press; Slip by default) appears and Distance reads Depth: OK makes a socket of that part in the face, sized with the printer's gap for the fit (SCR-MODEL-09).",
       "E8": "Arrow and floating value | a small arrow at the middle of the picked regions, along the normal of their sketch, with the distance in a small box beside its tip | drag the arrow, or type to replace the value; none on picked faces, and an arrow seen end on cannot be grabbed, so a click there picks.",
       "E9": "Ghost | translucent blue faces with dashed edges: the faces the step makes, and those it takes away whole | follows every input from the first valid one; also shown by Revolve, Sweep and Loft.",

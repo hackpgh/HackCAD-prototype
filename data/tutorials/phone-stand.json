@@ -115,12 +115,11 @@
     },
     {
       "text": "Cut the slot into the block",
-      "why": "The outline goes into the block and takes material away. The minus sign means into it.",
+      "why": "The outline goes into the block and takes material away. The minus sign means into it, and HackCAD chooses Cut under Operation by itself.",
       "do": [
         { "text": "Press Finish sketch.", "control": "finish-sketch" },
         { "text": "Press Extrude in the toolbar.", "control": "extrude" },
         { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.5, 0.56, 1]] },
-        { "text": "Choose Cut under Operation.", "control": "extrude-operation", "using": "extrude", "choose": "cut" },
         { "text": "Type -15 and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "-15\n" }
       ],
       "until": [

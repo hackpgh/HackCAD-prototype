@@ -23,6 +23,8 @@ Edge edge_of(const json::Value &value) { return *part_name_from(&value); }
 
 kernel::Plane plane_of(const Model &model, const std::string &sketch) { return place_of(model, *feature_of(model, sketch)).face.plane; }
 
+Sources sources_of(const Model &model, const std::string &sketch) { return {model, *feature_of(model, sketch), bodies_of(model)}; }
+
 Outcome project_edges(const Model &before, const json::Value &args) {
     const auto &id = text(args, "feature");
     return sketch_commands::with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
@@ -32,7 +34,7 @@ Outcome project_edges(const Model &before, const json::Value &args) {
             if (depends_on(before, edges.back().feature, id))
                 return Refusal{FROM_THIS_SKETCH};
         }
-        auto made = project(was, plane_of(before, id), edges, bodies_of(before));
+        auto made = project(was, plane_of(before, id), edges, sources_of(before, id));
         if (auto *why = std::get_if<std::string>(&made))
             return Refusal{std::move(*why)};
         return std::move(std::get<Projected>(made).sketch);
@@ -45,7 +47,7 @@ Outcome relink_edge(const Model &before, const json::Value &args) {
         const auto edge = edge_of(*args.member("edge"));
         if (depends_on(before, edge.feature, id))
             return Refusal{FROM_THIS_SKETCH};
-        auto made = relink(was, plane_of(before, id), text(args, "entity"), edge, bodies_of(before));
+        auto made = relink(was, plane_of(before, id), text(args, "entity"), edge, sources_of(before, id));
         if (auto *why = std::get_if<std::string>(&made))
             return Refusal{std::move(*why)};
         return std::move(std::get<sketch::Sketch>(made));
@@ -105,7 +107,7 @@ json::Value read_projection(const Session &session, const json::Value &args) {
     for (const auto &one : edges)
         sources.push_back(to_json(one));
     json::Object out{{"edges", {std::move(sources)}}};
-    const auto made = project(std::get<sketch::Sketch>(was), plane_of(*model, id), edges, bodies);
+    const auto made = project(std::get<sketch::Sketch>(was), plane_of(*model, id), edges, Sources(*model, *feature_of(*model, id), bodies));
     if (const auto *why = std::get_if<std::string>(&made)) {
         out.emplace("problem", *why);
     } else {

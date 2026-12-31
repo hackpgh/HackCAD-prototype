@@ -161,6 +161,7 @@ private:
     void showSelection();
     void showHover(const QString &step);
     void choose(const QString &step);
+    void takeBackRoll(const QString &step);
     void showPictures();
     void showPicture(const QString &step);
     void fitHeight();
@@ -191,6 +192,7 @@ private:
     bool m_roomy = true;            // the window is high enough for the pictures
     WindowWatch m_window;           // the window whose height decides it
     QString m_hovered, m_chosen;
+    QString m_rolledTo; ///< The step that the last click rolled back to from behind it; empty when that click moved no bar.
     std::function<bool(const QString &)> m_clickHandler;
     std::function<bool(const QString &)> m_hasPanel;
     QLabel *m_empty;

@@ -3,9 +3,15 @@
 
 #include "viewport_fixture.h"
 
+#include "extrude_mode.h"
+#include "extrude_panel.h"
 #include "theme.h"
+#include "tool_register.h"
+#include "value_field.h"
 
 #include <QDir>
+#include <QLabel>
+#include <QLineEdit>
 #include <QTimer>
 
 #include <array>
@@ -18,6 +24,7 @@ private slots:
     void initTestCase();
     void theOldModelStaysUntilTheNewOne();
     void theLastGoodModelStays();
+    void theToolSaysThatItsStepIsBuilt();
     void pictures();
 };
 
@@ -90,6 +97,43 @@ void ViewportRebuildTest::theLastGoodModelStays() {
     opened.look(StandardView::front, {20, 10, 10}, 60);
     QVERIFY(opened.window.findChild<QWidget *>(u"SCR-MODEL-01.E5"_s)->isVisible());
     QVERIFY(drawn(opened) > 100); // the banner makes the view lower, and with it the model
+}
+
+// SCR-MODEL-05 S3 (#424): the tool stays open until its step is built, and says so when that takes a while.
+void ViewportRebuildTest::theToolSaysThatItsStepIsBuilt() {
+    Opened opened;
+    QVERIFY(runCommand(opened.project, "create_part", R"({"name":"Part 1"})"));
+    QVERIFY(runCommand(opened.project, "add_sketch", R"({"part":"part-1","attachment":{"plane":"top"},"entities":[
+        {"id":"circle-1","kind":"circle","center":[0,0],"radius":10}],"constraints":[]})"));
+    opened.look(StandardView::top, {0, 0, 0}, 60);
+    opened.window.tools().start(u"extrude"_s);
+    auto &mode = *opened.window.findChild<ExtrudeMode *>();
+    opened.click(opened.seen({0, 0, 0}));
+    auto &distance = *mode.panel().distance().line();
+    distance.setText(u"9.31"_s);
+    emit distance.textEdited(distance.text());
+    QVERIFY(opened.project.waitForRebuild());
+    QVERIFY(!mode.panel().findChild<QLabel *>(u"stepBuilding"_s)->isVisible());
+
+    evals::Gate gate;
+    const evals::Probed probe([&gate](const eval::Step &) -> std::optional<kernel::Failure> {
+        gate.pass(1);
+        return {};
+    });
+    QTest::keyClick(&distance, Qt::Key_Return);
+    const auto atTheEnd = qScopeGuard([&gate] { gate.open(); });
+    QVERIFY(opened.project.rebuild().isRunning && mode.isOn());
+    auto &building = *mode.panel().findChild<QLabel *>(u"stepBuilding"_s);
+    QTRY_VERIFY(building.isVisible() && !building.text().isEmpty());
+    QTest::keyClick(&distance, Qt::Key_Return); // once more adds nothing
+    gate.open();
+    QVERIFY(opened.project.waitForRebuild());
+    QTRY_VERIFY(!mode.isOn());
+    QVERIFY(!building.isVisible());
+    QStringList steps;
+    for (const auto &feature : opened.project.parts().first().features)
+        steps << feature.id;
+    QCOMPARE(steps.join(u' '), u"extrude-1 sketch-1 extrude-2"_s); // the first one was there
 }
 
 // Only for people, in the folder that HACKCAD_REBUILD_PICTURES names.

@@ -68,6 +68,7 @@ class Draft {
                                                                      {"spline", &Draft::spline}};
         (this->*shapes.at(asked_.shape))();
         join();
+        drop_unused();
         return std::move(drawn_);
     }
 
@@ -114,8 +115,46 @@ class Draft {
             if (side || (asked_.shape == "ellipse" && i == 1))
                 continue; // no point of the shape is there
             targets_[i] = target(drawn_.sketch, points_[i], asked_.reach);
+            catch_outline(i);
             if (targets_[i])
                 points_[i] = targets_[i]->at;
+        }
+    }
+
+    /** How good a place is: a point before the middle of a line before any place on a curve; the origin is a point too. */
+    static int rank(const Target &target) { return target.rule == "on" ? 2 : target.rule == "midpoint" ? 1 : 0; }
+
+    /** Puts a point on the face that the sketch lies on when that is a better place than what is drawn has there. */
+    void catch_outline(std::size_t i) {
+        if (asked_.outline.empty())
+            return;
+        Sketch face;
+        face.entities = asked_.outline;
+        auto to = target(face, points_[i], asked_.reach);
+        if (!to || to->rule == "lock" || (targets_[i] && rank(*targets_[i]) <= rank(*to)))
+            return;
+        const auto &edge = *face.find(to->ref.entity);
+        auto &entities = drawn_.sketch.entities;
+        const auto there = std::find_if(entities.begin(), entities.end(), [&](const Entity &one) { return one.source && one.source->same(*edge.source); });
+        if (there != entities.end()) {
+            to->ref.entity = there->id;
+        } else {
+            to->ref.entity = new_entity(drawn_.sketch, edge.kind);
+            entities.push_back(edge);
+            entities.back().id = to->ref.entity;
+            caught_.push_back(to->ref.entity);
+        }
+        targets_[i] = std::move(to);
+    }
+
+    /** Takes the edges of the face away again that no rule needs. */
+    void drop_unused() {
+        for (const auto &id : caught_) {
+            const auto names = [&](const Constraint &rule) {
+                return std::any_of(rule.refs.begin(), rule.refs.end(), [&](const Ref &ref) { return ref.entity == id; });
+            };
+            if (std::none_of(drawn_.sketch.constraints.begin(), drawn_.sketch.constraints.end(), names))
+                std::erase_if(drawn_.sketch.entities, [&](const Entity &one) { return one.id == id; });
         }
     }
 
@@ -439,6 +478,7 @@ class Draft {
 
     const Request &asked_;
     std::vector<Vec> points_;
+    std::vector<std::string> caught_; ///< The edges of the face that were added for a point.
     std::vector<std::optional<Target>> targets_;
     std::vector<std::pair<std::size_t, Ref>> stands_;
     std::vector<std::string> straight_; ///< Lines that may be meant level, upright and so on.

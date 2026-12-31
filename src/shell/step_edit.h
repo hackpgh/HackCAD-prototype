@@ -87,6 +87,7 @@ private:
     EditBanner *m_banner;
     UsedByStrip *m_usedBy;
     QString m_behind; ///< The sketch that a chip of the Used by strip left, which opens again when the step's panel closes (R-HIST-014 C2).
+    bool m_wantsLatest = false; ///< Back to latest was asked for, until the step closes: then the bar goes to the end too.
     QHash<QString, Opener> m_openers;
     QString m_edited;
     QString m_lastSketch; ///< The sketch that was open at the last change of the sketch mode.

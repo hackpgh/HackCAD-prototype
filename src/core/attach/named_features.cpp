@@ -102,7 +102,7 @@ Outcome project_feature(const Model &before, const json::Value &args) {
         const auto edges = named_edges(before, named, bodies);
         if (edges.empty())
             return Refusal{feature->name + " has no edges that HackCAD can keep track of"};
-        auto made = project(was, place_of(before, *feature_of(before, id)).face.plane, edges, bodies);
+        auto made = project(was, place_of(before, *feature_of(before, id)).face.plane, edges, Sources(before, *feature_of(before, id), bodies));
         if (auto *problem_text = std::get_if<std::string>(&made))
             return Refusal{std::move(*problem_text)};
         auto &projected = std::get<Projected>(made);

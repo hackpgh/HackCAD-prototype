@@ -10,7 +10,9 @@
 #include "workspace_frame.h"
 
 #include <QEnterEvent>
+#include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QPushButton>
 #include <QRegularExpression>
@@ -80,6 +82,7 @@ private slots:
     void initTestCase();
     void startsOnAPlane();
     void startsOnAFace();
+    void drawsToTheCornerOfTheBody();
     void pointsAtWhatIsThere();
     void startsWhateverIsSelected();
     void planeButtons();
@@ -165,6 +168,44 @@ void ViewportSketchTest::startsOnAFace() {
     on.window.tools().start(u"sketch"_s);
     QVERIFY(on.mode().isPicking());
     QVERIFY(on.selected().empty());
+}
+
+// R-SKT-010 C13 (#424): a click near a corner of the face is a click on it, and with Alt it is where it was made.
+void ViewportSketchTest::drawsToTheCornerOfTheBody() {
+    Sketching on;
+    on.look(StandardView::top, {20, 10, 5}, 60, false);
+    on.click(on.seen({5, 5, 10}));
+    on.press(Qt::Key_S);
+    QVERIFY(on.mode().sketch() && on.arrives());
+    const auto drawn = [&on] { // the ends of the lines that somebody drew, from the corner of the face at the origin
+        std::vector<Vec3> ends;
+        for (const auto &one : on.mode().sketch()->entities) {
+            const auto line = one.toObject();
+            if (line["kind"_L1] != "line"_L1 || line["reference"_L1].toBool())
+                continue;
+            for (const auto *end : {"start", "end"}) {
+                const auto at = line[QLatin1StringView(end)].toArray();
+                ends.push_back(on.mode().sketch()->place.at({at[0].toDouble(), at[1].toDouble()}));
+            }
+        }
+        return ends;
+    };
+    const auto draw = [&on](const QPointF &from, const QPointF &to, Qt::KeyboardModifiers keys) {
+        QTest::mouseClick(&on.view, Qt::LeftButton, keys, from.toPoint());
+        QTest::mouseClick(&on.view, Qt::LeftButton, keys, to.toPoint());
+        on.press(Qt::Key_Escape); // ends the line and leaves the tool
+        QApplication::processEvents();
+    };
+    on.press(Qt::Key_L);
+    draw(on.seen({0, 0, 10}) + QPointF(4, -3), on.seen({12, 7, 10}), {});
+    auto ends = drawn();
+    QCOMPARE(int(ends.size()), 2);
+    QVERIFY(nearby(ends[0], {0, 0, 10}, 1e-9));
+    draw(on.seen({40, 20, 10}) + QPointF(-4, 3), on.seen({30, 9, 10}), Qt::AltModifier);
+    ends = drawn();
+    QCOMPARE(int(ends.size()), 4);
+    QVERIFY(!nearby(ends[2], {40, 20, 10}, 1e-3));
+    QVERIFY(nearby(ends[2], {40, 20, 10}, 1));
 }
 
 // R-SKT-051 TC-1: whatever is selected after an extrude, Sketch starts; only a single flat face is kept to sketch on.

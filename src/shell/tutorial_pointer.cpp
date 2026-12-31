@@ -66,7 +66,7 @@ private:
     Mark m_mark;
 };
 
-TutorialPointer::TutorialPointer(Viewport &viewport) : m_viewport(viewport) {
+TutorialPointer::TutorialPointer(Viewport &viewport, const QWidget &panel) : m_viewport(viewport), m_panel(panel) {
     viewport.addLayer(*this, Rank::Tutorial);
     viewport.keep(*this);
     m_slide.setStartValue(1.0);
@@ -97,14 +97,20 @@ QRectF TutorialPointer::boundsOf(const Mark &mark) {
     return all;
 }
 
-/** The first side on which the arrow lies in the window and not under the view, which paints over it. */
-QPointF TutorialPointer::awayFrom(const QRectF &area, const QRectF &room, const QRectF &closed) {
+QRectF TutorialPointer::arrowAt(const QRectF &area, const QPointF &away) {
+    const QPointF middle(area.center().x() + away.x() * (area.width() / 2 + ARROW / 2 + GAP),
+                         area.center().y() + away.y() * (area.height() / 2 + ARROW / 2 + GAP));
+    return {middle.x() - ARROW / 2, middle.y() - ARROW / 2, ARROW, ARROW};
+}
+
+QRect TutorialPointer::arrow() const { return m_arrow; }
+
+/** The first side on which the arrow lies in the window and on nothing closed: the view paints over it, and the panel is to be read. */
+QPointF TutorialPointer::awayFrom(const QRectF &area, const QRectF &room, const QList<QRectF> &closed) {
     const std::initializer_list<QPointF> sides{{0, 1}, {0, -1}, {-1, 0}, {1, 0}};
     for (const auto &side : sides) {
-        const QPointF middle(area.center().x() + side.x() * (area.width() / 2 + ARROW / 2 + GAP),
-                             area.center().y() + side.y() * (area.height() / 2 + ARROW / 2 + GAP));
-        const QRectF arrow(middle.x() - ARROW / 2, middle.y() - ARROW / 2, ARROW, ARROW);
-        if (room.contains(arrow) && !closed.intersects(arrow))
+        const auto arrow = arrowAt(area, side);
+        if (room.contains(arrow) && std::ranges::none_of(closed, [&](const QRectF &one) { return one.intersects(arrow); }))
             return side;
     }
     return *sides.begin();
@@ -220,15 +226,20 @@ void TutorialPointer::look() {
     const auto &place = isShowing() ? m_gestures.first().place : m_place;
     const bool isIn = place && (place.widget == &m_viewport || m_viewport.isAncestorOf(place.widget));
     std::optional<Mark> mark;
+    m_arrow = {};
     if (place && place.widget->isVisible()) {
         auto *window = isIn ? static_cast<QWidget *>(&m_viewport) : place.widget->window();
         mark.emplace();
         mark->area = place.area.translated(place.widget->mapTo(window, QPoint()));
-        const bool hasView = !isIn && window == m_viewport.window() && m_viewport.isVisible();
+        QList<QRectF> closed;
+        for (const QWidget *part : {static_cast<const QWidget *>(&m_viewport), &m_panel})
+            if (!isIn && part->isVisible() && part->window() == window && !part->isAncestorOf(place.widget))
+                closed << QRectF(part->mapTo(window, QPoint()), QSizeF(part->size()));
         if (mark->area.contains(QRectF(window->rect()))) // all of the view: inside its edge
             mark->area = QRectF(window->rect()).adjusted(8, 8, -8, -8 - ARROW - GAP);
-        mark->away = awayFrom(mark->area, QRectF(window->rect()),
-                              hasView ? QRectF(m_viewport.mapTo(window, QPoint()), QSizeF(m_viewport.size())) : QRectF());
+        mark->away = awayFrom(mark->area, QRectF(window->rect()), closed);
+        const auto arrow = arrowAt(mark->area, mark->away).toAlignedRect();
+        m_arrow = {window->mapToGlobal(arrow.topLeft()), arrow.size()};
         mark->isHand = isShowing();
         if (isShowing()) {
             mark->slide = m_slide.currentValue().toDouble();

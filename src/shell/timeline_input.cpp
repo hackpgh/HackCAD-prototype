@@ -179,9 +179,11 @@ bool Timeline::eventFilter(QObject *object, QEvent *event) {
         m_dragged.clear();
         return false;
     case QEvent::MouseButtonDblClick:
-        if (button)
-            edit(id);
-        return button != nullptr;
+        if (!button)
+            return false;
+        takeBackRoll(id); // which may make the buttons new
+        edit(id);
+        return true;
     case QEvent::Enter:
         showHover(id == u"bar" ? QString() : id);
         m_hovered = button ? id : QString();

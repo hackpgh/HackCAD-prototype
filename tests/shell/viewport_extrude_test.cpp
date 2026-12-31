@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <numbers>
 
 using namespace Qt::StringLiterals;
 
@@ -37,6 +38,8 @@ private slots:
     void aStepThatCannotBeBuiltIsTakenBack();
     void escapeLeavesTheProjectAsItWas();
     void narrowingKeepsTheFields();
+    void theSignChoosesTheOperation();
+    void theNextToolStartsFromTheStepJustMade();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportExtrudeTest)
@@ -306,6 +309,7 @@ void ViewportExtrudeTest::aStepThatCannotBeBuiltIsTakenBack() {
     on.card().findChild<QPushButton *>(u"matchingNo"_s)->click();
     auto *operation = on.panel().findChild<QWidget *>(u"SCR-MODEL-05.E6"_s)->findChild<QComboBox *>();
     operation->setCurrentIndex(operation->findData(u"cut"_s));
+    emit operation->activated(operation->currentIndex()); // chosen in the list: the distance leaves it
     on.panel().enter();
     on.type(u"5"_s); // away from the block
     const auto before = on.features();
@@ -356,6 +360,60 @@ void ViewportExtrudeTest::narrowingKeepsTheFields() {
     QTest::keyClick(QApplication::focusWidget(), Qt::Key_Escape);
     QApplication::processEvents();
     QVERIFY(!on.mode().isOn());
+}
+
+// SCR-MODEL-05 E6 (#424): on a face of a body a distance typed below 0 cuts and one above 0 joins, until the operation is chosen by hand.
+void ViewportExtrudeTest::theSignChoosesTheOperation() {
+    Tool on(R"("width":40,"depth":20,"distance":10)");
+    twoSlots(on);
+    on.pressE();
+    on.click(on.onSketch(-10, 0));
+    on.distance().selectAll();
+    on.type(u"-4"_s);
+    QCOMPARE(on.panel().operation(), u"cut"_s);
+    on.distance().selectAll();
+    on.type(u"4"_s);
+    QCOMPARE(on.panel().operation(), u"join"_s);
+    on.distance().selectAll();
+    on.type(u"-4"_s);
+    on.enter();
+    QVERIFY2(!on.mode().isOn(), qPrintable(on.problem()));
+    const auto *block = on.view.scene().find("extrude-1");
+    QVERIFY(block);
+    QVERIFY(std::abs(volumeOf(*block) - (8000 - 4 * 9 * std::numbers::pi)) < 1); // 4 mm deep, radius 3
+    QCOMPARE(on.features().last(), u"extrude-2"_s);
+
+    // Chosen by hand it stays, whatever is typed.
+    on.pressE();
+    on.click(on.onSketch(10, 0));
+    auto *operation = on.panel().findChild<QWidget *>(u"SCR-MODEL-05.E6"_s)->findChild<QComboBox *>();
+    operation->setCurrentIndex(operation->findData(u"new_body"_s));
+    emit operation->activated(operation->currentIndex());
+    on.distance().setFocus();
+    on.distance().selectAll();
+    on.type(u"-3"_s);
+    QCOMPARE(on.panel().operation(), u"new_body"_s);
+}
+
+// SCR-MODEL-05 I4 (#424): the step just made stays chosen, so that Delete, Pattern and Shell work on it, and Hole and Extrude can be pressed.
+void ViewportExtrudeTest::theNextToolStartsFromTheStepJustMade() {
+    Tool on(R"("width":40,"depth":20,"distance":10)");
+    twoSlots(on);
+    on.pressE();
+    on.click(on.onSketch(-10, 0));
+    on.type(u"3"_s);
+    on.enter();
+    const std::vector<Item> made{{.body = "extrude-2", .kind = Kind::body, .number = 0}};
+    QCOMPARE(on.selected(), made);
+    for (const auto &tool : {u"hole"_s, u"extrude"_s, u"edges"_s}) {
+        auto *action = on.window.tools().action(tool);
+        QVERIFY2(action->isEnabled(), qPrintable(tool));
+        action->trigger();
+        QApplication::processEvents();
+        QCOMPARE(on.window.tools().active(), tool);
+        on.window.tools().endActive();
+        on.window.selection().set(made);
+    }
 }
 
 QTEST_MAIN(ViewportExtrudeTest)

@@ -149,12 +149,11 @@
     },
     {
       "text": "Pull the leg up",
-      "why": "The leg joins the base, so that the bracket is one piece.",
+      "why": "The leg joins the base, so that the bracket is one piece. HackCAD chooses Join under Operation by itself, because the leg grows out of the base.",
       "do": [
         { "text": "Press Finish sketch.", "control": "finish-sketch" },
         { "text": "Press Extrude in the toolbar.", "control": "extrude" },
         { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.5, 0.84, 1]] },
-        { "text": "Choose Join under Operation.", "control": "extrude-operation", "using": "extrude", "choose": "join" },
         { "text": "Type 2 for the height and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "2\n" }
       ],
       "until": [
