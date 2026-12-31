@@ -415,10 +415,10 @@ import "hackcad/motion"
 
 VStack(alignment: .leading, spacing: 14) {
   Titled(title: "camera slider") {
-    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", type: "3D print", units: "mm · 0.01", selected: "Carriage · top face", hint: "Drag the pinion around the large gear to choose where the motor goes") tools: {
-      MotionTools(on: "Gear ▾")
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Gear pair", hint: "Drag the small gear round the large one to move it · OK keeps the pair · Esc closes the panel") tools: {
+      AssemblyTools(on: "Make gears")
     } left: {
-      Label("Model tree")
+      Label("Assembly tree")
       TreeWidget {
         TreeWidgetItem("Rail") { ProcessChip(process: "cut") }
         TreeWidgetItem("Motor end plate") { ProcessChip(process: "print") }
@@ -446,14 +446,15 @@ VStack(alignment: .leading, spacing: 14) {
           .id("E2")
         }
         HStack(spacing: 6) { Label("Teeth").frame(width: 66); HStack(spacing: 6) { LineEdit("20").frame(width: 52); Text("and"); LineEdit("60").frame(width: 52) }.id("E3"); Callout(3) }
-        HStack(spacing: 6) { Label("Place on").frame(width: 66); LineEdit("Carriage top face").frame(width: 130).id("E4"); Callout(4) }
+        HStack(spacing: 6) { Label("Place on").frame(width: 66); VStack(alignment: .leading, spacing: 4) { HStack(spacing: 4) { PushButton("Flat face", checked: true); PushButton("Two shafts") }; PushButton("Carriage · flat face") }.id("E4"); Callout(4) }
         HStack(spacing: 6) { Label("Distance").frame(width: 66); Text("40 mm between centres").bold().id("E5"); Callout(5) }
         HStack(spacing: 8) { Text("▾ More").bold(); Callout(6) }
         VStack(alignment: .leading, spacing: 6) {
           HStack(spacing: 6) { Label("Module").frame(width: 96); LineEdit("1").frame(width: 60) }
           HStack(spacing: 6) { Label("Pressure angle").frame(width: 96); LineEdit("20°").frame(width: 60) }
-          HStack(spacing: 6) { Label("Backlash").frame(width: 96); LineEdit("0.15 mm").frame(width: 60) }
+          HStack(spacing: 6) { Label("Backlash").frame(width: 96); LineEdit("0.22 mm").frame(width: 60) }
           Text("from your printer").foregroundStyle(.secondary)
+          HStack(spacing: 6) { Label("Width").frame(width: 96); LineEdit("8 mm").frame(width: 60) }
         }
         .id("E6")
         Spacer()
@@ -466,8 +467,8 @@ VStack(alignment: .leading, spacing: 14) {
   }
   OtherState(when: "Two shafts picked, and no whole teeth fit between them at this ratio", width: 560) {
     HStack(spacing: 8) { Label("Ratio").frame(width: 66); LineEdit("2.5 : 1").frame(width: 90); Spacer().frame(width: 20); Label("Place on"); LineEdit("Motor shaft, Pan shaft").frame(width: 170) }
-    HStack(spacing: 8) { Label("Distance").frame(width: 66); Image(systemName: "lock.fill"); Text("40 mm between centres").bold() }
-    HStack(spacing: 8) { HStack(spacing: 8) { PushButton("2.48 : 1 (23 and 57 teeth)"); PushButton("2.64 : 1 (22 and 58 teeth)") }.id("E7"); Callout(7) }
+    HStack(spacing: 8) { Label("Distance").frame(width: 66); Image(systemName: "lock.fill"); Text("40 mm between centres").bold(); Text("fixed by the shafts").foregroundStyle(.secondary) }
+    HStack(spacing: 8) { VStack(alignment: .leading, spacing: 4) { PushButton("2.48 : 1 (23 and 57 teeth) · Medium teeth"); PushButton("2.64 : 1 (22 and 58 teeth) · Medium teeth") }.id("E7"); Callout(7) }
     PanelEnd(ready: false)
   }
 }
@@ -485,22 +486,22 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Ratio | member | First field, such as 3 : 1 |
-| Tooth size | member | Fine, Medium or Coarse, with the module beside it and "At least 12 teeth on this printer" |
-| Teeth | result | 20 and 60, editable |
-| Place on | pick | A face, or two shafts; with two shafts the distance is fixed and shown with a lock |
+| Ratio | member | First field, such as 3 : 1; when whole teeth cannot give it, a line below says "Whole teeth give 3.143 : 1 instead of 3.141 : 1, with 21 and 66 teeth." and the field keeps what was asked for |
+| Tooth size | member | "Fine", "Medium" or "Coarse", with the module beside it and "At least 12 teeth on this printer" |
+| Teeth | result | 20 "and" 60, editable |
+| Place on | pick | "Flat face", which a click in the view picks, or "Two shafts", shafts or round holes, the small gear first; with two shafts the distance is "fixed by the shafts" and shown with a lock |
 | Distance | result | "40 mm between centres" |
-| More | member | Module, Pressure angle and Backlash, each explained in one line on hover; backlash reads "from your printer" |
-| Offers | fit result | Buttons such as "2.48 : 1 (23 and 57 teeth)" and "Coarse teeth" |
-| Mesh preview | geometry | Both gears drawn meshing, with the contact enlarged |
-| Kind | - | Spur by default; Bevel, Worm and Cam open with their own fields |
+| More | member | Closed at first: "Module", "Pressure angle", "Backlash" and "Width", each explained in one line on hover; backlash reads "from your printer" until another is typed, and then has "Use the printer's" |
+| Offers | fit result | A button for each pair that fits instead, with its ratio, teeth and tooth size, such as "2.48 : 1 (23 and 57 teeth) · Medium teeth"; a click takes it |
+| Mesh preview | geometry | Both gears drawn meshing, with the contact enlarged, in the panel; the view shows both outlines where they will stand |
+| Kind | - | Spur by default; Bevel, Worm and Cam open with their own fields. Not built yet (#113) |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Gear ▸ Pair in the Motion tools
-- Dragging the pinion in the viewport moves it around the large gear at a fixed distance
+- entry: Gear in the Motion tools of Model, or "Make gears" in Assembly; it opens in Assembly, and OK goes on to the new link, where the teeth are checked and a motor is added. "Change the gears" at the link opens it again for the same gears
+- Dragging the pinion in the viewport while the panel is open moves it around the large gear at a fixed distance; Esc during the drag puts it back
 
 ### DLG-MOTION-02 Belt drive { #dlg-motion-02 }
 
@@ -1119,7 +1120,8 @@ VStack(alignment: .leading, spacing: 14) {
           VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Drive this gear  ▸", on: true) }.frame(width: 140).background(.surface).border(.separator)
           VStack(alignment: .leading, spacing: 6) {
             VStack(spacing: 0) { PopupRow(line: "NEMA 17", on: true); PopupRow(line: "N20 motor") }.frame(width: 160)
-            HStack(spacing: 6) { Text("Slot length"); LineEdit("±1.5 mm").frame(width: 76) }
+            PopupRow(line: "Room to move  ▸ ± 1.5 mm")
+            PopupRow(line: "On the side of the gear")
           }
           .padding(6).frame(width: 176).background(.surface).border(.separator)
           Callout(7)
@@ -1140,7 +1142,7 @@ VStack(alignment: .leading, spacing: 14) {
           CheckBox("Reverse direction")
         }
         .id("E2")
-        HStack(spacing: 6) { PushButton("Check mesh").id("E6"); Callout(6) }
+        HStack(spacing: 6) { PushButton("Check mesh").id("E6"); Callout(6); PushButton("Change the gears"); PushButton("Drive a gear") }
         Text("✓ No tooth collisions in a full turn").foregroundStyle(.green)
         Separator()
         HStack(spacing: 8) { Text("For the firmware").bold(); Callout(3) }
@@ -1218,8 +1220,8 @@ VStack(alignment: .leading, spacing: 14) {
 | For the firmware | link | "80.00 steps per mm" or per degree, with "Steps per turn" of the motor and "Microstepping" |
 | Drive | link or joint | "Add a motor" or "Delete motor"; the speed of a motor, such as 60 rpm, "from the part" or typed, with "Run"; and a Turn handle to move the joint by hand |
 | Drive together | driver of a link | Ties more joints, such as the second screw of a gantry, to one motion |
-| Check mesh | gear link | Runs one full turn and reports. Not built yet (#109) |
-| Drive this gear | gear's right-click menu | Motor list, with the slot length, ±1.5 mm by default. Not built yet (#109) |
+| Check mesh | gear link | "Check mesh" looks at one full turn and says "No tooth collisions in a full turn." or where teeth run into each other or lose contact; a change of the gears marks the result as out of date; "Change the gears" opens DLG-MOTION-01 |
+| Drive this gear | gear's right-click menu, or "Drive a gear" at the link | The motors of the library that turn, "Room to move" for the length of the slots, ± 1.5 mm by default, and "On the side of the gear"; one click adds the motor, its holes, the bore of the gear and the drive |
 | Rail-end snap | motor near a rail | Belt side: Front or Back, and a dimension that can be dragged or typed. Not built yet (#110) |
 
 </div>

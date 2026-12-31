@@ -3,14 +3,15 @@ id: SCR-MOTION-02
 title: Links and drive
 status: active
 version: pending
-rev: 2
+rev: 3
 maturity: draft
 area: MOTION
 kind: Panel
 serves: [F-MOT-1]
 satisfies: [F-MOT-1.AC2, F-MOT-1.AC5, F-MOT-1.AC6]
-hash: 58af1c72f79e
+hash: 84a4b9052468
 pins: [definition@0.12.4]
+refs: [DLG-MOTION-01]
 ---
 
 E1: Links menu | while a joint turns or slides | "Gear pair", "Belt drive", "Lead screw", "Rack and pinion", and "Motor", which drives a joint without a link
@@ -18,8 +19,8 @@ E2: Link details | link | "Driver" and "Driven" as lists of the joints that fit,
 E3: For the firmware | link | "80.00 steps per mm" or per degree, with "Steps per turn" of the motor and "Microstepping"
 E4: Drive | link or joint | "Add a motor" or "Delete motor"; the speed of a motor, such as 60 rpm, "from the part" or typed, with "Run"; and a Turn handle to move the joint by hand
 E5: Drive together | driver of a link | Ties more joints, such as the second screw of a gantry, to one motion
-E6: Check mesh | gear link | Runs one full turn and reports. Not built yet (#109)
-E7: Drive this gear | gear's right-click menu | Motor list, with the slot length, ±1.5 mm by default. Not built yet (#109)
+E6: Check mesh | gear link | "Check mesh" looks at one full turn and says "No tooth collisions in a full turn." or where teeth run into each other or lose contact; a change of the gears marks the result as out of date; "Change the gears" opens DLG-MOTION-01
+E7: Drive this gear | gear's right-click menu, or "Drive a gear" at the link | The motors of the library that turn, "Room to move" for the length of the slots, ± 1.5 mm by default, and "On the side of the gear"; one click adds the motor, its holes, the bore of the gear and the drive
 E8: Rail-end snap | motor near a rail | Belt side: Front or Back, and a dimension that can be dragged or typed. Not built yet (#110)
 S1: state linked: → details as above
 S2: state incomplete: a linked joint was deleted → red triangle with "Repair" or "Delete link", and nothing to drive

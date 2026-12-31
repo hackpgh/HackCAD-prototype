@@ -288,7 +288,7 @@ R-LIB-014 | requirements | active | 0.21.0 r1 | REQ.LIB | Fill the Motion and Pr
 R-LIB-015 | requirements | active | pending r2 | REQ.LIB | Repeat an inserted part together with its holes
 R-LIB-016 | requirements | active | 0.21.4 r1 | REQ.LIB | Router bases by model, or measured by the member
 R-LIB-017 | requirements | active | 0.2.0 r0 | REQ.LIB | Electronics modules with real holes and ports
-R-LIB-018 | requirements | active | 0.21.0 r0 | REQ.LIB | The shape of a library part, seen from a side
+R-LIB-018 | requirements | active | pending r1 | REQ.LIB | The shape of a library part, seen from a side
 R-LIB-019 | requirements | active | 0.21.1 r1 | REQ.LIB | Bring a library part's shape into the open sketch
 R-MACH-001 | requirements | active | 0.21.4 r1 | REQ.MACH | Metal stock library
 R-MACH-002 | requirements | active | 0.21.4 r2 | REQ.MACH | Tolerances on dimensions
@@ -303,7 +303,7 @@ R-MACH-010 | requirements | active | 0.2.0 r0 | REQ.MACH | Draft check and draft
 R-MACH-011 | requirements | active | 0.2.0 r0 | REQ.MACH | Machining allowance and core check
 R-MOT-001 | requirements | active | pending r1 | REQ.MOT | Links between joints
 R-MOT-002 | requirements | active | pending r1 | REQ.MOT | Drive a joint with a motor
-R-MOT-003 | requirements | active | 0.2.0 r0 | REQ.MOT | Gear pair from a ratio and a tooth size
+R-MOT-003 | requirements | active | pending r1 | REQ.MOT | Gear pair from a ratio and a tooth size
 R-MOT-004 | requirements | active | 0.2.0 r0 | REQ.MOT | Gear geometry, joints made with it, and mesh check
 R-MOT-005 | requirements | active | 0.2.0 r0 | REQ.MOT | Drive this gear
 R-MOT-006 | requirements | active | 0.2.0 r0 | REQ.MOT | Belt drive with real lengths

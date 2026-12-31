@@ -47,7 +47,8 @@ VStack(alignment: .leading, spacing: 14) {
           VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Drive this gear  ▸", on: true) }.frame(width: 140).background(.surface).border(.separator)
           VStack(alignment: .leading, spacing: 6) {
             VStack(spacing: 0) { PopupRow(line: "NEMA 17", on: true); PopupRow(line: "N20 motor") }.frame(width: 160)
-            HStack(spacing: 6) { Text("Slot length"); LineEdit("±1.5 mm").frame(width: 76) }
+            PopupRow(line: "Room to move  ▸ ± 1.5 mm")
+            PopupRow(line: "On the side of the gear")
           }
           .padding(6).frame(width: 176).background(.surface).border(.separator)
           Callout(7)
@@ -68,7 +69,7 @@ VStack(alignment: .leading, spacing: 14) {
           CheckBox("Reverse direction")
         }
         .id("E2")
-        HStack(spacing: 6) { PushButton("Check mesh").id("E6"); Callout(6) }
+        HStack(spacing: 6) { PushButton("Check mesh").id("E6"); Callout(6); PushButton("Change the gears"); PushButton("Drive a gear") }
         Text("✓ No tooth collisions in a full turn").foregroundStyle(.green)
         Separator()
         HStack(spacing: 8) { Text("For the firmware").bold(); Callout(3) }

@@ -78,7 +78,7 @@ the same results were tested on one computer only.
 
 ## Limits
 
-- Not built: making gears with their joints and checking their mesh (#109), belts and pulleys as parts and the snap at the end of a rail (#110), motion studies (#111).
+- [Printed gears](gears.md) makes a pair with its joints, link and motor (#109). Not built: belts and pulleys as parts and the snap at the end of a rail (#110), motion studies (#111).
 - A link needs joints of the same sub-assembly. The links of a closed sub-assembly are held, but are listed only while it is open.
 - A ball joint and a planar joint cannot be linked or driven.
 - A left-handed screw is made with Reverse direction.
@@ -101,5 +101,6 @@ the same results were tested on one computer only.
 
 | Version | Date | Change |
 |---|---|---|
+| 3 | 2026-12-30 | Making gears has a page of its own (#109) |
 | 2 | 2026-12-30 | What ends a run without keeping it (#104) |
 | 1 | 2026-12-30 | First version (#108) |

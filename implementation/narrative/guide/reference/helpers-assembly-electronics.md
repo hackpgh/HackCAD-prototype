@@ -10,7 +10,7 @@ title: "Helpers: assembly and electronics"
 | Make it move | A part in Model | Opens the joint tools in Assembly for that part (UF-17) |
 | Mount feature | Insert part with a mount | The mount appears in History, where you can edit or suppress it (UF-77) |
 | Snap to rail end | Motor insert | Snaps to a rail end with a Belt side choice and a draggable offset (UF-14) |
-| Drive this gear | Right-click a gear | Adds the motor, shaft bore and mounting slots (UF-15) |
+| Drive this gear | Right-click a gear in Assembly, or the panel of its pair | Adds the motor, the bore for its shaft and long holes to set it (UF-15) |
 | Linkage check and Suggest | Linkage sketch | Names the linkage type as you type; Suggest proposes lengths for a target swing angle (UF-73) |
 | Mirror mechanism | Mirror, with a mechanism selected | Copies bodies, joints and drive together, with a shared input (UF-74) |
 | Test full travel | Motion | Runs each joint to both limits, then all together (UF-19) |

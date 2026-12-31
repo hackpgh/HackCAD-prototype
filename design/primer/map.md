@@ -30,7 +30,7 @@ DLG-LIB-02 | screens | active | 0.17.1 r4 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.17.4 r2 | - | Measure from my plate
 DLG-LIB-04 | screens | active | 0.17.0 r4 | - | Review a request or a suggestion
 DLG-MODEL-01 | screens | active | 0.10.9 r7 | - | Error coach for a step
-DLG-MOTION-01 | screens | active | 0.4.0 r1 | - | Gear pair
+DLG-MOTION-01 | screens | active | pending r2 | - | Gear pair
 DLG-MOTION-02 | screens | active | 0.4.0 r1 | - | Belt drive
 DLG-MOTION-03 | screens | active | 0.4.0 r1 | - | Linkage
 DLG-MOTION-04 | screens | active | 0.4.0 r1 | - | Make links
@@ -187,7 +187,7 @@ SCR-MODEL-13 | screens | active | 0.16.7 r5 | - | Revolve, Sweep and Loft
 SCR-MODEL-14 | screens | active | 0.17.4 r2 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | 0.17.0 r4 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
-SCR-MOTION-02 | screens | active | pending r2 | - | Links and drive
+SCR-MOTION-02 | screens | active | pending r3 | - | Links and drive
 SCR-PARAM-01 | screens | active | 0.17.2 r8 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
 SCR-PARAM-03 | screens | active | 0.17.0 r2 | - | Variant table

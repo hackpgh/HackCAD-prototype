@@ -91,7 +91,17 @@ This is built, except where a line says otherwise. First give each part that tur
 **Drive a joint.** Right-click a joint in the list and choose **Drive joint**. Drag the **Turn** handle round, as often as you like, or type a value. **Add a motor** gives the joint a speed, taken from the motor part where it states one; **Run** moves everything until you
 press **Stop** or Esc, or a limit is reached. Undo takes the whole run back. The N20 gear motor of the library knows its speed without load at 6 V; with a load it turns slower.
 
-Planned: making both gears or a belt with its pulleys for you, a check of the mesh, and motion studies that take the driven joint as their input.
+**Make a pair of gears.** Choose **Make gears** in the toolbar of Assembly, click a flat face of the part that will carry them, and type how many turns the small gear makes for one of the large one. **OK** adds both gears, ready to turn. One Undo removes them.
+
+- Pick **Fine**, **Medium** or **Coarse**. Medium suits most prints with a 0.4 mm nozzle.
+- Teeth are whole, so some ratios are only nearly possible. The panel shows what you asked for and what you get.
+- If your shafts are already there, pick them instead of a face. The distance stays, and the panel offers gears that fit.
+- Drag the small gear round the large one while the panel is open to choose where it goes.
+- To change the pair later, double-click **Gear pair** in the list under the tree and choose **Change the gears**. The same gears get new teeth, and the motor and its holes follow.
+- **Drive a gear** puts a motor below. Its shaft fits the gear, and long holes let you push it until the teeth lie well before you tighten the screws.
+- **Check mesh** looks at a full turn and tells you where teeth would hit or lose each other.
+
+Planned: making a belt with its pulleys for you, and motion studies that take the driven joint as their input.
 
 ## Checking
 
