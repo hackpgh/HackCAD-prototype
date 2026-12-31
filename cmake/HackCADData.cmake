@@ -44,6 +44,10 @@ hackcad_embed(machines.inc "${PROJECT_SOURCE_DIR}/data/machines/shapeoko-3-xl.js
 file(GLOB HACKCAD_BIT_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/bits/*.json")
 list(SORT HACKCAD_BIT_FILES)
 hackcad_embed(bits.inc ${HACKCAD_BIT_FILES})
+# The presets of the pin map (R-ELEC-032 C3).
+file(GLOB HACKCAD_PRESET_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/presets/*.json")
+list(SORT HACKCAD_PRESET_FILES)
+hackcad_embed(presets.inc ${HACKCAD_PRESET_FILES})
 # The templates of the start screen and the built-in sample projects (R-APP-015 C5, R-LIB-011 C4).
 file(GLOB HACKCAD_STARTER_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/starters/*.json")
 list(SORT HACKCAD_STARTER_FILES)

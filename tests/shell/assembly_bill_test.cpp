@@ -170,6 +170,43 @@ private slots:
         QVERIFY(!dialog->findChild<QPushButton *>(u"printBill"_s)->isEnabled());
     }
 
+    void listsTheWires() { // R-ELEC-031 C6; SCR-ASM-03 E4, S3: in the window, printed, as a PDF and as a table, once each
+        Sorted app;
+        app.run("add_electronic_part", R"({"library":"thing","prefix":"X","pins":[{"number":"1"},{"number":"2"}]})");
+        app.run("add_electronic_part", R"({"library":"thing","prefix":"X","pins":[{"number":"1"},{"number":"2"}]})");
+        app.run("connect_wire", R"({"from":"X1.1","to":"X2.1"})");
+        app.run("set_wire_length", R"({"from":"X1.1","to":"X2.1","length":420})");
+        app.run("connect_wire", R"({"from":"X1.2","to":"X2.2"})");
+        BillDialog dialog(app.project, *app.settings, app.work_(), &app.window);
+        dialog.show();
+        QTRY_VERIFY(!dialog.isReading());
+        const auto rows = Sorted::rowsOf(dialog.findChild<QTableWidget *>(u"bill-SCR-ASM-03.E4"_s));
+        QCOMPARE(rows.size(), 2);
+        QVERIFY2(rows.filter(QRegularExpression(u"^1\\|\\w+ wire\\|470 mm\\|10%$"_s)).size() == 1, qPrintable(rows.join(u'\n')));
+        QVERIFY2(rows.filter(QRegularExpression(u"^1\\|\\w+ wire\\|Not known\\|$"_s)).size() == 1, qPrintable(rows.join(u'\n')));
+        const auto note = u"Wires without a length, as a pin is not in the model: 1"_s;
+        QCOMPARE(dialog.findChild<QLabel *>(u"billNote"_s)->text(), note);
+
+        dialog.findChild<QPushButton *>(u"printBill"_s)->click();
+        dialog.findChild<QPushButton *>(u"saveBill"_s)->click();
+        const pdf::File printed(pagesToPdf(app.printed.constFirst(), {})), saved(app.file(u"pdf"_s));
+        for (const auto *paper : {&printed, &saved}) {
+            const auto &words = paper->pages.first().words;
+            QCOMPARE(words.filter(QRegularExpression(u"^\\w+ wire$"_s)).size(), 2);
+            QCOMPARE(words.count(u"470 mm"_s), 1);
+            QVERIFY2(words.contains(note), qPrintable(words.join(u'|')));
+        }
+        dialog.findChild<QPushButton *>(u"tableBill"_s)->click();
+        QTRY_VERIFY(!app.file(u"csv"_s).isEmpty());
+        QCOMPARE(app.file(u"csv"_s).count(" wire,"), 2);
+        QCOMPARE(app.file(u"csv"_s).count("470 mm"), 1);
+    }
+
+    void saysWhichWiresCountOnce() { // SCR-ASM-03 S3
+        const QJsonObject list{{u"wiredOnce"_s, QJsonArray{u"Lamp"_s}}};
+        QCOMPARE(BillPages::notes(list), QStringList{u"Placed more than once, with wires counted for one: Lamp"_s});
+    }
+
     void fitsOnOnePage_data() {
         QTest::addColumn<bool>("onLetter");
         QTest::newRow("Letter") << true;

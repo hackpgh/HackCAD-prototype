@@ -4,10 +4,12 @@
  */
 #include "core/electronics/join_nets.h"
 
+#include "core/electronics/boards.h"
 #include "core/project_commands.h"
 
 #include <algorithm>
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -73,6 +75,75 @@ std::variant<OneNet, Refusal> join_nets(Model &model, Netlist &netlist, const Si
     auto &net = net_to_change(netlist, result.net);
     put_on(net, a);
     put_on(net, b);
+    return result;
+}
+
+std::variant<std::string, Refusal> connect(Model &model, Netlist &netlist, const std::string &from, const std::string &to, const std::string &keep) {
+    for (const auto &pin : {from, to})
+        if (!has_pin(netlist, pin))
+            return Refusal{"`" + pin + "` is no pin of a part in the netlist."};
+    if (from == to)
+        return Refusal{"`args.from` and `args.to` are the same pin: " + from};
+    const auto *a = net_of(netlist, from);
+    const auto *b = net_of(netlist, to);
+    if (a && a == b)
+        return Refusal{from + " and " + to + " are on the net " + shown_name(*a) + " already."};
+    const auto side = [](const Net *net, const std::string &pin) { return net ? Side{.net = net->id, .pins = {}} : Side{.net = {}, .pins = {pin}}; };
+    const auto one = side(a, from), other = side(b, to);
+    if (const auto names = two_names(netlist, one, other); names && keep != names->first && keep != names->second)
+        return Refusal{"net_name_conflict: connecting " + from + " to " + to + " would join the nets " + names->first + " and " + names->second +
+                       "; say which name to keep."};
+    const auto joined = join_nets(model, netlist, one, other, keep);
+    if (const auto *refused = std::get_if<Refusal>(&joined))
+        return *refused;
+    const auto &[net, gone] = std::get<OneNet>(joined);
+    if (!gone.empty())
+        merge_copper(model, gone, net);
+    return net;
+}
+
+std::optional<Refusal> take_off_net(Model &model, Netlist &netlist, const std::string &id, const std::vector<std::string> &pins, Layout *open) {
+    const auto net = std::ranges::find(netlist.nets, id, &Net::id);
+    if (net == netlist.nets.end())
+        return std::nullopt;
+    std::vector<std::string> leaving;
+    std::erase_if(net->pins, [&](const std::string &pin) {
+        const bool leaves = std::ranges::find(pins, pin) != pins.end();
+        if (leaves)
+            leaving.push_back(pin);
+        return leaves;
+    });
+    const auto railed = [&](const Layout &one) { return std::ranges::any_of(one.rails, [&](const auto &rail) { return rail.second == id; }); };
+    const bool on_rail = std::ranges::any_of(model.layouts, [&](const auto &one) { return railed(open && open->id == one->id ? *open : *one); });
+    if (net->name.empty() && (net->pins.empty() || (net->pins.size() == 1 && !on_rail)))
+        netlist.nets.erase(net);
+    if (leaving.size() > 1) {
+        if (netlist.nets.size() >= MOST_NETS)
+            return Refusal{"A netlist has " + std::to_string(MOST_NETS) + " nets at most."};
+        netlist.nets.push_back({.id = "net-" + project_commands::next_number(model, "net"), .name = "", .role = "signal", .pins = std::move(leaving), .unknown = {}});
+    }
+    std::erase_if(netlist.wires, [&](const LooseWire &wire) {
+        const auto *from = net_of(netlist, wire.from);
+        return !from || from != net_of(netlist, wire.to);
+    });
+    for (auto &one : model.layouts)
+        if (auto changed = *one; forget_nets(changed, netlist))
+            one = std::make_shared<const Layout>(std::move(changed));
+    if (open)
+        forget_nets(*open, netlist);
+    return std::nullopt;
+}
+
+Netlist netlist_to_change(Model &model) {
+    if (model.netlist)
+        return *model.netlist;
+    return Netlist{.id = "netlist-" + project_commands::next_number(model, "netlist"), .parts = {}, .nets = {}, .unknown = {}};
+}
+
+std::variant<Applied, Refusal> keep_netlist(Applied result, Netlist netlist) {
+    if (auto refused = check(netlist))
+        return *refused;
+    result.model.netlist = std::make_shared<const Netlist>(std::move(netlist));
     return result;
 }
 

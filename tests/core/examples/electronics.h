@@ -1,5 +1,6 @@
 // The module electronics (src/core/electronics/commands.cpp): a half breadboard, which makes the netlist, a resistor and an LED, a
-// net, a pin added to it, a connection, parts in its holes and a net on its rail, a milled board drawn from end to end, and the LED and the breadboard deleted.
+// net, a pin added to it, a connection, parts in its holes and a net on its rail, a milled board drawn from end to end, and the LED and the breadboard
+// deleted; then a wire, its length, a pin of the controller, its name, a preset and a pasted list.
 #pragma once
 
 #include "example.h"
@@ -42,7 +43,19 @@ inline Set electronics() {
              {"solder_bridge", R"({"layout":"layout-3","holes":["c3","c4","d4"]})"},
              {"add_layout", R"({"type":"stripboard","columns":24,"rows":10})"},
              {"cut_strip", R"({"layout":"layout-4","hole":"c10"})"},
-             {"delete_layout", R"({"layout":"layout-1"})"}}};
+             {"delete_layout", R"({"layout":"layout-1"})"},
+             {"add_electronic_part", R"({"library":"tmc2209-driver","prefix":"U","pins":[{"number":"STEP"},{"number":"DIR"},{"number":"EN"},{"number":"VIO"},{"number":"VM","role":"supply"},{"number":"GND1","role":"ground"},{"number":"GND2","role":"ground"},{"number":"OA1"},{"number":"OA2"},{"number":"OB1"},{"number":"OB2"}]})"},
+             {"add_electronic_part", R"({"library":"tmc2209-driver","prefix":"U","pins":[{"number":"STEP"},{"number":"DIR"},{"number":"EN"},{"number":"VIO"},{"number":"VM","role":"supply"},{"number":"GND1","role":"ground"},{"number":"GND2","role":"ground"},{"number":"OA1"},{"number":"OA2"},{"number":"OB1"},{"number":"OB2"}]})"},
+             {"add_electronic_part", R"({"library":"stepper-motor-nema-17","prefix":"M","pins":[{"number":"A1"},{"number":"A2"},{"number":"B1"},{"number":"B2"}]})"},
+             {"add_electronic_part", R"({"library":"stepper-motor-nema-17","prefix":"M","pins":[{"number":"A1"},{"number":"A2"},{"number":"B1"},{"number":"B2"}]})"},
+             {"add_electronic_part", R"({"library":"led-red","prefix":"D","pins":[{"number":"1"},{"number":"2"}]})"},
+             {"connect_wire", R"({"from":"U1.D2","to":"D1.1"})"},
+             {"set_wire_length", R"({"from":"U1.D2","to":"D1.1","length":200})"},
+             {"delete_loose_wire", R"({"from":"U1.D2","to":"D1.1"})"},
+             {"assign_pin", R"({"pin":"D1.1","to":"U1.D3"})"},
+             {"name_pin", R"({"pin":"U1.D3","name":"status"})"},
+             {"apply_preset", R"({"preset":"stepper-2-axis","controller":"U1"})"},
+             {"add_pin_list", R"({"text":"U1 GND1 -> D1 2"})"}}};
 }
 
 } // namespace examples

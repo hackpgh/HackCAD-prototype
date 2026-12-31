@@ -79,6 +79,30 @@ const Part *part_named(const Netlist &netlist, std::string_view designator) {
     return found == netlist.parts.end() ? nullptr : &*found;
 }
 
+std::string_view designator_of(std::string_view pin) { return pin.substr(0, pin.find('.')); }
+
+std::string_view number_of_pin(std::string_view pin) {
+    const auto dot = pin.find('.');
+    return dot == std::string_view::npos ? std::string_view() : pin.substr(dot + 1);
+}
+
+void erase_part(Netlist &netlist, const std::string &designator) {
+    const auto of_it = [&](const std::string &pin) { return designator_of(pin) == designator; };
+    std::erase_if(netlist.parts, [&](const Part &part) { return part.designator == designator; });
+    for (auto &net : netlist.nets)
+        std::erase_if(net.pins, of_it);
+    std::erase_if(netlist.nets, [](const Net &net) { return net.name.empty() && net.pins.empty(); });
+    std::erase_if(netlist.wires, [&](const LooseWire &wire) { return of_it(wire.from) || of_it(wire.to); });
+    std::erase_if(netlist.names, [&](const CodeName &one) { return of_it(one.pin); });
+}
+
+std::optional<std::string> code_name_problem(std::string_view name) {
+    const auto fits = [](char c) { return (c >= 'A' && c <= 'Z') || is_digit(c) || c == '_'; };
+    if (name.empty() || name.size() > LONGEST_NAME || !is_letter(name.front()) || !std::all_of(name.begin(), name.end(), fits))
+        return "a name in a program has capitals, digits and _, and begins with a letter: " + std::string(name);
+    return std::nullopt;
+}
+
 const Net *net_of(const Netlist &netlist, std::string_view pin) {
     for (const auto &net : netlist.nets)
         if (std::find(net.pins.begin(), net.pins.end(), pin) != net.pins.end())
@@ -157,20 +181,33 @@ json::Value to_json(const Netlist &netlist) {
         json::Array pins;
         for (const auto &pin : part.pins)
             pins.push_back(pin_json(pin));
-        parts.push_back(joined(part.unknown, {{"designator", {part.designator}},
-                                              {"prefix", {part.prefix}},
-                                              {"library", {part.library}},
-                                              {"value", {part.value}},
-                                              {"pins", {std::move(pins)}},
-                                              {"ratings", {ratings_json(part.ratings)}}}));
+        json::Object fields{{"designator", {part.designator}}, {"prefix", {part.prefix}},    {"library", {part.library}},
+                            {"value", {part.value}},           {"pins", {std::move(pins)}}, {"ratings", {ratings_json(part.ratings)}}};
+        if (!part.body.empty())
+            fields.emplace("body", part.body);
+        parts.push_back(joined(part.unknown, std::move(fields)));
     }
     for (const auto &net : netlist.nets)
         nets.push_back(joined(net.unknown, {{"id", {net.id}}, {"name", {net.name}}, {"role", {net.role}}, {"pins", text_list(net.pins)}}));
-    return joined(netlist.unknown, {{"id", {netlist.id}}, {"parts", {std::move(parts)}}, {"nets", {std::move(nets)}}});
+    json::Object fields{{"id", {netlist.id}}, {"parts", {std::move(parts)}}, {"nets", {std::move(nets)}}};
+    json::Array wires, names;
+    for (const auto &wire : netlist.wires) {
+        json::Object one{{"from", {wire.from}}, {"to", {wire.to}}};
+        if (wire.length)
+            one.emplace("length", *wire.length);
+        wires.push_back({std::move(one)});
+    }
+    for (const auto &one : netlist.names)
+        names.push_back({json::Object{{"pin", {one.pin}}, {"name", {one.name}}}});
+    if (!wires.empty())
+        fields.emplace("wires", std::move(wires));
+    if (!names.empty())
+        fields.emplace("names", std::move(names));
+    return joined(netlist.unknown, std::move(fields));
 }
 
 std::variant<Netlist, Refusal> netlist_of(const json::Value &value) {
-    Netlist netlist{.id = text_of(value, "id"), .parts = {}, .nets = {}, .unknown = others(value, {"id", "parts", "nets"})};
+    Netlist netlist{.id = text_of(value, "id"), .parts = {}, .nets = {}, .unknown = others(value, {"id", "parts", "nets", "wires", "names"})};
     const auto *parts = value.member("parts")->as<json::Array>();
     const auto *nets = value.member("nets")->as<json::Array>();
     if (parts->size() > MOST_PARTS || nets->size() > MOST_NETS)
@@ -185,7 +222,8 @@ std::variant<Netlist, Refusal> netlist_of(const json::Value &value) {
                                  .value = text_of(one, "value"),
                                  .pins = pins_of(pins),
                                  .ratings = ratings_of(one.member("ratings")),
-                                 .unknown = others(one, {"designator", "prefix", "library", "value", "pins", "ratings"})});
+                                 .body = text_of(one, "body"),
+                                 .unknown = others(one, {"designator", "prefix", "library", "value", "pins", "ratings", "body"})});
     }
     for (const auto &one : *nets) {
         Net net{.id = text_of(one, "id"), .name = text_of(one, "name"), .role = text_of(one, "role"), .pins = {},
@@ -194,13 +232,40 @@ std::variant<Netlist, Refusal> netlist_of(const json::Value &value) {
             net.pins.push_back(*pin.as<std::string>());
         netlist.nets.push_back(std::move(net));
     }
+    if (const auto *wires = value.member("wires"))
+        for (const auto &one : *wires->as<json::Array>())
+            netlist.wires.push_back({.from = text_of(one, "from"), .to = text_of(one, "to"), .length = one.member("length") ? std::optional(json_fields::number_of(one, "length", 0)) : std::nullopt});
+    if (const auto *names = value.member("names"))
+        for (const auto &one : *names->as<json::Array>())
+            netlist.names.push_back({.pin = text_of(one, "pin"), .name = text_of(one, "name")});
     if (auto refused = check(netlist))
         return *refused;
     return netlist;
 }
 
+/** What check() says of the wires and the names in a program, whose pins are among `pins`. */
+static std::optional<Refusal> check_wires(const Netlist &netlist, const std::set<std::string, std::less<>> &pins) {
+    if (netlist.wires.size() > MOST_NETS || netlist.names.size() > MOST_NETS)
+        return Refusal{"The netlist has more than " + std::to_string(MOST_NETS) + " wires or names."};
+    std::set<std::pair<std::string, std::string>> between;
+    for (const auto &wire : netlist.wires) {
+        if (!pins.contains(wire.from) || !pins.contains(wire.to) || wire.from == wire.to || !between.insert(std::minmax(wire.from, wire.to)).second)
+            return Refusal{"The netlist has a wire twice, or one that does not join two pins: " + wire.from + " to " + wire.to};
+        if (wire.length && !(*wire.length > 0 && *wire.length <= LONGEST_WIRE))
+            return Refusal{"A wire is longer than 0 and at most 100 m: " + wire.from + " to " + wire.to};
+    }
+    std::set<std::string, std::less<>> named;
+    for (const auto &one : netlist.names) {
+        if (!pins.contains(one.pin) || !named.insert(one.pin).second)
+            return Refusal{"The netlist names a pin twice, or one that no part has: " + one.pin};
+        if (auto problem = code_name_problem(one.name))
+            return Refusal{"The name of " + one.pin + " cannot be used: " + *problem};
+    }
+    return std::nullopt;
+}
+
 std::optional<Refusal> check(const Netlist &netlist) {
-    std::set<std::string, std::less<>> designators, pins, names, ids;
+    std::set<std::string, std::less<>> designators, pins, names, ids, bodies;
     for (const auto &part : netlist.parts) {
         if (auto problem = prefix_problem(part.prefix))
             return Refusal{"The netlist has a part with a prefix that cannot be used: " + *problem};
@@ -208,6 +273,8 @@ std::optional<Refusal> check(const Netlist &netlist) {
             return Refusal{"The netlist has a designator twice, or one that is not its prefix and a number: " + part.designator};
         if (part.value.size() > LONGEST_NAME || part.library.size() > LONGEST_NAME)
             return Refusal{"The value or library ID of the part " + part.designator + " is longer than " + std::to_string(LONGEST_NAME) + " bytes."};
+        if (!part.body.empty() && !bodies.insert(part.body).second)
+            return Refusal{"Two parts of the netlist are the same part in the model: " + part.body};
         for (const auto &pin : part.pins) {
             if (auto problem = pin_problem(pin.number))
                 return Refusal{"The part " + part.designator + " has a pin that cannot be used: " + *problem};
@@ -228,7 +295,7 @@ std::optional<Refusal> check(const Netlist &netlist) {
                 return Refusal{"The pin " + pin + " is on two nets; a pin is on one net at most (M-ELEC-1 I1)."};
         }
     }
-    return std::nullopt;
+    return check_wires(netlist, pins);
 }
 
 } // namespace core::electronics

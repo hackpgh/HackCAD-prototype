@@ -1,5 +1,5 @@
-// The bill of materials (SCR-ASM-03): the camera slider of the mockup with two printed parts, a rail that is cut to length, bought parts
-// and a belt, and a project in which there is only a reference (S2).
+// The bill of materials (SCR-ASM-03): the camera slider of the mockup with two printed parts, a rail that is cut to length, bought parts,
+// a belt and two wires, one without a length, and a project in which there is only a reference (S2).
 #include "screen_states.h"
 
 #include "../model.h"
@@ -28,6 +28,16 @@ bool place(Project &project, int part, int times) {
     return true;
 }
 
+// Two parts of the circuit that are not in the model: the length of the red wire is typed, the black one has none (E4, S5).
+bool wires(Project &project) {
+    const QByteArray part = R"({"library":"thing","prefix":"X","pins":[{"number":"1"},{"number":"2"}]})";
+    return runCommand(project, "add_electronic_part", part) && runCommand(project, "add_electronic_part", part) &&
+           runCommand(project, "add_net", R"({"name":"5V","role":"supply","pins":["X1.1","X2.1"]})") &&
+           runCommand(project, "add_net", R"({"name":"GND","role":"ground","pins":["X1.2","X2.2"]})") &&
+           runCommand(project, "connect_wire", R"({"from":"X1.1","to":"X2.1"})") && runCommand(project, "connect_wire", R"({"from":"X1.2","to":"X2.2"})") &&
+           runCommand(project, "set_wire_length", R"({"from":"X1.1","to":"X2.1","length":1100})");
+}
+
 // Each part of the library becomes a part of its own, from the third on.
 bool slider(Project &project) {
     addBlock(project, 1, R"("width":124,"depth":78,"distance":8)");
@@ -50,7 +60,7 @@ bool slider(Project &project) {
             !place(project, part++, one.times))
             return false;
     }
-    return true;
+    return wires(project);
 }
 
 void openBill(Opened &opened, const QString &state) {

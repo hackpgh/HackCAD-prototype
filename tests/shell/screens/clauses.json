@@ -419,7 +419,7 @@
       "E1": "Groups | processes | Print, Cut, Laser, CNC, Cast and Buy, each with its word and a chip; empty groups are left out",
       "E2": "Rows | parts and library data | \"Qty\", \"Name\", size or cut length, \"Material\" and, where a part has one, the supplier part; equal parts are added through all sub-assemblies",
       "E3": "Cut list | stock parts | \"Cut list\" beside the Cut group: stock, length in project units and pieces",
-      "E4": "Cables and belts | belts of the library | \"Cables and belts\" with the length to buy and the spare that is included; there are no cables in HackCAD yet (#123)",
+      "E4": "Cables and belts | belts of the library, wires of the wiring list | \"Cables and belts\" with the length to buy and the spare that is included; wires are one line for each colour, such as \"Red wire\" with how many, and \"Not known\" when none of them has a length; there are no cables in HackCAD yet (#123)",
       "E5": "Print, PDF, CSV | - | \"Print\", \"PDF\" and \"CSV\", and at the left \"Letter\" or \"A4\"; at the top right is on how many pages it prints"
     },
     "not_in_mockup": []
@@ -528,6 +528,31 @@
       "E18": "Gap marks | gaps the bit cannot cut | amber outline with \"0.28 mm gap, the bit needs 0.40 mm\", and Choose a finer bit. Not built yet (#125)",
       "E19": "Connections made | connections made of the total | \"9 / 10\" in the panel of the board",
       "E20": "KiCad suggestion | boards over 50 connections | \"This board has 64 connections. KiCad is a better tool for it.\" with Link a KiCad file and Not now. Not built yet (#117)"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-ELEC-06": {
+    "title": "Wiring list",
+    "clauses": {
+      "E1": "Connection rows | the connections of the circuit that no board makes | from, to, net, length and \"with spare\"",
+      "E2": "Preset | \"2-axis stepper controller\", \"Emulator controls\" | wires the parts it recognises in one step",
+      "E3": "Paste pin list | the clipboard, or a text box | shows what will be added before it is added",
+      "E4": "Wires in the model | — | thin lines in the net's colour, along the body that both parts are on or straight; the check box Show wires hides them",
+      "E5": "Total | all rows | \"7 connections · 2.9 m with spare\", and how many have no length",
+      "E6": "Cable path | the moving cable's row | \"Free cable\", \"Cable chain\"; asked for when one end moves",
+      "E7": "Length field | the routed length | typing a value replaces it and marks it \"typed\", until Work the length out measures it again"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-ELEC-07": {
+    "title": "Pin map",
+    "clauses": {
+      "E1": "Pin table | the controller's pins | pin, what it can do (\"digital\", \"analog\", \"I²C data\"), what it is wired to, and its name in code",
+      "E2": "Preset | \"2-axis stepper controller\", \"Emulator controls\" | fills the table in one step as soon as it is chosen; every pin can still be changed",
+      "E3": "Converter note | added analog parts | \"An ADC was added for the stick and connected over I²C.\" with Undo",
+      "E4": "To route | connections not yet made | \"22 to route\"; the same count as the status bar",
+      "E5": "Export as Arduino header | — | saves `<project>_pins.h`",
+      "E6": "Name in code | made from the part's name | can be edited; capital letters, digits and _"
     },
     "not_in_mockup": []
   },

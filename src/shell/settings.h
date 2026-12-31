@@ -143,6 +143,9 @@ public:
     bool showsGrid() const;
     /** Shows or hides the grid on the ground; the member's, not the project's (C8). */
     void setShowsGrid(bool shows);
+    /** Whether the 3D view shows the wires between parts that no board joins; true until the member hides them (R-ELEC-031 C7). */
+    bool showsWires() const;
+    void setShowsWires(bool shows);
     /** Whether the 3D view marks the machined faces; true until the member hides them (R-MACH-006 C4). */
     bool showsMachinedFaces() const;
     /** Shows or hides the marks of the machined faces; the member's, not the project's. */
@@ -269,6 +272,8 @@ signals:
     void bodiesInSketchChanged();
     /** showsGrid() is different. */
     void gridChanged();
+    /** showsWires() is different. */
+    void wiresChanged();
     /** showsMachinedFaces() is different. */
     void machinedFacesChanged();
     /** bringsStepIntoView() is different. */

@@ -285,6 +285,9 @@ std::vector<File> router_plates();
 /** The electronic parts, on the shelves Boards, Controls, Power and Components (recipes_electronics.cpp). */
 std::vector<File> electronic_parts();
 
+/** The electronic parts that are finished boards or are wired to one: controllers, drivers, a relay, a converter and a light strip. */
+std::vector<File> electronic_modules();
+
 /** The parts of the shelves Motion and Profiles (recipes_motion.cpp). */
 std::vector<File> motion_and_profiles();
 

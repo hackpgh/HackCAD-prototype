@@ -19,6 +19,8 @@ namespace core::electronics {
 
 /** The most a netlist may hold; a file with more is refused, so that a broken or hostile one cannot stall HackCAD. */
 inline constexpr std::size_t MOST_PARTS = 10000, MOST_PINS = 1000, MOST_NETS = 50000, LONGEST_NAME = 64;
+/** The longest wire that can be typed, in mm. */
+inline constexpr double LONGEST_WIRE = 100000;
 
 /** One pin of an electronic part (R-ELEC-001 C2). */
 struct Pin {
@@ -46,6 +48,7 @@ struct Part {
     std::string value;      ///< Such as `220 Ω`; may be empty.
     std::vector<Pin> pins;
     Ratings ratings;
+    std::string body = {};     ///< The feature `library_part` that is this part in the model; empty for one that is only in the circuit or on a board.
     json::Object unknown = {}; ///< Fields that this HackCAD does not know, as they were read.
 };
 
@@ -58,11 +61,24 @@ struct Net {
     json::Object unknown = {};     ///< As in Part.
 };
 
+/** A wire between two pins that no board makes (M-ELEC-1 F7), as a member connected them. It says how they are wired; that they are connected, their net says. */
+struct LooseWire {
+    std::string from, to;         ///< As `<designator>.<number>`.
+    std::optional<double> length; ///< In mm, as the member typed it (R-ELEC-031 C5); nothing for the one worked out.
+};
+
+/** The name that a member gave a pin of a controller in the program (R-ELEC-033 C6). */
+struct CodeName {
+    std::string pin, name;
+};
+
 /** The one netlist of a project (A-ELEC-1 K1). */
 struct Netlist {
     std::string id;            ///< `netlist-1`; the layouts name it.
     std::vector<Part> parts;   ///< In the order they were added.
     std::vector<Net> nets;     ///< Likewise; a merged net keeps the place of the older one.
+    std::vector<LooseWire> wires = {};
+    std::vector<CodeName> names = {}; ///< Of the pins that do not go by the name worked out.
     json::Object unknown = {}; ///< As in Part.
 };
 
@@ -77,6 +93,16 @@ std::size_t connections(const Netlist &netlist);
 
 /** The part with a designator; null when there is none. */
 const Part *part_named(const Netlist &netlist, std::string_view designator);
+
+/** The part of a pin given as `<designator>.<number>`, and the number. */
+std::string_view designator_of(std::string_view pin);
+std::string_view number_of_pin(std::string_view pin);
+
+/** Takes a part out of a netlist with its pins, wires and names; a net with a name stays (R-ELEC-001 C9). */
+void erase_part(Netlist &netlist, const std::string &designator);
+
+/** Why a name cannot be one in a program: it has letters, digits and `_`, and begins with a letter (R-ELEC-033 C6). */
+std::optional<std::string> code_name_problem(std::string_view name);
 
 /** The net that holds a pin, given as `<designator>.<number>`; null when the pin is on none. */
 const Net *net_of(const Netlist &netlist, std::string_view pin);

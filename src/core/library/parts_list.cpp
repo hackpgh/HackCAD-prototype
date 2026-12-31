@@ -1,8 +1,11 @@
 #include "core/library/parts_list.h"
 
 #include "core/assembly/placings.h"
+#include "core/at_once.h"
 #include "core/bodies.h"
 #include "core/csv.h"
+#include "core/electronics/model_parts.h"
+#include "core/electronics/wire_list.h"
 #include "core/eval/model_footprints.h"
 #include "core/eval/model_library.h"
 #include "core/eval/model_steps.h"
@@ -12,17 +15,18 @@
 #include "core/library/part.h"
 #include "core/print/process.h"
 #include "core/print/slots.h"
-#include "core/session.h"
 #include "core/stock/cut_list.h"
 #include "core/stock/library.h"
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <cstddef>
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -246,14 +250,50 @@ json::Value to_buy(const Line &line, Units units) {
     return {json::Object{{"length", {buy}}, {"shown", {stock::length_text(buy, units)}}, {"spare", {(SPARE - 1) * 100}}}};
 }
 
+/** The wires that no board makes, by colour (R-ELEC-031 C6). */
+struct Wires {
+    std::vector<electronics::WireStock> stock;
+    std::vector<std::string> once; ///< The names of parts that are placed more than once: the circuit has each only once, and so its wires.
+};
+
+Wires wires_of(const Model &model, const std::function<bool()> &stop) {
+    if (!model.netlist)
+        return {};
+    const auto list = electronics::wire_list(model, stop);
+    Wires wires{.stock = electronics::wire_stock(*list), .once = {}};
+    if (model.instances.empty())
+        return wires;
+    auto whole = model;
+    electronics::adopt_parts(whole);
+    electronics::PinPlaces places(whole);
+    const Placings placings(model);
+    std::set<std::string, std::less<>> wired;
+    for (const auto &row : list->rows)
+        for (const auto &pin : {row.from, row.to})
+            if (const auto place = places.of(pin); place && placings.of(place->part) > 1)
+                wired.insert(place->part);
+    for (const auto &part : model.parts)
+        if (wired.contains(part->id))
+            wires.once.push_back(part->name);
+    return wires;
+}
+
+/** What to buy of the wires of one colour, as a member reads it; empty when none of them has a length. Tenths of an inch, rounded up, as nobody cuts wire closer. */
+std::string wire_text(const electronics::WireStock &wires, Units units) {
+    if (!(wires.length > 0))
+        return {};
+    constexpr double TENTH = 2.54, ROUNDING = 1e-6;
+    return units == Units::mm ? stock::length_text(wires.length, units) : stock::decimals(std::ceil(wires.length / TENTH - ROUNDING) / 10) + " in";
+}
+
+std::string wire_note(const electronics::WireStock &wires) {
+    return std::string(wires.length > 0 ? "10 % spare included" : "") + (wires.length > 0 && wires.unknown > 0 ? "; " : "") +
+           (wires.unknown > 0 ? std::to_string(wires.unknown) + " without a length" : "");
+}
+
 json::Value read_csv(const Model &model, const json::Value & /*args*/, const std::function<bool()> &stop) { return {json::Object{{"text", {parts_list_csv(model, stop)}}}}; }
 
 json::Value read_list(const Model &model, const json::Value & /*args*/, const std::function<bool()> &stop) { return parts_list(model, stop); }
-
-/** A view that reads at once what another reads apart. */
-template <ReadApart READ> json::Value now(const Session &session, const json::Value &args) {
-    return READ(*session.document().snapshot(), args, [] { return false; });
-}
 
 } // namespace
 
@@ -288,11 +328,25 @@ json::Value parts_list(const Model &model, const std::function<bool()> &stop) {
                                          {"shown", {size_text(row.size, model.units)}},
                                          {"count", {static_cast<double>(row.count)}},
                                          {"note", {row.note}}}});
-    return {json::Object{{"rows", {std::move(list)}},
-                         {"cuts", {std::move(cuts)}},
-                         {"placed", {!model.instances.empty()}},
-                         {"unfinished", texts(needed.unfinished)},
-                         {"notPlaced", texts(needed.forgotten)}}};
+    json::Object result{{"rows", {std::move(list)}},
+                        {"cuts", {std::move(cuts)}},
+                        {"placed", {!model.instances.empty()}},
+                        {"unfinished", texts(needed.unfinished)},
+                        {"notPlaced", texts(needed.forgotten)}};
+    const auto wires = wires_of(model, stop);
+    json::Array colours;
+    for (const auto &one : wires.stock)
+        colours.push_back({json::Object{{"colour", {one.colour}},
+                                        {"count", {static_cast<double>(one.count)}},
+                                        {"unknown", {static_cast<double>(one.unknown)}},
+                                        {"length", {one.length}},
+                                        {"shown", {wire_text(one, model.units)}},
+                                        {"spare", {std::round((electronics::WIRE_SPARE - 1) * 100)}}}});
+    if (!colours.empty())
+        result.emplace("wires", json::Value{std::move(colours)});
+    if (!wires.once.empty())
+        result.emplace("wiredOnce", texts(wires.once));
+    return {std::move(result)};
 }
 
 std::string parts_list_csv(const Model &model, const std::function<bool()> &stop) {
@@ -305,10 +359,15 @@ std::string parts_list_csv(const Model &model, const std::function<bool()> &stop
                            line.length ? stock::decimals(metric ? *line.length : *line.length / INCH) : std::string(), csv::field(line.material), csv::field(line.supplier),
                            line.length && line.belt ? csv::field(stock::length_text(length_to_buy(*line.length), model.units)) : std::string(), csv::field(line.note)});
     }
+    for (const auto &one : wires_of(model, stop).stock) {
+        auto name = one.colour + " wire";
+        name.front() = static_cast<char>(std::toupper(static_cast<unsigned char>(name.front())));
+        text += csv::line({TITLES.back(), std::to_string(one.count), csv::field(name), "", "", "", "", csv::field(wire_text(one, model.units)), csv::field(wire_note(one))});
+    }
     return text;
 }
 
-std::vector<NamedView> parts_list_views() { return {{"parts_list", &now<&read_list>}, {"parts_list_csv", &now<&read_csv>}}; }
+std::vector<NamedView> parts_list_views() { return {{"parts_list", &at_once<&read_list>}, {"parts_list_csv", &at_once<&read_csv>}}; }
 
 std::vector<ApartView> parts_list_apart_views() { return {{"parts_list", &read_list}, {"parts_list_csv", &read_csv}}; }
 

@@ -98,6 +98,8 @@ AddBoardDialog *BoardMode::dialog() const { return m_dialog; }
 
 bool BoardMode::isShown() const { return m_page && !m_page->isHidden(); }
 
+bool BoardMode::isUnderMap() const { return m_host.tools.active() == "pin_map"_L1; }
+
 bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning(); }
 
 // The tools -------------------------------------------------------------------------------------------------------------------------
@@ -144,8 +146,11 @@ void BoardMode::buildTools() {
     }, [this] { delete m_dialog; }, this);
     connect(&tools, &ToolRegister::activeChanged, this, [this] {
         const auto &active = m_host.tools.active();
-        if (!active.isEmpty() && !isBoardTool(active))
+        if (!active.isEmpty() && !isBoardTool(active) && !isUnderMap())
             close();
+        else if (isShown())
+            m_panel->setVisible(!isUnderMap());
+        tellStatus();
         announce();
     });
 }
@@ -534,7 +539,7 @@ void BoardMode::followProject() {
 std::optional<QString> BoardMode::hint() const {
     if (m_asksHeights && m_host.tools.active().isEmpty())
         return tr("Type the heights that are missing, or go on without them");
-    if (!isShown())
+    if (!isShown() || isUnderMap())
         return {};
     const auto &paper = m_page->paper();
     if (m_isNew)
@@ -572,13 +577,13 @@ QString BoardMode::kindName() const {
 }
 
 std::optional<QString> BoardMode::name() const {
-    if (!isShown() && !m_asksHeights)
+    if ((!isShown() && !m_asksHeights) || isUnderMap())
         return {};
     return kindName();
 }
 
 std::optional<QString> BoardMode::properties() const {
-    if (!isShown() && !m_asksHeights)
+    if ((!isShown() && !m_asksHeights) || isUnderMap())
         return {};
     return QString();
 }

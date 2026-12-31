@@ -7,8 +7,8 @@
 #include "board_paper_shared.h"
 #include "board_words.h"
 #include "interface_scale.h"
+#include "pin_words.h"
 
-#include <QHash>
 #include <QPainter>
 #include <QSet>
 
@@ -26,14 +26,6 @@ constexpr double ON_HOLE = 0.6 * PITCH; ///< How far beside a hole a click still
 constexpr double WIRE = 0.9;            ///< The width of a wire as it is drawn, in mm.
 constexpr double BOW = 0.14;            ///< How far a flexible wire leaves the straight line, as a part of its length.
 const QColor SOLDER(0xc3, 0xc9, 0xd0), BARE(0xf4, 0xe6, 0xca);
-
-/** The colour of a wire by the name that the core gives it (R-ELEC-006 C5). */
-QColor colourOf(const QString &name) {
-    static const QHash<QString, QColor> colours{{u"red"_s, {0xd9, 0x2b, 0x2b}},    {u"black"_s, {0x20, 0x20, 0x22}}, {u"yellow"_s, {0xf2, 0xc4, 0x1d}}, {u"green"_s, {0x2e, 0x9e, 0x48}},
-                                                {u"orange"_s, {0xee, 0x82, 0x1b}}, {u"white"_s, {0xfa, 0xfa, 0xfa}}, {u"purple"_s, {0x8a, 0x45, 0xc0}}, {u"brown"_s, {0x8a, 0x55, 0x2c}},
-                                                {u"pink"_s, {0xf0, 0x86, 0xb4}},   {u"turquoise"_s, {0x20, 0xb3, 0xb3}}};
-    return colours.value(name, QColor(0x8c, 0x92, 0x99));
-}
 
 /** What a connection is called while the list of them changes: by its two ends. */
 QString keyOf(const QJsonObject &connection) { return board_words::endOf(connection[u"from"].toObject()) + u'|' + board_words::endOf(connection[u"to"].toObject()); }
@@ -378,7 +370,7 @@ void BoardPaper::drawWire(QPainter &painter, const QTransform &view, const QJson
         painter.setPen(lineOf(WRONG, width + scaled(5.0)));
         painter.drawPolyline(line);
     }
-    const auto colour = colourOf(wire[u"colour"].toString());
+    const auto colour = pin_words::wireColour(wire[u"colour"].toString());
     if (isTop(wire, u"side") == m_isUnderside) {
         painter.setPen(lineOf(INK, scaled(2.0), Qt::DashLine));
         painter.drawPolyline(line);

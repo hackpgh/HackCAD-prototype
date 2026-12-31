@@ -11,6 +11,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace json_fields {
 
@@ -33,6 +34,16 @@ inline bool yes(const json::Value &value, std::string_view name, bool otherwise)
     const auto *found = value.member(name);
     const auto *flag = found ? found->as<bool>() : nullptr;
     return flag ? *flag : otherwise;
+}
+
+/** The texts of a list; empty when it is missing. What is no text is left out. */
+inline std::vector<std::string> texts(const json::Value *list) {
+    std::vector<std::string> result;
+    if (const auto *all = list ? list->as<json::Array>() : nullptr)
+        for (const auto &one : *all)
+            if (const auto *text = one.as<std::string>())
+                result.push_back(*text);
+    return result;
 }
 
 /** The fields of an object that are not known. */

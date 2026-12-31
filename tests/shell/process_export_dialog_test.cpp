@@ -100,16 +100,14 @@ void ProcessExportDialogTest::theMillStand() {
                                      u"3D print · 3 parts · mill-stand.3mf"_s, u"Electronics · 1 list · wiring-list.csv"_s}));
         QVERIFY2(rows[0]->accessibleDescription().contains(u"Board × 12"_s), qPrintable(rows[0]->accessibleDescription()));
         QVERIFY(rows[2]->accessibleDescription().contains(u"Bracket × 3"_s));
-        // S3: what cannot be written yet says so, and the others wait for Export all.
-        QVERIFY(dialog.reasonOf(3).contains(u"cannot make this file yet"_s));
-        for (const int made : {0, 1, 2})
+        for (const int made : {0, 1, 2, 3})
             QVERIFY(dialog.reasonOf(made).isEmpty());
         QCOMPARE(shop.files(), QStringList()); // nothing yet
 
         in<QPushButton>(dialog, u"processExportAll"_s).click();
         QVERIFY(finished(dialog));
-        QCOMPARE(shop.files(), (QStringList{u"mill-stand/cut/cut-list.csv"_s, u"mill-stand/cut/plans.pdf"_s, u"mill-stand/laser/1-8 in acrylic.dxf"_s, u"mill-stand/print/mill-stand.3mf"_s}));
-        QVERIFY2(dialog.outcome().contains(u"4 files written"_s), qPrintable(dialog.outcome()));
+        QCOMPARE(shop.files(), (QStringList{u"mill-stand/cut/cut-list.csv"_s, u"mill-stand/cut/plans.pdf"_s, u"mill-stand/electronics/wiring-list.csv"_s, u"mill-stand/laser/1-8 in acrylic.dxf"_s, u"mill-stand/print/mill-stand.3mf"_s}));
+        QVERIFY2(dialog.outcome().contains(u"5 files written"_s), qPrintable(dialog.outcome()));
         QFile written(shop.out() + u"/mill-stand/cut/plans.pdf"_s);
         QVERIFY(written.open(QIODevice::ReadOnly));
         const pdf::File plans(written.readAll()); // R-WOOD-019: the same pages as from Print plans
@@ -142,7 +140,7 @@ void ProcessExportDialogTest::askedBeforeReplacing() {
         QTRY_VERIFY(question.isVisible());
         in<QPushButton>(dialog, u"processReplace"_s).click();
         QVERIFY(finished(dialog));
-        QCOMPARE(shop.files().size(), 5);
+        QCOMPARE(shop.files().size(), 6);
         QVERIFY(shop.files().contains(u"mill-stand/notes.txt"_s));
         dialog.reject();
     }));

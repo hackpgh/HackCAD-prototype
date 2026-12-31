@@ -130,7 +130,7 @@ void ToolBarTest::theSwitcher() {
     const auto shelves = app.shelves();
     app.find<QPushButton>(u"set-electronics"_s)->click();
     QCOMPARE(app.window.frame().toolSet(), u"electronics"_s);
-    QCOMPARE((app.shown() + app.more()).size(), 5);
+    QCOMPARE((app.shown() + app.more()).size(), 7); // Board, Place part, Route traces, Enclosure, Design check, Wiring list and Pin map
     QVERIFY(app.shown().contains(u"Board"_s));
     QCOMPARE(app.shelves().size(), 5); // Boards, Components, Controls, Power and All shelves
     QVERIFY(app.shelves() != shelves);
@@ -260,7 +260,7 @@ void ToolBarTest::unbuiltToolsSaySo() {
             QVERIFY2(action, qPrintable(tool));
             QCOMPARE(app.window.tools().isBuilt(tool), QStringList({u"sketch"_s, u"parameters"_s, u"extrude"_s, u"revolve"_s, u"sweep"_s, u"loft"_s, u"measure"_s, u"hole"_s, u"edges"_s, u"chamfer"_s,
                                                                   u"pattern"_s, u"mirror"_s, u"combine"_s, u"shell"_s, u"draft"_s, u"split"_s, u"fits"_s, u"print_features"_s, u"edge_profile"_s, u"text"_s,
-                                                                  u"board"_s, u"place_part"_s, u"route"_s, u"design_check"_s, u"job_setup"_s}).contains(tool));
+                                                                  u"board"_s, u"place_part"_s, u"route"_s, u"design_check"_s, u"wiring"_s, u"pin_map"_s, u"job_setup"_s}).contains(tool));
             if (app.window.tools().isBuilt(tool))
                 continue;
             QVERIFY(!action->isEnabled());

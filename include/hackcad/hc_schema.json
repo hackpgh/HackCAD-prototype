@@ -231,6 +231,13 @@
         { "$ref": "#/$defs/command:delete_wire" },
         { "$ref": "#/$defs/command:solder_bridge" },
         { "$ref": "#/$defs/command:cut_strip" },
+        { "$ref": "#/$defs/command:connect_wire" },
+        { "$ref": "#/$defs/command:set_wire_length" },
+        { "$ref": "#/$defs/command:delete_loose_wire" },
+        { "$ref": "#/$defs/command:assign_pin" },
+        { "$ref": "#/$defs/command:name_pin" },
+        { "$ref": "#/$defs/command:apply_preset" },
+        { "$ref": "#/$defs/command:add_pin_list" },
         { "$ref": "#/$defs/command:remove_connection" },
         { "$ref": "#/$defs/command:add_trace" },
         { "$ref": "#/$defs/command:change_trace" },
@@ -4968,6 +4975,113 @@
         }
       }
     },
+    "command:connect_wire": {
+      "description": "Connects two pins by a wire that no board makes (R-ELEC-031 C2): as `connect_pins`, and the wiring list keeps the wire as drawn. Two pins on one board are connected in the circuit only, which a notice says. A pin that must stay free, or that cannot do what the other side wants, is refused with the pins that fit.",
+      "properties": {
+        "type": { "const": "connect_wire" },
+        "args": {
+          "type": "object",
+          "required": ["from", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "$ref": "#/$defs/pin_reference" },
+            "to": { "$ref": "#/$defs/pin_reference" },
+            "keep": { "description": "The name to keep of two nets.", "type": "string" }
+          }
+        }
+      }
+    },
+    "command:delete_loose_wire": {
+      "description": "Takes a row of the wiring list away with its connection (R-ELEC-031 C2); the other wires of the net stay as they are.",
+      "properties": {
+        "type": { "const": "delete_loose_wire" },
+        "args": {
+          "type": "object",
+          "required": ["from", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "$ref": "#/$defs/pin_reference" },
+            "to": { "$ref": "#/$defs/pin_reference" }
+          }
+        }
+      }
+    },
+    "command:set_wire_length": {
+      "description": "Types the length of a wire of the wiring list, or with null takes the one worked out again (R-ELEC-031 C5).",
+      "properties": {
+        "type": { "const": "set_wire_length" },
+        "args": {
+          "type": "object",
+          "required": ["from", "to", "length"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "$ref": "#/$defs/pin_reference" },
+            "to": { "$ref": "#/$defs/pin_reference" },
+            "length": { "oneOf": [{ "$ref": "#/$defs/wire_length" }, { "type": "null" }] }
+          }
+        }
+      }
+    },
+    "command:assign_pin": {
+      "description": "Puts a pin of a part on a pin of a controller (R-ELEC-032 C2, C6), and takes it off the one it was on. `to` is a pin; a controller alone, which takes the first free pin that fits, or an ADC that is added for an analog part when none is free; or null, which takes the pin off its controller. A pin that is in use or does not fit is refused with the reason and the pins that fit.",
+      "properties": {
+        "type": { "const": "assign_pin" },
+        "args": {
+          "type": "object",
+          "required": ["pin", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "pin": { "$ref": "#/$defs/pin_reference" },
+            "to": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "command:name_pin": {
+      "description": "Gives a pin of a controller its name in the program (R-ELEC-033 C6), written so that C++ can use it; an empty one takes the name that is worked out.",
+      "properties": {
+        "type": { "const": "name_pin" },
+        "args": {
+          "type": "object",
+          "required": ["pin", "name"],
+          "additionalProperties": false,
+          "properties": {
+            "pin": { "$ref": "#/$defs/pin_reference" },
+            "name": { "type": "string" }
+          }
+        }
+      }
+    },
+    "command:apply_preset": {
+      "description": "Connects the parts that a preset names with a controller (R-ELEC-032 C3 to C5): signals, power, ground, and what goes from part to part. Pins that are connected already stay so. Refused with the parts that the project has too few of.",
+      "properties": {
+        "type": { "const": "apply_preset" },
+        "args": {
+          "type": "object",
+          "required": ["preset", "controller"],
+          "additionalProperties": false,
+          "properties": {
+            "preset": { "$ref": "#/$defs/id" },
+            "controller": { "description": "Its designator.", "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "command:add_pin_list": {
+      "description": "Adds the connections of a text with one in each line, such as `U1 D9 -> R1 1 : LED` (R-ELEC-033 C1 to C4). `lines` holds the numbers of the lines to use, which must all be good; without it the good lines are used.",
+      "properties": {
+        "type": { "const": "add_pin_list" },
+        "args": {
+          "type": "object",
+          "required": ["text"],
+          "additionalProperties": false,
+          "properties": {
+            "text": { "type": "string" },
+            "lines": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+          }
+        }
+      }
+    },
     "command:set_board": {
       "description": "Changes the form of a milled board (R-ELEC-008 C1, C2): what is missing stays. `sketch` names the sketch with its outline, null makes it a rectangle again.",
       "properties": {
@@ -5347,7 +5461,8 @@
               "library": { "type": "string" },
               "value": { "type": "string" },
               "pins": { "type": "array", "items": { "$ref": "#/$defs/electronic_pin" } },
-              "ratings": { "$ref": "#/$defs/ratings" }
+              "ratings": { "$ref": "#/$defs/ratings" },
+              "body": { "description": "The feature `library_part` that is this part in the model.", "$ref": "#/$defs/id" }
             }
           }
         },
@@ -5363,9 +5478,25 @@
               "pins": { "type": "array", "items": { "$ref": "#/$defs/pin_reference" } }
             }
           }
+        },
+        "wires": {
+          "description": "The wires between two pins that no board makes, as a member connected them; `length` in mm when it was typed (R-ELEC-031 C5).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": { "from": { "$ref": "#/$defs/pin_reference" }, "to": { "$ref": "#/$defs/pin_reference" }, "length": { "$ref": "#/$defs/wire_length" } }
+          }
+        },
+        "names": {
+          "description": "The names in a program that a member gave to pins of a controller (R-ELEC-033 C6).",
+          "type": "array",
+          "items": { "type": "object", "required": ["pin", "name"], "properties": { "pin": { "$ref": "#/$defs/pin_reference" }, "name": { "type": "string" } } }
         }
       }
     },
+    "pin_ability": { "description": "What a pin of a controller can do, or what another pin wants of one (R-ELEC-032 C1).", "enum": ["in", "out", "analog", "pwm", "interrupt", "sda", "scl"] },
+    "wire_length": { "description": "The length of a wire in mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
     "board_place": { "description": "mm from the middle of a milled board, seen from above.", "type": "number", "minimum": -2000, "maximum": 2000 },
     "board_point": { "description": "A point on a milled board: two numbers, x and y.", "type": "array", "items": { "$ref": "#/$defs/board_place" } },
     "board_bit": {
@@ -9296,6 +9427,235 @@
         }
       }
     },
+    "query:wiring_list": { "description": "The arguments of the view `wiring_list`: none.", "$ref": "#/$defs/no_arguments" },
+    "view:wiring_list": {
+      "description": "The wiring list (R-ELEC-031, SCR-ELEC-06): every connection between two parts that no board makes, with the length of its wire in mm, `how` it was found, and the line to draw in the model. `with_spare` is what to cut (C6). `to_route` counts the connections that the boards do not make yet.",
+      "type": "object",
+      "required": ["rows", "pins", "length", "with_spare", "unknown", "to_route"],
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "from_label", "to_label", "net", "net_name", "colour", "drawn", "typed", "length", "with_spare", "how", "open_ended", "points", "model_points"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "from_label": { "type": "string" },
+              "to_label": { "type": "string" },
+              "net": { "type": "string" },
+              "net_name": { "type": "string" },
+              "colour": { "description": "As a wire on a board has it.", "type": "string" },
+              "drawn": { "description": "Whether a member drew it; else the shortest wire was chosen.", "type": "boolean" },
+              "typed": { "type": "boolean" },
+              "length": { "description": "Null when a pin has no place in the model.", "type": ["number", "null"] },
+              "with_spare": { "type": ["number", "null"] },
+              "how": { "enum": ["", "typed", "faces", "straight", "travel"] },
+              "open_ended": { "description": "The joints between its ends that slide without a limit.", "type": "array", "items": { "type": "string" } },
+              "points": { "description": "The line where the parts stand in the assembly; empty when a pin has no place.", "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
+              "model_points": { "description": "The line where the parts were drawn, as the Model tab shows them.", "type": "array", "items": { "type": "array", "items": { "type": "number" } } }
+            }
+          }
+        },
+        "pins": {
+          "description": "Every pin of the circuit, to pick two of them. `at` is its place in the assembly and `model_at` where its part was drawn; both are empty when it has none.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pin", "label", "at", "model_at"],
+            "additionalProperties": false,
+            "properties": {
+              "pin": { "type": "string" },
+              "label": { "type": "string" },
+              "at": { "type": "array", "items": { "type": "number" } },
+              "model_at": { "type": "array", "items": { "type": "number" } }
+            }
+          }
+        },
+        "length": { "type": "number", "minimum": 0 },
+        "with_spare": { "type": "number", "minimum": 0 },
+        "unknown": { "description": "How many rows have no length.", "type": "integer", "minimum": 0 },
+        "to_route": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "query:pin_map": {
+      "description": "The arguments of the view `pin_map`: the controller, and a pin of a part to find fitting pins for.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "controller": { "description": "Its designator; the first one of the circuit when missing.", "type": "string" }, "pin": { "type": "string" } }
+    },
+    "view:pin_map": {
+      "description": "The pin map of a controller (R-ELEC-032, SCR-ELEC-07): what each of its pins can do, as its maker states it, what is wired to it and its name in a program; the pins of the other parts that go to a controller; and the free pins that fit `pin`, with `adc` true when only an added ADC can take it. `controller` is empty when the circuit has none.",
+      "type": "object",
+      "required": ["controller", "controllers", "rows", "parts", "fitting", "adc", "header_problem", "to_route"],
+      "additionalProperties": false,
+      "properties": {
+        "controller": { "type": "string" },
+        "controllers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["designator", "name"],
+            "additionalProperties": false,
+            "properties": {
+              "designator": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pin", "label", "role", "can", "note", "reserved", "wired", "net", "code", "name", "named", "clash", "problem"],
+            "additionalProperties": false,
+            "properties": {
+              "pin": { "type": "string" },
+              "label": { "type": "string" },
+              "role": { "type": "string" },
+              "can": { "type": "array", "items": { "$ref": "#/$defs/pin_ability" } },
+              "note": { "type": "string" },
+              "reserved": { "description": "Why nothing may be connected to it; empty for other pins.", "type": "string" },
+              "wired": { "type": "string" },
+              "net": { "type": "string" },
+              "code": { "description": "What a program calls it.", "type": "string" },
+              "name": { "type": "string" },
+              "named": { "description": "Whether a member gave the name.", "type": "boolean" },
+              "clash": { "description": "Whether another pin has the same name.", "type": "boolean" },
+              "problem": { "description": "Why what is wired to it cannot work there.", "type": "string" }
+            }
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pin", "said", "ability", "on", "on_label"],
+            "additionalProperties": false,
+            "properties": {
+              "pin": { "type": "string" },
+              "said": { "type": "string" },
+              "ability": { "$ref": "#/$defs/pin_ability" },
+              "on": { "description": "The pin of a controller that it is on; empty for none.", "type": "string" },
+              "on_label": { "type": "string" }
+            }
+          }
+        },
+        "fitting": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pin", "label", "note"],
+            "additionalProperties": false,
+            "properties": {
+              "pin": { "type": "string" },
+              "label": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "adc": { "type": "boolean" },
+        "header_problem": { "description": "Why there can be no header (R-ELEC-033 C7).", "type": "string" },
+        "to_route": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "query:presets": {
+      "description": "The arguments of the view `presets`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "controller": { "description": "Its designator; the first one of the circuit when missing.", "type": "string" } }
+    },
+    "view:presets": {
+      "description": "The presets of the pin map (R-ELEC-032 C3): whether each has pins for the controller, and what the project has too few of, in words as `problem`.",
+      "type": "object",
+      "required": ["controller", "presets"],
+      "additionalProperties": false,
+      "properties": {
+        "controller": { "type": "string" },
+        "presets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "about", "controllers", "fits", "missing", "problem"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "about": { "type": "string" },
+              "controllers": { "description": "Those that it has pins for.", "type": "string" },
+              "fits": { "type": "boolean" },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["library", "name", "needed", "there"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "library": { "description": "The part to add.", "type": "string" },
+                    "name": { "type": "string" },
+                    "needed": { "type": "integer", "minimum": 0 },
+                    "there": { "type": "integer", "minimum": 0 }
+                  }
+                }
+              },
+              "problem": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "query:pin_list_preview": {
+      "description": "The arguments of the view `pin_list_preview`: the pasted text.",
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string" } }
+    },
+    "view:pin_list_preview": {
+      "description": "What a pasted list gives, before anything is changed (R-ELEC-033 C3, C4): each line with its two pins, or with the reason why it cannot be used. `problem` says why nothing was read.",
+      "type": "object",
+      "required": ["lines", "problem"],
+      "additionalProperties": false,
+      "properties": {
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["number", "text", "from", "to", "net", "good", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "number": { "type": "integer", "minimum": 1 },
+              "text": { "type": "string" },
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "net": { "type": "string" },
+              "good": { "type": "boolean" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "problem": { "type": "string" }
+      }
+    },
+    "query:pin_header": {
+      "description": "The arguments of the view `pin_header`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "controller": { "description": "Its designator; the first one of the circuit when missing.", "type": "string" } }
+    },
+    "view:pin_header": {
+      "description": "The pins of a controller as a header for an Arduino program (R-ELEC-033 C5 to C7), with the name of its file; `text` is empty when `problem` says why there is none.",
+      "type": "object",
+      "required": ["file", "text", "problem"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string" },
+        "text": { "type": "string" },
+        "problem": { "type": "string" }
+      }
+    },
     "query:print_feature_sizes": {
       "description": "The arguments of the view `print_feature_sizes` of hc_query(): none.",
       "type": "object",
@@ -9826,6 +10186,42 @@
           }
         },
         "reached": { "description": "False when the space's folder did not answer in time.", "type": "boolean" }
+      }
+    },
+    "preset_pin": { "description": "A pin of a part of the preset, as `<key>.<number>`.", "type": "string", "minLength": 3 },
+    "preset_file": {
+      "description": "A preset of the pin map (R-ELEC-032 C3): a file of data/presets. `kinds` are the parts it needs by kind, `signals` the pins that go to the controller, `nets` what goes from part to part, and `controllers` the pin of each signal, by the ID of the library part; a signal without a pin there gets one that fits.",
+      "type": "object",
+      "required": ["id", "name", "about", "kinds", "parts", "signals", "power", "ground", "nets", "controllers"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "about": { "type": "string" },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["library", "one", "many"],
+            "additionalProperties": false,
+            "properties": { "library": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "one": { "$ref": "#/$defs/name" }, "many": { "$ref": "#/$defs/name" } }
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": { "type": "object", "required": ["key", "kind"], "additionalProperties": false, "properties": { "key": { "type": "string" }, "kind": { "type": "string" }, "value": { "type": "string" } } }
+        },
+        "signals": {
+          "type": "array",
+          "items": { "type": "object", "required": ["pin"], "additionalProperties": false, "properties": { "pin": { "$ref": "#/$defs/preset_pin" }, "name": { "type": "string" } } }
+        },
+        "power": { "type": "array", "items": { "$ref": "#/$defs/preset_pin" } },
+        "ground": { "type": "array", "items": { "$ref": "#/$defs/preset_pin" } },
+        "nets": {
+          "type": "array",
+          "items": { "type": "object", "required": ["pins"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "role": { "type": "string" }, "pins": { "type": "array", "items": { "$ref": "#/$defs/preset_pin" } } } }
+        },
+        "controllers": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } } }
       }
     },
     "saw_profile_file": {
@@ -11002,12 +11398,24 @@
         },
         "placed": { "description": "Whether the assembly says how often each part is needed; else each counts once.", "type": "boolean" },
         "unfinished": { "description": "The names of parts that have no shape now, so that their size is missing.", "type": "array", "items": { "type": "string" } },
-        "notPlaced": { "description": "The names of parts that are not counted because they stand nowhere in the assembly.", "type": "array", "items": { "type": "string" } }
+        "notPlaced": { "description": "The names of parts that are not counted because they stand nowhere in the assembly.", "type": "array", "items": { "type": "string" } },
+        "wires": {
+          "description": "The wires of the wiring list by the colour of their net (R-ELEC-031 C6): how many, how many of them have no length yet, and what to buy in mm, each with a tenth to spare; missing without any. The circuit has each of its parts once, so each wire counts once, however often its parts are placed.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["colour", "count", "unknown", "length", "shown", "spare"],
+            "additionalProperties": false,
+            "properties": { "colour": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "unknown": { "type": "integer", "minimum": 0 }, "length": { "type": "number", "minimum": 0 },
+              "shown": { "description": "The length as a member reads it; empty when no wire of the colour has one.", "type": "string" }, "spare": { "description": "In percent, included in the length.", "type": "number" } }
+          }
+        },
+        "wiredOnce": { "description": "The names of parts that are placed more than once and have wires, which are counted for one of them; missing without any.", "type": "array", "items": { "type": "string" } }
       }
     },
     "query:parts_list_csv": { "description": "The arguments of the view `parts_list_csv` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "view:parts_list_csv": {
-      "description": "What hc_query() gives for `parts_list_csv` (R-ASM-010 C7, C8): the rows of `parts_list` as a CSV file (RFC 4180, UTF-8). A text that a spreadsheet would take for a formula has an apostrophe before it.",
+      "description": "What hc_query() gives for `parts_list_csv` (R-ASM-010 C7, C8): the rows and the wires of `parts_list` as a CSV file (RFC 4180, UTF-8). A text that a spreadsheet would take for a formula has an apostrophe before it.",
       "type": "object",
       "required": ["text"],
       "additionalProperties": false,

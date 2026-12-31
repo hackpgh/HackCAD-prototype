@@ -19,6 +19,7 @@ using json_fields::joined;
 using json_fields::number_of;
 using json_fields::others;
 using json_fields::text_of;
+using json_fields::texts;
 
 struct Kind {
     std::string_view type, name;
@@ -35,15 +36,6 @@ const Kind *kind_of(std::string_view type) {
         if (kind.type == type)
             return &kind;
     return nullptr;
-}
-
-std::vector<std::string> texts(const json::Value *value) {
-    std::vector<std::string> result;
-    if (const auto *list = value ? value->as<json::Array>() : nullptr)
-        for (const auto &one : *list)
-            if (const auto *text = one.as<std::string>())
-                result.push_back(*text);
-    return result;
 }
 
 const json::Array &items(const json::Value &value, std::string_view name) {

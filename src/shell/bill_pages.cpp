@@ -1,5 +1,6 @@
 #include "bill_pages.h"
 
+#include "pin_words.h"
 #include "sheet_dimensions.h"
 #include "sheet_drawing.h"
 #include "sheet_layout_drawing.h"
@@ -189,6 +190,12 @@ QList<BillPages::Group> BillPages::groups(const QJsonObject &partsList) {
         }
         groups << Group{.table = table, .beside = beside};
     }
+    for (const auto &value : partsList["wires"_L1].toArray()) { // R-ELEC-031.C6
+        const auto wires = value.toObject();
+        const auto length = wires["shown"_L1].toString();
+        byLength.rows << QStringList{QString::number(wires["count"_L1].toInteger()), pin_words::wireName(wires["colour"_L1].toString()), length.isEmpty() ? tr("Not known") : length,
+                                     length.isEmpty() ? QString() : tr("%1%").arg(wires["spare"_L1].toDouble())};
+    }
     if (!byLength.rows.isEmpty())
         groups << Group{.table = byLength, .beside = {}};
     return groups;
@@ -206,6 +213,13 @@ QStringList BillPages::notes(const QJsonObject &partsList) {
         notes << tr("Not counted, as it is not placed in the assembly: %1").arg(left);
     if (const auto left = names("unfinished"_L1); !left.isEmpty())
         notes << tr("Without a size, as it has no shape now: %1").arg(left);
+    qint64 unknown = 0;
+    for (const auto &wires : partsList["wires"_L1].toArray())
+        unknown += wires.toObject()["unknown"_L1].toInteger();
+    if (unknown > 0)
+        notes << tr("Wires without a length, as a pin is not in the model: %1").arg(unknown);
+    if (const auto left = names("wiredOnce"_L1); !left.isEmpty())
+        notes << tr("Placed more than once, with wires counted for one: %1").arg(left);
     return notes;
 }
 

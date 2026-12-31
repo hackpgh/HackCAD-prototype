@@ -8,7 +8,12 @@
  * way round it goes), `holes` (drilled without copper: `at` and `size`), `height` above the board, `ports` (`name`, `at`,
  * `direction` outward, `width`, `height`), `edge` true for a connector whose first port belongs on the edge of a board, and `warm`
  * true for a part that gets warm; `leads` with the `shortest` and `longest` way between the holes of a part whose two leads are bent
- * by hand (R-ELEC-004 C4). A pad has the `pin` it belongs to, `at`, `size` along x and y, `shape` round, oval or rect, and
+ * by hand (R-ELEC-004 C4). A part that is wired to the board and not mounted on it, such as a motor, has `offboard` in place of pads and
+ * outline: for each `pin` the place `at`, three numbers, where its wire begins. `word` is what a program calls the part, such as `MOTOR`.
+ *
+ * A pin may also say what its maker states of it (R-ELEC-032 C1): `can`, a list of the words of ABILITIES, for a pin of a controller;
+ * `called`, the number that a program uses for it; `note`, what to know before using it; `reserved`, why nothing may be connected to it;
+ * and for a pin of any other part `needs`, the one ability it wants of a controller, and `signal`, its word in a program. A pad has the `pin` it belongs to, `at`, `size` along x and y, `shape` round, oval or rect, and
  * `hole`, two numbers, the same for a round hole and different for a slot; a surface pad has none. All in mm in the frame of the
  * part: seen from the side it is on, x to the right, y up.
  */
@@ -19,9 +24,12 @@
 #include "core/kernel/kernel.h"
 #include "core/refusal.h"
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -57,6 +65,29 @@ struct Leads {
     double shortest = 0, longest = 0;
 };
 
+/** What a pin of a controller can do: read, drive, measure a voltage, drive with pulses, wake the program, and the two wires of I²C. */
+inline constexpr std::array<std::string_view, 7> ABILITIES = {"in", "out", "analog", "pwm", "interrupt", "sda", "scl"};
+
+/** What the maker states of one pin beyond its name (R-ELEC-032 C1); all empty when nothing is known. */
+struct PinFacts {
+    std::vector<std::string> can; ///< Of ABILITIES; only pins of a controller have any.
+    std::string code;             ///< Such as `8` or `A6`: what a program calls it.
+    std::string note;             ///< Such as that it is read when the board starts; it may be used.
+    std::string reserved;         ///< Why it must stay free, such as that the memory of the board uses it.
+    std::string needs;            ///< One of ABILITIES, for a pin that is to be connected to a controller.
+    std::string signal;           ///< Such as `IN1`, for names in a program.
+
+    bool can_do(std::string_view ability) const { return std::ranges::find(can, ability) != can.end(); }
+    /** A digital input that can be no output, as GPIO 34 of an ESP32. */
+    bool input_only() const { return can_do("in") && !can_do("out"); }
+};
+
+/** Where the wire of a pin begins on a part that is wired to the board, in the frame of the part. */
+struct WireEnd {
+    std::string pin;
+    kernel::Vec3 at;
+};
+
 /** What the file says of a part as an electronic one. */
 struct Electronic {
     std::string prefix;
@@ -71,6 +102,14 @@ struct Electronic {
     bool at_edge = false; ///< A connector: near the edge of a board it turns outward and sits on it (R-ELEC-008 C6).
     bool warm = false;
     std::optional<Leads> leads; ///< Nothing for a part whose legs are stiff.
+    std::vector<PinFacts> facts; ///< One for each of `pins`, in their order.
+    std::vector<WireEnd> offboard; ///< Of a part that is wired to the board (M-ELEC-1 F6), which has no pads then; empty for all others.
+    std::string word;              ///< Such as `MOTOR`; empty for a part without one.
+
+    /** What is known of the pin with a number; null when the part has no such pin. */
+    const PinFacts *facts_of(std::string_view number) const;
+    /** Whether a program runs on it: its maker states what its pins can do. */
+    bool is_controller() const;
 };
 
 /** Reads the member `electronic` of a library file; refused with the fault named. */

@@ -68,17 +68,26 @@ hackcad_add_core_tests(cam_tests)
 
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
-add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_electronics.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h)
+add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_electronic_parts.h core/library/recipes_electronics.cpp core/library/recipes_modules.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h)
 target_include_directories(library_maker PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(library_maker PRIVATE hackcad_core hackcad_warnings)
 add_executable(library_tests core/library/api_test.cpp core/library/copies_test.cpp core/library/insert_test.cpp core/library/insert_work.h core/library/kept_test.cpp core/library/library_work.h core/library/machines_test.cpp core/library/motion_test.cpp core/library/package_test.cpp
-    core/library/mount_test.cpp core/library/offers_test.cpp core/library/part_test.cpp core/library/parts_list_test.cpp core/library/process_export_test.cpp core/library/process_test.cpp core/library/plate_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/routers_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/shape_commands_test.cpp core/library/side_shape_test.cpp core/library/space_test.cpp core/library/electronic_test.cpp core/library/recipes_electronics.cpp
+    core/library/mount_test.cpp core/library/offers_test.cpp core/library/part_test.cpp core/library/parts_list_test.cpp core/library/process_export_test.cpp core/library/process_test.cpp core/library/plate_test.cpp core/library/publish_test.cpp core/library/recipes.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h core/library/samples_test.cpp core/library/routers_test.cpp core/library/search_test.cpp core/library/shapes_test.cpp core/library/shape_commands_test.cpp core/library/side_shape_test.cpp core/library/space_test.cpp core/library/electronic_test.cpp core/library/recipes_electronic_parts.h core/library/recipes_electronics.cpp core/library/recipes_modules.cpp
     core/library/starters_test.cpp)
 target_compile_definitions(library_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\""
     "HACKCAD_PACKAGES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/library/packages\"")
 target_include_directories(library_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/shell")
 target_link_libraries(library_tests PRIVATE hackcad_core hackcad_signature hackcad_warnings)
 hackcad_add_core_tests(library_tests)
+
+# The wiring list, the pin map with its presets, pasted pin lists and the Arduino header (R-ELEC-031 to R-ELEC-033). A header is
+# compiled by the compiler of this build with a stand-in for Arduino.h.
+add_executable(circuit_tests core/circuit/circuit_work.h core/circuit/pin_header_test.cpp core/circuit/pin_list_test.cpp core/circuit/pin_map_test.cpp core/circuit/preset_test.cpp
+    core/circuit/wire_length_test.cpp core/circuit/wiring_list_test.cpp core/process.cpp core/process.h core/temporary.h)
+target_compile_definitions(circuit_tests PRIVATE "HACKCAD_COMPILER=\"${CMAKE_CXX_COMPILER}\"" "HACKCAD_STAND_IN=\"${CMAKE_CURRENT_SOURCE_DIR}/core/circuit/stand_in\"")
+target_include_directories(circuit_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
+target_link_libraries(circuit_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(circuit_tests)
 
 # Names of faces and edges, with steps that HackCAD does not have yet, and the corpus of models that they are tried on
 # (R-HIST-004 to R-HIST-007). How to add a model: tests/naming/models.cpp.
@@ -553,6 +562,18 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_wires_test)
     add_test(NAME shell.viewport_wires_test_at_200_percent COMMAND viewport_wires_test)
     hackcad_set_shell_environment(shell.viewport_wires_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_wiring_test shell/app_window.h shell/board_bench.h shell/circuit_bench.h shell/exported.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_wiring_test.cpp)
+    target_compile_definitions(viewport_wiring_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(viewport_wiring_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_wiring_test)
+    add_test(NAME shell.viewport_wiring_test_at_200_percent COMMAND viewport_wiring_test)
+    hackcad_set_shell_environment(shell.viewport_wiring_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_pin_map_test shell/app_window.h shell/board_bench.h shell/circuit_bench.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_pin_map_test.cpp)
+    target_compile_definitions(viewport_pin_map_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(viewport_pin_map_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_pin_map_test)
+    add_test(NAME shell.viewport_pin_map_test_at_200_percent COMMAND viewport_pin_map_test)
+    hackcad_set_shell_environment(shell.viewport_pin_map_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_inlay_test shell/app_window.h shell/decoration_table.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_inlay_test.cpp)
     target_compile_definitions(viewport_inlay_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"" "HACKCAD_TEST_FONTS=\"${CMAKE_CURRENT_SOURCE_DIR}/data/fonts\"")
     target_link_libraries(viewport_inlay_test PRIVATE hackcad_shell hackcad_warnings)

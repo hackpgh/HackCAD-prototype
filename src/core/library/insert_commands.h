@@ -20,12 +20,16 @@
 
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace core::library_commands {
 
 /** The commands of the module `library`: `insert_part`, `edit_part`, `update_part` and those of shape_commands(). */
 std::vector<Command> commands();
+
+/** The command `insert_part`, for commands that add a part with more. */
+std::variant<Applied, Refusal> insert_part(const Model &before, const json::Value &args);
 
 /** Its views: `inserted_parts`, `parts_list`, `part_matches`, `part_template`, `machine_travel` and `part_shapes`. */
 std::vector<NamedView> views();

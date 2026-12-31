@@ -8,6 +8,7 @@
 #include "core/electronics/boards.h"
 #include "core/electronics/join_nets.h"
 #include "core/electronics/layout.h"
+#include "core/electronics/model_parts.h"
 #include "core/electronics/netlist.h"
 #include "core/json_fields.h"
 #include "core/project_commands.h"
@@ -30,21 +31,6 @@ using Outcome = std::variant<Applied, Refusal>;
 using json_fields::number_of;
 using json_fields::text_of;
 
-/** The project's netlist to change: a copy of the one it has, or a new empty one (R-ELEC-001 C1). */
-Netlist netlist_to_change(Model &model) {
-    if (model.netlist)
-        return *model.netlist;
-    return Netlist{.id = "netlist-" + project_commands::next_number(model, "netlist"), .parts = {}, .nets = {}, .unknown = {}};
-}
-
-/** Keeps a changed netlist; refuses it when it breaks a rule that check() knows, which a command must not let through. */
-Outcome keep(Applied result, Netlist netlist) {
-    if (auto refused = check(netlist))
-        return *refused;
-    result.model.netlist = std::make_shared<const Netlist>(std::move(netlist));
-    return result;
-}
-
 Outcome add_layout(const Model &before, const json::Value &args) {
     Applied result{before, ""};
     Layout layout;
@@ -65,7 +51,7 @@ Outcome add_layout(const Model &before, const json::Value &args) {
     layout.netlist = netlist.id;
     result.name = type_name(layout.type);
     result.model.layouts.push_back(std::make_shared<const Layout>(std::move(layout)));
-    return keep(std::move(result), std::move(netlist));
+    return keep_netlist(std::move(result), std::move(netlist));
 }
 
 Outcome add_electronic_part(const Model &before, const json::Value &args) {
@@ -88,7 +74,7 @@ Outcome add_electronic_part(const Model &before, const json::Value &args) {
               .unknown = {}};
     result.name = part.designator;
     netlist.parts.push_back(std::move(part));
-    return keep(std::move(result), std::move(netlist));
+    return keep_netlist(std::move(result), std::move(netlist));
 }
 
 /** Writes another value on a part, such as 220 Ω for 10 kΩ; its nets and places stay (R-ELEC-004 C8). */
@@ -101,22 +87,20 @@ Outcome set_part_value(const Model &before, const json::Value &args) {
     for (auto &part : netlist.parts)
         if (part.designator == designator)
             part.value = text_of(args, "value");
-    return keep(std::move(result), std::move(netlist));
+    return keep_netlist(std::move(result), std::move(netlist));
 }
 
 Outcome delete_electronic_part(const Model &before, const json::Value &args) {
     const auto designator = text_of(args, "part");
     if (!before.netlist || !part_named(*before.netlist, designator))
         return project_commands::unknown("part", designator);
+    if (const auto &body = part_named(*before.netlist, designator)->body; !body.empty())
+        return Refusal{designator + " is a part of the model. Delete it there, and it leaves the circuit too."};
     Applied result{before, designator};
     auto netlist = *before.netlist;
-    std::erase_if(netlist.parts, [&](const Part &part) { return part.designator == designator; });
-    const auto prefix = designator + ".";
-    for (auto &net : netlist.nets)
-        std::erase_if(net.pins, [&](const std::string &pin) { return pin.starts_with(prefix); });
-    std::erase_if(netlist.nets, [](const Net &net) { return net.name.empty() && net.pins.empty(); }); // C9: a named net stays
+    erase_part(netlist, designator);
     forget_part(result.model, netlist, designator);
-    return keep(std::move(result), std::move(netlist));
+    return keep_netlist(std::move(result), std::move(netlist));
 }
 
 /** Why a pin cannot go onto a net: it is no pin of a part, or it is on a net already. */
@@ -139,6 +123,7 @@ std::optional<Refusal> name_refused(const Netlist &netlist, const std::string &n
 
 Outcome add_net(const Model &before, const json::Value &args) {
     Applied result{before, ""};
+    adopt_parts(result.model);
     auto netlist = netlist_to_change(result.model);
     Net net{.id = "", .name = text_of(args, "name"), .role = text_of(args, "role"), .pins = {}, .unknown = {}};
     if (net.role.empty())
@@ -161,7 +146,7 @@ Outcome add_net(const Model &before, const json::Value &args) {
     net.id = "net-" + project_commands::next_number(result.model, "net");
     result.name = shown_name(net);
     netlist.nets.push_back(std::move(net));
-    return keep(std::move(result), std::move(netlist));
+    return keep_netlist(std::move(result), std::move(netlist));
 }
 
 Outcome add_to_net(const Model &before, const json::Value &args) {
@@ -176,35 +161,18 @@ Outcome add_to_net(const Model &before, const json::Value &args) {
     auto netlist = *before.netlist;
     auto &net = netlist.nets[static_cast<std::size_t>(found - before.netlist->nets.begin())];
     net.pins.push_back(pin);
-    return keep(Applied{before, shown_name(net)}, std::move(netlist));
+    return keep_netlist(Applied{before, shown_name(net)}, std::move(netlist));
 }
 
 Outcome connect_pins(const Model &before, const json::Value &args) {
-    const auto from = text_of(args, "from"), to = text_of(args, "to"), keep_name = text_of(args, "keep");
     Applied result{before, ""};
+    adopt_parts(result.model);
     auto netlist = netlist_to_change(result.model);
-    for (const auto &pin : {from, to})
-        if (!has_pin(netlist, pin))
-            return Refusal{"`" + pin + "` is no pin of a part in the netlist."};
-    if (from == to)
-        return Refusal{"`args.from` and `args.to` are the same pin: " + from};
-    const auto *a = net_of(netlist, from);
-    const auto *b = net_of(netlist, to);
-    if (a && a == b)
-        return Refusal{from + " and " + to + " are on the net " + shown_name(*a) + " already."};
-    const auto side = [](const Net *net, const std::string &pin) { return net ? Side{.net = net->id, .pins = {}} : Side{.net = {}, .pins = {pin}}; };
-    const auto one = side(a, from), other = side(b, to);
-    if (const auto names = two_names(netlist, one, other); names && keep_name != names->first && keep_name != names->second)
-        return Refusal{"net_name_conflict: connecting " + from + " to " + to + " would join the nets " + names->first + " and " + names->second +
-                       "; say which name to keep."};
-    const auto joined = join_nets(result.model, netlist, one, other, keep_name);
-    if (const auto *refused = std::get_if<Refusal>(&joined))
+    const auto net = connect(result.model, netlist, text_of(args, "from"), text_of(args, "to"), text_of(args, "keep"));
+    if (const auto *refused = std::get_if<Refusal>(&net))
         return *refused;
-    const auto &[net, gone] = std::get<OneNet>(joined);
-    result.name = shown_name(*net_with(netlist, net));
-    if (!gone.empty())
-        merge_copper(result.model, gone, net);
-    return keep(std::move(result), std::move(netlist));
+    result.name = shown_name(*net_with(netlist, std::get<std::string>(net)));
+    return keep_netlist(std::move(result), std::move(netlist));
 }
 
 } // namespace
@@ -212,7 +180,7 @@ Outcome connect_pins(const Model &before, const json::Value &args) {
 std::vector<Command> commands() {
     std::vector<Command> all{{"add_layout", &add_layout}, {"add_electronic_part", &add_electronic_part}, {"set_part_value", &set_part_value}, {"delete_electronic_part", &delete_electronic_part},
                              {"add_net", &add_net},       {"add_to_net", &add_to_net},                   {"connect_pins", &connect_pins}};
-    for (const auto &some : {board_commands(), proto_commands(), wire_commands()})
+    for (const auto &some : {board_commands(), proto_commands(), wire_commands(), wiring_commands(), pin_commands()})
         all.insert(all.end(), some.begin(), some.end());
     return all;
 }

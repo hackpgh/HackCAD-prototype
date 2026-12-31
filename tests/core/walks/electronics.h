@@ -9,10 +9,12 @@
 
 #include "walk.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -37,7 +39,7 @@ inline Walk electronics() {
             {"add_layout", R"({"type":"stripboard","columns":24,"rows":10})"},
             {"add_electronic_part", R"({"library":"resistor","prefix":"R","value":"10 kΩ","pins":[{"number":"1"},{"number":"2"}]})"},
             {"add_electronic_part", R"({"library":"button","prefix":"S","pins":[{"number":"1"},{"number":"2"}]})"},
-            {"add_net", R"({"name":"GND","role":"ground","pins":["R1.2"]})"},
+            {"add_net", R"({"name":"EARTH","role":"ground","pins":["R1.2"]})"},
             {"add_to_net", nullptr},
             {"connect_pins", R"({"from":"R1.1","to":"S1.1"})"},
             {"set_part_value", R"({"part":"R1","value":"220 Ω"})"},
@@ -47,7 +49,7 @@ inline Walk electronics() {
             {"delete_wire", R"("from":"a1","to":"e3")"},
             {"add_layout", R"({"type":"buspattern","columns":12})"}, // the changes below are of this one
             {"solder_bridge", R"("holes":["a1","a2"])"},
-            {"set_rail_net", R"("rail":"+","net":"net-1")"},
+            {"set_rail_net", nullptr},
             {"place_in_holes", R"("part":"R1","hole":"c2","to_hole":"c6")"},
             {"remove_connection", R"("from":"+","to":"R1.2")"},
             {"delete_layout", nullptr},
@@ -79,11 +81,42 @@ inline Walk electronics() {
         };
         if (std::string_view(type) == "add_via")
             return of_board(R"("x":10,"y":-15,"net":")" + step.model.netlist->nets.back().id + "\"");
+        if (std::string_view(type) == "set_rail_net") {
+            const auto &nets = step.model.netlist->nets;
+            const auto earth = std::ranges::find_if(nets, [](const auto &net) { return net.name == "EARTH"; });
+            return of_board(R"("rail":"+","net":")" + earth->id + "\"");
+        }
         if (std::string_view(type) == "delete_layout")
             return commands::make(type, R"({"layout":")" + step.model.layouts.back()->id + "\"}");
         if (args)
             return *args == '{' ? commands::make(type, args) : of_board(args);
         return commands::make(type, R"({"net":")" + step.model.netlist->nets.back().id + R"(","pin":"S1.2"})");
+    });
+    // A controller with its pins, wires that are on no board, a preset and a pasted list (R-ELEC-031 to R-ELEC-033). They take the
+    // place of changes that nothing later needs, so that they may come early.
+    const auto wired = std::make_shared<std::size_t>(0);
+    walk.waiting.emplace_back([wired](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        static const std::array<std::pair<const char *, const char *>, 13> plan{{
+            {"add_electronic_part", R"({"library":"arduino-nano","prefix":"U","pins":[{"number":"D2"},{"number":"D3"},{"number":"D4"},{"number":"D5"},{"number":"D6"},{"number":"D7"},{"number":"D8"},{"number":"D9"},{"number":"5V","role":"supply"},{"number":"GND1","role":"ground"}],"ratings":{"logic_voltage":5}})"},
+            {"add_electronic_part", R"({"library":"tmc2209-driver","prefix":"U","pins":[{"number":"STEP"},{"number":"DIR"},{"number":"EN"},{"number":"VIO"},{"number":"VM","role":"supply"},{"number":"GND1","role":"ground"},{"number":"GND2","role":"ground"},{"number":"OA1"},{"number":"OA2"},{"number":"OB1"},{"number":"OB2"}]})"},
+            {"add_electronic_part", R"({"library":"tmc2209-driver","prefix":"U","pins":[{"number":"STEP"},{"number":"DIR"},{"number":"EN"},{"number":"VIO"},{"number":"VM","role":"supply"},{"number":"GND1","role":"ground"},{"number":"GND2","role":"ground"},{"number":"OA1"},{"number":"OA2"},{"number":"OB1"},{"number":"OB2"}]})"},
+            {"add_electronic_part", R"({"library":"stepper-motor-nema-17","prefix":"M","pins":[{"number":"A1"},{"number":"A2"},{"number":"B1"},{"number":"B2"}]})"},
+            {"add_electronic_part", R"({"library":"stepper-motor-nema-17","prefix":"M","pins":[{"number":"A1"},{"number":"A2"},{"number":"B1"},{"number":"B2"}]})"},
+            {"add_electronic_part", R"({"library":"led-red","prefix":"D","pins":[{"number":"1"},{"number":"2"}]})"},
+            {"connect_wire", R"({"from":"U1.D2","to":"D1.1"})"},
+            {"set_wire_length", R"({"from":"U1.D2","to":"D1.1","length":200})"},
+            {"delete_loose_wire", R"({"from":"U1.D2","to":"D1.1"})"},
+            {"assign_pin", R"({"pin":"D1.1","to":"U1.D3"})"},
+            {"name_pin", R"({"pin":"U1.D3","name":"status"})"},
+            {"apply_preset", R"({"preset":"stepper-2-axis","controller":"U1"})"},
+            {"add_pin_list", R"({"text":"U1 GND1 -> D1 2 : LAMP_GND"})"},
+        }};
+        static const std::set<std::string> SPARE{"arrange_parameters", "hide_rules", "paste_parameters", "remove_rules", "rename_feature", "rename_part", "set_corners", "set_origin", "set_type", "set_units"};
+        const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
+        if (*wired == plan.size() || !step.types.count(replaced) || !SPARE.count(replaced))
+            return std::nullopt;
+        const auto &[type, args] = plan[(*wired)++];
+        return commands::make(type, args);
     });
     return walk;
 }

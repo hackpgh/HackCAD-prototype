@@ -1,0 +1,200 @@
+{
+ "id": "emulator-controls",
+ "name": "Emulator controls",
+ "about": "A pin for each of ten buttons (Up, Down, Left, Right, A, B, X, Y, Start and Select) and both axes of an analog stick. A button connects its pin to ground when it is pressed, so switch on the pull-up of the pin in your program. The button in the stick is left free.",
+ "kinds": {
+  "button": {
+   "library": [
+    "tactile-button"
+   ],
+   "one": "push button",
+   "many": "push buttons"
+  },
+  "stick": {
+   "library": [
+    "analog-stick"
+   ],
+   "one": "analog stick",
+   "many": "analog sticks"
+  }
+ },
+ "parts": [
+  {
+   "key": "up",
+   "kind": "button",
+   "value": "Up"
+  },
+  {
+   "key": "down",
+   "kind": "button",
+   "value": "Down"
+  },
+  {
+   "key": "left",
+   "kind": "button",
+   "value": "Left"
+  },
+  {
+   "key": "right",
+   "kind": "button",
+   "value": "Right"
+  },
+  {
+   "key": "a",
+   "kind": "button",
+   "value": "A"
+  },
+  {
+   "key": "b",
+   "kind": "button",
+   "value": "B"
+  },
+  {
+   "key": "x",
+   "kind": "button",
+   "value": "X"
+  },
+  {
+   "key": "y",
+   "kind": "button",
+   "value": "Y"
+  },
+  {
+   "key": "start",
+   "kind": "button",
+   "value": "Start"
+  },
+  {
+   "key": "select",
+   "kind": "button",
+   "value": "Select"
+  },
+  {
+   "key": "stick",
+   "kind": "stick"
+  }
+ ],
+ "signals": [
+  {
+   "name": "DPAD_UP",
+   "pin": "up.1"
+  },
+  {
+   "name": "DPAD_DOWN",
+   "pin": "down.1"
+  },
+  {
+   "name": "DPAD_LEFT",
+   "pin": "left.1"
+  },
+  {
+   "name": "DPAD_RIGHT",
+   "pin": "right.1"
+  },
+  {
+   "name": "BTN_A",
+   "pin": "a.1"
+  },
+  {
+   "name": "BTN_B",
+   "pin": "b.1"
+  },
+  {
+   "name": "BTN_X",
+   "pin": "x.1"
+  },
+  {
+   "name": "BTN_Y",
+   "pin": "y.1"
+  },
+  {
+   "name": "BTN_START",
+   "pin": "start.1"
+  },
+  {
+   "name": "BTN_SELECT",
+   "pin": "select.1"
+  },
+  {
+   "pin": "stick.VR1-2"
+  },
+  {
+   "pin": "stick.VR2-2"
+  }
+ ],
+ "power": [
+  "stick.VR1-1",
+  "stick.VR2-1"
+ ],
+ "ground": [
+  "up.2",
+  "down.2",
+  "left.2",
+  "right.2",
+  "a.2",
+  "b.2",
+  "x.2",
+  "y.2",
+  "start.2",
+  "select.2",
+  "stick.VR1-3",
+  "stick.VR2-3"
+ ],
+ "nets": [],
+ "controllers": {
+  "esp32-devkitc-v4": {
+   "DPAD_UP": "GPIO18",
+   "DPAD_DOWN": "GPIO19",
+   "DPAD_LEFT": "GPIO21",
+   "DPAD_RIGHT": "GPIO22",
+   "BTN_A": "GPIO23",
+   "BTN_B": "GPIO25",
+   "BTN_X": "GPIO26",
+   "BTN_Y": "GPIO27",
+   "BTN_START": "GPIO13",
+   "BTN_SELECT": "GPIO4",
+   "stick.VR1-2": "GPIO32",
+   "stick.VR2-2": "GPIO33"
+  },
+  "arduino-nano": {
+   "DPAD_UP": "D2",
+   "DPAD_DOWN": "D3",
+   "DPAD_LEFT": "D4",
+   "DPAD_RIGHT": "D5",
+   "BTN_A": "D6",
+   "BTN_B": "D7",
+   "BTN_X": "D8",
+   "BTN_Y": "D9",
+   "BTN_START": "D10",
+   "BTN_SELECT": "D11",
+   "stick.VR1-2": "A0",
+   "stick.VR2-2": "A1"
+  },
+  "raspberry-pi-pico": {
+   "DPAD_UP": "4",
+   "DPAD_DOWN": "5",
+   "DPAD_LEFT": "6",
+   "DPAD_RIGHT": "7",
+   "BTN_A": "9",
+   "BTN_B": "10",
+   "BTN_X": "11",
+   "BTN_Y": "12",
+   "BTN_START": "14",
+   "BTN_SELECT": "15",
+   "stick.VR1-2": "31",
+   "stick.VR2-2": "32"
+  },
+  "raspberry-pi-zero-2-w": {
+   "DPAD_UP": "29",
+   "DPAD_DOWN": "31",
+   "DPAD_LEFT": "33",
+   "DPAD_RIGHT": "35",
+   "BTN_A": "37",
+   "BTN_B": "40",
+   "BTN_X": "38",
+   "BTN_Y": "36",
+   "BTN_START": "32",
+   "BTN_SELECT": "26"
+  }
+ }
+}

@@ -6,6 +6,7 @@
 #include "core/cutting/sources.h"
 #include "core/cutting/writers.h"
 #include "core/disk.h"
+#include "core/electronics/wire_list.h"
 #include "core/exchange/files.h"
 #include "core/exchange/names.h"
 #include "core/exchange/step_export.h"
@@ -71,12 +72,8 @@ std::optional<json::Value> not_ready(const ProcessGroup &group) {
     return names.empty() ? std::nullopt : std::optional(about("process body not ready", names, reason));
 }
 
-/** The names of the files of a group that has no maker yet. */
-std::vector<ProcessFile> later_files(const ProcessJob &job, const std::string &process) {
-    if (process == ELECTRONICS)
-        return {{.name = "wiring-list.csv"}};
-    return {{.name = safe_name(job.project) + ".3mf"}}; // the pattern of a casting
-}
+/** The names of the files of a group that has no maker yet, which is the pattern of a casting. */
+std::vector<ProcessFile> later_files(const ProcessJob &job) { return {{.name = safe_name(job.project) + ".3mf"}}; }
 
 /** A flat face of a body. */
 struct Side {
@@ -289,6 +286,12 @@ ProcessPlan plan_cut(const ProcessJob &job, const ProcessGroup &group) {
             .problem = not_ready(group)};
 }
 
+/** The wiring list of the project (R-ELEC-031 C6). */
+ProcessPlan plan_electronics(const ProcessJob &job, const ProcessGroup &group) {
+    return {.files = {{.name = "wiring-list.csv", .bytes = [model = job.model](const Stopped &stopped) { return Bytes{electronics::wiring_csv(*model, stopped)}; }}},
+            .problem = not_ready(group)};
+}
+
 /** The bytes of a group's files; a message when one of them has none. */
 std::variant<std::vector<std::string>, json::Value> all_bytes(const ProcessPlan &plan, const Stopped &stopped) {
     std::vector<std::string> result;
@@ -372,6 +375,7 @@ const Makers &built_in_makers() {
     static const Makers MAKERS{{"cut", [](const ProcessJob &job, const ProcessGroup &group, const Stopped &) { return plan_cut(job, group); }},
                                {"laser", laser_maker()},
                                {"print", &plan_print},
+                               {std::string(ELECTRONICS), [](const ProcessJob &job, const ProcessGroup &group, const Stopped &) { return plan_electronics(job, group); }},
                                {"cnc", [](const ProcessJob &, const ProcessGroup &group, const Stopped &) { return plan_cnc(group); }}};
     return MAKERS;
 }
@@ -413,7 +417,7 @@ std::optional<std::vector<ProcessPlan>> plan_by_process(const ProcessJob &job, c
         if (maker != makers.end()) {
             result.push_back(maker->second(job, group, stopped));
         } else {
-            auto files = later_files(job, group.process);
+            auto files = later_files(job);
             auto problem = messages::make("process files later", {{"count", {static_cast<double>(files.size())}}});
             result.push_back({.files = std::move(files), .problem = std::move(problem), .later = true});
         }

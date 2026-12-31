@@ -8,6 +8,7 @@
 #include "core/electronics/boards.h"
 #include "core/electronics/change_layout.h"
 #include "core/electronics/copper.h"
+#include "core/electronics/model_parts.h"
 #include "core/electronics/placed.h"
 #include "core/electronics/rules.h"
 #include "core/json_fields.h"
@@ -31,6 +32,7 @@ namespace {
 using Outcome = std::variant<Applied, Refusal>;
 using json_fields::number_of;
 using json_fields::text_of;
+using json_fields::texts;
 using json_fields::yes;
 using kernel::Point2;
 
@@ -144,6 +146,13 @@ void add_body(Applied &result, const Layout &layout, const std::string &designat
         }
 }
 
+/** Why a part has no place on a board: it is wired to one, as a motor is. */
+std::optional<Refusal> stays_off(const library::Part &part) {
+    if (part.electronic->pads.empty())
+        return Refusal{part.name + " is not mounted on a board. Insert it into the model and connect it by wires."};
+    return std::nullopt;
+}
+
 } // namespace
 
 std::variant<std::string, Refusal> part_to_place(Applied &result, const json::Value &args) {
@@ -158,6 +167,10 @@ std::variant<std::string, Refusal> part_to_place(Applied &result, const json::Va
         const auto part = electronic_part(model, listed->library);
         if (!part)
             return Refusal{designator + " has no footprint: HackCAD does not know the library part " + listed->library + "."};
+        if (!listed->body.empty())
+            return Refusal{designator + " stands in the model as a part of its own, so it cannot be on a board too. The wiring list has its wires."};
+        if (auto refused = stays_off(*part))
+            return *refused;
         if (!model.library.contains(part->id))
             library::keep(model, *part);
         return designator;
@@ -165,6 +178,8 @@ std::variant<std::string, Refusal> part_to_place(Applied &result, const json::Va
     const auto part = electronic_part(model, library);
     if (!part)
         return Refusal{"The library has no part " + library + " with a footprint."};
+    if (auto refused = stays_off(*part))
+        return *refused;
     if (model.netlist->parts.size() >= MOST_PARTS)
         return Refusal{"A netlist has " + std::to_string(MOST_PARTS) + " parts at most."};
     if (!model.library.contains(part->id))
@@ -419,14 +434,6 @@ std::variant<Applied, Refusal> change_trace(const Model &before, const json::Val
 
 namespace {
 
-std::vector<std::string> texts(const json::Value *list) {
-    std::vector<std::string> result;
-    if (const auto *all = list ? list->as<json::Array>() : nullptr)
-        for (const auto &one : *all)
-            result.push_back(*one.as<std::string>());
-    return result;
-}
-
 Outcome lock_traces(const Model &before, const json::Value &args) {
     const auto ids = texts(args.member("traces"));
     return with_board(before, args, [&](Applied &result, Layout &layout) -> std::optional<Refusal> {
@@ -601,6 +608,7 @@ void follow_deleted(const Model &before, Model &model) {
         std::erase_if(model.layouts, [&](const auto &one) { return one->id == id; });
         erase_features(model, [&](const Feature &one) { return belongs(one, "board_component", id); });
     }
+    forget_bodies(before, model);
 }
 
 void forget_part(Model &model, const Netlist &netlist, const std::string &designator) {

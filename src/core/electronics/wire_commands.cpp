@@ -220,27 +220,14 @@ Outcome remove_connection(const Model &before, const json::Value &args) {
         if (!connection)
             return Refusal{"The circuit has no connection from " + from + " to " + to + "."};
         auto netlist = *before.netlist;
-        const auto net = std::ranges::find(netlist.nets, connection->net, &Net::id);
         std::vector<std::string> pins;
         for (const auto *one : leaving(wiring, *connection))
             if (one->pin.empty())
                 layout.rails.erase(one->rail);
             else
                 pins.push_back(one->pin);
-        std::erase_if(net->pins, [&](const std::string &pin) { return std::ranges::find(pins, pin) != pins.end(); });
-        const auto railed = [&](const Layout &one) { return std::ranges::any_of(one.rails, [&](const auto &rail) { return rail.second == net->id; }); };
-        const bool on_rail = railed(layout) || std::ranges::any_of(before.layouts, [&](const auto &one) { return one->id != layout.id && railed(*one); });
-        if (net->name.empty() && (net->pins.empty() || (net->pins.size() == 1 && !on_rail)))
-            netlist.nets.erase(net);
-        if (pins.size() > 1) {
-            if (netlist.nets.size() >= MOST_NETS)
-                return Refusal{"A netlist has " + std::to_string(MOST_NETS) + " nets at most."};
-            netlist.nets.push_back({.id = "net-" + project_commands::next_number(result.model, "net"), .name = "", .role = "signal", .pins = std::move(pins), .unknown = {}});
-        }
-        for (auto &one : result.model.layouts)
-            if (auto changed = *one; forget_nets(changed, netlist))
-                one = std::make_shared<const Layout>(std::move(changed));
-        forget_nets(layout, netlist);
+        if (auto refused = take_off_net(result.model, netlist, connection->net, pins, &layout))
+            return refused;
         result.model.netlist = std::make_shared<const Netlist>(std::move(netlist));
         return std::nullopt;
     });

@@ -37,6 +37,7 @@
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
 #include "pattern_mode.h"
+#include "pin_map_mode.h"
 #include "print_colours.h"
 #include "print_feature_mode.h"
 #include "print_prep.h"
@@ -64,6 +65,7 @@
 #include "travel_envelope.h"
 #include "turning_mode.h"
 #include "tutorial_mode.h"
+#include "wiring_mode.h"
 #include "workspace_frame.h"
 
 void buildModes(const ModeHost &host) {
@@ -133,6 +135,8 @@ void buildModes(const ModeHost &host) {
     new CutListMode(host);
     new CamMode(host);
     new BoardMode(host); // after StepEdit, which opens the step of a board
+    new WiringMode(host);
+    new PinMapMode(host);
     new TutorialMode(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }

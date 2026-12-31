@@ -180,14 +180,15 @@ TEST(process_export, one_group_fails) {
 TEST(process_export, a_group_without_a_maker) {
     const MillStand stand;
     const auto job = stand.job();
-    const auto plan = plan_by_process(job, built_in_makers());
+    auto makers = built_in_makers();
+    makers.erase(ELECTRONICS);
+    const auto plan = plan_by_process(job, makers);
     ASSERT_TRUE(plan);
     EXPECT_FALSE(plan->front().later) << "the cut list (R-WOOD-016 C6)";
     *job.plans = "%PDF drawn by the window";
     EXPECT_TRUE(plan->back().later);
     EXPECT_EQ(id_of(plan->back().problem), "process files later");
     ASSERT_EQ(plan->back().files.size(), 1U);
-    EXPECT_EQ(plan->back().files[0].name, "wiring-list.csv");
     Temporary place;
     const auto end = write_by_process(job, *plan, disk::utf8(place.folder()), false);
     EXPECT_TRUE(end.groups.back().files.empty());
@@ -195,6 +196,18 @@ TEST(process_export, a_group_without_a_maker) {
     EXPECT_EQ(bytes_of(place.path("mill-stand/cut/cut-list.csv")).rfind("Part,Quantity,Stock", 0), 0U);
     EXPECT_EQ(bytes_of(place.path("mill-stand/cut/plans.pdf")), *job.plans);
     EXPECT_EQ(stand.job(false).groups.size(), 3U) << "no wiring, no group for it";
+}
+
+// R-ELEC-031 C6: the wiring list is a file of its own.
+TEST(process_export, the_wiring_list) {
+    const MillStand stand;
+    const auto job = stand.job();
+    const auto plan = plan_by_process(job, built_in_makers());
+    ASSERT_TRUE(plan);
+    EXPECT_FALSE(plan->back().later || plan->back().problem);
+    Temporary place;
+    write_by_process(job, *plan, disk::utf8(place.folder()), false);
+    EXPECT_EQ(bytes_of(place.path("mill-stand/electronics/wiring-list.csv")).rfind("From,To,Net", 0), 0U);
 }
 
 // R-WOOD-019 C5, R-FAB-003 C4: without the plans, nothing of the group is written.

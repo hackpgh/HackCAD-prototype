@@ -1,6 +1,6 @@
 // The recipes of the shelves Motion and Profiles (R-LIB-014): profiles, rails, screws, motors, wheels and what belongs to them.
 // Where the sizes come from stands in the `source` of each part.
-#include "drawing.h"
+#include "recipes_electronic_parts.h"
 
 #include <algorithm>
 #include <array>
@@ -396,6 +396,17 @@ struct Motor {
     std::string through;     ///< Of the screws in the host.
 };
 
+/** The four wires of a stepper motor with two coils, leaving in the middle of a side near the back. */
+Object stepper_wires(const Motor &motor) {
+    const std::array<std::pair<const char *, const char *>, 4> wires{{{"A1", "black, coil A"}, {"A2", "green, coil A"}, {"B1", "red, coil B"}, {"B2", "blue, coil B"}}};
+    Array pins, ends;
+    for (std::size_t i = 0; i < wires.size(); ++i) {
+        pins.push_back(pin(wires[i].first, wires[i].second));
+        ends.push_back(wire_end(wires[i].first, {-3 + 2 * static_cast<double>(i), motor.flange / 2, motor.body - 8}));
+    }
+    return {{"prefix", text("M")}, {"word", text("MOTOR")}, {"pins", Value{std::move(pins)}}, {"offboard", Value{std::move(ends)}}};
+}
+
 /** A motor on its flange: the pilot and the shaft into the host, the body above. */
 File motor(const Motor &motor) {
     Drawing drawing("motor");
@@ -410,7 +421,8 @@ File motor(const Motor &motor) {
     Facts facts{.id = "stepper-motor-nema-" + motor.size,
                 .name = "NEMA " + motor.size + " stepper motor",
                 .shelf = "motion",
-                .source = motor.source + ". Other motors of this size have another length and shaft",
+                .source = motor.source + ". Other motors of this size have another length and shaft. The colours of its wires are those of Pololu's motors 1204, 2267 and 1205 "
+                                          "for the sizes 14 and 17 (checked 2026-12-30), other makers have others: measure which two wires belong to one coil. Where the wires leave is HackCAD's own",
                 .standard = "NEMA ICS 16",
                 .bom = "NEMA " + motor.size + " stepper motor",
                 .tags = {"motor", "stepper", "nema" + motor.size, "metric"},
@@ -420,6 +432,7 @@ File motor(const Motor &motor) {
     screw_holes(drawing, facts, corners(motor.spacing, motor.spacing), mm(motor.hole), mm(motor.hole_depth), motor.through);
     facts.connectors.push_back(connector("shaft end", "axis", {Value{0.0}, Value{0.0}, Value{-motor.shaft_length}}, {0, 0, -1}));
     facts.top = "below"; // people draw a motor's mount looking at its shaft
+    facts.electronic = stepper_wires(motor);
     return file(facts, drawing);
 }
 
@@ -447,7 +460,7 @@ File gear_motor() {
                 .shelf = "motion",
                 .source = "Pololu's drawing of its Micro Metal Gearmotors without encoder, 3 April 2024. Gear motors of other makers have "
                           "another length and shaft. The speeds without load are those of its low-power motors at 6 V, from "
-                          "pololu.com/category/60/micro-metal-gearmotors, checked 30 December 2026; the screw holes of 2 mm and the two clamping walls of the mount are our own design",
+                          "pololu.com/category/60/micro-metal-gearmotors, checked 30 December 2026; the screw holes of 2 mm and the two clamping walls of the mount are our own design. The drawing shows two terminals at the back; their exact place is ours, and which one turns it which way is not stated",
                 .standard = {},
                 .bom = "N20 gear motor",
                 .tags = {"motor", "gear motor", "n20", "metric"},
@@ -468,6 +481,8 @@ File gear_motor() {
     }
     facts.connectors.push_back(connector("shaft end", "axis", {Value{0.0}, Value{0.0}, Value{-10.0}}, {0, 0, -1}));
     facts.top = "below";
+    facts.electronic = Object{{"prefix", text("M")}, {"word", text("MOTOR")}, {"pins", Value{Array{pin("1", "terminal"), pin("2", "terminal")}}},
+                              {"offboard", Value{Array{wire_end("1", {-3, 0, 24}), wire_end("2", {3, 0, 24})}}}};
     facts.mount = Object{{"name", text("Motor mount")}, {"add", Value{Array{clamping_wall(7.2), clamping_wall(-7.2)}}}};
     return file(facts, drawing);
 }

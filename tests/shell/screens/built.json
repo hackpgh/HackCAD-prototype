@@ -1758,6 +1758,21 @@
     "E16": {},
     "E19": {}
   },
+  "SCR-ELEC-06": {
+    "E1": { "except": { "with spare": "the heading of a column; viewport_wiring_test reads the table" } },
+    "E2": {},
+    "E3": {},
+    "E5": { "except": { "7 connections · 2.9 m with spare": "an example length; viewport_wiring_test reads the total" } },
+    "E7": {}
+  },
+  "SCR-ELEC-07": {
+    "E1": { "except": { "analog": "the controller of the picture has no analog input" } },
+    "E2": {},
+    "E3": { "except": { "An ADC was added for the stick and connected over I²C.": "the stick is named as in the parts list; viewport_pin_map_test reads the note" } },
+    "E4": { "except": { "22 to route": "an example count; viewport_pin_map_test compares it with the status bar" } },
+    "E5": {},
+    "E6": {}
+  },
   "SCR-ASM-01": {
     "E1": {
       "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly", "Joint", "Links", "Explode", "Interference", "Print BOM"]

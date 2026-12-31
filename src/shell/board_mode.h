@@ -42,6 +42,8 @@ public:
     bool isShown() const;
     /** The board that is shown; empty while a new one is drawn. */
     const QString &layout() const { return m_layout; }
+    /** Whether the status block counts the connections of the open board, so that nobody else has to. */
+    bool countsConnections() const { return !openConnections().isEmpty(); }
     /** Whether an answer of the core is awaited. */
     bool isReading() const;
 
@@ -61,6 +63,8 @@ private:
         QJsonObject args;
     };
 
+    /** Whether the pin map is open, which keeps the board in sight and takes the place of its panel. */
+    bool isUnderMap() const;
     void buildTools();
     void joinPage();
     void joinPanel();

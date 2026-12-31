@@ -30,7 +30,7 @@ std::optional<Refusal> begin_board(Model &model, Layout &layout, const json::Val
 
 /**
  * After parts or features were deleted: a board whose body is gone goes with its layout, and a part whose body is gone comes off its
- * board. A layout that had no body before, as one of an older file, stays.
+ * board. A layout that had no body before, as one of an older file, stays. A part of the circuit that was a part of the model goes too.
  */
 void follow_deleted(const Model &before, Model &model);
 
@@ -63,6 +63,10 @@ std::vector<Command> proto_commands();
 /** The commands that connect on a proto board: wires, solder bridges, cuts, and taking a connection out of the circuit. */
 std::vector<Command> wire_commands();
 
+/** The commands of the wiring list, `connect_wire`, `delete_loose_wire` and `set_wire_length`, and of the pin map with its presets and pasted lists. */
+std::vector<Command> wiring_commands();
+std::vector<Command> pin_commands();
+
 /** The views `board`, `board_check`, `trace_preview` and `spot_preview`. */
 std::vector<NamedView> board_views();
 /** Those that can be read apart. */
@@ -71,5 +75,9 @@ std::vector<ApartView> board_apart_views();
 /** The views `proto_board`, `joined_holes` and `hole_preview`, and that they can be read apart. */
 std::vector<NamedView> proto_views();
 std::vector<ApartView> proto_apart_views();
+
+/** The views `wiring_list`, `pin_map`, `presets`, `pin_list_preview` and `pin_header`; all but the last can be read apart. */
+std::vector<NamedView> wiring_views();
+std::vector<ApartView> wiring_apart_views();
 
 } // namespace core::electronics

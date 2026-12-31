@@ -201,3 +201,12 @@ TEST(bill, the_file_for_a_spreadsheet) {
                     "Print,1,'=1+1,30 × 20 × 10 mm,,PLA,,,\r\n"
                     "Print,1,\"Lid, top\",40 × 20 × 5 mm,,PLA,,,\r\n");
 }
+
+// The rules that all CSV files share.
+TEST(bill, fields_of_a_file) {
+    using core::csv::field;
+    EXPECT_EQ(field("a\tb\r\nc"), "a b  c") << "one line, one cell";
+    EXPECT_EQ(field("\t=1+1"), "' =1+1") << "a formula behind a space";
+    EXPECT_EQ(field("say \"x\", y"), "\"say \"\"x\"\", y\"");
+    EXPECT_EQ(core::csv::line({"", "a", ""}), ",a,\r\n") << "an empty first field keeps its comma";
+}

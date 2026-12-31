@@ -1,0 +1,177 @@
+{
+ "id": "stepper-2-axis",
+ "name": "2-axis stepper controller",
+ "about": "Step, direction, enable, logic power and ground of two stepper drivers, and four wires from each driver to its motor. The motor supply of the drivers (VM) is on the net VMOT: connect your own supply to it, with the voltage that the sheet of the driver allows.",
+ "kinds": {
+  "driver": {
+   "library": [
+    "tmc2209-driver"
+   ],
+   "one": "stepper driver",
+   "many": "stepper drivers"
+  },
+  "motor": {
+   "library": [
+    "stepper-motor-nema-17",
+    "stepper-motor-nema-14",
+    "stepper-motor-nema-23"
+   ],
+   "one": "stepper motor",
+   "many": "stepper motors"
+  }
+ },
+ "parts": [
+  {
+   "key": "x_driver",
+   "kind": "driver"
+  },
+  {
+   "key": "y_driver",
+   "kind": "driver"
+  },
+  {
+   "key": "x_motor",
+   "kind": "motor"
+  },
+  {
+   "key": "y_motor",
+   "kind": "motor"
+  }
+ ],
+ "signals": [
+  {
+   "name": "X_STEP",
+   "pin": "x_driver.STEP"
+  },
+  {
+   "name": "X_DIR",
+   "pin": "x_driver.DIR"
+  },
+  {
+   "name": "X_EN",
+   "pin": "x_driver.EN"
+  },
+  {
+   "name": "Y_STEP",
+   "pin": "y_driver.STEP"
+  },
+  {
+   "name": "Y_DIR",
+   "pin": "y_driver.DIR"
+  },
+  {
+   "name": "Y_EN",
+   "pin": "y_driver.EN"
+  }
+ ],
+ "power": [
+  "x_driver.VIO",
+  "y_driver.VIO"
+ ],
+ "ground": [
+  "x_driver.GND1",
+  "x_driver.GND2",
+  "y_driver.GND1",
+  "y_driver.GND2"
+ ],
+ "nets": [
+  {
+   "name": "VMOT",
+   "role": "supply",
+   "pins": [
+    "x_driver.VM",
+    "y_driver.VM"
+   ]
+  },
+  {
+   "pins": [
+    "x_driver.OA1",
+    "x_motor.A1"
+   ]
+  },
+  {
+   "pins": [
+    "x_driver.OA2",
+    "x_motor.A2"
+   ]
+  },
+  {
+   "pins": [
+    "x_driver.OB1",
+    "x_motor.B1"
+   ]
+  },
+  {
+   "pins": [
+    "x_driver.OB2",
+    "x_motor.B2"
+   ]
+  },
+  {
+   "pins": [
+    "y_driver.OA1",
+    "y_motor.A1"
+   ]
+  },
+  {
+   "pins": [
+    "y_driver.OA2",
+    "y_motor.A2"
+   ]
+  },
+  {
+   "pins": [
+    "y_driver.OB1",
+    "y_motor.B1"
+   ]
+  },
+  {
+   "pins": [
+    "y_driver.OB2",
+    "y_motor.B2"
+   ]
+  }
+ ],
+ "controllers": {
+  "esp32-devkitc-v4": {
+   "X_STEP": "GPIO18",
+   "X_DIR": "GPIO19",
+   "X_EN": "GPIO23",
+   "Y_STEP": "GPIO25",
+   "Y_DIR": "GPIO26",
+   "Y_EN": "GPIO27"
+  },
+  "esp32-c3-devkitm-1": {
+   "X_STEP": "GPIO4",
+   "X_DIR": "GPIO5",
+   "X_EN": "GPIO6",
+   "Y_STEP": "GPIO7",
+   "Y_DIR": "GPIO10",
+   "Y_EN": "GPIO3"
+  },
+  "arduino-nano": {
+   "X_STEP": "D4",
+   "X_DIR": "D5",
+   "X_EN": "D6",
+   "Y_STEP": "D7",
+   "Y_DIR": "D8",
+   "Y_EN": "D9"
+  },
+  "raspberry-pi-pico": {
+   "X_STEP": "14",
+   "X_DIR": "15",
+   "X_EN": "16",
+   "Y_STEP": "17",
+   "Y_DIR": "19",
+   "Y_EN": "20"
+  },
+  "raspberry-pi-zero-2-w": {
+   "X_STEP": "11",
+   "X_DIR": "13",
+   "X_EN": "15",
+   "Y_STEP": "16",
+   "Y_DIR": "18",
+   "Y_EN": "22"
+  }
+ }
+}

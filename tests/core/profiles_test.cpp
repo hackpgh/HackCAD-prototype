@@ -155,7 +155,7 @@ TEST(profiles, common_tools_and_the_own_tools_of_each_type) {
     } table[] = {
         {"woodworking", {"cut_from_stock", "glue_up", "joinery", "cabinet", "drawers", "turning", "engrave", "inlay", "cut_list", "print_plans", "arrange", "exploded_view", "text"}},
         {"print3d", {"split", "shell", "draft", "fits", "print_features", "edge_profile", "colour", "orient", "text"}},
-        {"electronics", {"board", "place_part", "route", "enclosure", "design_check"}},
+        {"electronics", {"board", "place_part", "route", "enclosure", "design_check", "wiring", "pin_map"}},
         {"machining", {"metal_bar", "hole_wizard", "thread", "pocket", "chamfer", "tolerance", "mark_machined"}},
     };
     for (const auto &row : table)

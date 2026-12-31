@@ -44,6 +44,7 @@ public:
         BottomView,      ///< What is said and hinted at while the model is seen from below (BottomView).
         BedCheck,        ///< The red outline of the bodies that do not fit on the printer's bed (BedLine).
         TravelEnvelope,  ///< Where the machines of the library move (TravelEnvelope).
+        Wires,           ///< The wires between parts that no board joins, and picking the pins of a new one (LooseWires).
         LaidStock,       ///< The board or sheet that lies at the origin (StockMode).
         Blank,           ///< The blank of a machining job and its zero on the CAM tab (BlankLayer).
         Toolpaths,       ///< Where the bit goes in the cuts of a machining job (ToolpathLayer).

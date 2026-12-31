@@ -9450,6 +9450,13 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>LooseWires</name>
+    <message>
+        <source>Which pin?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LostFaceBanner</name>
     <message>
         <source>This sketch lost its face</source>
@@ -11931,6 +11938,61 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>PastePinsDialog</name>
+    <message>
+        <source>What each line gives</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Net</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste pin list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One connection on each line: a part and its pin, then where it goes, for example &quot;ESP32 13 -&gt; LED DIN&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Good</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add 1 connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add %1 connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PatternMode</name>
     <message>
         <source>Make this an idler end…</source>
@@ -12370,6 +12432,183 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>PinMapMode</name>
+    <message>
+        <source>Pin map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What it can do</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wired to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name in code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export as Arduino header</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arduino headers (*.h)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place a controller first, for example an ESP32 DevKit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a pin in the table, then what it is wired to, or choose a preset.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The header could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PinMapPanel</name>
+    <message>
+        <source>Controller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export as Arduino header</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chosen pin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wired to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What a program calls the pin. Leave it empty for a name from the part.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name in code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect a part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a pin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin of the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin of the controller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Goes to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No free analog pin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No free analog pin · add an ADC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arduino header</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place a controller first, for example an ESP32 DevKit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 to route</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connections that no trace or wire on a board makes yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (on %2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saves the names and numbers of the pins for a program</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First free pin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PinWords</name>
+    <message>
+        <source>digital</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>digital, input only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>analog</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PWM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>interrupt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>I²C</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>I²C data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>I²C clock</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PlaceFields</name>
     <message>
         <source>Put it back in the middle</source>
@@ -12691,6 +12930,45 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Turn polygon…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PresetRow</name>
+    <message>
+        <source>Preset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a preset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes all connections of a usual circuit in one step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Added</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This preset is for: %1. Place one of them first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All parts of the preset are there now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add from library</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -20624,6 +20902,30 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Connect parts with wires, and list the wires with their lengths</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List and add wires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>wire list, wiring list, cable, harness, jumper, pin list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what each pin of the controller does</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pins of the controller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pinout, GPIO, Arduino, header, ADC, controller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Make holes for standard screws and taps</source>
         <translation type="unfinished"></translation>
     </message>
@@ -21818,6 +22120,148 @@ Click to choose how the model is drawn</source>
     </message>
     <message>
         <source>%1, still to make</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WiringMode</name>
+    <message>
+        <source>Wiring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wiring list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Net</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With spare</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a pin, then where it goes, or choose a preset.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the wire goes, or press Esc to drop the first pin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 to route</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 connection to route</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 connections to route</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · typed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place both parts in the model, or type the length.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 with spare</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 without a length</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WiringPanel</name>
+    <message>
+        <source>From</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Work the length out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>typed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste pin list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds connections from lines of text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show wires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chosen connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How long the wire is, before the spare</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Forgets the typed length and works it out from where the parts are</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 to %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

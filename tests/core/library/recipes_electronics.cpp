@@ -1,12 +1,10 @@
 // The electronic parts of the built-in library with their footprints on a circuit board (R-ELEC-008 C4): the shelves Boards,
 // Controls, Power and Components. The places and sizes of the holes come from the makers' drawings named in each part. Few
 // makers state how large the copper around a hole is, and some state no hole: those sizes are HackCAD's own, and the source says so.
-#include "drawing.h"
+#include "recipes_electronic_parts.h"
 
 #include <array>
-#include <cmath>
 #include <cstddef>
-#include <numbers>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -15,76 +13,7 @@
 namespace recipes {
 namespace {
 
-const std::string CHECKED = "; checked 2026-12-28";
-const std::string OUR_COPPER = "; the copper around the holes is HackCAD's own size";
-
-/** The body of every part is a box, a disc or a few of them that touch, from the board at z = 0 up. */
-std::string mm(double value) { return with_unit(value, false); }
-
-Value pair(double x, double y) { return Value{Array{Value{x}, Value{y}}}; }
-
-Value pin(const std::string &number, const std::string &name = {}, const std::string &role = {}) {
-    Object one{{"number", text(number)}};
-    if (!name.empty())
-        one["name"] = text(name);
-    if (!role.empty())
-        one["role"] = text(role);
-    return Value{std::move(one)};
-}
-
-/** A round hole with a round ring of copper. */
-Value ring(const std::string &pin, Place at, double hole, double copper) {
-    return Value{Object{{"pin", text(pin)}, {"at", pair(at[0], at[1])}, {"size", pair(copper, copper)}, {"shape", text("round")}, {"hole", pair(hole, hole)}}};
-}
-
-/** A slot with an oval ring. */
-Value slot(const std::string &pin, Place at, Place hole, Place copper) {
-    return Value{Object{{"pin", text(pin)}, {"at", pair(at[0], at[1])}, {"size", pair(copper[0], copper[1])}, {"shape", text("oval")}, {"hole", pair(hole[0], hole[1])}}};
-}
-
-Value surface(const std::string &pin, Place at, Place size) {
-    return Value{Object{{"pin", text(pin)}, {"at", pair(at[0], at[1])}, {"size", pair(size[0], size[1])}, {"shape", text("rect")}}};
-}
-
-Value bore(Place at, double size) { return Value{Object{{"at", pair(at[0], at[1])}, {"size", Value{size}}}}; }
-
-Value port(const std::string &name, Place at, Place way, double width, double height) {
-    return Value{Object{{"name", text(name)}, {"at", pair(at[0], at[1])}, {"direction", pair(way[0], way[1])}, {"width", Value{width}}, {"height", Value{height}}}};
-}
-
-Value line(const std::vector<Place> &points) {
-    Array list;
-    for (const auto &[x, y] : points)
-        list.push_back(pair(x, y));
-    return Value{std::move(list)};
-}
-
-/** A rectangle between two corners. */
-Value rectangle(double left, double bottom, double right, double top) {
-    return line({{left, bottom}, {right, bottom}, {right, top}, {left, top}});
-}
-Value rectangle(double width, double height) { return rectangle(-width / 2, -height / 2, width / 2, height / 2); }
-
-/** A circle about the middle, as 24 corners to a thousandth. */
-Value circle(double diameter) {
-    std::vector<Place> points;
-    for (int i = 0; i < 24; ++i) {
-        const double angle = i * std::numbers::pi / 12;
-        points.push_back({std::round(500 * diameter * std::cos(angle)) / 1000, std::round(500 * diameter * std::sin(angle)) / 1000});
-    }
-    return line(points);
-}
-
-/** The facts of a part on one of the electronic shelves, without sizes to choose. */
-Facts facts(const std::string &id, const std::string &name, const std::string &shelf, const std::string &source, std::vector<std::string> tags,
-            Object electronic) {
-    Facts result{.id = id, .name = name, .shelf = shelf, .source = source + CHECKED, .standard = {}, .bom = name, .tags = std::move(tags),
-                 .exposed = {}, .rows = {}, .footprint = {}};
-    result.electronic = std::move(electronic);
-    return result;
-}
-
-Way join(double from = 0) { return {.operation = "join", .offset = from > 0 ? mm(from) : ""}; }
+// The body of every part is a box, a disc or a few of them that touch, from the board at z = 0 up.
 
 /** What a pin with this name does. */
 std::string role_of(const std::string &name) {
@@ -102,6 +31,41 @@ std::string role_of(const std::string &name) {
     return {};
 }
 
+/** What the pins of an Arduino Nano can do: its data sheet, its pinout drawing and the data sheet of the ATmega328P. */
+Object nano_pin(const std::string &name) {
+    if (name[0] == 'A' && name.size() == 2) {
+        const int number = name[1] - '0';
+        return can(number > 5 ? "analog" : number == 4 ? "in out analog sda" : number == 5 ? "in out analog scl" : "in out analog", name,
+                   number > 5 ? "analog input only" : "");
+    }
+    if (name[0] != 'D')
+        return {};
+    const int number = std::stoi(name.substr(1));
+    const bool pulses = number == 3 || number == 5 || number == 6 || number == 9 || number == 10 || number == 11;
+    return can(std::string("in out") + (pulses ? " pwm" : "") + (number == 2 || number == 3 ? " interrupt" : ""), std::to_string(number),
+               number < 2 ? "the USB connection uses it for programs and messages" : "");
+}
+
+/** What the pins of a Raspberry Pi Pico can do: its data sheet and the table of functions of the RP2040. */
+Object pico_pin(const std::string &name) {
+    if (!name.starts_with("GP"))
+        return {};
+    const int number = std::stoi(name.substr(2));
+    return can(std::string("in out") + (number >= 26 ? " analog" : "") + " pwm" + (number % 2 == 0 ? " sda" : " scl"), std::to_string(number));
+}
+
+/** What the pins of a Raspberry Pi Zero 2 W can do: the pages on GPIO of its maker. */
+Object pi_pin(const std::string &name) {
+    if (!name.starts_with("GPIO"))
+        return {};
+    const int number = std::stoi(name.substr(4));
+    if (number < 2)
+        return reserved("it is kept for the memory of a board that is plugged on (HAT)");
+    const bool pulses = number == 12 || number == 13 || number == 18 || number == 19;
+    return can(std::string("in out") + (pulses ? " pwm" : "") + (number == 2 ? " sda" : number == 3 ? " scl" : ""), std::to_string(number),
+               number == 14 || number == 15 ? "the serial port uses it" : "");
+}
+
 /** The Arduino Nano with its two rows of 15 pins, on headers soldered into the board. */
 File nano() {
     const std::array<const char *, 15> left = {"D13", "3V3", "AREF", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "5V", "RST1", "GND1", "VIN"};
@@ -111,7 +75,7 @@ File nano() {
         for (std::size_t i = 0; i < names.size(); ++i) {
             const std::string number = names[i];
             const std::string name = number.starts_with("GND") ? "GND" : number.starts_with("RST") ? "RST" : number;
-            pins.push_back(pin(number, name, role_of(name)));
+            pins.push_back(pin(number, name, role_of(name), nano_pin(name)));
             pads.push_back(ring(number, {side * 7.62, 17.78 - 2.54 * static_cast<double>(i)}, 1.0, 1.7));
         }
     Drawing drawing("nano");
@@ -121,9 +85,11 @@ File nano() {
     drawing.block_at(0, -18, 7.62, 5.08, 8.5, join(4.1)); // the ICSP header, the highest part
     return file(facts("arduino-nano", "Arduino Nano", "boards",
                       "Arduino Nano A000005 data sheet, pages 9 and 11 (modified 2026-12-23): board, rows of pins and total height. The height above "
-                      "the board is the total less 6 mm of pin, which is HackCAD's assumption; the hole of 1.0 mm is too" + OUR_COPPER,
+                      "the board is the total less 6 mm of pin, which is HackCAD's assumption; the hole of 1.0 mm is too" + OUR_COPPER +
+                          "; what the pins can do: the same data sheet, the pinout drawing of the board and the ATmega328P data sheet (checked 2026-12-30)",
                       {"arduino", "nano", "microcontroller", "atmega328", "module"},
-                      {{"prefix", text("U")}, {"pins", Value{std::move(pins)}}, {"pads", Value{std::move(pads)}}, {"outline", rectangle(18, 43.2)},
+                      {{"prefix", text("U")}, {"pins", Value{std::move(pins)}}, {"ratings", Value{Object{{"logic_voltage", Value{5.0}}}}},
+                       {"pads", Value{std::move(pads)}}, {"outline", rectangle(18, 43.2)},
                        {"marks", Value{Array{line({{-3.9, 21.6}, {-3.9, 16}, {3.9, 16}, {3.9, 21.6}})}}}, {"height", Value{12.6}}}),
                 drawing);
 }
@@ -139,7 +105,7 @@ File pico() {
         const bool left = i < 20;
         const double row = left ? static_cast<double>(i) : static_cast<double>(39 - i);
         const auto number = std::to_string(i + 1);
-        pins.push_back(pin(number, names[i], role_of(names[i])));
+        pins.push_back(pin(number, names[i], role_of(names[i]), pico_pin(names[i])));
         pads.push_back(ring(number, {left ? -8.89 : 8.89, 24.13 - 2.54 * row}, 1.0, 1.7));
     }
     Drawing drawing("pico");
@@ -148,7 +114,8 @@ File pico() {
         drawing.block_at(side * 8.89, 0, 2.54, 50.8, 2.5, join());
     return file(facts("raspberry-pi-pico", "Raspberry Pi Pico", "boards",
                       "Raspberry Pi Pico data sheet, pages 4 to 7: board, 40 holes of 1.0 mm, names of the pins. It does not state the height of the "
-                      "board on its headers: type it" + OUR_COPPER,
+                      "board on its headers: type it" + OUR_COPPER +
+                          "; what the pins can do: Pico data sheet release 22 and RP2040 data sheet, table 2 (checked 2026-12-30); interrupts are left out, they are not in those pages",
                       {"raspberry pi", "pico", "rp2040", "microcontroller", "module"},
                       {{"prefix", text("U")}, {"pins", Value{std::move(pins)}}, {"ratings", Value{Object{{"logic_voltage", Value{3.3}}}}},
                        {"pads", Value{std::move(pads)}}, {"outline", rectangle(21, 51)},
@@ -165,7 +132,7 @@ File pi_zero() {
     Array pins, pads;
     for (std::size_t i = 0; i < names.size(); ++i) {
         const auto number = std::to_string(i + 1);
-        pins.push_back(pin(number, names[i], role_of(names[i])));
+        pins.push_back(pin(number, names[i], role_of(names[i]), pi_pin(names[i])));
         pads.push_back(ring(number, {-24.13 + 2.54 * static_cast<double>(i / 2), i % 2 == 0 ? 10.23 : 12.77}, 1.0, 1.7));
     }
     Drawing drawing("pi");
@@ -173,9 +140,11 @@ File pi_zero() {
     drawing.block_at(0, 11.5, 50.8, 5.08, 2.5, join());
     return file(facts("raspberry-pi-zero-2-w", "Raspberry Pi Zero 2 W", "boards",
                       "Raspberry Pi Zero 2 W mechanical drawing: board and place of the header; names of the pins from the table of the gpiozero library. "
-                      "The thickness and the hole of 1.0 mm are HackCAD's own; the drawing does not state a height: type it" + OUR_COPPER,
+                      "The thickness and the hole of 1.0 mm are HackCAD's own; the drawing does not state a height: type it" + OUR_COPPER +
+                          "; what the pins can do: the GPIO pages of the Raspberry Pi documentation (checked 2026-12-30); interrupts are left out, they are not in those pages",
                       {"raspberry pi", "zero", "pi zero", "computer", "module"},
-                      {{"prefix", text("U")}, {"pins", Value{std::move(pins)}}, {"pads", Value{std::move(pads)}}, {"outline", rectangle(65, 30)},
+                      {{"prefix", text("U")}, {"pins", Value{std::move(pins)}}, {"ratings", Value{Object{{"logic_voltage", Value{3.3}}}}},
+                       {"pads", Value{std::move(pads)}}, {"outline", rectangle(65, 30)},
                        {"marks", Value{Array{line({{-25.4, 8.96}, {25.4, 8.96}})}}}}),
                 drawing);
 }
@@ -247,7 +216,8 @@ File potentiometer() {
                       "Bourns PTV09A-4 data sheet with a shaft of 15 mm: body, pins, holes and shaft; its lower edge is read off the drawing" + OUR_COPPER,
                       {"pot", "knob", "volume", "variable resistor", "control"},
                       {{"prefix", text("RV")},
-                       {"pins", Value{Array{pin("1", "end"), pin("2", "wiper"), pin("3", "end"), pin("MP", "mounting")}}},
+                       {"word", text("KNOB")},
+                       {"pins", Value{Array{pin("1", "end"), pin("2", "wiper", "", needs("analog", "PIN")), pin("3", "end"), pin("MP", "mounting")}}},
                        {"pads", Value{Array{ring("1", {-2.5, -7}, 1, 2), ring("2", {0, -7}, 1, 2), ring("3", {2.5, -7}, 1, 2),
                                             slot("MP", {-5.3, 0}, {1.8, 2.2}, {2.8, 3.2}), slot("MP", {5.3, 0}, {1.8, 2.2}, {2.8, 3.2})}}},
                        {"outline", rectangle(-5, -6, 5, 5.5)},
@@ -262,7 +232,8 @@ File slide_switch() {
     return file(facts("slide-switch", "Slide switch", "controls",
                       "E-Switch EG1218 data sheet: body, lever and holes" + OUR_COPPER, {"switch", "on off", "spdt", "control"},
                       {{"prefix", text("S")},
-                       {"pins", Value{Array{pin("1", "throw"), pin("2", "common"), pin("3", "throw")}}},
+                       {"word", text("SWITCH")},
+                       {"pins", Value{Array{pin("1", "throw", "", needs("in", "PIN")), pin("2", "common", "", needs("in", "PIN")), pin("3", "throw", "", needs("in", "PIN"))}}},
                        {"pads", Value{Array{ring("1", {-2.5, 0}, 1, 1.8), ring("2", {0, 0}, 1, 1.8), ring("3", {2.5, 0}, 1, 1.8)}}},
                        {"outline", rectangle(11.6, 4)},
                        {"height", Value{5.4}}}),
@@ -276,7 +247,8 @@ File button() {
     return file(facts("tactile-button", "Push button, 6 mm, 2 pins", "controls",
                       "E-Switch TL1150 data sheet: body, button and holes of 1.2 mm" + OUR_COPPER, {"button", "tactile", "tact switch", "switch", "control"},
                       {{"prefix", text("S")},
-                       {"pins", Value{Array{pin("1"), pin("2")}}},
+                       {"word", text("BTN")},
+                       {"pins", Value{Array{pin("1", "", "", needs("in", "PIN")), pin("2", "", "", needs("in", "PIN"))}}},
                        {"pads", Value{Array{ring("1", {-2.45, 0}, 1.2, 2.2), ring("2", {2.45, 0}, 1.2, 2.2)}}},
                        {"outline", rectangle(6.2, 6.2)},
                        {"marks", Value{Array{circle(3.5)}}},
@@ -290,9 +262,10 @@ File analog_stick() {
     for (int i = 0; i < 3; ++i) {
         const auto number = std::to_string(i + 1);
         const double along = 2.5 * (i - 1);
-        pins.push_back(pin("VR1-" + number));
+        const bool wiper = i == 1;
+        pins.push_back(pin("VR1-" + number, wiper ? "wiper 1" : "end 1", "", wiper ? needs("analog", "VR1") : Object{}));
         pads.push_back(ring("VR1-" + number, {8.73, along}, 1, 1.8));
-        pins.push_back(pin("VR2-" + number));
+        pins.push_back(pin("VR2-" + number, wiper ? "wiper 2" : "end 2", "", wiper ? needs("analog", "VR2") : Object{}));
         pads.push_back(ring("VR2-" + number, {-along, 8.73}, 1, 1.8));
     }
     const std::pair<const char *, Place> contacts[] = {{"a", {-3.25, -5.75}}, {"b", {-3.25, -10.25}}, {"c", {3.25, -5.75}}, {"d", {3.25, -10.25}}};
@@ -312,9 +285,11 @@ File analog_stick() {
     drawing.disc("4 mm", mm(7.75), join(11.2));
     return file(facts("analog-stick", "Analog stick with button", "controls",
                       "ALPS RKJXV122400R, catalogue page: body, holes and height of the stick. The thickness of the stick and the shape of its housings are "
-                      "read off the drawing; the maker does not say which contacts of the switch are joined: check with a meter" + OUR_COPPER,
+                      "read off the drawing; the maker does not say which contacts of the switch are joined: check with a meter" + OUR_COPPER +
+                          "; that contact 2 is the wiper: figure A on the maker's page of the product (checked 2026-12-30)",
                       {"joystick", "thumbstick", "stick", "control"},
                       {{"prefix", text("RV")},
+                       {"word", text("STICK")},
                        {"pins", Value{std::move(pins)}},
                        {"pads", Value{std::move(pads)}},
                        {"holes", Value{Array{bore({-4.3, 0}, 1.6), bore({4.3, 0}, 1.6)}}},
@@ -331,7 +306,8 @@ File led() {
                       "Kingbright WP7113ID data sheet, revision V.14A: body, pins 2.54 mm apart, 1.9 V at 10 mA. The hole of 0.9 mm is HackCAD's own" + OUR_COPPER + "; how far apart the bent leads reach, 0.1 to 0.6 in, is HackCAD's own",
                       {"led", "light", "diode", "5 mm"},
                       {{"prefix", text("D")},
-                       {"pins", Value{Array{pin("1", "anode", "anode"), pin("2", "cathode", "cathode")}}},
+                       {"word", text("LED")},
+                       {"pins", Value{Array{pin("1", "anode", "anode", needs("out", "PIN")), pin("2", "cathode", "cathode", needs("out", "PIN"))}}},
                        {"ratings", Value{Object{{"forward_voltage", Value{1.9}}, {"forward_current", Value{0.01}}, {"polarity", Value{true}}}}},
                        {"pads", Value{Array{ring("1", {-1.27, 0}, 0.9, 1.7), ring("2", {1.27, 0}, 0.9, 1.7)}}},
                        {"outline", circle(5.9)},
@@ -348,7 +324,8 @@ File photoresistor() {
                       "Advanced Photonix PDV-P8103 data sheet, revision B: body and leads 3.40 mm apart. The hole of 0.9 mm is HackCAD's own" + OUR_COPPER + "; how far apart the bent leads reach, 0.1 to 0.8 in, is HackCAD's own",
                       {"ldr", "light sensor", "photocell", "light dependent resistor"},
                       {{"prefix", text("LDR")},
-                       {"pins", Value{Array{pin("1"), pin("2")}}},
+                       {"word", text("LIGHT")},
+                       {"pins", Value{Array{pin("1", "", "", needs("analog", "PIN")), pin("2", "", "", needs("analog", "PIN"))}}},
                        {"ratings", Value{Object{{"polarity", Value{false}}}}},
                        {"pads", Value{Array{ring("1", {-1.7, 0}, 0.9, 1.8), ring("2", {1.7, 0}, 0.9, 1.8)}}},
                        {"outline", rectangle(5.1, 4.3)},

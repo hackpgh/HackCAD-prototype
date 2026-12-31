@@ -2,6 +2,7 @@
 
 #include "core/assembly/placings.h"
 #include "core/attach/attachment.h"
+#include "core/at_once.h"
 #include "core/bodies.h"
 #include "core/csv.h"
 #include "core/eval/key.h"
@@ -284,11 +285,6 @@ json::Value read_csv(const Model &model, const json::Value &args, const std::fun
     return {json::Object{{"text", {csv_text(model, wants_rough(args))}}}};
 }
 
-/** A view that reads at once what another reads apart. */
-template <core::ReadApart READ> json::Value at_once(const core::Session &session, const json::Value &args) {
-    return READ(*session.document().snapshot(), args, [] { return false; });
-}
-
 } // namespace
 
 CutSettings settings_of(const Model &model) {
@@ -479,10 +475,10 @@ json::Value to_json(const CutSettings &settings, core::Units units) {
 std::vector<core::Command> cut_list_commands() { return {{"set_cut_list", &set_cut_list}}; }
 
 std::vector<core::NamedView> cut_list_views() {
-    return {{"cut_list", &at_once<&read_cut_list>},
-            {"cut_list_csv", &at_once<&read_csv>},
-            {"lumber_order", &at_once<&read_lumber_order>},
-            {"sheet_layout", &at_once<&read_sheet_layout>}};
+    return {{"cut_list", &core::at_once<&read_cut_list>},
+            {"cut_list_csv", &core::at_once<&read_csv>},
+            {"lumber_order", &core::at_once<&read_lumber_order>},
+            {"sheet_layout", &core::at_once<&read_sheet_layout>}};
 }
 
 std::vector<core::ApartView> cut_list_apart_views() {

@@ -40,6 +40,7 @@
     "pattern_making": "Make pattern",
     "place_part": "Place part",
     "print_features": "Print features",
+    "pin_map": "Pin map",
     "pocket": "Pocket",
     "post": "Post G-code",
     "revolve": "Revolve",
@@ -53,7 +54,8 @@
     "thread": "Thread",
     "tolerance": "Tolerance",
     "toolpaths": "Toolpaths",
-    "turning": "Turning profile"
+    "turning": "Turning profile",
+    "wiring": "Wiring"
   },
   "shelves": {
     "boards": "Boards",

@@ -8,6 +8,7 @@
 #include "core/kernel/kernel.h"
 
 #include <cstddef>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -44,5 +45,8 @@ double length(const End &a, const End &b);
 
 /** The links that join all sets, one fewer than there are sets, with the least length in all. */
 std::vector<Link> shortest_links(const std::vector<End> &ends);
+
+/** The same for any things, given by the set of each and how far apart two of them are. */
+std::vector<Link> shortest_links(const std::vector<std::size_t> &sets, const std::function<double(std::size_t, std::size_t)> &apart);
 
 } // namespace core::electronics

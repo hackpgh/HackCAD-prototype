@@ -23,7 +23,7 @@ namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
     ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), OFFERED("picturesOffered"), TYPED("typedShapes"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
-    BODIES("sketchBodies"), GRID("groundGrid"), MACHINED("machinedFaces"), STATUS_BLOCK("statusBlock"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"), UPDATES("updateCheck"),
+    BODIES("sketchBodies"), GRID("groundGrid"), WIRES("looseWires"), MACHINED("machinedFaces"), STATUS_BLOCK("statusBlock"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"), UPDATES("updateCheck"),
     LANGUAGE("language"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
@@ -112,6 +112,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit bodiesInSketchChanged();
         else if (name == GRID)
             emit gridChanged();
+        else if (name == WIRES)
+            emit wiresChanged();
         else if (name == MACHINED)
             emit machinedFacesChanged();
         else if (name == INTO_VIEW)
@@ -283,6 +285,13 @@ bool Settings::showsGrid() const { return m_profile.value(GRID, true).toBool(); 
 void Settings::setShowsGrid(bool shows) {
     if (shows != showsGrid())
         m_profile.set(GRID, shows);
+}
+
+bool Settings::showsWires() const { return m_profile.value(WIRES, true).toBool(); }
+
+void Settings::setShowsWires(bool shows) {
+    if (shows != showsWires())
+        m_profile.set(WIRES, shows);
 }
 
 bool Settings::showsMachinedFaces() const { return m_profile.value(MACHINED, true).toBool(); }

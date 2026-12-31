@@ -240,8 +240,10 @@ void take_making(Feature &feature, const library::Part &part) {
         feature.params.insert_or_assign("process", json::Value{part.process});
 }
 
+} // namespace
+
 /** Inserts a library part: keeps its file and adds its step, and its footprints, as one step of undo (R-LIB-004 C1, C4). */
-Outcome insert_part(const Model &before, const json::Value &args) {
+std::variant<Applied, Refusal> insert_part(const Model &before, const json::Value &args) {
     auto read = library::read_part(text(args, "file"), library::Origin::project);
     if (const auto *refusal = std::get_if<Refusal>(&read))
         return Refusal{"`args.file` is not a library part: " + refusal->reason};
@@ -289,6 +291,8 @@ Outcome insert_part(const Model &before, const json::Value &args) {
         result.name = "Footprint · " + result.name;
     return result;
 }
+
+namespace {
 
 /** Changes the mode, size, settings, place, joint or hosts of an inserted part, and its footprints with them (R-LIB-004 C3, C5). */
 Outcome edit_part(const Model &before, const json::Value &args) {
