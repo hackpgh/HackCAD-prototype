@@ -1,1 +1,1 @@
-The wiring list is the record of what connects to what between ready-made modules, with a length for every wire.
+The wiring list is the record of what connects to what between ready-made modules, with a length for every wire. It is worked out from the circuit of the project, so nothing has to be kept in step by hand.

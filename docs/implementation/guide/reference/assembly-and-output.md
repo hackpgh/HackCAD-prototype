@@ -112,7 +112,7 @@ Planned: making both gears or a belt with its pulleys for you, a check of the me
 | CAM | Bodies with the CNC chip | Setups, toolpaths, simulation and G-code for your machine profile |
 | Drawing | Any body or assembly | Orthographic views with dimensions; PDF, DXF or SVG |
 | Export | Any body, a flat face or one sketch | STL, 3MF and STEP of bodies; DXF and SVG of a flat face or a sketch |
-| BOM | The whole project | Parts grouped by process chip (print, cut, laser, CNC, cast, bought), with the lengths to cut; cables are not in it yet |
+| BOM | The whole project | Parts grouped by process chip (print, cut, laser, CNC, cast, bought), with the lengths to cut and the wires to buy by colour; cables are not in it yet. Wires of a part you placed more than once count for one, and the list names the part |
 
 **How many of each part?** As many as you placed in Assembly. Draw a leg once and place it four times, and the BOM, the cut list, the lumber order, the sheet layout, the plans and the
 laser file all have four legs. As long as you have placed nothing, each part counts once.
@@ -154,7 +154,7 @@ Each project type shows its own tools first. Every tool is still reachable from 
 |---|---|
 | Woodworking | Cut from stock, Joinery (dado, rabbet, mortise and tenon, dowel, pocket hole, box joint), Cabinet, Drawers, Edge profile, Inlay, Turning profile; outputs Cut list, Sheet layout, Lumber order, Plans |
 | 3D print | Printer, Orient, Colour (per body or face), Text, Supports, Bed check, Pack, Pack variants, Test fit, Export 3MF, Open in slicer |
-| Electronics | Board, Place part, Route, Design check; on the page of a board also Via (V), Keep-out area, Add hole and Board to 3D; on a breadboard or other proto board Wire (W), Bridge, Cut strip, Underside, Fit and Back to 3D; later Cutout, Boss; with the Electronics tool set above |
+| Electronics | Board, Place part, Wiring, Pin map, Route, Design check; on the page of a board also Via (V), Keep-out area, Add hole and Board to 3D; on a breadboard or other proto board Wire (W), Bridge, Cut strip, Underside, Fit and Back to 3D; later Cutout, Boss; with the Electronics tool set above |
 | Machining | Metal bar (from the shelf Metal stock); Tolerance (with ISO 286 fits), Mark as machined; casting: Make pattern, Shrink, Draft check, Core check, Machining allowance, and the Show switch (Finished, Pattern, As-cast) |
 | CAM tab | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet. Each cut takes the faces that are selected in the view. Cuts from the model finds the cuts of a part, and Plan a cut under the job picks bit and speeds. Relief, Simulate, Post G-code and Setup sheet come in later versions |
 | Drawing tab | New sheet, Add view, Section, Dimension, Import model dims, Finish symbol, Tolerance, Note, Cut list, Export PDF |

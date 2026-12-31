@@ -268,3 +268,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 12 | 2026-12-27 | The details at 200 % (audit, #371) |
 | 13 | 2026-12-28 | Router bases, insert plates and Measure from my plate (#83) |
 | 14 | 2026-12-28 | Electronic parts with pads and pins (#116) |
+| 15 | 2026-12-30 | Two ESP32 boards, an ADC, two motor drivers, a relay and an LED strip; what the pins of controllers can do, with sources on [the wiring page](wiring.md) (#120) |

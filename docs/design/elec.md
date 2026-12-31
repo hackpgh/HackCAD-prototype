@@ -2254,7 +2254,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · width 0.6 · clearance 0.4"
 
 **Kind:** — · **Use cases:** [UC-ELEC-06](#uc-elec-06) · **Status:** draft
 
-**Purpose.** The wiring list is the record of what connects to what between ready-made modules, with a length for every wire.
+**Purpose.** The wiring list is the record of what connects to what between ready-made modules, with a length for every wire. It is worked out from the circuit of the project, so nothing has to be kept in step by hand.
 
 **Mockup.**
 
@@ -2262,9 +2262,10 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · width 0.6 · clearance 0.4"
 import QtWidgets
 import "hackcad/shell"
 import "hackcad/elec"
-@Screen(title: "camera-slider — HackCAD", id: "SCR-ELEC-06", device: .wide)
+@Screen(title: "camera-slider — HackCAD", id: "SCR-ELEC-06", device: .fit, chrome: "none")
 
-AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "7 connections", hint: "Click a pin, then where it goes.") tools: {
+WindowAndStates(title: "camera-slider — HackCAD") window: {
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", hint: "Click a pin, then where it goes, or choose a preset.") tools: {
   HBoxLayout(spacing: 0) { ToolButton("Model"); ToolButton("Motion"); ToolButton("Electronics", checked: true) }
   Separator()
   ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring", checked: true); ToolButton("Cable chain"); ToolButton("Enclosure"); ToolButton("Pin map"); ToolButton("Design check")
@@ -2281,7 +2282,6 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     TreeWidgetItem("Limit switch") { ProcessChip(process: "bought") }
     TreeWidgetItem("Cable chain") { ProcessChip(process: "bought") }
     TreeWidgetItem("Mounting plate") { ProcessChip(process: "print") }
-    TreeWidgetItem("Wiring (7)").selected()
   }
   .frame(maxHeight: .infinity)
   Label("Library")
@@ -2294,14 +2294,14 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
         Callout(1); Label("Wiring").bold(); Spacer()
         Label("7 connections · 2.9 m with spare").bold().id("E5"); Callout(5)
       }
-      TableView(columns: ["From", "To", "Net", "Length", "With spare", "Cable path"], rows: [
-        ["Slide motor", "Driver 1 OUT", "SLIDE", "0.45 m", "0.50 m", "Free cable"],
-        ["Pan motor", "Driver 2 OUT", "PAN", "0.95 m · typed", "1.05 m", "Cable chain"],
-        ["Limit switch", "ESP32 GPIO 34", "HOME", "0.75 m", "0.83 m", "Free cable"],
-        ["12 V jack", "Buck IN", "12V", "0.12 m", "0.13 m", "Free cable"],
-        ["Buck OUT", "ESP32 5V", "5V", "0.10 m", "0.11 m", "Free cable"],
-        ["Driver 1 STEP", "ESP32 GPIO 26", "SLIDE_STEP", "0.13 m", "0.14 m", "Free cable"],
-        ["Driver 2 STEP", "ESP32 GPIO 27", "PAN_STEP", "0.13 m", "0.14 m", "Free cable"]
+      TableView(columns: ["From", "To", "Net", "Length", "With spare"], rows: [
+        ["Slide motor", "Driver 1 OUT", "SLIDE", "0.45 m", "0.50 m"],
+        ["Pan motor", "Driver 2 OUT", "PAN", "0.95 m · typed", "1.05 m"],
+        ["Limit switch", "ESP32 GPIO 34", "HOME", "0.75 m", "0.83 m"],
+        ["12 V jack", "Buck IN", "12V", "0.12 m", "0.13 m"],
+        ["Buck OUT", "ESP32 5V", "5V", "0.10 m", "0.11 m"],
+        ["Driver 1 STEP", "ESP32 GPIO 26", "SLIDE_STEP", "0.13 m", "0.14 m"],
+        ["Driver 2 STEP", "ESP32 GPIO 27", "PAN_STEP", "0.13 m", "0.14 m"]
       ], selection: [1]).id("E1")
     }
     .padding(.horizontal, 8)
@@ -2313,14 +2313,15 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     Label("Wiring").bold()
     HBoxLayout(spacing: 6) { Label("Preset:"); ComboBox(items: ["2-axis stepper controller", "Emulator controls"], currentText: "2-axis stepper controller").id("E2"); Callout(2) }
     HBoxLayout(spacing: 6) { PushButton("Paste pin list").id("E3"); Callout(3); Spacer() }
-    Separator()
-    Label("Pan motor to Driver 2").bold()
-    Text("The pan motor moves. How does its cable travel?")
-    HBoxLayout(spacing: 6) {
-      VBoxLayout(spacing: 7) { RadioButton("Free cable"); RadioButton("Cable chain", checked: true) }.id("E6")
-      Callout(6); Spacer()
-    }
-    HBoxLayout(spacing: 6) { Label("Length:"); LineEdit("0.95 m").frame(width: 110).id("E7"); Text("typed").italic().frame(width: 40); Callout(7); Spacer() }
+    CheckBox("Show wires", checked: true)
+    Label("Pan motor to Driver 2 OUT").bold()
+    HBoxLayout(spacing: 6) { Label("Length"); LineEdit("950").frame(width: 110).id("E7"); Text("typed").italic().frame(width: 40); Callout(7); Spacer() }
+    HBoxLayout(spacing: 6) { PushButton("Work the length out"); Spacer() }
+    HBoxLayout(spacing: 6) { PushButton("Delete connection"); Spacer() }
+    Label("New connection").bold()
+    HBoxLayout(spacing: 6) { Label("From").frame(width: 36); ComboBox(items: ["", "Limit switch C"], currentText: "") }
+    HBoxLayout(spacing: 6) { Label("To").frame(width: 36); ComboBox(items: ["", "ESP32 GPIO 34"], currentText: "") }
+    HBoxLayout(spacing: 6) { PushButton("Connect").disabled(); Spacer() }
     Spacer()
   }
   .padding(6)
@@ -2328,12 +2329,43 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   Step(label: "Modules"); Step(label: "Mounting plate"); Step(label: "Wiring", state: "active")
   RollbackBar()
 }
+} states: {
+  OtherState(when: "A preset lacks a part", width: 260) {
+    VBoxLayout(spacing: 6) {
+      Text("This preset needs 2 stepper drivers. The project has 1.")
+      HBoxLayout { PushButton("Add from library"); Spacer() }
+    }
+  }
+  OtherState(when: "The parts of the preset are there now", width: 260) {
+    VBoxLayout(spacing: 6) { Text("All parts of the preset are there now."); HBoxLayout { PushButton("Connect them"); Spacer() } }
+  }
+  OtherState(when: "Several pins at one place", width: 150) { Label("Which pin?"); Label("GPIO 8"); Label("GPIO 9") }
+  OtherState(when: "A pin list was pasted", width: 560) {
+    VBoxLayout(spacing: 6) {
+      TableView(columns: ["Line", "From", "To", "Net", "Result"], rows: [
+        ["1", "U1 GPIO 4", "U2 AIN1", "", "Good"],
+        ["2", "U1 GPIO 5", "U2 AIN2", "", "Good"],
+        ["3", "ESP23 GPIO 8", "LS1 DIN", "", "No part called ESP23. Did you mean ESP32?"]
+      ])
+      HBoxLayout { Spacer(); PushButton("Cancel"); PushButton("Add 2 connections") }
+    }
+  }
+  OtherState(when: "One end moves (planned)", width: 260) {
+    VBoxLayout(spacing: 6) {
+      Text("The pan motor moves. How does its cable travel?")
+      HBoxLayout(spacing: 6) {
+        VBoxLayout(spacing: 7) { RadioButton("Free cable"); RadioButton("Cable chain", checked: true) }.id("E6")
+        Callout(6); Spacer()
+      }
+    }
+  }
+}
 ```
 
 **States.**
 
-- state empty: → "Click a pin, then where it goes. Or choose a preset."
-- state preset incomplete: a part the preset needs is missing → "This preset needs 2 stepper drivers. The project has 1." with Add from library
+- state empty: → "Click a pin, then where it goes, or choose a preset."
+- state preset incomplete: a part the preset needs is missing → "This preset needs 2 stepper drivers. The project has 1." with Add from library, and with Connect them once the part is there
 - state paste problems: → good lines are ticked, bad ones are listed with a reason: "Line 3: no part called ESP23. Did you mean ESP32?"
 - state end moves: → "The pan motor moves. How does its cable travel?" with the two choices of E6
 
@@ -2343,28 +2375,28 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Connection rows | the netlist's connections between modules | from, to, net, length and "with spare" |
+| Connection rows | the connections of the circuit that no board makes | from, to, net, length and "with spare" |
 | Preset | "2-axis stepper controller", "Emulator controls" | wires the parts it recognises in one step |
 | Paste pin list | the clipboard, or a text box | shows what will be added before it is added |
-| Wires in the model | — | thin lines in the net's colour; can be hidden |
-| Total | all rows | "7 connections · 2.9 m with spare" |
+| Wires in the model | — | thin lines in the net's colour, along the body that both parts are on or straight; the check box Show wires hides them |
+| Total | all rows | "7 connections · 2.9 m with spare", and how many have no length |
 | Cable path | the moving cable's row | "Free cable", "Cable chain"; asked for when one end moves |
-| Length field | the routed length | typing a value replaces it and marks it "typed" |
+| Length field | the routed length | typing a value replaces it and marks it "typed", until Work the length out measures it again |
 
 </div>
 
 **Entry and exit.**
 
 - entry: Wiring in the Electronics tools
-- click a pin on a module, then another pin; the row is added
-- a row can be deleted; hovering a row highlights its wire
-- exit: the rows appear in the BOM with 10% spare
+- click a pin on a module, then another pin; the row is added; where parts have several pins at one place, a list asks which; Esc drops the first pin, and Esc again ends the tool
+- a row can be deleted with Delete connection or the Delete key; hovering or choosing a row highlights its wire
+- exit: the rows appear in the parts list by colour with 10% spare, and in `wiring-list.csv` of the export by process
 
 ### SCR-ELEC-07 Pin map { #scr-elec-07 }
 
 **Kind:** — · **Use cases:** [UC-ELEC-06](#uc-elec-06) · **Status:** draft
 
-**Purpose.** The pin map says which controller pin each part uses. Presets fill it for common set-ups, so nobody has to know GPIO, ADC or I²C to get started.
+**Purpose.** The pin map says which controller pin each part uses. Presets fill it for common set-ups, so nobody has to know GPIO, ADC or I²C to get started. What a pin can do is copied from the maker's papers of the board; what they do not say is left out.
 
 **Mockup.**
 
@@ -2372,9 +2404,10 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 import QtWidgets
 import "hackcad/shell"
 import "hackcad/elec"
-@Screen(title: "pocket-arcade — HackCAD", id: "SCR-ELEC-07", device: .wide)
+@Screen(title: "pocket-arcade — HackCAD", id: "SCR-ELEC-07", device: .fit, chrome: "none")
 
-AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hint: "Blue dashed lines are connections still to route") tools: {
+WindowAndStates(title: "pocket-arcade — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hint: "Choose a pin in the table, then what it is wired to, or choose a preset.") tools: {
   ToolSets()
   Separator()
   ToolButton("Board"); ToolButton("Place part"); ToolButton("Wiring"); ToolButton("Pin map", checked: true); ToolButton("Route"); ToolButton("Make jumper"); ToolButton("Auto layout ▾"); ToolButton("Design check"); ToolButton("Board to 3D")
@@ -2414,9 +2447,9 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
         ["GPIO 16", "digital", "Y", "BTN_Y"],
         ["GPIO 12", "digital", "Start", "BTN_START"],
         ["GPIO 7", "digital", "Select", "BTN_SELECT"],
-        ["GPIO 2", "digital, I²C", "ADC SDA", "ADC_SDA"],
-        ["GPIO 3", "digital, I²C", "ADC SCL", "ADC_SCL"]
-      ], selection: [0], rowHeaders: false).frame(maxWidth: .infinity).id("E1")
+        ["GPIO 2", "digital, I²C data", "ADC SDA", "ADC_SDA"],
+        ["GPIO 3", "digital, I²C clock", "ADC SCL", "ADC_SCL"]
+      ], selection: [0]).frame(maxWidth: .infinity).id("E1")
     }
     .padding(.horizontal, 6)
     Spacer()
@@ -2424,7 +2457,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
   .frame(width: 904, height: 682)
 } right: {
   VBoxLayout(spacing: 9) {
-    Label("Pin map · Pi Zero 2 W").bold()
+    Label("Pin map").bold()
     HBoxLayout(spacing: 6) { Label("Preset:"); ComboBox(items: ["2-axis stepper controller", "Emulator controls"], currentText: "Emulator controls").id("E2"); Callout(2) }
     HBoxLayout(spacing: 6) { Label("22 to route").bold().id("E4"); Callout(4); Spacer() }
     Separator()
@@ -2438,9 +2471,12 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
     }
     Separator()
     Label("GPIO 5").bold()
-    HBoxLayout(spacing: 6) { Label("Wired to:"); ComboBox(items: ["D-pad up"], currentText: "D-pad up") }
-    HBoxLayout(spacing: 6) { Label("Name in code:").frame(width: 84); LineEdit("DPAD_UP").id("E6"); Callout(6) }
-    Separator()
+    HBoxLayout(spacing: 6) { Label("Wired to"); ComboBox(items: ["D-pad up"], currentText: "D-pad up") }
+    HBoxLayout(spacing: 6) { Label("Name in code").frame(width: 84); LineEdit("DPAD_UP").id("E6"); Callout(6) }
+    Label("Connect a part").bold()
+    HBoxLayout(spacing: 6) { Label("Part").frame(width: 52); ComboBox(items: ["Choose a pin", "Thumbstick VR1"], currentText: "Choose a pin") }
+    HBoxLayout(spacing: 6) { Label("Goes to").frame(width: 52); ComboBox(items: [""], currentText: "") }
+    HBoxLayout(spacing: 6) { PushButton("Connect").disabled(); Spacer() }
     HBoxLayout(spacing: 6) { PushButton("Export as Arduino header").id("E5"); Callout(5); Spacer() }
     Text("pocket-arcade_pins.h").foregroundStyle(.secondary)
     Spacer()
@@ -2450,14 +2486,26 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
   Step(label: "Board outline"); Step(label: "Controls"); Step(label: "Pi and power"); Step(label: "Pin map", state: "active")
   RollbackBar()
 }
+} states: {
+  OtherState(when: "No controller", width: 260) { Text("Place a controller first, for example an ESP32 DevKit.") }
+  OtherState(when: "Several controllers", width: 260) { HBoxLayout { Label("Controller"); ComboBox(items: ["U1", "U2"], currentText: "U1") } }
+  OtherState(when: "No free analog pin for a part", width: 260) {
+    VBoxLayout(spacing: 6) { Text("No free analog pin · add an ADC"); HBoxLayout { PushButton("Add"); Spacer() } }
+  }
+  OtherState(when: "Two names are equal", width: 420) {
+    TableView(columns: ["Pin", "What it can do", "Wired to", "Name in code"], rows: [
+      ["D2", "digital", "S1 pin 1", "LAMP"], ["D9", "digital, PWM", "D1 anode", "LAMP"]
+    ]).foregroundStyle(.red)
+  }
+}
 ```
 
 **States.**
 
 - state no controller: → "Place a controller first, for example an ESP32 DevKit."
-- state pin used twice: → both rows are red with "GPIO 8 is already used by LED DIN."
-- state pin cannot do it: → "GPIO 34 is input only. The LED needs an output." and the pin is not assigned
-- state no free pin: → "No free analog pin. Add an ADC." with Add
+- state pin in use: → the lists offer only pins that are free, so a pin is not given twice here; an assignment that names it all the same is refused with "GPIO 8 is already used by LS1 DIN (LED strip)." and the free pins that fit; a wire drawn in Wiring may join a pin in use, and the row then shows the first part "and 1 more"
+- state pin cannot do it: → "GPIO 34 is input only. D1 (LED, red, 5 mm) needs an output." and the pin is not assigned; the lists offer pins that fit only, so this is said in Wiring and for a pasted line
+- state no free pin: → "No free analog pin · add an ADC" with Add
 - state names clash: two names in code are equal → both are red, and export is disabled
 
 **Elements.**
@@ -2466,8 +2514,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Pin table | the controller's pins | pin, what it can do ("digital", "analog", "I²C"), what it is wired to, and its name in code |
-| Preset | "2-axis stepper controller", "Emulator controls" | fills the table; every pin can still be changed |
+| Pin table | the controller's pins | pin, what it can do ("digital", "analog", "I²C data"), what it is wired to, and its name in code |
+| Preset | "2-axis stepper controller", "Emulator controls" | fills the table in one step as soon as it is chosen; every pin can still be changed |
 | Converter note | added analog parts | "An ADC was added for the stick and connected over I²C." with Undo |
 | To route | connections not yet made | "22 to route"; the same count as the status bar |
 | Export as Arduino header | — | saves `<project>_pins.h` |
@@ -2478,7 +2526,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
 **Entry and exit.**
 
 - entry: Pin map in the Electronics tools
-- pick a pin from a list of pins that fit, or click it on the board
+- pick a pin from a list of pins that fit, from both sides: Wired to for the chosen pin of the controller, Goes to for the chosen pin of a part
 - exit: changes go to the netlist at once
 
 ### SCR-ELEC-08 Build sheet { #scr-elec-08 }

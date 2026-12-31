@@ -737,7 +737,7 @@ VBoxLayout(spacing: 12) {
     }
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 8) { Text("Cables and belts").font(.headline); Callout(4) }
-      TableWidget(columns: ["Qty", "Name", "Length to buy", "Spare included"], rows: [[1, "GT2 belt 6 mm, open", "1,450 mm", "5%"], [1, "Pan motor cable", "1,210 mm", "10%"]]).frame(maxWidth: .infinity).id("E4")
+      TableWidget(columns: ["Qty", "Name", "Length to buy", "Spare included"], rows: [[1, "GT2 belt 6 mm, open", "1,450 mm", "5%"], [4, "Red wire", "1,210 mm", "10%"]]).frame(maxWidth: .infinity).id("E4")
     }
     .frame(maxWidth: .infinity)
   }
@@ -755,6 +755,7 @@ VBoxLayout(spacing: 12) {
 
 - state empty: no parts to make or buy → "Reference parts are never listed. Add a part to make or buy."; Print, PDF and CSV are off
 - state left out: a drawn part is not placed while others are, or a part has no shape now → a line below the lists, on paper too: "Not counted, as it is not placed in the assembly: Knob"
+- state wires: some wires have no length, or a part with wires is placed more than once → a line below the lists, on paper too: "Wires without a length, as a pin is not in the model: 2" and "Placed more than once, with wires counted for one: Lamp"
 - state late: the project changed → the old list stays until the new one is there, and Print, PDF and CSV are off until then
 
 **Elements.**
@@ -766,7 +767,7 @@ VBoxLayout(spacing: 12) {
 | Groups | processes | Print, Cut, Laser, CNC, Cast and Buy, each with its word and a chip; empty groups are left out |
 | Rows | parts and library data | "Qty", "Name", size or cut length, "Material" and, where a part has one, the supplier part; equal parts are added through all sub-assemblies |
 | Cut list | stock parts | "Cut list" beside the Cut group: stock, length in project units and pieces |
-| Cables and belts | belts of the library | "Cables and belts" with the length to buy and the spare that is included; there are no cables in HackCAD yet (#123) |
+| Cables and belts | belts of the library, wires of the wiring list | "Cables and belts" with the length to buy and the spare that is included; wires are one line for each colour, such as "Red wire" with how many, and "Not known" when none of them has a length; there are no cables in HackCAD yet (#123) |
 | Print, PDF, CSV | - | "Print", "PDF" and "CSV", and at the left "Letter" or "A4"; at the top right is on how many pages it prints |
 
 </div>

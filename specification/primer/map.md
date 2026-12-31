@@ -44,7 +44,7 @@ M-CAM-2 | model | active | 0.21.4 r2 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.21.4 r1 | ARCH.2 | Cutting tool
 M-DOC-1 | model | active | 0.21.4 r9 | ARCH.2 | Document
 M-DRW-1 | model | active | 0.21.4 r3 | ARCH.2 | Drawing sheet
-M-ELEC-1 | model | active | 0.21.1 r1 | ARCH.2 | Electronic part and net
+M-ELEC-1 | model | active | pending r2 | ARCH.2 | Electronic part and net
 M-ELEC-2 | model | active | 0.21.4 r3 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | 0.21.4 r4 | ARCH.2 | Feature
 M-LIB-1 | model | active | 0.21.4 r7 | ARCH.2 | Library component
@@ -111,7 +111,7 @@ R-ASM-006 | requirements | active | 0.21.4 r2 | REQ.ASM | Joint suggestions, aut
 R-ASM-007 | requirements | active | 0.2.0 r0 | REQ.ASM | An inserted mount is its own step
 R-ASM-008 | requirements | active | pending r2 | REQ.ASM | Exploded view and build order
 R-ASM-009 | requirements | active | pending r1 | REQ.ASM | Interference and tightest gap
-R-ASM-010 | requirements | active | pending r2 | REQ.ASM | Bill of materials by process
+R-ASM-010 | requirements | active | pending r3 | REQ.ASM | Bill of materials by process
 R-ASM-011 | requirements | active | 0.2.0 r0 | REQ.ASM | Positioning constraints for parts
 R-ASM-012 | requirements | active | 0.2.0 r0 | REQ.ASM | Placed, partly placed and free
 R-CAM-001 | requirements | active | 0.21.4 r3 | REQ.CAM | Job, setup and operation records
@@ -197,9 +197,9 @@ R-ELEC-027 | requirements | active | 0.2.0 r0 | REQ.ELEC | Port openings, finger
 R-ELEC-028 | requirements | active | 0.2.0 r0 | REQ.ELEC | Openings for buttons and sticks, with the stack-up section
 R-ELEC-029 | requirements | active | 0.2.0 r0 | REQ.ELEC | Case outline ghost and Place from case
 R-ELEC-030 | requirements | active | 0.2.0 r0 | REQ.ELEC | Handheld sample project
-R-ELEC-031 | requirements | active | 0.2.0 r0 | REQ.ELEC | Wiring list with lengths
-R-ELEC-032 | requirements | active | 0.2.0 r0 | REQ.ELEC | Pin map, presets and the automatic ADC
-R-ELEC-033 | requirements | active | 0.2.0 r0 | REQ.ELEC | Paste a pin list and export an Arduino header
+R-ELEC-031 | requirements | active | pending r1 | REQ.ELEC | Wiring list with lengths
+R-ELEC-032 | requirements | active | pending r1 | REQ.ELEC | Pin map, presets and the automatic ADC
+R-ELEC-033 | requirements | active | pending r1 | REQ.ELEC | Paste a pin list and export an Arduino header
 R-ELEC-034 | requirements | active | 0.2.0 r0 | REQ.ELEC | Machine config export
 R-ELEC-035 | requirements | active | 0.2.0 r0 | REQ.ELEC | E-stop safety rule and the electronics design check
 R-ELEC-036 | requirements | active | 0.2.0 r0 | REQ.ELEC | Battery pocket and checklist

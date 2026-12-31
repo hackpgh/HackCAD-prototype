@@ -579,9 +579,9 @@ Its parameters are the face style (Switch-like or Deck-like), the screen size an
 
 **Requirement.** The wiring list shows every connection that is a loose wire between modules, motors and switches: from which pin to which pin, on which net, and how long. Picking two pins adds a row and the connection; deleting the row removes both.
 
-The length follows the route: along the faces of the body that both pins share, or straight, with 20 mm extra at each end for the connection. If one end moves, the longest distance over the whole travel counts. A member can type a length instead. The parts list adds 10% spare and rounds up to the next 10 mm: 420 mm is listed as 470 mm to cut.
+The length follows the route: along the faces of the body that both pins share, or straight, with 20 mm extra at each end for the connection. If one end moves, the longest distance over the whole travel counts. A member can type a length instead. A joint that slides without a limit has no longest place: it is taken as it stands and named. A part that is not in the model gives no length. The parts list adds 10% spare and rounds up to the next 10 mm: 420 mm is listed as 470 mm to cut.
 
-In the model the wires are thin lines in the colour of their net. They can be hidden, and they are not exported.
+In the model the wires are thin lines in the colour of their net. They can be hidden, and they are not exported. The list itself is written as `wiring-list.csv` by the export by process.
 
 **Rationale.** One list means the firmware and the hardware agree (SRC-23#p12). The 10% spare is the tutorial's (SRC-27#p20). The routing rule, the 20 mm and the rounding are assumed: the sources only ask for "a route and a length".
 
@@ -593,7 +593,7 @@ In the model the wires are thin lines in the colour of their net. They can be hi
 
 **Requires:** R-ELEC-031
 
-**Requirement.** The pin map lists the controller's pins, what each can do (digital, analog, I²C, PWM, input only) and what it is connected to. A pin that is taken or cannot do the job is refused with the reason, and the pins that fit are offered.
+**Requirement.** The pin map lists the controller's pins, what each can do (digital, analog, I²C, PWM, input only) and what it is connected to. What a pin can do comes from the maker's papers of the board; what they do not say is left out. A pin that is taken or cannot do the job is refused with the reason, and the pins that fit are offered. A wire that a member draws from pin to pin may join a pin that is in use, for example a second LED on the same output.
 
 Presets fill the map in one step:
 
@@ -622,7 +622,7 @@ U1 D9 -> R1 1
 R1.2, D1 anode : LED_A
 ```
 
-Each line names two pins and may end with a net name. Tabs, commas, "->", "→" and "to" all work between the pins, and capital letters do not matter. Before anything is added, HackCAD shows which lines work and why the others do not: "Line 3: no part called ESP23. Did you mean ESP32?" The good lines are then added together as one undo step.
+Each line names two pins and may end with a net name. Tabs, commas, "->", "→" and "to" all work between the pins, and capital letters do not matter. Before anything is added, HackCAD shows which lines work and why the others do not: "Line 3: no part called ESP23. Did you mean ESP32?" The good lines are then added together as one undo step. The text may come from anywhere, so it is limited to 64 KB, 1000 lines and 500 letters in a line.
 
 The pin map can be saved as an Arduino header, `<project>_pins.h`, with one `#define` per pin in use. For the toaster that gives `LED_PIN 8`, `MOTOR_IN1 4` and `MOTOR_IN2 5`. Names come from the part and its signal and can be changed. Two equal names stop the export.
 

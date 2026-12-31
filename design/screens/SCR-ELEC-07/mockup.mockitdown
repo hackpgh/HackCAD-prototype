@@ -1,9 +1,10 @@
 import QtWidgets
 import "hackcad/shell"
 import "hackcad/elec"
-@Screen(title: "pocket-arcade — HackCAD", id: "SCR-ELEC-07", device: .wide)
+@Screen(title: "pocket-arcade — HackCAD", id: "SCR-ELEC-07", device: .fit, chrome: "none")
 
-AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hint: "Blue dashed lines are connections still to route") tools: {
+WindowAndStates(title: "pocket-arcade — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hint: "Choose a pin in the table, then what it is wired to, or choose a preset.") tools: {
   ToolSets()
   Separator()
   ToolButton("Board"); ToolButton("Place part"); ToolButton("Wiring"); ToolButton("Pin map", checked: true); ToolButton("Route"); ToolButton("Make jumper"); ToolButton("Auto layout ▾"); ToolButton("Design check"); ToolButton("Board to 3D")
@@ -43,9 +44,9 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
         ["GPIO 16", "digital", "Y", "BTN_Y"],
         ["GPIO 12", "digital", "Start", "BTN_START"],
         ["GPIO 7", "digital", "Select", "BTN_SELECT"],
-        ["GPIO 2", "digital, I²C", "ADC SDA", "ADC_SDA"],
-        ["GPIO 3", "digital, I²C", "ADC SCL", "ADC_SCL"]
-      ], selection: [0], rowHeaders: false).frame(maxWidth: .infinity).id("E1")
+        ["GPIO 2", "digital, I²C data", "ADC SDA", "ADC_SDA"],
+        ["GPIO 3", "digital, I²C clock", "ADC SCL", "ADC_SCL"]
+      ], selection: [0]).frame(maxWidth: .infinity).id("E1")
     }
     .padding(.horizontal, 6)
     Spacer()
@@ -53,7 +54,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
   .frame(width: 904, height: 682)
 } right: {
   VBoxLayout(spacing: 9) {
-    Label("Pin map · Pi Zero 2 W").bold()
+    Label("Pin map").bold()
     HBoxLayout(spacing: 6) { Label("Preset:"); ComboBox(items: ["2-axis stepper controller", "Emulator controls"], currentText: "Emulator controls").id("E2"); Callout(2) }
     HBoxLayout(spacing: 6) { Label("22 to route").bold().id("E4"); Callout(4); Spacer() }
     Separator()
@@ -67,9 +68,12 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
     }
     Separator()
     Label("GPIO 5").bold()
-    HBoxLayout(spacing: 6) { Label("Wired to:"); ComboBox(items: ["D-pad up"], currentText: "D-pad up") }
-    HBoxLayout(spacing: 6) { Label("Name in code:").frame(width: 84); LineEdit("DPAD_UP").id("E6"); Callout(6) }
-    Separator()
+    HBoxLayout(spacing: 6) { Label("Wired to"); ComboBox(items: ["D-pad up"], currentText: "D-pad up") }
+    HBoxLayout(spacing: 6) { Label("Name in code").frame(width: 84); LineEdit("DPAD_UP").id("E6"); Callout(6) }
+    Label("Connect a part").bold()
+    HBoxLayout(spacing: 6) { Label("Part").frame(width: 52); ComboBox(items: ["Choose a pin", "Thumbstick VR1"], currentText: "Choose a pin") }
+    HBoxLayout(spacing: 6) { Label("Goes to").frame(width: 52); ComboBox(items: [""], currentText: "") }
+    HBoxLayout(spacing: 6) { PushButton("Connect").disabled(); Spacer() }
     HBoxLayout(spacing: 6) { PushButton("Export as Arduino header").id("E5"); Callout(5); Spacer() }
     Text("pocket-arcade_pins.h").foregroundStyle(.secondary)
     Spacer()
@@ -78,4 +82,16 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hin
 } history: {
   Step(label: "Board outline"); Step(label: "Controls"); Step(label: "Pi and power"); Step(label: "Pin map", state: "active")
   RollbackBar()
+}
+} states: {
+  OtherState(when: "No controller", width: 260) { Text("Place a controller first, for example an ESP32 DevKit.") }
+  OtherState(when: "Several controllers", width: 260) { HBoxLayout { Label("Controller"); ComboBox(items: ["U1", "U2"], currentText: "U1") } }
+  OtherState(when: "No free analog pin for a part", width: 260) {
+    VBoxLayout(spacing: 6) { Text("No free analog pin · add an ADC"); HBoxLayout { PushButton("Add"); Spacer() } }
+  }
+  OtherState(when: "Two names are equal", width: 420) {
+    TableView(columns: ["Pin", "What it can do", "Wired to", "Name in code"], rows: [
+      ["D2", "digital", "S1 pin 1", "LAMP"], ["D9", "digital, PWM", "D1 anode", "LAMP"]
+    ]).foregroundStyle(.red)
+  }
 }

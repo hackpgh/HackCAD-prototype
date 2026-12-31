@@ -1,1 +1,1 @@
-The pin map says which controller pin each part uses. Presets fill it for common set-ups, so nobody has to know GPIO, ADC or I²C to get started.
+The pin map says which controller pin each part uses. Presets fill it for common set-ups, so nobody has to know GPIO, ADC or I²C to get started. What a pin can do is copied from the maker's papers of the board; what they do not say is left out.

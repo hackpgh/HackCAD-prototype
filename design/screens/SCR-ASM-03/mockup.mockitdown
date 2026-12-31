@@ -48,7 +48,7 @@ VBoxLayout(spacing: 12) {
     }
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 8) { Text("Cables and belts").font(.headline); Callout(4) }
-      TableWidget(columns: ["Qty", "Name", "Length to buy", "Spare included"], rows: [[1, "GT2 belt 6 mm, open", "1,450 mm", "5%"], [1, "Pan motor cable", "1,210 mm", "10%"]]).frame(maxWidth: .infinity).id("E4")
+      TableWidget(columns: ["Qty", "Name", "Length to buy", "Spare included"], rows: [[1, "GT2 belt 6 mm, open", "1,450 mm", "5%"], [4, "Red wire", "1,210 mm", "10%"]]).frame(maxWidth: .infinity).id("E4")
     }
     .frame(maxWidth: .infinity)
   }

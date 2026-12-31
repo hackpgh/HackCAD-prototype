@@ -107,7 +107,7 @@ passed the rule above.
 
 ## Known limits
 
-- **Plans, the pattern of a casting and the wiring list** are not written yet: their groups are only listed.
+- **The pattern of a casting** is not written yet: its group is only listed.
 - **The laser takes the largest flat face.** A body that is not a flat sheet is refused only when it has no flat face.
 - **The files have not been used on a machine**, and the STEP and 3MF files not opened in another program as part of the tests.
 - **Clauses of the export by process without an automated test** are queued as #375.
@@ -122,3 +122,4 @@ passed the rule above.
 | 4 | 2026-12-28 | The plans are written as `plans.pdf` into the folder of the cut parts (#82) |
 | 5 | 2026-12-30 | The bill of materials (#104) |
 | 6 | 2026-12-30 | Export by process counts the placings (#418) |
+| 7 | 2026-12-30 | The [wiring list](wiring.md) is written as `wiring-list.csv` when the project has loose wires (#120) |

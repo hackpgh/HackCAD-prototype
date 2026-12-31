@@ -11,6 +11,7 @@ opened with **Print BOM** in the toolbar of [Assembly](assembly.md). The list is
 
 - See the parts under Print, Cut, Laser, CNC, Cast and Buy, with how many, the size or cut length, the material and, where the library has one, the supplier part.
 - Read the cut list beside what is cut, and the length to buy of open belts, with 5 % to clamp the ends, rounded up to the next 50 mm.
+- Read the wires to buy under **Cables and belts**, one line for each colour: how many, and the length with 10 % spare. They come from the [wiring list](wiring.md).
 - Print the list, or save it as a PDF, on Letter or A4. Up to 35 rows fit on one page. On further pages the heading of a group is repeated.
 - Save it as a CSV file for a spreadsheet. Text that begins with `=`, `+`, `-` or `@` is written so that no spreadsheet runs it as a formula.
 - Show only some processes in the tree of the Assembly tab, with the chips above it. "Showing 12 of 31" says how many parts are left; the view and what is chosen stay as they are.
@@ -25,6 +26,7 @@ opened with **Print BOM** in the toolbar of [Assembly](assembly.md). The list is
 | Variants | The variant in use |
 | Hidden placings | Yes: hiding only changes the view |
 | References, and placings used as a reference | No |
+| Wires | Each wire of the wiring list once, however often its parts are placed |
 | A drawn part that is not placed while others are | No, and the list names it: "Not counted, as it is not placed in the assembly: Knob" |
 | A part that has no shape now | No, and the list names it |
 
@@ -63,6 +65,10 @@ Both views are read beside the window, as they measure the bodies. While a new l
 
 - **How many of the project** are built is not asked: the list is for one.
 - The numbers set for printing copies and those of other variants are not added.
+- **Wires of a part that is placed more than once count for one.** The circuit has each part once, so a lamp that is placed twice has one set of wires. The window, the print and the
+  PDF say so: "Placed more than once, with wires counted for one: Lamp". Buy the length for the others yourself. The CSV file does not have this line.
+- Wires count also when their part is a reference or is not placed. A wire whose pin is not in the model has no length until one is typed; the list says how many there are.
+- Wires on a [proto board](proto-boards.md) are not in the list.
 - Cables are not listed: there are none yet (#123).
 - There are no prices.
 
@@ -72,6 +78,7 @@ Both views are read beside the window, as they measure the bodies. While a new l
 |---|---|
 | R-ASM-010 C1 to C4, C7, C8: sub-assemblies, copies, variants, references | `tests/core/library/parts_list_test.cpp` |
 | C10: the same numbers in the parts list, cut list, lumber order, sheet layout and plan set, over random placings | `tests/core/plans/placed_test.cpp` |
+| C11: the wires by colour, in the view and in the CSV file, and a part with wires that is placed twice | `tests/core/circuit/wiring_list_test.cpp` |
 | The dialog, one page for 35 rows, headings on further pages, the chips | `tests/shell/assembly_bill_test.cpp` |
 | The screen against its design | `tests/shell/screens/asm_bill.cpp` |
 
@@ -81,3 +88,4 @@ Both views are read beside the window, as they measure the bodies. While a new l
 |---|---|---|
 | 1 | 2026-12-30 | The page: the bill of materials and the filter by process (#104) |
 | 2 | 2026-12-30 | One count for every list (#418) |
+| 3 | 2026-12-30 | The wires by colour (#120) |

@@ -27,7 +27,10 @@ title: "Helpers: assembly and electronics"
 
 | Helper | Where | What it does |
 |---|---|---|
-| Pin map presets | Pin map | 2-axis stepper controller, emulator controls; adds an ADC when an analog part is placed (UF-18) |
+| Pin map presets | Pin map | 2-axis stepper controller, emulator controls: all pins connected in one step, or the missing parts named. Adds an ADC when an analog part finds no free analog pin (UF-18) |
+| Pins that fit | Pin map | Lists only the free pins that can do what the part needs, and says what a pin is also used for, such as at the start of the board |
+| Export as Arduino header | Pin map | Saves `<project>_pins.h` with one name and number for each pin in use |
+| Wire lengths | Wiring | Measures each wire along the body or straight, at its longest when a part moves, and adds 10 % spare in the parts list. Type a length to replace it |
 | E-stop rule | E-stop part, Design check | The E-stop must break motor power directly or through a relay; wiring it only to a GPIO is flagged (UF-01) |
 | Board from photo | Board | Trace a photo taken over a ruler, then type the true size (UF-07) |
 | Case ghost | Placing controls on a board | Shows the case outline around the board as a reference overlay (UF-55, UF-108) |
@@ -37,7 +40,7 @@ title: "Helpers: assembly and electronics"
 | Stack-up section | Button clearances | A live section through one button while you set clearances (UF-60) |
 | Battery checklist | Battery pockets | Protected cell, fuse, no sharp edges nearby (UF-61) |
 | Finger notch | Port cutouts | Adds a notch to press a push-push card (UF-64) |
-| Paste pin list | Wiring list | Pastes connections; wires show in the model as thin lines (UF-76) |
+| Paste pin list | Wiring list | Pastes connections, one per line such as `U1 D9 -> R1 1`. Shows which lines work and why others do not before anything is added; wires show in the model as thin lines (UF-76) |
 | Firmware choice | Export config | FluidNC, Marlin or a custom script (UF-20) |
 | Board you draw | Board | Size, one or two copper layers, parts from the library, traces, vias and holes on a page over the 3D view; a connector dropped by the edge turns outward |
 | Bit rules | Rules of a board | The kind of bit and its depth give the smallest trace and gap; a smaller value is refused with the one that works |

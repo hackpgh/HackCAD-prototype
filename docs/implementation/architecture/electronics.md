@@ -6,7 +6,8 @@ title: The project netlist and the circuit file
 
 How an electronics project keeps its circuit, and how the circuit becomes a file for HackBench, as the code on `main` is built (#115).
 It implements R-ELEC-001 (the project netlist) and R-ELEC-002 (circuit export) for A-ELEC-1 and A-XCH-1, keeping parts and nets as M-ELEC-1. The netlist
-is drawn on [breadboards and other proto boards](proto-boards.md) and on [circuit boards](circuit-boards.md).
+is drawn on [breadboards and other proto boards](proto-boards.md) and on [circuit boards](circuit-boards.md); the wires between separate parts and the pins of a
+controller are on [the wiring list and the pin map](wiring.md).
 
 ## What the document keeps
 
@@ -27,6 +28,7 @@ flowchart LR
 | a part | `designator` (`R1`), `prefix` (`R`), `library`, `value`, `pins` (number, name, role) and `ratings`, of which an unknown one is `null` (C2) |
 | a net | `id` (`net-3`, never reused), `name` (empty for a net nobody named, shown as `N3`), `role` (`supply`, `ground` or `signal`) and `pins` such as `U1.D9` (C3) |
 | `layouts` | each with `id`, `type` (`breadboard-full`, `breadboard-half`, `breadboard-mini`, `perfboard`, `stripboard`, `buspattern`, `milled`), the `netlist` it shows, `columns` and `rows` of a proto board or `width` and `height` in mm of a milled board with [all that is drawn on it](circuit-boards.md), and its `placements`, `wires`, `bridges` and `cuts`; `rails` has the net of each power rail |
+| in `netlist` | `wires`, those drawn between parts of the model with a typed length, and `names`, the names in code that a member changed; `body` on a part that stands in the model ([wiring](wiring.md)) |
 
 Everything a newer HackCAD writes that this one does not know is kept as it was read, on the netlist, each part, net, layout,
 placement, wire and bridge.
@@ -49,7 +51,7 @@ Each change is one command, so one Undo (C8).
 | `add_to_net` | `net`, `pin` | Puts a pin that is on no net onto a net |
 | `connect_pins` | `from`, `to`; optional `keep` | Joins two pins: a new net when neither is on one, the other's net when one is, and the two nets merged when both are (C6) |
 
-The commands for [proto boards](proto-boards.md) and [milled boards](circuit-boards.md) stand on their pages.
+The commands for [proto boards](proto-boards.md), [milled boards](circuit-boards.md) and [loose wires and pins](wiring.md) stand on their pages.
 
 On a milled board the copper follows the nets: it goes with a net that goes, and takes the other's ID when two are merged.
 
@@ -109,3 +111,4 @@ a proto board it is in the menu of the right mouse button too.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The entity that the netlist keeps (audit, #402) |
+| 2 | 2026-12-30 | Loose wires, names in code and the body of a part (#120) |

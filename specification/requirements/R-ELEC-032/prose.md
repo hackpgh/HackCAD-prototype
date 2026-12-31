@@ -1,4 +1,4 @@
-**Requirement.** The pin map lists the controller's pins, what each can do (digital, analog, I²C, PWM, input only) and what it is connected to. A pin that is taken or cannot do the job is refused with the reason, and the pins that fit are offered.
+**Requirement.** The pin map lists the controller's pins, what each can do (digital, analog, I²C, PWM, input only) and what it is connected to. What a pin can do comes from the maker's papers of the board; what they do not say is left out. A pin that is taken or cannot do the job is refused with the reason, and the pins that fit are offered. A wire that a member draws from pin to pin may join a pin that is in use, for example a second LED on the same output.
 
 Presets fill the map in one step:
 

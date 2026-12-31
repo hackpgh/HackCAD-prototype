@@ -89,7 +89,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (94)
+## Not started (91)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -144,9 +144,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-028 | Openings for buttons and sticks, with the stack-up section | — | 0.2.0 |  |  |
 | R-ELEC-029 | Case outline ghost and Place from case | — | 0.2.0 |  |  |
 | R-ELEC-030 | Handheld sample project | — | 0.2.0 |  |  |
-| R-ELEC-031 | Wiring list with lengths | — | 0.2.0 |  |  |
-| R-ELEC-032 | Pin map, presets and the automatic ADC | — | 0.2.0 |  |  |
-| R-ELEC-033 | Paste a pin list and export an Arduino header | — | 0.2.0 |  |  |
 | R-ELEC-034 | Machine config export | — | 0.2.0 |  |  |
 | R-ELEC-035 | E-stop safety rule and the electronics design check | — | 0.2.0 |  |  |
 | R-ELEC-036 | Battery pocket and checklist | — | 0.2.0 |  |  |
@@ -188,7 +185,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (235)
+## Implemented (238)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -228,7 +225,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ASM-006 | Joint suggestions, automatic fixed joints and Make it move | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ASM-007 | An inserted mount is its own step | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-ASM-008 | Exploded view and build order | 0.21.3 | 0.21.3 | 2026-12-30 | #104 |
-| R-ASM-010 | Bill of materials by process | 0.2.0 | 0.2.0 | 2026-12-30 | #418 |
+| R-ASM-010 | Bill of materials by process | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
 | R-CAM-001 | Job, setup and operation records | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-002 | The blank and the machine's travel | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-003 | Work zero, marker and explanations | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
@@ -260,6 +257,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-009 | Trace rules from the milling bit | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-010 | Hand-drawn traces and the board design check | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-011 | Board to 3D | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-031 | Wiring list with lengths | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
+| R-ELEC-032 | Pin map, presets and the automatic ADC | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
+| R-ELEC-033 | Paste a pin list and export an Arduino header | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
 | R-FAB-001 | A process on every body | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
 | R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FAB-003 | Export by process | 0.21.4 | 0.21.4 | 2026-12-30 | #418 |
