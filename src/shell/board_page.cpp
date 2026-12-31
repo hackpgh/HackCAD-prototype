@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "library_details.h"
 #include "library_drag.h"
+#include "schematic_paper.h"
 #include "screen_part.h"
 
 #include <QComboBox>
@@ -63,8 +64,10 @@ BoardPage::BoardPage(QWidget &view, bool needsWindow) : QFrame(&view), m_paper(n
     auto *layout = new QVBoxLayout(this);
     setScaledMargins(*layout, 0);
     setScaledSpacing(*layout, 0);
-    layout->addWidget(makeStrip());
-    layout->addWidget(m_paper, 1);
+    auto *strip = makeStrip();
+    m_views = new CircuitViews(m_paper, strip);
+    m_views->addButton(m_solid);
+    layout->addWidget(m_views, 1);
     layout->addWidget(m_message);
     setFocusProxy(m_paper);
     hide();
@@ -109,7 +112,6 @@ QWidget *BoardPage::makeStrip() {
     row->addWidget(whole);
     auto *solid = m_solid = new QPushButton;
     solid->setAutoDefault(false);
-    row->addWidget(solid);
     row->addStretch(1); // the view has its own buttons on the right
 
     connect(m_top, &QToolButton::clicked, this, [this] {
@@ -207,17 +209,49 @@ void BoardPage::showBoards(const QList<QPair<QString, QString>> &boards, const Q
     m_boards->setVisible(boards.size() > 1);
 }
 
+// trace: R-ELEC-014.C1
+void BoardPage::showViews(const QList<CircuitViews::Pane> &panes) {
+    m_views->arrange(panes);
+    QWidget *shown = nullptr;
+    for (const auto &pane : panes) {
+        if (pane.shows == CircuitViews::Shows::Edited) {
+            setFocusProxy(m_paper);
+            showKind(m_isProto, m_kind);
+            return;
+        }
+        if (pane.shows == CircuitViews::Shows::Drawing)
+            shown = &m_views->schematic();
+    }
+    setFocusProxy(shown); // none for the words about a board that is missing, which has a button
+    if (!panes.isEmpty())
+        nameAs(panes.first().view, CircuitViews::nameOf(panes.first().view));
+}
+
+/** Names the page and the button that leaves it for what is shown. */
+void BoardPage::nameAs(CircuitView view, const QString &name) {
+    const auto screen = view == CircuitView::Board ? "SCR-ELEC-02"_L1 : view == CircuitView::Breadboard ? "SCR-ELEC-01"_L1 : "SCR-ELEC-03"_L1;
+    nameScreenPart(*this, screen, name);
+    const bool isSolid = view == CircuitView::Board; // which has a body in 3D
+    const auto words = isSolid ? tr("Board to 3D") : tr("Back to 3D");
+    if (view == CircuitView::Schematic) {
+        m_solid->setObjectName(u"leaveSchematic"_s);
+        m_solid->setAccessibleName(words);
+    } else {
+        nameScreenPart(*m_solid, view == CircuitView::Breadboard ? "SCR-ELEC-01.E16"_L1 : "SCR-ELEC-02.E16"_L1, words);
+    }
+    m_solid->setText(words);
+    m_solid->setToolTip(isSolid ? tr("Show the board as a solid with its parts") : tr("Go back to the model. The board stays in the model tree"));
+}
+
 void BoardPage::showKind(bool isProto, const QString &name) {
-    nameScreenPart(*this, isProto ? "SCR-ELEC-01"_L1 : "SCR-ELEC-02"_L1, name);
+    m_isProto = isProto;
+    m_kind = name;
+    nameAs(isProto ? CircuitView::Breadboard : CircuitView::Board, name);
     m_paper->setObjectName(isProto ? u"SCR-ELEC-01.E2"_s : u"boardPaper"_s);
     m_paper->setAccessibleName(isProto ? tr("Board with holes, seen from the top") : tr("Board, seen from the top"));
     m_layers->setVisible(!isProto);
     // The block with the count of what is unmade stands in this corner, over the buttons of a message.
     setScaledMargins(*static_cast<QHBoxLayout *>(m_message->layout()), 8, 4, isProto ? 110 : 8, 4);
-    const auto words = isProto ? tr("Back to 3D") : tr("Board to 3D");
-    nameScreenPart(*m_solid, isProto ? "SCR-ELEC-01.E16"_L1 : "SCR-ELEC-02.E16"_L1, words);
-    m_solid->setText(words);
-    m_solid->setToolTip(isProto ? tr("Go back to the model. The board stays in the model tree") : tr("Show the board as a solid with its parts"));
 }
 
 QString BoardPage::said() const { return m_message->isHidden() ? QString() : m_words->text(); }
@@ -246,7 +280,7 @@ void BoardPage::say(const QString &words, const QList<BoardFix> &fixes) {
 // trace: SCR-ELEC-02.I2
 void BoardPage::dragEnterEvent(QDragEnterEvent *event) {
     const auto insertion = LibraryDrag::insertionIn(*event->mimeData());
-    if (insertion.part.isEmpty() || !event->possibleActions().testFlag(Qt::CopyAction))
+    if (!m_paper->isVisibleTo(this) || insertion.part.isEmpty() || !event->possibleActions().testFlag(Qt::CopyAction))
         return;
     event->setDropAction(Qt::CopyAction);
     event->accept();

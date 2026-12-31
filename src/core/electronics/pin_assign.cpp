@@ -509,7 +509,7 @@ std::size_t to_route(const Model &model) {
         }
         const auto placed = placed_parts(model, *layout);
         // A connection to a part that is not on the board is a wire of the wiring list.
-        open += std::size_t(std::ranges::count_if(airwires(model, placed, copper_of(*layout, placed)), [](const Airwire &one) { return one.start && one.end; }));
+        open += std::size_t(std::ranges::count_if(differences(model, placed, copper_of(*layout, placed)).open, [](const Airwire &one) { return one.start && one.end; }));
     }
     return open;
 }

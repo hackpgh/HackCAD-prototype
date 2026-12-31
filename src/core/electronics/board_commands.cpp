@@ -8,6 +8,7 @@
 #include "core/electronics/boards.h"
 #include "core/electronics/change_layout.h"
 #include "core/electronics/copper.h"
+#include "core/electronics/join_nets.h"
 #include "core/electronics/model_parts.h"
 #include "core/electronics/placed.h"
 #include "core/electronics/rules.h"
@@ -623,14 +624,23 @@ void forget_part(Model &model, const Netlist &netlist, const std::string &design
 }
 
 bool forget_nets(Layout &layout, const Netlist &netlist) {
-    const auto gone = [&](const std::string &id) { return std::ranges::find(netlist.nets, id, &Net::id) == netlist.nets.end(); };
-    const auto lost = [&](const auto &one) { return gone(one.net); };
-    auto count = std::erase_if(layout.board.traces, lost) + std::erase_if(layout.board.vias, lost) + std::erase_if(layout.rails, [&](const auto &rail) { return gone(rail.second); });
-    for (auto &wire : layout.wires) // a wire stays where it is, on no net
-        if (!wire.net.empty() && gone(wire.net)) {
-            wire.net.clear();
-            ++count;
-        }
+    const auto lost = [&](const auto &one) { return !one.net.empty() && !net_with(netlist, one.net); };
+    const auto count = std::erase_if(layout.board.traces, lost) + std::erase_if(layout.board.vias, lost);
+    return loosen_nets(layout, netlist) || count > 0;
+}
+
+bool loosen_nets(Layout &layout, const Netlist &netlist) {
+    auto count = std::erase_if(layout.rails, [&](const auto &rail) { return !net_with(netlist, rail.second); });
+    const auto loosen = [&](auto &list) {
+        for (auto &one : list)
+            if (!one.net.empty() && !net_with(netlist, one.net)) {
+                one.net.clear();
+                ++count;
+            }
+    };
+    loosen(layout.board.traces);
+    loosen(layout.board.vias);
+    loosen(layout.wires);
     return count > 0;
 }
 

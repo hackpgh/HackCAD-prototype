@@ -76,13 +76,18 @@ json::Value rules_json(const Board &board) {
                          {"bit", std::move(bit)}}};
 }
 
-json::Value copper_json(const Model &model, const Board &board, const char *what) {
+/** Traces or vias; the copper says the net of one that was drawn for a net that is gone. */
+json::Value copper_json(const Model &model, const Board &board, const std::vector<Copper> &copper, const char *what) {
     json::Array result;
+    const auto net_of = [&](const auto &one) {
+        const auto lies = one.net.empty() ? std::ranges::find(copper, one.id, &Copper::item) : copper.end();
+        return lies == copper.end() ? one.net : lies->net;
+    };
     if (what == std::string_view("traces"))
         for (const auto &trace : board.traces)
             result.push_back({json::Object{{"id", {trace.id}},
-                                           {"net", {trace.net}},
-                                           {"shown", {shown(model, trace.net)}},
+                                           {"net", {net_of(trace)}},
+                                           {"shown", {shown(model, net_of(trace))}},
                                            {"layer", {trace.top ? "top" : "bottom"}},
                                            {"width", {trace.width}},
                                            {"points", points_json(trace.points)},
@@ -90,8 +95,8 @@ json::Value copper_json(const Model &model, const Board &board, const char *what
     else
         for (const auto &via : board.vias)
             result.push_back({json::Object{{"id", {via.id}},
-                                           {"net", {via.net}},
-                                           {"shown", {shown(model, via.net)}},
+                                           {"net", {net_of(via)}},
+                                           {"shown", {shown(model, net_of(via))}},
                                            {"x", {via.at.x}},
                                            {"y", {via.at.y}},
                                            {"drill", {via.drill}},
@@ -125,9 +130,13 @@ json::Value read_board(const Model &model, const json::Value &args) {
         holes.push_back({json::Object{{"id", {one.id}}, {"x", {one.at.x}}, {"y", {one.at.y}}, {"diameter", {one.diameter}}}});
     for (const auto &one : board.keep_outs)
         areas.push_back({json::Object{{"id", {one.id}}, {"points", points_json(one.points)}}});
-    const auto open = airwires(model, placed, copper_of(*layout, placed));
-    for (const auto &one : open)
+    const auto copper = copper_of(*layout, placed);
+    const auto differ = differences(model, placed, copper);
+    for (const auto &one : differ.open)
         wires.push_back(airwire_json(model, one));
+    json::Array extras;
+    for (const auto &one : differ.extras)
+        extras.push_back({json::Object{{"item", {one.item}}, {"x", {one.at.x}}, {"y", {one.at.y}}, {"one", {one.one}}, {"other", {one.other}}, {"nets", {one.nets}}}});
     return {json::Object{{"layout", {layout->id}},
                          {"problem", {form ? std::string() : std::get<Refusal>(shape).reason}},
                          {"width", {layout->width}},
@@ -140,15 +149,16 @@ json::Value read_board(const Model &model, const json::Value &args) {
                          {"thickness", {board.thickness}},
                          {"parts", {std::move(parts)}},
                          {"unplaced", unplaced_json(model, *layout)},
-                         {"traces", copper_json(model, board, "traces")},
-                         {"vias", copper_json(model, board, "vias")},
+                         {"traces", copper_json(model, board, copper, "traces")},
+                         {"vias", copper_json(model, board, copper, "vias")},
                          {"holes", {std::move(holes)}},
                          {"keep_outs", {std::move(areas)}},
                          {"nets", nets_json(model)},
                          {"airwires", {std::move(wires)}},
+                         {"extras", {std::move(extras)}},
                          {"rules", rules_json(board)},
                          {"connections", {double(model.netlist ? connections(*model.netlist) : 0)}},
-                         {"open", {double(open.size())}}}};
+                         {"open", {double(differ.open.size())}}}};
 }
 
 json::Value read_check(const Model &model, const json::Value &args, const Stop &stop) {

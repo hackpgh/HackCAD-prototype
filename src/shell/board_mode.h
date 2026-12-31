@@ -7,9 +7,11 @@
 #include "apart_reader.h"
 #include "board_page.h"
 #include "board_panel.h"
+#include "circuit_mark.h"
 #include "status_block.h"
 #include "workspace_mode.h"
 
+#include <QHash>
 #include <QJsonObject>
 #include <QList>
 #include <QObject>
@@ -21,6 +23,7 @@
 #include <optional>
 
 class AddBoardDialog;
+class CircuitPanel;
 class QPoint;
 class QPointF;
 
@@ -46,6 +49,9 @@ public:
     bool countsConnections() const { return !openConnections().isEmpty(); }
     /** Whether an answer of the core is awaited. */
     bool isReading() const;
+
+    /** What of the circuit is lit in every view and in the model tree (UXR-ELEC-001 C1). */
+    const CircuitMark &mark() const { return m_mark; }
 
     std::optional<QString> hint() const override;
     std::optional<QString> name() const override;
@@ -114,12 +120,40 @@ private:
     QString linkHint() const;
     void showProtoMenu(const QString &id, const QPoint &at, const QPointF &place);
     void followProject();
+
+    // The views of the circuit, in board_mode_views.cpp
+    void joinViews();
+    void setViews(CircuitView main, std::optional<CircuitView> beside);
+    void placeViews();
+    void readViews();
+    void takeLooked(const QJsonObject &board);
+    void leaveLostBoard();
+    void showSides();
+    bool isBoardInView() const;
+    bool isInView(CircuitView view) const { return m_main == view || m_beside == view; }
+    /** The view that a board belongs to; none when it is no longer in the project. */
+    std::optional<CircuitView> viewOf(const QString &layout) const;
+    /** The board of this kind that was used last. */
+    QString lastOf(CircuitView view) const;
+    void setMark(CircuitMark mark);
+    void applyMark();
+    QStringList partsOf(const CircuitMark &mark) const;
+    QString drawingHint() const;
     QList<QPair<QString, QString>> sketches() const;
 
     const ModeHost m_host;
     QPointer<BoardPage> m_page;
     QPointer<BoardPanel> m_panel;
     QPointer<AddBoardDialog> m_dialog;
+    QPointer<CircuitPanel> m_circuitPanel;
+    QJsonObject m_circuit; ///< The last answer about the netlist: what there is to light, and the boards.
+    CircuitView m_main = CircuitView::Board; ///< The first view that is open.
+    std::optional<CircuitView> m_beside;     ///< The view beside it.
+    QHash<CircuitView, QString> m_last;      ///< The boards that were open last.
+    QString m_looked;                        ///< The board beside the open one.
+    CircuitMark m_mark;
+    bool m_isMarking = false;  ///< The views are told what is lit: what they answer is no choice of the member.
+    bool m_triedToEdit = false; ///< Somebody tried to change the circuit in the schematic, which cannot be.
     QTimer m_soon;     ///< Several changes in a row are read once.
     QString m_layout;
     QJsonObject m_board;
@@ -132,5 +166,5 @@ private:
     bool m_hasPreviewWords = false;
     QString m_spoken; ///< What the preview said last about the holes.
     std::optional<Question> m_next; ///< Asked while the last preview was still worked out.
-    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs; ///< Last, as they deliver to what is above.
+    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs, m_drawer, m_lookedReader, m_lookedProtoReader; ///< Last, as they deliver to what is above.
 };

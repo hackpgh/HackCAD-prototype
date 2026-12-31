@@ -54,7 +54,7 @@ class Check {
                 break;
             (this->*step)();
         }
-        found_.unrouted = airwires(model_, parts_, copper_);
+        found_.unrouted = differences(model_, parts_, copper_).open;
         return std::move(found_);
     }
 

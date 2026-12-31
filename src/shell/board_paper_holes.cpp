@@ -268,6 +268,7 @@ void BoardPaper::paintHoles(QPainter &painter) {
     painter.drawPixmap(0, 0, m_background);
     const bool movesPart = isMoving();
     lightNext(painter, view);
+    lightNet(painter, view);
     if (const int lit = litGroup(); lit >= 0 && !movesPart)
         m_sheet.light(painter, view, lit);
 

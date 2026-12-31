@@ -50,7 +50,7 @@ void BoardMode::useLinkTool(BoardPaper::Tool tool) {
 /** What is still to connect on the board that is shown; none when all is, which is worth a word too. */
 // trace: R-ELEC-007.C6, SCR-ELEC-01.E14
 QList<StatusBlock::Count> BoardMode::openConnections() const {
-    if (!isShown() || !isProto() || m_board[u"connections"].toArray().isEmpty())
+    if (!isBoardInView() || !isProto() || m_board[u"connections"].toArray().isEmpty())
         return {};
     const int open = m_board[u"unmade"].toInt();
     return {{.count = std::max(open, 1), .text = tr("%1 unmade").arg(open), .spoken = open == 1 ? tr("1 connection still to make") : tr("%1 connections still to make").arg(open)}};

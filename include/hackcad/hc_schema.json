@@ -5617,7 +5617,7 @@
             "required": ["id", "net", "layer", "width", "points"],
             "properties": {
               "id": { "$ref": "#/$defs/id" },
-              "net": { "$ref": "#/$defs/id" },
+              "net": { "description": "Empty when the net it was drawn for is gone.", "type": "string" },
               "layer": { "enum": ["top", "bottom"] },
               "width": { "type": "number", "exclusiveMinimum": 0 },
               "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
@@ -5632,7 +5632,7 @@
             "required": ["id", "net", "x", "y", "drill", "size"],
             "properties": {
               "id": { "$ref": "#/$defs/id" },
-              "net": { "$ref": "#/$defs/id" },
+              "net": { "description": "Empty when the net it was drawn for is gone.", "type": "string" },
               "x": { "$ref": "#/$defs/board_place" },
               "y": { "$ref": "#/$defs/board_place" },
               "drill": { "type": "number", "exclusiveMinimum": 0 },
@@ -9084,7 +9084,7 @@
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
-              "net": { "$ref": "#/$defs/id" },
+              "net": { "description": "Empty when the net it was drawn for is gone.", "type": "string" },
               "shown": { "type": "string" },
               "layer": { "enum": ["top", "bottom"] },
               "width": { "type": "number" },
@@ -9101,7 +9101,7 @@
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
-              "net": { "$ref": "#/$defs/id" },
+              "net": { "description": "Empty when the net it was drawn for is gone.", "type": "string" },
               "shown": { "type": "string" },
               "x": { "type": "number" },
               "y": { "type": "number" },
@@ -9131,6 +9131,23 @@
         },
         "nets": { "$ref": "#/$defs/shown_nets" },
         "airwires": { "type": "array", "items": { "$ref": "#/$defs/board_airwire" } },
+        "extras": {
+          "description": "Copper that joins what the circuit keeps apart: the trace, via or pad that does it, and where. `one` and `other` are the nets, or a pin that is on none; `nets` says that both are nets, which makes it a short.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["item", "x", "y", "one", "other", "nets"],
+            "additionalProperties": false,
+            "properties": {
+              "item": { "$ref": "#/$defs/name" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "one": { "type": "string" },
+              "other": { "type": "string" },
+              "nets": { "type": "boolean" }
+            }
+          }
+        },
         "rules": {
           "type": "object",
           "required": ["width", "clearance", "least_width", "least_clearance", "cut", "checked", "bit"],
@@ -9199,6 +9216,114 @@
           }
         },
         "nets": { "$ref": "#/$defs/shown_nets" }
+      }
+    },
+    "query:schematic": {
+      "description": "The arguments of the view `schematic`: none.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "schematic_point": { "description": "x to the right and y down, in units of which 10 are a step of the grid.", "type": "array", "items": { "type": "integer" } },
+    "schematic_box": { "description": "Its left, top, right and bottom edge.", "type": "array", "items": { "type": "integer" } },
+    "schematic_strokes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "points"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "enum": ["line", "area", "circle"] },
+          "points": { "type": "array", "items": { "$ref": "#/$defs/schematic_point" } },
+          "radius": { "description": "Of a circle round its only point.", "type": "integer" },
+          "dashed": { "type": "boolean" }
+        }
+      }
+    },
+    "schematic_text": {
+      "description": "Words that are fitted into their box. `kind` is `label` for the designator and value of a part, `pin` for the name and `number` for the number of a pin, `mark` in a symbol, and `net` for the name of a net beside its line.",
+      "type": "object",
+      "required": ["text", "kind", "box"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "kind": { "enum": ["label", "pin", "number", "mark", "net"] },
+        "box": { "$ref": "#/$defs/schematic_box" }
+      }
+    },
+    "view:schematic": {
+      "description": "The schematic of the circuit, worked out from the netlist and kept nowhere (R-ELEC-015). Lines of two nets may cross at right angles; only a dot joins. `order` has the parts as one reads. `problem` says why nothing is drawn.",
+      "type": "object",
+      "required": ["parts", "nets", "order", "bounds", "problem"],
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "value", "library", "symbol", "body", "area", "pins", "strokes", "texts"],
+            "additionalProperties": false,
+            "properties": {
+              "part": { "type": "string" },
+              "value": { "type": "string" },
+              "library": { "type": "string" },
+              "symbol": { "enum": ["box", "resistor", "potentiometer", "photoresistor", "led", "button", "switch", "motor"] },
+              "body": { "$ref": "#/$defs/schematic_box" },
+              "area": { "$ref": "#/$defs/schematic_box" },
+              "pins": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["number", "name", "at", "way", "net"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "number": { "type": "string" },
+                    "name": { "type": "string" },
+                    "at": { "$ref": "#/$defs/schematic_point" },
+                    "way": { "enum": ["right", "down", "left", "up"] },
+                    "net": { "description": "Its ID; empty for a pin on none.", "type": "string" }
+                  }
+                }
+              },
+              "strokes": { "$ref": "#/$defs/schematic_strokes" },
+              "texts": { "type": "array", "items": { "$ref": "#/$defs/schematic_text" } }
+            }
+          }
+        },
+        "nets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "shown", "role", "style", "lines", "dots", "labels", "captions"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "shown": { "description": "Its name in the drawing, which no other net has.", "type": "string" },
+              "role": { "type": "string" },
+              "style": { "enum": ["lines", "labels"] },
+              "lines": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/schematic_point" } } },
+              "dots": { "description": "Where three ends of the net meet.", "type": "array", "items": { "$ref": "#/$defs/schematic_point" } },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["pin", "style", "text", "box", "strokes"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "pin": { "description": "Such as `U1.D2`; empty for a net without pins.", "type": "string" },
+                    "style": { "enum": ["flag", "supply", "ground", "loose"] },
+                    "text": { "type": "string" },
+                    "box": { "$ref": "#/$defs/schematic_box" },
+                    "strokes": { "$ref": "#/$defs/schematic_strokes" }
+                  }
+                }
+              },
+              "captions": { "type": "array", "items": { "$ref": "#/$defs/schematic_text" } }
+            }
+          }
+        },
+        "order": { "type": "array", "items": { "type": "string" } },
+        "bounds": { "$ref": "#/$defs/schematic_box" },
+        "problem": { "type": "string" }
       }
     },
     "query:proto_board": {

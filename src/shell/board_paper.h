@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "circuit_mark.h"
 #include "hole_sheet.h"
 
 #include <QJsonArray>
@@ -128,6 +129,19 @@ public:
     /** The hole that the arrow keys went to last; empty before that. */
     const QString &cursorHole() const { return m_cursor; }
 
+    /** Lights what is chosen in the circuit, in this view or another (UXR-ELEC-001). */
+    void setMark(const CircuitMark &mark);
+    /** What the selected thing is in the circuit; empty when it is nothing there. */
+    CircuitMark markOfSelected() const;
+    /** What a click on this point of the board chooses where nothing can be selected: a connection still to make, or the net of a hole. */
+    CircuitMark markAt(const QPointF &at) const;
+    /** The parts of this board that are lit. */
+    QStringList litParts() const;
+    /** Whether the board can only be looked at: a click selects, and nothing can be dragged, drawn or deleted. */
+    void setLooksOnly(bool looks) { m_looksOnly = looks; }
+    /** What stands beside copper or a wire that joins what the circuit keeps apart. */
+    static QString extraWords();
+
     QPointF toWidget(const QPointF &at) const;
     QPointF toBoard(const QPointF &at) const;
     /** What screen readers were told last. */
@@ -143,6 +157,8 @@ signals:
     /** Asks for the view `view` ("spot_preview", "hole_preview" or "trace_preview") with these arguments. */
     void previewWanted(const QString &view, const QJsonObject &args);
     void selectedChanged();
+    /** Something of the circuit was clicked that is nothing to select here, or nothing at all. */
+    void markPicked(const CircuitMark &mark);
     /** Something is shown or hidden, or the board was turned over. */
     void layersChanged();
     /** Clicks on the board do something else from now on. */
@@ -256,6 +272,11 @@ private:
     void drawLinks(QPainter &painter, const QTransform &view) const;
     void drawTag(QPainter &painter, const QPointF &at, const QString &words, const QColor &colour) const;
 
+    // What is chosen in the circuit, in board_paper_mark.cpp
+    bool isLit(const QString &part) const { return part == m_selected || m_mark.parts.contains(part); }
+    void lightNet(QPainter &painter, const QTransform &view) const;
+    void drawExtras(QPainter &painter) const;
+
     // The drawing of a board to mill, in board_paper_draw.cpp
     QJsonArray restingParts() const;
     void paintBoard(QPainter &painter) const;
@@ -271,6 +292,8 @@ private:
     QJsonObject m_board, m_preview, m_held;
     QJsonArray m_findings;
     QString m_selected, m_said;
+    CircuitMark m_mark;       ///< What is lit.
+    bool m_looksOnly = false;
     Tool m_tool = Tool::Select;
     bool m_isTopActive = false;
     QSet<int> m_hidden;

@@ -67,8 +67,10 @@ public:
         int wires = 0;
         bool operator==(const Board &) const = default;
     };
-    /** Lists the circuit and its boards below the parts; the circuit's tooltip is `circuit`. Without boards neither shows. */
-    void showBoards(const QList<Board> &boards, const QString &circuit);
+    /** Lists the circuit with its `parts`, by designator, and its boards below the parts of the model; the circuit's tooltip is `circuit`. */
+    void showBoards(const QList<Board> &boards, const QStringList &parts, const QString &circuit);
+    /** Selects the rows of these parts of the circuit, which are lit in the views of the circuit (R-ELEC-014 C3). */
+    void showCircuitMark(const QStringList &parts);
 
     /** What the tree says of the travel box of a machine (SCR-LIB-02 E9). */
     struct Travel {
@@ -97,6 +99,10 @@ signals:
     void openWanted(const QString &sketch);
     /** A board is to be opened: Enter or a double click on its row, or Open in its menu (SCR-ELEC-01 I1). */
     void boardWanted(const QString &layout);
+    /** The schematic is to be opened: Enter or a double click on the circuit, or Open schematic in its menu (SCR-ELEC-03 I1). */
+    void schematicWanted();
+    /** A part of the circuit was chosen here, or something of the model instead of one: none. */
+    void circuitPartChosen(const QString &part);
     /** Export for cutting in the menu of a sketch (DLG-EXPORT-02 I1). */
     void cuttingWanted(const QString &sketch);
     /** Edit in the menu of a step that is not a sketch. */
@@ -128,7 +134,7 @@ protected:
 
 private:
     void showParts();
-    void addBoards();
+    void addBoards(const QSet<QString> &closed);
     void showSketches();
     void markRows();
     void markReference(QTreeWidgetItem &row, const QIcon &lock);
@@ -154,6 +160,8 @@ private:
     QTreeWidget *m_tree = nullptr;
     QList<Board> m_boards;
     QString m_circuit;
+    QStringList m_circuitParts; ///< Of the circuit, by designator.
+    QStringList m_litParts;     ///< Those of them that are selected.
     QLabel *m_empty;
     QTreeWidget *m_sketches;
     QLabel *m_noSketches;

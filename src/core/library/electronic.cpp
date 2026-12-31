@@ -1,5 +1,6 @@
 #include "core/library/electronic.h"
 
+#include "core/electronics/schematic.h"
 #include "core/json_fields.h"
 #include "core/library/fields.h"
 
@@ -25,7 +26,7 @@ using fields::unknown_entry;
 using kernel::Point2;
 using Known = std::set<std::string, std::less<>>;
 
-const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word"};
+const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol"};
 const Known LEADS = {"shortest", "longest"};
 const Known PIN = {"number", "name", "role", "can", "called", "note", "reserved", "needs", "signal"};
 const Known WIRE_END = {"pin", "at"};
@@ -239,6 +240,9 @@ std::variant<Electronic, Refusal> read_electronic(const json::Value &value) {
     part.word = text(value, "word");
     if (!is_code_word(part.word))
         return Refusal{"The \"word\" of an electronic part is of capitals and digits: " + part.word};
+    part.symbol = text(value, "symbol");
+    if (!part.symbol.empty() && !core::electronics::schematic::is_symbol(part.symbol))
+        return Refusal{"The \"symbol\" of an electronic part is none that HackCAD draws: " + part.symbol};
     const auto take_bore = [&](const json::Value &item) -> std::optional<Refusal> {
         const auto at = point(item.member("at"));
         const auto size = length(item, "size");

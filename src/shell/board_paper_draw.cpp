@@ -59,6 +59,7 @@ void BoardPaper::paintBoard(QPainter &painter) const {
     drawOver(painter);
     painter.restore();
     drawLabels(painter);
+    drawExtras(painter);
 }
 
 void BoardPaper::drawGrid(QPainter &painter) const {
@@ -123,7 +124,7 @@ void BoardPaper::drawCopper(QPainter &painter, bool top) const {
             continue;
         const bool isMoving = m_drag.started && m_drag.id == one[u"id"].toString();
         const auto points = isMoving && m_preview.contains(u"points") ? m_preview[u"points"].toArray() : one[u"points"].toArray();
-        if (one[u"id"].toString() == m_selected)
+        if (one[u"id"].toString() == m_selected || (!m_mark.net.isEmpty() && one[u"net"].toString() == m_mark.net))
             drawTrace(painter, points, one[u"width"].toDouble() + 4 * pixel(), AIRWIRE);
         drawTrace(painter, points, one[u"width"].toDouble(), isMoving && !m_preview[u"faults"].toArray().isEmpty() ? WRONG : colour);
     }
@@ -133,13 +134,16 @@ void BoardPaper::drawCopper(QPainter &painter, bool top) const {
     for (const auto &part : parts) {
         const auto pads = part["pads"_L1].toArray();
         for (const auto &pad : pads)
-            if (pad[top ? "top"_L1 : "bottom"_L1].toBool())
+            if (pad[top ? "top"_L1 : "bottom"_L1].toBool()) {
+                const bool lit = !m_mark.net.isEmpty() && pad["net"_L1].toString() == m_mark.net;
+                painter.setPen(lit ? lineOf(AIRWIRE, 4 * pixel()) : QPen(Qt::NoPen));
                 painter.drawPath(flatPath(pad["copper"_L1]));
+            }
     }
     const auto vias = m_board[u"vias"].toArray();
     for (const auto &via : vias) {
         const double radius = via["size"_L1].toDouble() / 2;
-        painter.setPen(via["id"_L1].toString() == m_selected ? lineOf(AIRWIRE, 2 * pixel()) : QPen(Qt::NoPen));
+        painter.setPen(via["id"_L1].toString() == m_selected || (!m_mark.net.isEmpty() && via["net"_L1].toString() == m_mark.net) ? lineOf(AIRWIRE, 2 * pixel()) : QPen(Qt::NoPen));
         painter.drawEllipse(QPointF(via["x"_L1].toDouble(), via["y"_L1].toDouble()), radius, radius);
     }
 }
@@ -177,7 +181,7 @@ void BoardPaper::drawHoles(QPainter &painter) const {
 
 /** The silkscreen of a part; a dashed one is on the bottom, seen through the board (E5). */
 void BoardPaper::drawPart(QPainter &painter, const QJsonObject &part, bool isGhost) const {
-    const bool top = isTop(part, u"side"), isChosen = !isGhost && part[u"part"].toString() == m_selected;
+    const bool top = isTop(part, u"side"), isChosen = !isGhost && isLit(part[u"part"].toString());
     const auto outline = pointsOf(part[u"outline"]);
     const bool isWrong = isGhost && (!m_preview[u"faults"].toArray().isEmpty() || !m_preview[u"reason"].toString().isEmpty());
     const auto colour = isWrong ? WRONG : isChosen || isGhost ? AIRWIRE : top ? INK : OTHER_SIDE;
@@ -252,7 +256,7 @@ void BoardPaper::drawLabels(QPainter &painter) const {
     const auto parts = m_board[u"parts"].toArray();
     for (const auto &part : parts) {
         const auto box = pointsOf(part["outline"_L1]).boundingRect();
-        painter.setPen(part["part"_L1].toString() == m_selected ? AIRWIRE.darker(130) : INK);
+        painter.setPen(isLit(part["part"_L1].toString()) ? AIRWIRE.darker(130) : INK);
         painter.drawText(QRectF(toWidget(box.center()) - QPointF(60, 12), QSizeF(120, 24)), Qt::AlignCenter, part["part"_L1].toString());
     }
 }

@@ -362,7 +362,7 @@ void BoardPaper::drawWire(QPainter &painter, const QTransform &view, const QJson
     if (line.size() < 2)
         return;
     const double width = std::max(WIRE * m_zoom, scaled(2.0));
-    if (wireId(wire) == m_selected) {
+    if (wireId(wire) == m_selected || (!m_mark.net.isEmpty() && wire[u"net"].toString() == m_mark.net)) {
         painter.setPen(lineOf(AIRWIRE, width + scaled(8.0)));
         painter.drawPolyline(line);
     }
@@ -433,7 +433,7 @@ void BoardPaper::drawLinks(QPainter &painter, const QTransform &view) const {
         painter.drawPolyline(view.map(m_isFlexible ? bowed(points) : points));
     }
     for (const auto &mark : std::as_const(marks))
-        drawTag(painter, view.map(mark) + QPointF(scaled(8.0), -scaled(24.0)), u"⚠ "_s + tr("Extra connection"), WRONG);
+        drawTag(painter, view.map(mark) + QPointF(scaled(8.0), -scaled(24.0)), extraWords(), WRONG);
     if (m_isUnderside)
         drawTag(painter, {scaled(10.0), scaled(10.0)}, tr("Underside (flipped on X)"), INK);
 }

@@ -127,10 +127,10 @@ std::optional<Refusal> take_off_net(Model &model, Netlist &netlist, const std::s
         return !from || from != net_of(netlist, wire.to);
     });
     for (auto &one : model.layouts)
-        if (auto changed = *one; forget_nets(changed, netlist))
+        if (auto changed = *one; loosen_nets(changed, netlist))
             one = std::make_shared<const Layout>(std::move(changed));
     if (open)
-        forget_nets(*open, netlist);
+        loosen_nets(*open, netlist);
     return std::nullopt;
 }
 

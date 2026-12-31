@@ -1871,6 +1871,18 @@
         <source>Circuit board</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Read-only in this version. Change connections on the breadboard or board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click Add board to make one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a part or a line to light it up in every view. Drag the paper to move it, turn the wheel to zoom</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BoardPage</name>
@@ -3012,6 +3024,134 @@
     </message>
     <message>
         <source>The circuit could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CircuitPanel</name>
+    <message>
+        <source>Circuit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a part or a line. It lights up in every view and in the model tree, and its connections are listed here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <comment>a part and its value</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: not connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: net %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 is not on this board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <comment>a board and the holes of a part</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Net %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The connection between %1 and %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No pin is on this net yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joins %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CircuitViews</name>
+    <message>
+        <source>Board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Breadboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Schematic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the board you mill: where the parts sit, and the copper between them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the board with holes: where to plug in or solder the parts and wires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>what is connected to what. It does not show where the parts sit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change this board. The other one can only be looked at then</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 beside it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One view only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show two views side by side. What you click in one lights up in the other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no circuit board to mill yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no breadboard or proto board yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View of the circuit</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11231,6 +11371,10 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Open schematic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Edit sketch</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15763,6 +15907,22 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Can&apos;t publish: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SchematicPaper</name>
+    <message>
+        <source>%1: %2</source>
+        <comment>a pin and its net</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to draw yet. Add a part on a breadboard or board.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

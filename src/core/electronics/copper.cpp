@@ -1,5 +1,6 @@
 #include "core/electronics/copper.h"
 
+#include "core/electronics/join_nets.h"
 #include "core/electronics/links.h"
 #include "core/electronics/netlist.h"
 
@@ -9,7 +10,10 @@
 #include <map>
 #include <numeric>
 #include <optional>
+#include <ranges>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace core::electronics {
@@ -22,6 +26,118 @@ FlatBox box_of_all(const Copper &copper) {
         box = {{std::min(box.low.x, one.low.x), std::min(box.low.y, one.low.y)}, {std::max(box.high.x, one.high.x), std::max(box.high.y, one.high.y)}};
     }
     return box;
+}
+
+/** Copper that was drawn for a net that is gone takes the net of the pads it touches, when that is one: so joining the pins again finds it. */
+void adopt_nets(std::vector<Copper> &copper) {
+    const auto loose = [&](std::size_t i) { return copper[i].kind != Copper::Kind::pad && copper[i].net.empty(); };
+    if (std::ranges::none_of(std::views::iota(std::size_t{0}, copper.size()), loose))
+        return;
+    std::vector<Couple> touching;
+    for (const auto &one : couples_within(copper, 0))
+        if ((loose(one.first) || loose(one.second)) && gap_between(copper[one.first], copper[one.second]).distance <= 0)
+            touching.push_back(one);
+    Sets groups(copper.size());
+    for (const auto &[a, b] : touching)
+        if (loose(a) && loose(b))
+            groups.join(a, b);
+    std::map<std::size_t, std::set<std::string>> nets; // those that each group of loose copper touches; a pin on none counts as one
+    for (const auto &[a, b] : touching)
+        if (loose(a) != loose(b)) {
+            const auto &fixed = copper[loose(a) ? b : a];
+            nets[groups.of(loose(a) ? a : b)].insert(fixed.net);
+        }
+    std::vector<std::pair<std::size_t, std::string>> found;
+    for (std::size_t i = 0; i < copper.size(); ++i)
+        if (loose(i))
+            if (const auto of = nets.find(groups.of(i)); of != nets.end() && of->second.size() == 1)
+                found.emplace_back(i, *of->second.begin());
+    for (auto &[i, net] : found)
+        copper[i].net = std::move(net);
+}
+
+/** What touches on a board, whatever net it was drawn for, and where that joins what the circuit keeps apart. */
+struct Joined {
+    Sets sets;
+    std::map<std::string, std::size_t> pads; ///< The first pad of each pin.
+    std::vector<ExtraCopper> extras;
+
+    Joined(const Netlist &netlist, const std::vector<Copper> &copper) : sets(copper.size()), m_netlist(netlist), m_copper(copper), m_names(copper.size()) {
+        for (std::size_t i = 0; i < copper.size(); ++i)
+            if (copper[i].kind == Copper::Kind::pad) {
+                m_names[i] = {{copper[i].net, copper[i].net.empty() ? copper[i].item : std::string()}};
+                if (const auto [first, is_new] = pads.emplace(copper[i].item, i); !is_new) // the pads of a pin are one inside the part
+                    join(first->second, i);
+            }
+        auto couples = couples_within(copper, 0);
+        std::ranges::sort(couples, {}, [](const Couple &one) { return std::pair(one.first, one.second); });
+        for (const bool own : {true, false}) // what belongs together first, so that the marker is on the copper that does not
+            for (const auto &[a, b] : couples)
+                if (same_net(copper[a], copper[b]) == own)
+                    touch(a, b);
+    }
+
+private:
+    using Name = std::pair<std::string, std::string>; ///< A net, or a pin that is on none.
+
+    void join(std::size_t a, std::size_t b) {
+        const auto from = sets.of(a), into = sets.of(b);
+        if (from == into)
+            return;
+        sets.join(from, into);
+        auto names = std::move(m_names[from]);
+        names.merge(m_names[into]);
+        m_names[sets.of(into)] = std::move(names);
+    }
+
+    void touch(std::size_t a, std::size_t b) {
+        const auto &one = m_copper[a], &other = m_copper[b];
+        if (sets.of(a) == sets.of(b) || (!one.part.empty() && one.part == other.part))
+            return;
+        const auto gap = gap_between(one, other);
+        if (gap.distance > 0)
+            return;
+        const auto &here = m_names[sets.of(a)], &there = m_names[sets.of(b)];
+        if (!here.empty() && !there.empty() && std::ranges::none_of(here, [&](const Name &name) { return there.contains(name); })) {
+            const auto &by = other.kind == Copper::Kind::trace || one.kind == Copper::Kind::pad ? other : one;
+            extras.push_back({by.item, gap.at, said(*here.begin()), said(*there.begin()), !here.begin()->first.empty() && !there.begin()->first.empty()});
+        }
+        join(a, b);
+    }
+
+    [[nodiscard]] std::string said(const Name &name) const {
+        const auto *net = net_with(m_netlist, name.first);
+        return net ? shown_name(*net) : name.second;
+    }
+
+    const Netlist &m_netlist;
+    const std::vector<Copper> &m_copper;
+    std::vector<std::set<Name>> m_names; ///< What the pads of each set are on.
+};
+
+std::vector<Airwire> open_connections(const Netlist &netlist, const std::vector<PlacedPart> &parts, Joined &joined) {
+    std::map<std::string, kernel::Point2> places; // also of a surface pad that has no copper on this board
+    for (const auto &part : parts)
+        for (const auto &pad : part.pads) {
+            const auto box = box_of(pad.copper);
+            places.emplace(part.part + "." + pad.pin, kernel::Point2{(box.low.x + box.high.x) / 2, (box.low.y + box.high.y) / 2});
+        }
+    std::vector<Airwire> open;
+    for (const auto &net : netlist.nets) {
+        std::vector<End> ends;
+        for (const auto &pin : net.pins) {
+            const auto pad = joined.pads.find(pin);
+            const auto place = places.find(pin);
+            const auto alone = std::numeric_limits<std::size_t>::max() - ends.size(); // a pin without copper is in no set of the board
+            ends.push_back({pin, pad == joined.pads.end() ? alone : joined.sets.of(pad->second), place == places.end() ? std::nullopt : std::optional(place->second)});
+        }
+        for (const auto &link : shortest_links(ends)) {
+            const auto &a = ends[link.from], &b = ends[link.to];
+            const bool both = a.at && b.at;
+            open.push_back({net.id, a.what, b.what, both ? a.at : std::nullopt, both ? b.at : std::nullopt});
+        }
+    }
+    return open;
 }
 
 } // namespace
@@ -47,6 +163,7 @@ std::vector<Copper> copper_of(const Layout &layout, const std::vector<PlacedPart
     for (const auto &trace : layout.board.traces)
         if (trace.points.size() > 1)
             all.push_back({Copper::Kind::trace, trace.id, {}, trace.net, trace.top, !trace.top, pieces_of(trace)});
+    adopt_nets(all);
     return all;
 }
 
@@ -98,40 +215,11 @@ std::vector<Couple> couples_within(const std::vector<Copper> &copper, double by)
     return couples;
 }
 
-std::vector<Airwire> airwires(const Model &model, const std::vector<PlacedPart> &parts, const std::vector<Copper> &copper) {
-    std::vector<Airwire> open;
+Differences differences(const Model &model, const std::vector<PlacedPart> &parts, const std::vector<Copper> &copper) {
     if (!model.netlist)
-        return open;
-    Sets joined(copper.size());
-    std::map<std::string, std::size_t> pads; // the first pad of each pin
-    for (std::size_t i = 0; i < copper.size(); ++i)
-        if (copper[i].kind == Copper::Kind::pad)
-            if (const auto [first, is_new] = pads.emplace(copper[i].item, i); !is_new) // the pads of a pin are one inside the part
-                joined.join(first->second, i);
-    for (const auto &[a, b] : couples_within(copper, 0))
-        if (same_net(copper[a], copper[b]) && joined.of(a) != joined.of(b) && gap_between(copper[a], copper[b]).distance <= 0)
-            joined.join(a, b);
-    std::map<std::string, kernel::Point2> places; // also of a surface pad that has no copper on this board
-    for (const auto &part : parts)
-        for (const auto &pad : part.pads) {
-            const auto box = box_of(pad.copper);
-            places.emplace(part.part + "." + pad.pin, kernel::Point2{(box.low.x + box.high.x) / 2, (box.low.y + box.high.y) / 2});
-        }
-    for (const auto &net : model.netlist->nets) {
-        std::vector<End> ends;
-        for (const auto &pin : net.pins) {
-            const auto pad = pads.find(pin);
-            const auto place = places.find(pin);
-            ends.push_back({pin, pad == pads.end() ? copper.size() + ends.size() : joined.of(pad->second),
-                            place == places.end() ? std::nullopt : std::optional(place->second)});
-        }
-        for (const auto &link : shortest_links(ends)) {
-            const auto &a = ends[link.from], &b = ends[link.to];
-            const bool both = a.at && b.at;
-            open.push_back({net.id, a.what, b.what, both ? a.at : std::nullopt, both ? b.at : std::nullopt});
-        }
-    }
-    return open;
+        return {};
+    Joined joined(*model.netlist, copper);
+    return {.open = open_connections(*model.netlist, parts, joined), .extras = std::move(joined.extras)};
 }
 
 } // namespace core::electronics

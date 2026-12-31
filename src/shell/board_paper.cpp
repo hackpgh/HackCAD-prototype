@@ -17,7 +17,7 @@ BoardPaper::BoardPaper(QWidget *parent) : QWidget(parent) {
     setObjectName(u"boardPaper"_s);
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
-    setScaledMinimumSize(*this, QSize(240, 180));
+    setScaledMinimumSize(*this, QSize(240, 90));
 }
 
 QSize BoardPaper::sizeHint() const { return scaled(QSize(640, 420)); }

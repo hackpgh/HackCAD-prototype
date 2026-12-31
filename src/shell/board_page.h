@@ -5,6 +5,7 @@
 #pragma once
 
 #include "board_paper.h"
+#include "circuit_views.h"
 
 #include <QFrame>
 #include <QList>
@@ -34,6 +35,10 @@ public:
     BoardPage(QWidget &view, bool needsWindow);
 
     BoardPaper &paper() const { return *m_paper; }
+    /** The views of the circuit, of which one can be the board that paper() draws. */
+    CircuitViews &views() const { return *m_views; }
+    /** Shows these views; the page is named after the open board, or after the first view when no board is open in them. */
+    void showViews(const QList<CircuitViews::Pane> &panes);
     /** Shows the page over the whole view or hides it. */
     void showPage(bool shown);
     /** Lists the boards of the project, as ID and name; the list shows when there are several. */
@@ -69,7 +74,12 @@ private:
     void showLayers();
     void showLinks();
 
+    void nameAs(CircuitView view, const QString &name);
+
     BoardPaper *m_paper;
+    CircuitViews *m_views = nullptr;
+    bool m_isProto = false;
+    QString m_kind;
     QToolButton *m_top = nullptr, *m_bottom = nullptr, *m_other = nullptr, *m_silk = nullptr, *m_drill = nullptr;
     QToolButton *m_wire = nullptr, *m_bridge = nullptr, *m_cut = nullptr, *m_underside = nullptr;
     QComboBox *m_boards = nullptr;

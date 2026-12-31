@@ -3,10 +3,13 @@
 #include "add_board_dialog.h"
 #include "board_paper.h"
 #include "board_words.h"
+#include "circuit_panel.h"
+#include "circuit_views.h"
 #include "library_details.h"
 #include "library_rail.h"
 #include "model_tree.h"
 #include "project.h"
+#include "schematic_paper.h"
 #include "sketch_command.h"
 #include "step_edit.h"
 #include "tool_register.h"
@@ -16,6 +19,7 @@
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QScopedValueRollback>
 
 #include <algorithm>
 #include <cmath>
@@ -37,21 +41,26 @@ QJsonObject answerOf(const Project &project, const QString &view, const QJsonObj
 } // namespace
 
 BoardMode::BoardMode(const ModeHost &host)
-    : m_host(host), m_page(new BoardPage(host.viewport, host.viewport.drawsIntoWindow())), m_panel(new BoardPanel(host.project)),
+    : m_host(host), m_page(new BoardPage(host.viewport, host.viewport.drawsIntoWindow())), m_panel(new BoardPanel(host.project)), m_circuitPanel(new CircuitPanel),
       m_reader(host.project, u"board"_s, [this](const QJsonObject &board) { takeBoard(board); }),
       m_protoReader(host.project, u"proto_board"_s, [this](const QJsonObject &board) { takeBoard(board); }),
       m_checker(host.project, u"board_check"_s, [this](const QJsonObject &check) { takeCheck(check); }),
       m_trace(host.project, u"trace_preview"_s, [this](const QJsonObject &answer) { takePreview(answer); }),
       m_spot(host.project, u"spot_preview"_s, [this](const QJsonObject &answer) { takePreview(answer); }),
-      m_legs(host.project, u"hole_preview"_s, [this](const QJsonObject &answer) { takePreview(answer); }) {
+      m_legs(host.project, u"hole_preview"_s, [this](const QJsonObject &answer) { takePreview(answer); }),
+      m_drawer(host.project, u"schematic"_s, [this](const QJsonObject &drawing) { m_page->views().schematic().setDrawing(drawing); }),
+      m_lookedReader(host.project, u"board"_s, [this](const QJsonObject &board) { takeLooked(board); }),
+      m_lookedProtoReader(host.project, u"proto_board"_s, [this](const QJsonObject &board) { takeLooked(board); }) {
     setParent(&host.owner);
     host.properties.insertWidget(host.properties.count() - 1, m_panel, 1); // above the free space
+    host.properties.insertWidget(host.properties.count() - 2, m_circuitPanel); // above that of the board
     m_panel->hide();
+    m_circuitPanel->hide();
     m_soon.setSingleShot(true);
     m_soon.setInterval(SOON);
     connect(&m_soon, &QTimer::timeout, this, &BoardMode::read);
     const auto soon = [this] {
-        if (!m_layout.isEmpty() && (isShown() || m_asksHeights))
+        if (isShown() || (!m_layout.isEmpty() && m_asksHeights))
             m_soon.start();
     };
     for (const auto changed : {&Project::changed, &Project::opened, &Project::unitsChanged})
@@ -66,11 +75,18 @@ BoardMode::BoardMode(const ModeHost &host)
     joinPage();
     joinPanel();
     joinWires();
+    joinViews();
     // The panels over the view close when the window becomes narrow or wide, also with larger letters: this one comes back.
     host.onNarrowChanged([this] { m_opened = (isShown() || m_asksHeights) && m_host.openProperties(true); });
     host.library.setTaker([this](const LibraryInsertion &insertion) {
         if (!isShown() || m_isNew)
             return false;
+        if (!isBoardInView()) { // the schematic has no place for it, the board that was open last has
+            const auto all = boards();
+            if (all.isEmpty())
+                return false;
+            open(viewOf(m_layout) ? m_layout : all.last().first);
+        }
         hold({{u"library"_s, insertion.part}});
         return true;
     });
@@ -92,6 +108,7 @@ BoardMode::~BoardMode() {
     delete m_dialog;
     delete m_page;
     delete m_panel;
+    delete m_circuitPanel;
 }
 
 AddBoardDialog *BoardMode::dialog() const { return m_dialog; }
@@ -100,7 +117,7 @@ bool BoardMode::isShown() const { return m_page && !m_page->isHidden(); }
 
 bool BoardMode::isUnderMap() const { return m_host.tools.active() == "pin_map"_L1; }
 
-bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning(); }
+bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning() || m_drawer.isRunning() || m_lookedReader.isRunning() || m_lookedProtoReader.isRunning(); }
 
 // The tools -------------------------------------------------------------------------------------------------------------------------
 
@@ -149,7 +166,7 @@ void BoardMode::buildTools() {
         if (!active.isEmpty() && !isBoardTool(active) && !isUnderMap())
             close();
         else if (isShown())
-            m_panel->setVisible(!isUnderMap());
+            showSides();
         tellStatus();
         announce();
     });
@@ -195,6 +212,8 @@ void BoardMode::beginNew() {
     paper.select({});
     paper.setBoard({});
     paper.setFindings({});
+    m_main = CircuitView::Board;
+    m_beside.reset();
     m_page->showKind(false, tr("Circuit board"));
     m_page->showBoards({}, {});
     m_page->say({});
@@ -256,9 +275,9 @@ void BoardMode::endNew() {
 
 /** Shows the board that a tool works on; without one it asks how to make it. Boards with holes have no copper to check. */
 bool BoardMode::openForTool(bool needsCopper) {
-    if (isShown() && !m_layout.isEmpty() && !(needsCopper && isProto()))
+    if (isBoardInView() && !(needsCopper && isProto()))
         return true;
-    if (needsCopper && isShown() && !m_layout.isEmpty()) {
+    if (needsCopper && isBoardInView()) {
         const auto milled = boards(true);
         const auto tool = m_host.tools.active();
         m_host.tools.endActive();
@@ -312,8 +331,11 @@ void BoardMode::joinPage() {
     connect(&paper, &BoardPaper::commandWanted, this, &BoardMode::drawn);
     connect(&paper, &BoardPaper::previewWanted, this, &BoardMode::askPreview);
     connect(&paper, &BoardPaper::selectedChanged, this, [this] {
-        if (!m_isNew && isShown())
+        if (!m_isNew && isShown()) {
             showPanel();
+            if (!m_isMarking)
+                setMark(m_page->paper().markOfSelected());
+        }
         announce();
     });
     connect(&paper, &BoardPaper::busyChanged, this, [this] {
@@ -380,9 +402,10 @@ void BoardMode::joinPanel() {
 
 void BoardMode::showPage() {
     m_host.showModel();
+    placeViews();
     m_page->showPage(true);
     m_panel->showOnlyHeights(false);
-    m_panel->show();
+    showSides();
     m_opened = m_host.openProperties(true) || m_opened;
     tellStatus();
     announce();
@@ -400,6 +423,7 @@ void BoardMode::open(const QString &layout) {
     m_layout = layout;
     m_asksHeights = false;
     m_panel->setAsksHeights(false);
+    const QScopedValueRollback marking(m_isMarking, true); // what is lit stays so on the other board
     if (isOther) {
         m_page->paper().giveUp();
         m_page->paper().select({});
@@ -408,9 +432,17 @@ void BoardMode::open(const QString &layout) {
     readNow();
     if (m_board.isEmpty())
         return;
+    if (const auto view = viewOf(layout)) {
+        m_last.insert(*view, layout);
+        if (!isInView(*view)) {
+            m_main = *view;
+            m_beside.reset();
+        }
+    }
     m_page->showKind(isProto(), kindName());
     m_page->showBoards(boards(), layout);
     showPage();
+    applyMark();
     m_page->paper().fit();
     m_page->paper().setFocus();
 }
@@ -427,9 +459,15 @@ void BoardMode::close() {
     m_reader.cancel();
     m_protoReader.cancel();
     m_checker.cancel();
+    m_drawer.cancel();
+    m_lookedReader.cancel();
+    m_lookedProtoReader.cancel();
     m_page->paper().setTool(BoardPaper::Tool::Select);
     m_page->showPage(false);
+    m_host.tools.holdOne(u"route"_s, {});
+    setMark({});
     m_panel->hide();
+    showSides();
     if (std::exchange(m_opened, false))
         m_host.openProperties(false);
     if (isBoardTool(m_host.tools.active()))
@@ -441,7 +479,7 @@ void BoardMode::close() {
 // trace: R-ELEC-011.C6, SCR-ELEC-02.S8
 void BoardMode::showSolid() {
     const auto parts = m_board[u"parts"].toArray();
-    const bool asks = !isProto() && std::ranges::any_of(parts, [](const auto &one) { return one[u"height"].isNull(); });
+    const bool asks = isBoardInView() && !isProto() && std::ranges::any_of(parts, [](const auto &one) { return one[u"height"].isNull(); });
     close();
     m_asksHeights = asks;
     m_panel->setAsksHeights(asks);
@@ -457,6 +495,8 @@ void BoardMode::projectStarted() {
     close();
     m_layout.clear();
     m_board = {};
+    m_last.clear();
+    m_looked.clear();
     m_checks = false;
     m_panel->showCheck({});
 }
@@ -464,9 +504,13 @@ void BoardMode::projectStarted() {
 // What the core says ----------------------------------------------------------------------------------------------------------------
 
 void BoardMode::read() {
-    if (m_isNew || m_layout.isEmpty())
+    if (m_isNew)
         return;
-    (isProto() ? m_protoReader : m_reader).read({{u"layout"_s, m_layout}});
+    leaveLostBoard();
+    if (isShown())
+        placeViews();
+    if (!m_layout.isEmpty())
+        (isProto() ? m_protoReader : m_reader).read({{u"layout"_s, m_layout}});
 }
 
 /** Reads the board without waiting for its turn, for what goes on with it at once. */
@@ -489,7 +533,7 @@ void BoardMode::takeBoard(const QJsonObject &board) {
     m_page->paper().setBoard(board);
     showPanel();
     tellStatus();
-    if (const auto problem = board[u"problem"].toString(); !problem.isEmpty())
+    if (const auto problem = board[u"problem"].toString(); !problem.isEmpty() && isBoardInView())
         m_page->say(board_words::withoutCode(problem));
     if (m_checks)
         m_checker.read({{u"layout"_s, m_layout}});
@@ -500,7 +544,10 @@ void BoardMode::takeBoard(const QJsonObject &board) {
     }
 }
 
-void BoardMode::showPanel() { m_panel->showBoard(m_board, m_page->paper().selected(), sketches()); }
+void BoardMode::showPanel() {
+    m_panel->showBoard(m_board, m_page->paper().selected(), sketches());
+    showSides();
+}
 
 // trace: R-ELEC-010.C7
 void BoardMode::check() {
@@ -522,7 +569,8 @@ void BoardMode::takeCheck(const QJsonObject &check) {
 
 /** Tells the model tree which boards there are (DLG-ELEC-01 I3). */
 void BoardMode::followProject() {
-    const auto netlist = answerOf(m_host.project, u"netlist"_s, {});
+    m_circuit = answerOf(m_host.project, u"netlist"_s, {});
+    const auto &netlist = m_circuit;
     QList<ModelTree::Board> rows;
     QHash<QString, int> wires;
     const auto layouts = netlist[u"layouts"].toArray();
@@ -531,7 +579,12 @@ void BoardMode::followProject() {
     const auto all = boards();
     for (const auto &[id, name] : all)
         rows.append({.id = id, .name = name, .wires = wires.value(id)});
-    m_host.tree.showBoards(rows, tr("%1 parts, %2 nets").arg(netlist[u"parts"].toArray().size()).arg(netlist[u"nets"].toArray().size()));
+    QStringList parts;
+    const auto listed = netlist[u"parts"].toArray();
+    for (const auto &part : listed)
+        parts << part[u"designator"].toString();
+    m_host.tree.showBoards(rows, parts, tr("%1 parts, %2 nets").arg(parts.size()).arg(netlist[u"nets"].toArray().size()));
+    setMark(m_mark); // of which a part or the net can be gone
 }
 
 // What the window shows -------------------------------------------------------------------------------------------------------------
@@ -544,6 +597,8 @@ std::optional<QString> BoardMode::hint() const {
     const auto &paper = m_page->paper();
     if (m_isNew)
         return tr("Drag a rectangle from the centre, or type the size");
+    if (const auto words = drawingHint(); !words.isEmpty())
+        return words;
     if (isProto()) {
         if (const auto link = linkHint(); !link.isEmpty())
             return link;
@@ -579,7 +634,7 @@ QString BoardMode::kindName() const {
 std::optional<QString> BoardMode::name() const {
     if ((!isShown() && !m_asksHeights) || isUnderMap())
         return {};
-    return kindName();
+    return isBoardInView() || m_isNew || m_asksHeights ? kindName() : CircuitViews::nameOf(m_main);
 }
 
 std::optional<QString> BoardMode::properties() const {
@@ -592,7 +647,7 @@ bool BoardMode::wantsEscape() const {
     if (!isShown() || !m_host.tools.active().isEmpty())
         return false;
     const auto &paper = m_page->paper();
-    return paper.isBusy() || paper.tool() != BoardPaper::Tool::Select || !paper.selected().isEmpty();
+    return paper.isBusy() || paper.tool() != BoardPaper::Tool::Select || !paper.selected().isEmpty() || !m_mark.isEmpty();
 }
 
 void BoardMode::escape() {
@@ -601,7 +656,9 @@ void BoardMode::escape() {
         paper.giveUp();
     else if (paper.tool() != BoardPaper::Tool::Select)
         paper.setTool(BoardPaper::Tool::Select);
-    else
+    else {
         paper.select({});
+        setMark({});
+    }
     announce();
 }

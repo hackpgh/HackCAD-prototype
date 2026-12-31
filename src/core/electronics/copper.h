@@ -66,6 +66,19 @@ struct Airwire {
     std::string net, from, to; ///< The ID of the net and two of its pins.
     std::optional<kernel::Point2> start, end; ///< Nothing when a part is not on the board.
 };
-std::vector<Airwire> airwires(const Model &model, const std::vector<PlacedPart> &parts, const std::vector<Copper> &copper);
+/** Copper that joins what the circuit keeps apart (R-ELEC-014 C5); `one` and `other` are the names of nets, or of a pin that is on none. */
+struct ExtraCopper {
+    std::string item; ///< The trace that joins them, else the via, else a pad.
+    kernel::Point2 at;
+    std::string one, other;
+    bool nets = false; ///< Both are nets, which makes it a short.
+};
+/** What a board does not make and what it makes too much. */
+struct Differences {
+    std::vector<Airwire> open;
+    std::vector<ExtraCopper> extras;
+};
+/** By what touches, whatever net the copper was drawn for. */
+Differences differences(const Model &model, const std::vector<PlacedPart> &parts, const std::vector<Copper> &copper);
 
 } // namespace core::electronics

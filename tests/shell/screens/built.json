@@ -1732,6 +1732,7 @@
     "E7": { "state": "perfboard" }
   },
   "SCR-ELEC-01": {
+    "E1": {},
     "E2": {},
     "E3": { "in": "E2", "state": "lands" },
     "E4": { "in": "E2", "state": "refused", "except": { "Both leads of R1 are in column 18, so it does nothing.": "painted beside the pointer; viewport_proto_test reads it" } },
@@ -1748,6 +1749,7 @@
     "E18": {}
   },
   "SCR-ELEC-02": {
+    "E1": { "except": { "There is no circuit board to mill yet.": "shown without a milled board; viewport_circuit_views_test reads it", "Add board": "shown without a milled board; viewport_circuit_views_test clicks it" } },
     "E2": { "state": "new board", "except": { "Add hole": "shown once the board exists; viewport_board_test uses it", "Keep-out area": "shown once the board exists; viewport_board_test uses it" } },
     "E3": { "state": "new board", "except": { "1 (single-sided)": "the other choice of the list; viewport_board_test picks it" } },
     "E4": {},
@@ -1758,6 +1760,12 @@
     "E9": { "in": "E19" },
     "E16": {},
     "E19": {}
+  },
+  "SCR-ELEC-03": {
+    "E1": {},
+    "E2": {},
+    "E3": { "in": "E2" },
+    "E6": { "state": "read-only" }
   },
   "SCR-ELEC-06": {
     "E1": { "except": { "with spare": "the heading of a column; viewport_wiring_test reads the table" } },

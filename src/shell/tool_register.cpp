@@ -153,6 +153,7 @@ void ToolRegister::forget(const QString &id) {
     if (m_active == id)
         m_active.clear();
     m_held.clear(); // what held the tools was its mode
+    m_heldOnes.remove(id);
     const QSignalBlocker quiet(tool.action);
     tool.action->setChecked(false);
     showTool(id);
@@ -164,6 +165,19 @@ void ToolRegister::hold(const QString &why) {
     if (!why.isEmpty())
         endActive();
     m_held = why;
+    readSelection();
+    emit changed();
+}
+
+void ToolRegister::holdOne(const QString &id, const QString &why) {
+    if (why == m_heldOnes.value(id))
+        return;
+    if (!why.isEmpty() && m_active == id)
+        endActive();
+    if (why.isEmpty())
+        m_heldOnes.remove(id);
+    else
+        m_heldOnes.insert(id, why);
     readSelection();
     emit changed();
 }

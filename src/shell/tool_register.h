@@ -44,6 +44,8 @@ public:
 
     /** Keeps every tool from starting, for a reason that people are told; with an empty one they can start again. */
     void hold(const QString &why);
+    /** Keeps one tool from starting, for a reason that people are told; with an empty one it can start again. */
+    void holdOne(const QString &id, const QString &why);
     /** Why no tool can start now; empty when they can. */
     const QString &held() const { return m_held; }
     /** Lets a tool start also while the others are held, as Measure does in an open sketch (R-VIEW-012 C1), but without its key then. hold() still ends it. */
@@ -118,7 +120,7 @@ private:
     void toggle(const QString &id, bool on);
     bool canUse(const Tool &tool) const;
     /** Why the tool with this ID cannot start because the tools are held; empty when they are not, or it is kept free. */
-    QString heldFor(const QString &id) const { return m_free.contains(id) ? QString() : m_held; }
+    QString heldFor(const QString &id) const { return m_free.contains(id) || m_held.isEmpty() ? m_heldOnes.value(id) : m_held; }
 
     Project &m_project;
     const ProjectTypes &m_types;
@@ -126,6 +128,7 @@ private:
     QHash<QString, Tool> m_tools;
     QStringList m_added;
     QString m_held;
+    QHash<QString, QString> m_heldOnes; ///< Why single tools cannot start.
     QSet<QString> m_free; ///< Tools that hold() does not keep from starting.
     QSet<QString> m_anywhere; ///< Tools that are not of Model alone.
     Uses m_selected = Nothing; ///< Everything that is selected, or Nothing.

@@ -51,12 +51,13 @@ constexpr int CHIP = 1;                ///< The column of the mode chip, beside 
 constexpr int PROCESS = 2;             ///< The column of the chip with the process, at the end.
 constexpr QLatin1String NETLIST{"netlist"}; ///< The row of the circuit.
 constexpr QLatin1String LAYOUT{"layout"};   ///< The row of one of its boards.
+constexpr QLatin1String CIRCUIT_PART{"circuit_part"}; ///< The row of one of its parts.
 constexpr int NAME = Qt::UserRole + 3; ///< The name of a step, without what the tree adds to it.
 
-/** Whether a row is the circuit or one of its boards, which are no parts of the model. */
+/** Whether a row is the circuit, one of its parts or one of its boards, which are no parts of the model. */
 bool isBoardRow(const QTreeWidgetItem &row) {
     const auto type = row.data(0, TYPE).toString();
-    return type == NETLIST || type == LAYOUT;
+    return type == NETLIST || type == LAYOUT || type == CIRCUIT_PART;
 }
 
 /** A text for a place that is empty. */
@@ -135,6 +136,8 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
             m_chosenPart.clear();
             emit chosenChanged();
         }
+        if (!m_showing && !m_litParts.isEmpty() && !m_selection.items().empty())
+            emit circuitPartChosen({});
         showSelection();
     });
     connect(m_tree, &QTreeWidget::itemSelectionChanged, this, [this] { select(*m_tree); });
@@ -173,7 +176,7 @@ void ModelTree::showParts() {
             }
             row->setExpanded(!closed.contains(part.id));
         }
-        addBoards();
+        addBoards(closed);
     }
     m_tree->setVisible(m_tree->topLevelItemCount() > 0);
     m_empty->setVisible(m_tree->topLevelItemCount() == 0);
@@ -183,21 +186,36 @@ void ModelTree::showParts() {
     placeField();
 }
 
-void ModelTree::showBoards(const QList<Board> &boards, const QString &circuit) {
-    if (boards == m_boards && circuit == m_circuit)
+void ModelTree::showBoards(const QList<Board> &boards, const QStringList &parts, const QString &circuit) {
+    if (boards == m_boards && parts == m_circuitParts && circuit == m_circuit)
         return;
+    m_circuitParts = parts;
     m_boards = boards;
     m_circuit = circuit;
     showParts();
 }
 
-/** Adds the rows of the circuit and its boards. They are no parts of the model, so that nothing is selected by them. */
-void ModelTree::addBoards() {
-    if (m_boards.isEmpty())
+void ModelTree::showCircuitMark(const QStringList &parts) {
+    if (parts == m_litParts)
+        return;
+    m_litParts = parts;
+    showSelection();
+}
+
+/** Adds the rows of the circuit, its parts and its boards. They are no parts of the model, so that nothing is selected by them. */
+void ModelTree::addBoards(const QSet<QString> &closed) {
+    if (m_boards.isEmpty() && m_circuitParts.isEmpty())
         return;
     auto *netlist = new QTreeWidgetItem(m_tree, {tr("Netlist")});
     netlist->setData(0, TYPE, NETLIST);
+    netlist->setData(0, FEATURE, NETLIST); // by which it stays closed
     netlist->setData(0, NAME, m_circuit);
+    for (const auto &part : std::as_const(m_circuitParts)) {
+        auto *row = new QTreeWidgetItem(netlist, {part});
+        row->setData(0, TYPE, CIRCUIT_PART);
+        row->setData(0, NAME, part);
+    }
+    netlist->setExpanded(!closed.contains(NETLIST));
     for (const auto &board : std::as_const(m_boards)) {
         auto *row = new QTreeWidgetItem(m_tree, {board.name});
         row->setData(0, TYPE, LAYOUT);
@@ -501,6 +519,8 @@ void ModelTree::showOpen(const QString &sketch) {
 void ModelTree::openRow(const QTreeWidgetItem *row) {
     if (row->data(0, TYPE).toString() == LAYOUT)
         QTimer::singleShot(0, this, [this, id = row->data(0, FEATURE).toString()] { emit boardWanted(id); });
+    if (row->data(0, TYPE).toString() == NETLIST)
+        QTimer::singleShot(0, this, &ModelTree::schematicWanted);
     if (row->data(0, TYPE).toString() == QLatin1String("sketch"))
         QTimer::singleShot(0, this, [this, id = row->data(0, FEATURE).toString()] { emit openWanted(id); }); // not while the list works with the row
 }
@@ -522,6 +542,12 @@ void ModelTree::showSelection() {
             m_sketches->scrollToItem(card);
         }
     }
+    for (int i = 0; i < m_tree->topLevelItemCount() && !m_litParts.isEmpty(); ++i)
+        for (int k = 0; k < m_tree->topLevelItem(i)->childCount(); ++k)
+            if (auto *row = m_tree->topLevelItem(i)->child(k); row->data(0, TYPE).toString() == CIRCUIT_PART && m_litParts.contains(row->data(0, NAME).toString())) {
+                row->setSelected(true);
+                m_tree->scrollToItem(row);
+            }
 }
 
 bool ModelTree::eventFilter(QObject *watched, QEvent *event) {
@@ -547,8 +573,13 @@ bool ModelTree::eventFilter(QObject *watched, QEvent *event) {
 void ModelTree::select(const QTreeWidget &list) {
     if (m_showing)
         return;
-    if (const auto marked = list.selectedItems(); std::ranges::any_of(marked, [](const auto *row) { return isBoardRow(*row); }))
+    if (const auto marked = list.selectedItems(); std::ranges::any_of(marked, [](const auto *row) { return isBoardRow(*row); })) {
+        if (marked.size() == 1 && marked.front()->data(0, TYPE).toString() == CIRCUIT_PART)
+            emit circuitPartChosen(marked.front()->data(0, NAME).toString());
         return; // the selection is one of the model
+    }
+    if (!m_litParts.isEmpty())
+        emit circuitPartChosen({}); // something of the model instead
     const auto rows = list.selectedItems(); // before showSelection() marks the steps of a part too
     const auto chosen = &list == m_tree && rows.size() == 1 && !rows.front()->parent() ? rows.front()->data(0, FEATURE).toString() : QString();
     std::vector<render::Item> items;
@@ -588,7 +619,8 @@ bool ModelTree::keyOfList(QTreeWidget &list, const QKeyEvent &key) {
         return false;
     if (key.key() == Qt::Key_Return || key.key() == Qt::Key_Enter) {
         openRow(row);
-        return row->data(0, TYPE).toString() == QLatin1String("sketch") || row->data(0, TYPE).toString() == LAYOUT;
+        const auto type = row->data(0, TYPE).toString();
+        return type == QLatin1String("sketch") || type == LAYOUT || type == NETLIST;
     }
     if (key.key() == Qt::Key_F2) {
         rename(row->data(0, FEATURE).toString());
@@ -668,6 +700,8 @@ QMenu *ModelTree::rowMenu(const QString &id) {
     if (isBoardRow(*row)) {
         if (type == LAYOUT)
             menu->addAction(tr("Open"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit boardWanted(id); }); })->setObjectName(QStringLiteral("openBoard"));
+        if (type == NETLIST)
+            menu->addAction(tr("Open schematic"), this, [this] { QTimer::singleShot(0, this, &ModelTree::schematicWanted); })->setObjectName(QStringLiteral("openSchematic"));
         return menu;
     }
     if (type == QLatin1String("sketch")) {

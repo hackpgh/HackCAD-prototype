@@ -9,7 +9,8 @@
  * `direction` outward, `width`, `height`), `edge` true for a connector whose first port belongs on the edge of a board, and `warm`
  * true for a part that gets warm; `leads` with the `shortest` and `longest` way between the holes of a part whose two leads are bent
  * by hand (R-ELEC-004 C4). A part that is wired to the board and not mounted on it, such as a motor, has `offboard` in place of pads and
- * outline: for each `pin` the place `at`, three numbers, where its wire begins. `word` is what a program calls the part, such as `MOTOR`.
+ * outline: for each `pin` the place `at`, three numbers, where its wire begins. `word` is what a program calls the part, such as `MOTOR`, and
+ * `symbol` how a schematic draws it, one of `schematic::is_symbol`, such as `resistor`; a part without one is a box with named pins.
  *
  * A pin may also say what its maker states of it (R-ELEC-032 C1): `can`, a list of the words of ABILITIES, for a pin of a controller;
  * `called`, the number that a program uses for it; `note`, what to know before using it; `reserved`, why nothing may be connected to it;
@@ -105,6 +106,7 @@ struct Electronic {
     std::vector<PinFacts> facts; ///< One for each of `pins`, in their order.
     std::vector<WireEnd> offboard; ///< Of a part that is wired to the board (M-ELEC-1 F6), which has no pads then; empty for all others.
     std::string word;              ///< Such as `MOTOR`; empty for a part without one.
+    std::string symbol;            ///< In a schematic (R-ELEC-015 C2); empty for a box.
 
     /** What is known of the pin with a number; null when the part has no such pin. */
     const PinFacts *facts_of(std::string_view number) const;

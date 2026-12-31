@@ -133,6 +133,7 @@ TEST(library_electronic, controllers_say_what_their_pins_can_do) {
 TEST(library_electronic, faults_are_refused_with_their_reasons) {
     EXPECT_NE(refused([](json::Object &part) { part["prefix"] = {std::string("9")}; }).find("prefix"), std::string::npos);
     EXPECT_NE(refused([](json::Object &part) { part["colour"] = {1.0}; }).find("colour"), std::string::npos);
+    EXPECT_NE(refused([](json::Object &part) { part["symbol"] = {std::string("flux")}; }).find("symbol"), std::string::npos);
     EXPECT_NE(refused([](json::Object &part) { part["pins"] = parsed(R"([{"number":"1"},{"number":"1"}])"); }).find("Two pins"), std::string::npos);
     EXPECT_NE(refused([](json::Object &part) { part["pins"] = parsed(R"([{"number":"1"},{"number":"2"},{"number":"3"}])"); }).find("no pad"), std::string::npos);
     EXPECT_NE(refused([](json::Object &part) { part["pads"] = parsed(R"([{"pin":"7","at":[0,0],"size":[2,2],"shape":"round"}])"); }).find("\"7\""), std::string::npos);

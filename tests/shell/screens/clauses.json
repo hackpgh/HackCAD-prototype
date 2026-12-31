@@ -499,7 +499,7 @@
   "SCR-ELEC-01": {
     "title": "Breadboard view",
     "clauses": {
-      "E1": "View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side. Not built yet (#128)",
+      "E1": "View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled, and a click shows that view alone, with the board of its kind that was open last; \"Split\" shows a second view beside it; over each view stand its name and a line that says what it is for",
       "E2": "Proto board | the layout's type and size | the board from above with column 1 at the left, its holes at their real 0.1 in pitch, with column numbers and row letters; a breadboard and a bus-pattern board have row j at the top and row a at the bottom, as on the bench, and rails marked + and − with their net; perfboard and stripboard have row a at the top",
       "E3": "Hole glow | the holes under the part being dragged | green ring and a tick for a good hole, red ring and a cross for a bad one",
       "E4": "Part ghost | the part being dragged | a dashed outline over its holes; turns red with one line at the pointer when the drop is not allowed, for example \"Both leads of R1 are in column 18, so it does nothing.\"",
@@ -514,7 +514,7 @@
       "E13": "Underside | a toggle beside these tools | shown for perfboard, stripboard and bus-pattern boards; shows the board turned over, labelled \"Underside (flipped on X)\", with column 1 at the right, readable words and the parts of the top as ghosts",
       "E14": "Status block | unmade connections of this layout | lower right; reads \"7 unmade\", then \"0 unmade\" when the layout is complete",
       "E15": "Export circuit | — | in the menu of the view (right-click), in the File menu and in the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with \"The circuit has no parts yet.\", while the netlist has no parts",
-      "E16": "Back to 3D | — | in the strip of the view; closes the board and shows the model again; the board stays in the model tree",
+      "E16": "Back to 3D | — | at the right of the view switcher; closes the views of the circuit and shows the model again; the board stays in the model tree",
       "E17": "Power rails | the nets of the circuit | heading \"Power rails\" with a list of nets for each rail, \"no net\" first; shown for a breadboard with rails and for a bus-pattern board, also while no part is selected",
       "E18": "Delete this board | — | takes the layout away; its parts stay in the circuit"
     },
@@ -523,7 +523,7 @@
   "SCR-ELEC-02": {
     "title": "Board view",
     "clauses": {
-      "E1": "View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01. Not built yet (#128)",
+      "E1": "View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01; without a milled board the view reads \"There is no circuit board to mill yet.\" with the button \"Add board\"",
       "E2": "Outline fields | outline (a rectangle, or a sketch of the project), width, height, corner radius and thickness; \"Add hole\" and \"Keep-out area\" | typed while the outline is dragged, and a typed value stays while the drag goes on; Tab moves to the next field; a new board starts with 100 × 60 mm and 3 mm corners",
       "E3": "Layers | 1 or 2 copper layers | \"1 (single-sided)\" or \"2 (double-sided)\"",
       "E4": "Layers | \"Top copper\", \"Bottom copper\", \"Other side\", \"Silkscreen\", \"Drill\" | the pressed copper layer is the one that is drawn on: it is on top and cannot be hidden, and X swaps the two; Other side shows or hides the copper of the other side; a board with one copper layer has it on the bottom, and Top copper then offers a second layer; Fit beside them shows the whole board",
@@ -538,11 +538,23 @@
       "E13": "Drive chip | parts positioned from or driving the case | \"Case → Part\" or \"Part → Case\"; clicking the arrow swaps the direction. Not built yet (#122)",
       "E14": "Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129)",
       "E15": "Jumper panel | the selected jumper | length in inches (\"0.3 in\"), pad and drill size, and \"Use 0 Ω resistor\". Not built yet (#129)",
-      "E16": "Board to 3D | on the strip above the board | shows the board as a solid with component bodies, and lists parts without a known height",
+      "E16": "Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height",
       "E17": "Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125)",
       "E18": "Gap marks | gaps the bit cannot cut | amber outline with \"0.28 mm gap, the bit needs 0.40 mm\", and Choose a finer bit. Not built yet (#125)",
       "E19": "Connections made | connections made of the total | \"9 / 10\" in the panel of the board",
       "E20": "KiCad suggestion | boards over 50 connections | \"This board has 64 connections. KiCad is a better tool for it.\" with Link a KiCad file and Not now. Not built yet (#117)"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-ELEC-03": {
+    "title": "Schematic view",
+    "clauses": {
+      "E1": "View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01",
+      "E2": "Symbols | one per part in the netlist | ANSI symbols, with designator and value and the names of the pins that need one; IEC symbols when the project asks for it are not built yet (#133)",
+      "E3": "Nets | the netlist | lines with a dot where three or more ends meet, and none where lines only cross; a supply, a ground and a long run have the name of the net at every pin instead of lines",
+      "E4": "Symbol style | \"ANSI\", \"IEC\" | in the view's menu; kept with the project. Not built yet (#133)",
+      "E5": "Tidy layout | — | lays out every symbol again after \"This moves symbols you placed.\" is confirmed. Not built yet (#133)",
+      "E6": "Read-only note | — | \"Read-only in this version. Change connections on the breadboard or board.\""
     },
     "not_in_mockup": []
   },

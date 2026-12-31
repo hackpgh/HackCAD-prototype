@@ -40,6 +40,9 @@ void forget_part(Model &model, const Netlist &netlist, const std::string &design
 /** Takes the copper and rails of nets that are not in the netlist off a layout, and their name off its wires; says whether any was there. */
 bool forget_nets(Layout &layout, const Netlist &netlist);
 
+/** The same when pins are taken apart: the traces and vias stay where they are, on no net, as the wires do (R-ELEC-014 C4). */
+bool loosen_nets(Layout &layout, const Netlist &netlist);
+
 /** Gives the copper, wires and rails of one net on a layout to another; says whether any was there. */
 bool rename_net(Layout &layout, const std::string &from, const std::string &into);
 
@@ -79,5 +82,9 @@ std::vector<ApartView> proto_apart_views();
 /** The views `wiring_list`, `pin_map`, `presets`, `pin_list_preview` and `pin_header`; all but the last can be read apart. */
 std::vector<NamedView> wiring_views();
 std::vector<ApartView> wiring_apart_views();
+
+/** The view `schematic`, which can be read apart. */
+std::vector<NamedView> schematic_views();
+std::vector<ApartView> schematic_apart_views();
 
 } // namespace core::electronics

@@ -498,7 +498,7 @@ File gear_motor() {
     }
     facts.connectors.push_back(connector("shaft end", "axis", {Value{0.0}, Value{0.0}, Value{-10.0}}, {0, 0, -1}));
     facts.top = "below";
-    facts.electronic = Object{{"prefix", text("M")}, {"word", text("MOTOR")}, {"pins", Value{Array{pin("1", "terminal"), pin("2", "terminal")}}},
+    facts.electronic = Object{{"prefix", text("M")}, {"symbol", text("motor")}, {"word", text("MOTOR")}, {"pins", Value{Array{pin("1", "terminal"), pin("2", "terminal")}}},
                               {"offboard", Value{Array{wire_end("1", {-3, 0, 24}), wire_end("2", {3, 0, 24})}}}};
     facts.mount = Object{{"name", text("Motor mount")}, {"add", Value{Array{clamping_wall(7.2), clamping_wall(-7.2)}}}};
     return file(facts, drawing);

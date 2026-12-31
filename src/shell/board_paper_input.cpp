@@ -236,7 +236,9 @@ void BoardPaper::mousePressEvent(QMouseEvent *event) {
     case Tool::Select: {
         const auto hit = hitAt(at);
         select(hit.id);
-        if (hit.drags != Dragged::None)
+        if (hit.id.isEmpty())
+            emit markPicked(markAt(at));
+        if (hit.drags != Dragged::None && !m_looksOnly)
             startDrag(hit, at, event->pos());
         break;
     }
@@ -362,7 +364,7 @@ void BoardPaper::mouseDoubleClickEvent(QMouseEvent *event) {
 // Keys --------------------------------------------------------------------------------------------------------------------------------
 
 bool BoardPaper::wantsKey(const QKeyEvent &event) const {
-    if (event.modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))
+    if (m_looksOnly || event.modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))
         return false;
     if (event.key() == Qt::Key_Escape) // gives up what is drawn before it ends the tool
         return isBusy();
