@@ -859,7 +859,7 @@ VStack(alignment: .leading, spacing: 18) {
 | File picker | `.kicad_pcb`, `.step`, `.stp` | shown for "Link a KiCad file"; picking a file links it at once. Not built yet (#117) |
 | Proto board types | "Breadboard" ("Full", "Half", "Mini"), "Perfboard", "Stripboard", "Bus-pattern board" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too |
 | Size fields | "Columns" and "Rows" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18 |
-| Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page. Not built yet; a photo is #124 (#121) |
+| Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page. A board from a photo is not built yet (#124) |
 | Add board | — | takes the place of Continue while Proto board is picked and creates the proto board; the button is disabled until a type and a valid size are chosen, and the line beside it says which is missing |
 
 </div>
@@ -869,7 +869,7 @@ VStack(alignment: .leading, spacing: 18) {
 - entry: Board in the Electronics toolbar, or "Board" in command search; also Place part, a part of the library, Route and Design check while the project has no board, with a line that says why
 - exit: drawing opens SCR-ELEC-02; a linked file opens SCR-ELEC-02 with the panel of SCR-ELEC-04
 - exit: a proto board opens SCR-ELEC-01; Netlist and "Breadboard layout" ("Perfboard", "Stripboard" and "Bus-pattern board" for the others, with a number when there are several) appear in the model tree
-- exit: a reference board opens DLG-ELEC-07. Not built yet (#121)
+- exit: a reference board opens DLG-ELEC-07
 - Esc or Cancel closes the dialog and changes nothing
 
 ### DLG-ELEC-02 Promote { #dlg-elec-02 }
@@ -1281,11 +1281,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   VBoxLayout(spacing: 9) {
     Label("Mounting plate").bold()
     HBoxLayout(spacing: 6) { Label("Modules"); Callout(1) }
-    TableView(columns: ["Module", "Holes"], rows: [["ESP32 DevKit", "4"], ["TMC2209 driver", "4"], ["TMC2209 driver", "4"], ["Buck 12 V to 5 V", "4"]], selection: [2], rowHeaders: false).id("E1")
+    VBoxLayout(spacing: 5) { CheckBox("Relay module · 4 holes", checked: true); CheckBox("FluidNC controller · 4 holes", checked: true); CheckBox("L298N driver · 4 holes", checked: true); CheckBox("DM542T driver · 4 holes", checked: true); CheckBox("TMC2209 driver · No holes: corner supports") }.id("E1")
     Separator()
     HBoxLayout(spacing: 6) { Label("Plate"); Callout(2) }
     VBoxLayout(spacing: 6) {
-      ComboBox(items: ["Fit to modules"], currentText: "Fit to modules")
+      ComboBox(items: ["Fit to modules", "Type the size"], currentText: "Fit to modules")
       HBoxLayout(spacing: 6) { Label("Thickness:"); LineEdit("3 mm") }
     }
     .id("E2")
@@ -1293,7 +1293,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     HBoxLayout(spacing: 6) { Label("Standoffs"); Callout(3) }
     VBoxLayout(spacing: 6) {
       ComboBox(items: ["Heat-set insert", "Screw into plastic"], currentText: "Heat-set insert")
-      HBoxLayout(spacing: 6) { Label("Height:"); LineEdit("6 mm") }
+      HBoxLayout(spacing: 6) { Label("Height:"); LineEdit("5 mm") }
       Text("16 standoffs · M2.5 heat-set inserts").foregroundStyle(.secondary)
     }
     .id("E3")
@@ -1308,7 +1308,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   RollbackBar()
 }
 } states: {
-  OtherState(when: "The panel when one module is dropped on a body", width: 330) {
+  OtherState(when: "In the insert panel of the library, when a module is dropped on a body", width: 330) {
     Label("Insert as").bold()
     HBoxLayout(spacing: 8) {
       VBoxLayout(spacing: 7) { RadioButton("Part"); RadioButton("Part + standoffs", checked: true); RadioButton("Reference") }.id("E6")
@@ -1321,9 +1321,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **States.**
 
-- state no modules: → OK is disabled, and the hint bar reads "Drag modules from the Electronics shelf first."
+- state no modules: → OK is disabled, and the panel and the hint bar read "Drag modules from the Electronics shelf first."
 - state module without holes: → its row reads "No holes: corner supports"
-- state typed plate too small: → "The modules need at least 74 × 66 mm."
+- state typed plate too small: → "The modules need at least 74 × 66 mm.", with the size in the units of the project; OK is disabled
 
 **Elements.**
 
@@ -1331,19 +1331,19 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Modules | the modules selected or on the surface | a list with their hole counts |
-| Plate | size and thickness | "Fit to modules" by default, 3 mm thick |
-| Standoffs | "Heat-set insert", "Screw into plastic", and height | "16 standoffs · M2.5 heat-set inserts" |
+| Modules | the modules on the surface that stand on nothing else yet, all ticked | a list with their hole counts; a module without a tick is left off the plate |
+| Plate | size and thickness | "Fit to modules" by default, or "Type the size" with a length and a width; 3 mm thick |
+| Standoffs | "Heat-set insert", "Screw into plastic", and height, 5 mm to start | the number of standoffs with the thread, such as "16 standoffs · M2.5 heat-set inserts" |
 | Spacing | smallest distance between modules | 2 mm |
-| Preview | plate, standoffs and modules | modules that were moved show a ghost at the old place |
-| Insert as | "Part", "Part + standoffs", "Reference" | shown instead of E1 to E4 when a single module is dropped on a body |
+| Preview | plate, standoffs and modules | modules that were moved show a ghost at the old place, with a line to the new one |
+| Insert as | "Part", "Part + standoffs", "Reference" | in the insert panel of the library, not here, when a module is dropped on a flat face of a body |
 
 </div>
 
 **Entry and exit.**
 
 - entry: Mounting plate in the Electronics tools, or a module dropped on a face
-- exit: OK adds "Mounting plate" with the print chip; the standoffs follow when a module is moved
+- exit: OK adds "Mounting plate" with the print chip; the standoffs follow when a module is moved. Modules that are moved too close afterwards are pushed apart the next time the plate is edited
 
 ### DLG-ELEC-07 Reference board { #dlg-elec-07 }
 
@@ -1389,13 +1389,14 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
     Separator()
     HBoxLayout(spacing: 6) { Label("Mounting holes").bold(); Callout(2) }
     VBoxLayout(spacing: 5) {
-      HBoxLayout(spacing: 5) { Label("Number:"); SpinBox(value: 4); Label("Diameter:"); LineEdit("3.2 mm") }
+      HBoxLayout(spacing: 5) { ComboBox(items: ["None", "4 in a rectangle", "At measured places"], currentText: "4 in a rectangle"); Label("Diameter:"); LineEdit("3.2 mm") }
       HBoxLayout(spacing: 5) { Label("Spacing:"); LineEdit("92 mm"); Label("×"); LineEdit("62 mm") }
     }
     .id("E2")
     Separator()
     HBoxLayout(spacing: 6) { Label("Ports").bold(); Callout(3) }
-    TableView(columns: ["Name", "Width", "Height", "Above"], rows: [["Power", "12 mm", "11 mm", "0 mm"], ["USB", "12 mm", "11 mm", "0 mm"]], selection: [1], rowHeaders: false).id("E3")
+    TableView(columns: ["Name", "Edge", "At", "Width", "Height", "Above"], rows: [["Power", "Left", "15", "12", "11", "0"], ["USB", "Left", "45", "12", "11", "0"]], selection: [1], rowHeaders: false).id("E3")
+    HBoxLayout(spacing: 5) { PushButton("Add port"); PushButton("Remove port") }
     Text("Above = height above the board").font(.caption).foregroundStyle(.secondary)
     Separator()
     HBoxLayout(spacing: 6) { Label("Tallest part").bold(); Callout(4) }
@@ -1436,9 +1437,9 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 
 **States.**
 
-- state hole off the board: → the hole is red with "This hole is outside the board."
-- state no scale yet: → trace tools are disabled with "Mark the ruler first."
-- state ruler and true size disagree by more than 3%: → "The photo may be tilted. Check the ruler line." ; the typed size is used
+- state hole off the board: → a sentence names the hole and its place, such as "Hole 1 is outside the board", and OK is disabled
+- state no scale yet: → trace tools are disabled with "Mark the ruler first." Not built yet (#124)
+- state ruler and true size disagree by more than 3%: → "The photo may be tilted. Check the ruler line." ; the typed size is used. Not built yet (#124)
 
 **Elements.**
 
@@ -1447,13 +1448,13 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 | Element | Content source | Behaviour |
 |---|---|---|
 | Size | length, width, thickness | any unit; what was typed is kept ("100 mm" in an inch project) |
-| Mounting holes | number, spacing in both directions, diameter | four holes centred on the board by default; each can be moved |
-| Ports | one row per port | added by clicking a board edge; name, width, height and height above the board |
-| Tallest part | above and below the board | used for the case height |
-| Photo | `.jpg`, `.png`, `.heic` | a page of its own: "Take the photo from straight above, with a ruler beside the board." |
-| Ruler line | two points on the ruler and the length between them | sets the scale |
-| Trace tools | outline, hole, port | drawn over the photo; each stays editable |
-| True size | the board's measured length | corrects the scale: "You traced 98.6 mm. Type the real length." |
+| Mounting holes | "None" to start, "4 in a rectangle" with spacing in both directions, or "At measured places" with one row per hole, and the diameter | four holes are centred on the board; they become rows of measured places, where each can be moved |
+| Ports | one row per port | added by clicking a board edge or with a button; name, edge, place along the edge, width, height and height above the board |
+| Tallest part | above and below the board | used for the space that the board needs; not drawn as a body |
+| Photo | `.jpg`, `.png`, `.heic` | a page of its own: "Take the photo from straight above, with a ruler beside the board." Not built yet (#124) |
+| Ruler line | two points on the ruler and the length between them | sets the scale. Not built yet (#124) |
+| Trace tools | outline, hole, port | drawn over the photo; each stays editable. Not built yet (#124) |
+| True size | the board's measured length | corrects the scale: "You traced 98.6 mm. Type the real length." Not built yet (#124) |
 
 </div>
 
@@ -1461,7 +1462,7 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 
 - entry: Insert part ▸ Reference board, or Add board ▸ Reference board
 - exit: OK adds the board with the mode chip Reference
-- exit: the photo is not kept in the project unless "Keep the photo" is ticked
+- exit: the photo is not kept in the project unless "Keep the photo" is ticked. Not built yet (#124)
 
 ### DLG-ELEC-08 Measure my display { #dlg-elec-08 }
 
@@ -2767,15 +2768,17 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
       HBoxLayout(spacing: 5) { Finding(level: "OK", line: "The E-stop breaks the mill's power through the relay.").id("E2"); Callout(2) }
       HBoxLayout(spacing: 5) {
         VBoxLayout(spacing: 9) {
-          Finding(level: "OK", line: "3 mm clear around every part")
-          Finding(level: "OK", line: "USB port lines up with the side hole")
+          Finding(level: "OK", line: "3 mm clear around every part (ESP32 DevKit)")
+          Finding(level: "OK", line: "USB port lines up with the side hole (ESP32 DevKit)")
         }
         .id("E5")
         Callout(5)
       }
     }
     .id("E1")
+    Text("1 problem found.")
     Spacer()
+    HBoxLayout { Spacer(); PushButton("Close") }
   }
   .padding(6)
 } history: {
@@ -2808,6 +2811,10 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
       Callout(6)
     }
   }
+  OtherState(when: "When something changed since the check", width: 330) {
+    Text("Out of date: something changed since this check.")
+    HBoxLayout { PushButton("Run again"); Spacer(); PushButton("Close") }
+  }
   OtherState(when: "If the E-stop were wired to a pin only", width: 330) {
     Finding(level: "Error", line: "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay.")
   }
@@ -2816,10 +2823,10 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 
 **States.**
 
-- state not run: → "Click Design check."
+- state not run: → the check runs as soon as Design check is clicked, so this state is not shown
 - state all clear: → "No problems found."
-- state checklist open: a battery is not confirmed → amber "Battery: 2 of 3 points to confirm"
-- state out of date: the project changed since the check → "Out of date" with Run again
+- state checklist open: a battery is not confirmed → amber "Battery: 2 of 3 points to confirm". Not built yet (#123)
+- state out of date: the project changed since the check → "Out of date: something changed since this check." with "Run again"
 
 **Elements.**
 
@@ -2827,20 +2834,20 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Result list | the last check | errors (red), warnings (amber) and passes (green), each with one sentence |
-| E-stop row | each emergency stop | "The E-stop breaks the mill's power through the relay." or "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay." |
-| Battery checklist | each battery pocket | "Protected cell", "Fuse fitted", "No sharp edges near the pocket", each to be ticked |
-| Cable row | each cable | "Display cable bends to 8 mm. It needs at least 12 mm." |
-| Clearance row | parts inside a body | "3 mm clear around every part" and "USB port lines up with the side hole" |
-| Cable chain | the moving cable | length, links, bend radius and the travel it covers |
+| Result list | the last check | errors (red), warnings (amber) and passes (green), each with one sentence and the name of the module |
+| E-stop row | each emergency stop | "The E-stop breaks the mill's power through the relay." or "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay." Not built yet (#123) |
+| Battery checklist | each battery pocket | "Protected cell", "Fuse fitted", "No sharp edges near the pocket", each to be ticked. Not built yet (#123) |
+| Cable row | each cable | "Display cable bends to 8 mm. It needs at least 12 mm." Not built yet (#123) |
+| Clearance row | each module inside a body, and each of its ports | "3 mm clear around every part" and "USB port lines up with the side hole"; an error "Touches a part or cuts into it"; warnings for a gap that is too small, a port off the middle of its hole by more than 1 mm, and a wall without a hole before a port. A module that is in no case reads "Not checked" |
+| Cable chain | the moving cable | length, links, bend radius and the travel it covers. Not built yet (#123) |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Design check in the Electronics tools
-- clicking a row selects the part and zooms to it
-- ticking a battery point records it in the project; changing the battery clears the ticks
+- entry: Design check in the Electronics tools with the 3D view open and a module in the project; with a board open the same tool checks the board (SCR-ELEC-03)
+- clicking a row selects the module and zooms to the place
+- ticking a battery point records it in the project; changing the battery clears the ticks. Not built yet (#123)
 
 ## UX requirements
 

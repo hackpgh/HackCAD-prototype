@@ -35,15 +35,17 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
       HBoxLayout(spacing: 5) { Finding(level: "OK", line: "The E-stop breaks the mill's power through the relay.").id("E2"); Callout(2) }
       HBoxLayout(spacing: 5) {
         VBoxLayout(spacing: 9) {
-          Finding(level: "OK", line: "3 mm clear around every part")
-          Finding(level: "OK", line: "USB port lines up with the side hole")
+          Finding(level: "OK", line: "3 mm clear around every part (ESP32 DevKit)")
+          Finding(level: "OK", line: "USB port lines up with the side hole (ESP32 DevKit)")
         }
         .id("E5")
         Callout(5)
       }
     }
     .id("E1")
+    Text("1 problem found.")
     Spacer()
+    HBoxLayout { Spacer(); PushButton("Close") }
   }
   .padding(6)
 } history: {
@@ -75,6 +77,10 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
       .id("E6")
       Callout(6)
     }
+  }
+  OtherState(when: "When something changed since the check", width: 330) {
+    Text("Out of date: something changed since this check.")
+    HBoxLayout { PushButton("Run again"); Spacer(); PushButton("Close") }
   }
   OtherState(when: "If the E-stop were wired to a pin only", width: 330) {
     Finding(level: "Error", line: "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay.")

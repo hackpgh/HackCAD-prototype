@@ -25,11 +25,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   VBoxLayout(spacing: 9) {
     Label("Mounting plate").bold()
     HBoxLayout(spacing: 6) { Label("Modules"); Callout(1) }
-    TableView(columns: ["Module", "Holes"], rows: [["ESP32 DevKit", "4"], ["TMC2209 driver", "4"], ["TMC2209 driver", "4"], ["Buck 12 V to 5 V", "4"]], selection: [2], rowHeaders: false).id("E1")
+    VBoxLayout(spacing: 5) { CheckBox("Relay module · 4 holes", checked: true); CheckBox("FluidNC controller · 4 holes", checked: true); CheckBox("L298N driver · 4 holes", checked: true); CheckBox("DM542T driver · 4 holes", checked: true); CheckBox("TMC2209 driver · No holes: corner supports") }.id("E1")
     Separator()
     HBoxLayout(spacing: 6) { Label("Plate"); Callout(2) }
     VBoxLayout(spacing: 6) {
-      ComboBox(items: ["Fit to modules"], currentText: "Fit to modules")
+      ComboBox(items: ["Fit to modules", "Type the size"], currentText: "Fit to modules")
       HBoxLayout(spacing: 6) { Label("Thickness:"); LineEdit("3 mm") }
     }
     .id("E2")
@@ -37,7 +37,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     HBoxLayout(spacing: 6) { Label("Standoffs"); Callout(3) }
     VBoxLayout(spacing: 6) {
       ComboBox(items: ["Heat-set insert", "Screw into plastic"], currentText: "Heat-set insert")
-      HBoxLayout(spacing: 6) { Label("Height:"); LineEdit("6 mm") }
+      HBoxLayout(spacing: 6) { Label("Height:"); LineEdit("5 mm") }
       Text("16 standoffs · M2.5 heat-set inserts").foregroundStyle(.secondary)
     }
     .id("E3")
@@ -52,7 +52,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   RollbackBar()
 }
 } states: {
-  OtherState(when: "The panel when one module is dropped on a body", width: 330) {
+  OtherState(when: "In the insert panel of the library, when a module is dropped on a body", width: 330) {
     Label("Insert as").bold()
     HBoxLayout(spacing: 8) {
       VBoxLayout(spacing: 7) { RadioButton("Part"); RadioButton("Part + standoffs", checked: true); RadioButton("Reference") }.id("E6")

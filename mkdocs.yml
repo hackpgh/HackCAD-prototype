@@ -175,6 +175,7 @@ nav:
       - Circuit boards: implementation/architecture/circuit-boards.md
       - Breadboards and other proto boards: implementation/architecture/proto-boards.md
       - The wiring list and the pin map: implementation/architecture/wiring.md
+      - Electronics modules and the mounting plate: implementation/architecture/electronics-modules.md
       - Three views of the circuit: implementation/architecture/circuit-views.md
       - Names of faces and edges: implementation/architecture/naming.md
       - Sketch solver: implementation/architecture/sketch-solver.md

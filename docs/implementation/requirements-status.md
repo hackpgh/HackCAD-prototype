@@ -89,7 +89,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (84)
+## Not started (80)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -134,9 +134,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-020 | Link a KiCad board | — | 0.2.0 |  |  |
 | R-ELEC-021 | Reload a linked board when its file changes | — | 0.2.0 |  |  |
 | R-ELEC-022 | Make a copy of a linked board | — | 0.2.0 |  |  |
-| R-ELEC-023 | Electronics modules and their standoffs | — | 0.2.0 |  |  |
-| R-ELEC-024 | Mounting plate for several modules | — | 0.2.0 |  |  |
-| R-ELEC-025 | Reference board typed from measurements | — | 0.2.0 |  |  |
 | R-ELEC-026 | Enclosure from a board | — | 0.2.0 |  |  |
 | R-ELEC-027 | Port openings, finger notch and vents | — | 0.2.0 |  |  |
 | R-ELEC-028 | Openings for buttons and sticks, with the stack-up section | — | 0.2.0 |  |  |
@@ -156,7 +153,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-045 | Show as breadboard | — | 0.2.0 |  |  |
 | R-ELEC-046 | Schematic layout, tidying and symbol styles | — | 0.2.0 |  |  |
 | R-ELEC-047 | Printable build sheet | — | 0.2.0 |  |  |
-| R-LIB-017 | Electronics modules with real holes and ports | — | 0.2.0 |  |  |
 | R-MACH-007 | Pattern linked to the finished part, in three states | — | 0.2.0 |  |  |
 | R-MACH-008 | Shrink from a sourced list | — | 0.2.0 |  |  |
 | R-MACH-009 | Mirror warning and casting title block | — | 0.2.0 |  |  |
@@ -178,7 +174,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (245)
+## Implemented (249)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -252,6 +248,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-011 | Board to 3D | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-014 | Three views of one netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
 | R-ELEC-015 | First schematic from the netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
+| R-ELEC-023 | Electronics modules and their standoffs | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
+| R-ELEC-024 | Mounting plate for several modules | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
+| R-ELEC-025 | Reference board typed from measurements | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
 | R-ELEC-031 | Wiring list with lengths | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
 | R-ELEC-032 | Pin map, presets and the automatic ADC | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
 | R-ELEC-033 | Paste a pin list and export an Arduino header | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
@@ -300,6 +299,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-LIB-013 | Show the cut while dragging and the mode in the tree | 0.2.0 | 0.2.0 | 2026-12-25 | #65 |
 | R-LIB-015 | Repeat an inserted part together with its holes | 0.21.0 | 0.21.0 | 2026-12-30 | #409 |
 | R-LIB-016 | Router bases by model, or measured by the member | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-LIB-017 | Electronics modules with real holes and ports | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
 | R-LIB-018 | The shape of a library part, seen from a side | 0.21.0 | 0.21.0 | 2026-12-30 | #109 |
 | R-LIB-019 | Bring a library part's shape into the open sketch | 0.21.1 | 0.21.1 | 2026-12-25 | #340 |
 | R-MACH-001 | Metal stock library | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |

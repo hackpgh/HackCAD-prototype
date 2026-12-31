@@ -162,7 +162,7 @@ A tool set adds a toolbar group and library shelves to a project without changin
 | Tool set | Adds |
 |---|---|
 | Motion | Linkage (sketch), Make links, Drive, Motion shelf (motors, bearings, servos) |
-| Electronics | Place module, Mounting plate, Wiring, Pin map, Enclosure, Cable chain, Design check; Electronics shelf |
+| Electronics | Mounting plate, Reference board, Wiring, Pin map, Design check; Electronics shelf with modules, which are dragged from it; later Enclosure and Cable chain |
 | CNC toolpaths | The CAM tab's tools in any project type; tool library and machine profiles |
 
 ## Type tools
@@ -173,7 +173,7 @@ Each project type shows its own tools first. Every tool is still reachable from 
 |---|---|
 | Woodworking | Cut from stock, Joinery (dado, rabbet, mortise and tenon, dowel, pocket hole, box joint), Cabinet, Drawers, Edge profile, Inlay, Turning profile; outputs Cut list, Sheet layout, Lumber order, Plans |
 | 3D print | Printer, Orient, Colour (per body or face), Text, Supports, Bed check, Pack, Pack variants, Test fit, Export 3MF, Open in slicer |
-| Electronics | Board, Place part, Wiring, Pin map, Route, Design check; on the page of a board also Via (V), Keep-out area, Add hole and Board to 3D; on a breadboard or other proto board Wire (W), Bridge, Cut strip, Underside, Fit and Back to 3D; later Cutout, Boss; with the Electronics tool set above |
+| Electronics | Board, Place part, Mounting plate, Reference board, Wiring, Pin map, Route, Design check; on the page of a board also Via (V), Keep-out area, Add hole and Board to 3D; on a breadboard or other proto board Wire (W), Bridge, Cut strip, Underside, Fit and Back to 3D; later Cutout, Boss; with the Electronics tool set above |
 | Machining | Metal bar (from the shelf Metal stock); Tolerance (with ISO 286 fits), Mark as machined; casting: Make pattern, Shrink, Draft check, Core check, Machining allowance, and the Show switch (Finished, Pattern, As-cast) |
 | CAM tab | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet. Each cut takes the faces that are selected in the view. Depths count from the top of the blank as it lies on the machine; the line under the field also says how deep that is into the part. A setup counts on the blank as the setups before leave it: after facing in setup A, setup B is worked out for the thinner blank and says what has to be cut first. Several cuts that clear a face together count too. When the setup says that the thickness is not certain, measure the blank before you cut. Cuts from the model finds the cuts of a part, and Plan a cut under the job picks bit and speeds. Relief, Simulate, Post G-code and Setup sheet come in later versions |
 | Drawing tab | New sheet, Add view, Section, Dimension, Import model dims, Finish symbol, Tolerance, Note, Cut list, Export PDF |

@@ -10,13 +10,13 @@ DLG-CAM-04 | screens | active | 0.4.0 r1 | - | Machine setup
 DLG-CAM-05 | screens | active | 0.4.0 r1 | - | Relief
 DLG-CAM-06 | screens | active | 0.4.0 r1 | - | Height map
 DLG-DRAW-01 | screens | active | 0.16.11 r2 | - | New sheet
-DLG-ELEC-01 | screens | active | 0.17.4 r4 | - | Add board
+DLG-ELEC-01 | screens | active | pending r5 | - | Add board
 DLG-ELEC-02 | screens | active | 0.4.0 r1 | - | Promote
 DLG-ELEC-03 | screens | active | 0.4.0 r1 | - | Enclosure from board
 DLG-ELEC-04 | screens | active | 0.4.0 r1 | - | Control openings
 DLG-ELEC-05 | screens | active | 0.4.0 r1 | - | Export config
-DLG-ELEC-06 | screens | active | 0.4.0 r1 | - | Mounting plate
-DLG-ELEC-07 | screens | active | 0.4.0 r1 | - | Reference board
+DLG-ELEC-06 | screens | active | pending r2 | - | Mounting plate
+DLG-ELEC-07 | screens | active | pending r2 | - | Reference board
 DLG-ELEC-08 | screens | active | 0.4.0 r1 | - | Measure my display
 DLG-EXPORT-01 | screens | active | pending r10 | - | Export sheet
 DLG-EXPORT-02 | screens | active | pending r3 | - | Cutting file options
@@ -158,7 +158,7 @@ SCR-ELEC-05 | screens | active | 0.4.0 r1 | - | Layout result card and fix chip
 SCR-ELEC-06 | screens | active | pending r4 | - | Wiring list
 SCR-ELEC-07 | screens | active | pending r4 | - | Pin map
 SCR-ELEC-08 | screens | active | 0.4.0 r1 | - | Build sheet
-SCR-ELEC-09 | screens | active | 0.4.0 r1 | - | Electronics design check
+SCR-ELEC-09 | screens | active | pending r2 | - | Electronics design check
 SCR-HELP-01 | screens | active | 0.17.1 r3 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach

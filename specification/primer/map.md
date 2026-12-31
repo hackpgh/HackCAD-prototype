@@ -190,9 +190,9 @@ R-ELEC-019 | requirements | active | 0.2.0 r0 | REQ.ELEC | Auto-placement spike:
 R-ELEC-020 | requirements | active | 0.2.0 r0 | REQ.ELEC | Link a KiCad board
 R-ELEC-021 | requirements | active | 0.2.0 r0 | REQ.ELEC | Reload a linked board when its file changes
 R-ELEC-022 | requirements | active | 0.2.0 r0 | REQ.ELEC | Make a copy of a linked board
-R-ELEC-023 | requirements | active | 0.2.0 r0 | REQ.ELEC | Electronics modules and their standoffs
-R-ELEC-024 | requirements | active | 0.2.0 r0 | REQ.ELEC | Mounting plate for several modules
-R-ELEC-025 | requirements | active | 0.2.0 r0 | REQ.ELEC | Reference board typed from measurements
+R-ELEC-023 | requirements | active | pending r1 | REQ.ELEC | Electronics modules and their standoffs
+R-ELEC-024 | requirements | active | pending r1 | REQ.ELEC | Mounting plate for several modules
+R-ELEC-025 | requirements | active | pending r1 | REQ.ELEC | Reference board typed from measurements
 R-ELEC-026 | requirements | active | 0.2.0 r0 | REQ.ELEC | Enclosure from a board
 R-ELEC-027 | requirements | active | 0.2.0 r0 | REQ.ELEC | Port openings, finger notch and vents
 R-ELEC-028 | requirements | active | 0.2.0 r0 | REQ.ELEC | Openings for buttons and sticks, with the stack-up section
@@ -287,7 +287,7 @@ R-LIB-013 | requirements | active | 0.2.0 r0 | REQ.LIB | Show the cut while drag
 R-LIB-014 | requirements | active | 0.21.0 r1 | REQ.LIB | Fill the Motion and Profiles shelves
 R-LIB-015 | requirements | active | pending r2 | REQ.LIB | Repeat an inserted part together with its holes
 R-LIB-016 | requirements | active | 0.21.4 r1 | REQ.LIB | Router bases by model, or measured by the member
-R-LIB-017 | requirements | active | 0.2.0 r0 | REQ.LIB | Electronics modules with real holes and ports
+R-LIB-017 | requirements | active | pending r1 | REQ.LIB | Electronics modules with real holes and ports
 R-LIB-018 | requirements | active | pending r1 | REQ.LIB | The shape of a library part, seen from a side
 R-LIB-019 | requirements | active | 0.21.1 r1 | REQ.LIB | Bring a library part's shape into the open sketch
 R-MACH-001 | requirements | active | 0.21.4 r1 | REQ.MACH | Metal stock library

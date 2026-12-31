@@ -33,13 +33,14 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
     Separator()
     HBoxLayout(spacing: 6) { Label("Mounting holes").bold(); Callout(2) }
     VBoxLayout(spacing: 5) {
-      HBoxLayout(spacing: 5) { Label("Number:"); SpinBox(value: 4); Label("Diameter:"); LineEdit("3.2 mm") }
+      HBoxLayout(spacing: 5) { ComboBox(items: ["None", "4 in a rectangle", "At measured places"], currentText: "4 in a rectangle"); Label("Diameter:"); LineEdit("3.2 mm") }
       HBoxLayout(spacing: 5) { Label("Spacing:"); LineEdit("92 mm"); Label("×"); LineEdit("62 mm") }
     }
     .id("E2")
     Separator()
     HBoxLayout(spacing: 6) { Label("Ports").bold(); Callout(3) }
-    TableView(columns: ["Name", "Width", "Height", "Above"], rows: [["Power", "12 mm", "11 mm", "0 mm"], ["USB", "12 mm", "11 mm", "0 mm"]], selection: [1], rowHeaders: false).id("E3")
+    TableView(columns: ["Name", "Edge", "At", "Width", "Height", "Above"], rows: [["Power", "Left", "15", "12", "11", "0"], ["USB", "Left", "45", "12", "11", "0"]], selection: [1], rowHeaders: false).id("E3")
+    HBoxLayout(spacing: 5) { PushButton("Add port"); PushButton("Remove port") }
     Text("Above = height above the board").font(.caption).foregroundStyle(.secondary)
     Separator()
     HBoxLayout(spacing: 6) { Label("Tallest part").bold(); Callout(4) }

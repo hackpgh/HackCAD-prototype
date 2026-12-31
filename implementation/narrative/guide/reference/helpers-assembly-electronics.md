@@ -27,6 +27,8 @@ title: "Helpers: assembly and electronics"
 
 | Helper | Where | What it does |
 |---|---|---|
+| Modules pushed apart | Mounting plate | Modules that are too close move to 2 mm apart, or the spacing you type, and the plate fits itself to them |
+| Room and ports | Design check | Says how much room each module has in its case and whether every port has an opening in front of it. Click a line to see the place |
 | Pin map presets | Pin map | 2-axis stepper controller, emulator controls: all pins connected in one step, or the missing parts named. Adds an ADC when an analog part finds no free analog pin (UF-18) |
 | Pins that fit | Pin map | Lists only the free pins that can do what the part needs, and says what a pin is also used for, such as at the start of the board |
 | Export as Arduino header | Pin map | Saves `<project>_pins.h` with one name and number for each pin in use |

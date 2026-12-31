@@ -30,7 +30,7 @@ catalogue's shelves, such as `hardware` or `motion`), `exposed` (the open settin
 them, `sizes` (rows of formulas by setting), `connectors` (`axis` or `seat`, a point and a direction), `footprint` (cylinders, cones
 and slots, which with a `corner` are rounded recesses, in formulas of the settings) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `process`,
 and the `screw` of a router base). A part that comes in one size has no `sizes`.
-`electronic` makes it a part for [circuit boards](circuit-boards.md): pins, pads, holes, outline, height and ports (#116), and its `symbol` in [the schematic](circuit-views.md) (#128).
+`electronic` makes it a part for [circuit boards](circuit-boards.md): pins, pads, holes, outline, height and ports (#116), and its `symbol` in [the schematic](circuit-views.md) (#128); its `board` makes it a [module](electronics-modules.md) with holes and ports (#121).
 The part's frame: the seat on z = 0, the axis along z, what goes into the host below.
 
 Three things let a part follow a length that people set (#66):
@@ -274,3 +274,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 16 | 2026-12-30 | The flat on the shafts of the motors (#109) |
 | 17 | 2026-12-30 | The symbol of an electronic part (#128) |
 | 18 | 2026-12-30 | Closed GT2 loops, a belt clamp and the pulley with 40 teeth (#110) |
+| 19 | 2026-12-30 | Modules with the measures of their boards; seven more of them (#121) |
