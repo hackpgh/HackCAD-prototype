@@ -18,15 +18,23 @@
 #include <utility>
 
 SketchClash::SketchClash(SketchRules &rules, SketchMarks &marks, Viewport &viewport, QObject *parent)
-    : QObject(parent), m_rules(rules), m_marks(marks), m_viewport(viewport), m_card(rules, viewport, viewport.drawsIntoWindow()) {
+    : QObject(parent), m_rules(rules), m_marks(marks), m_viewport(viewport), m_card(viewport, viewport.drawsIntoWindow()) {
     viewport.addLayer(*this, Rank::SketchEdits); // over every tool
     viewport.installEventFilter(this);
     connect(&rules, &SketchRules::changed, this, &SketchClash::read);
     connect(&rules, &SketchRules::waysFound, this, [this] {
-        m_card.readWays(); // the focus stays where it is
+        if (m_rules.question())
+            m_card.askWays(*m_rules.question());
         place();
     });
-    connect(&m_card, &SketchClashCard::previewed, this, &SketchClash::preview);
+    connect(&m_card, &ClashCard::previewed, this, &SketchClash::preview);
+    connect(&m_card, &ClashCard::wayKept, &rules, [&rules](int way) { rules.keepNew(way); });
+    connect(&m_card, &ClashCard::oldKept, &rules, [&rules] { rules.keepOld(); });
+    connect(&m_card, &ClashCard::measureWanted, &rules, [&rules] { rules.makeReference(); });
+    connect(&m_card, &ClashCard::pointedAt, &rules, [&rules](const QString &rule) {
+        const auto *row = rules.row(rule);
+        rules.light(row ? row->id() : QString());
+    });
     // what Qt draws is in the middle of it, and a card that moved then would leave a hole
     connect(&viewport, &Viewport::drawn, this, &SketchClash::place, viewport.drawsIntoWindow() ? Qt::AutoConnection : Qt::QueuedConnection);
     whenScaled(*this, [this] { placeLater(); });
@@ -35,7 +43,7 @@ SketchClash::SketchClash(SketchRules &rules, SketchMarks &marks, Viewport &viewp
 void SketchClash::read() {
     m_ghost.reset();
     if (isAsking()) {
-        m_card.read();
+        m_card.ask(*m_rules.question());
         m_marks.layOut(); // with what is red now
         placeAnew();
         m_card.show();

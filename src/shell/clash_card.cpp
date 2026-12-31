@@ -1,4 +1,4 @@
-#include "sketch_clash_card.h"
+#include "clash_card.h"
 
 #include "cards.h"
 #include "interface_scale.h"
@@ -6,6 +6,7 @@
 #include "sketch_glyphs.h"
 #include "theme.h"
 #include "translations.h"
+#include "wrapped_label.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -24,6 +25,7 @@
 namespace {
 
 constexpr int WIDTH = 350; ///< Of the card, as in the mockup.
+constexpr int LINES = 12;  ///< Of a plain sentence at most.
 
 QString capital(const QString &text) { return text.left(1).toUpper() + text.mid(1); }
 
@@ -44,8 +46,8 @@ protected:
 
 } // namespace
 
-SketchClashCard::SketchClashCard(SketchRules &rules, QWidget &view, bool needsWindow)
-    : FloatingCard(view, needsWindow, Edge::Line), m_rules(rules), m_title(new QLabel(tr("These rules disagree"))), m_why(new QLabel), m_new(new SentenceButton),
+ClashCard::ClashCard(QWidget &view, bool needsWindow)
+    : FloatingCard(view, needsWindow, Edge::Line), m_title(new QLabel(tr("These rules disagree"))), m_why(new QLabel), m_plain(new WrappedLabel), m_new(new SentenceButton),
       m_old(new SentenceButton), m_measure(new SentenceButton), m_others(new SentenceButton),
       m_menu(new QMenu(m_others)) {
     m_looking = quietLabel({}, true);
@@ -69,6 +71,7 @@ SketchClashCard::SketchClashCard(SketchRules &rules, QWidget &view, bool needsWi
     m_why->setTextFormat(Qt::RichText);
     m_why->setTextInteractionFlags(Qt::LinksAccessibleByMouse);
     layout->addWidget(m_why);
+    layout->addWidget(m_plain);
     m_new->setObjectName(QStringLiteral("DLG-SKETCH-03.E3"));
     m_old->setObjectName(QStringLiteral("DLG-SKETCH-03.E4"));
     m_measure->setObjectName(QStringLiteral("DLG-SKETCH-03.E5"));
@@ -86,81 +89,87 @@ SketchClashCard::SketchClashCard(SketchRules &rules, QWidget &view, bool needsWi
             layout->addWidget(m_looking); // where the other ways come
     }
     makeRoomToHit(*this);
-    connect(m_why, &QLabel::linkHovered, this, [this](const QString &rule) {
-        const auto *row = m_rules.row(rule);
-        m_rules.light(row ? row->id() : QString());
-    });
-    connect(m_new, &QPushButton::clicked, this, [this] { m_rules.keepNew(0); });
-    connect(m_old, &QPushButton::clicked, this, [this] { m_rules.keepOld(); });
-    connect(m_measure, &QPushButton::clicked, this, [this] { m_rules.makeReference(); });
+    connect(m_why, &QLabel::linkHovered, this, &ClashCard::pointedAt);
+    connect(m_new, &QPushButton::clicked, this, [this] { emit wayKept(0); });
+    connect(m_old, &QPushButton::clicked, this, &ClashCard::oldKept);
+    connect(m_measure, &QPushButton::clicked, this, &ClashCard::measureWanted);
     connect(m_menu, &QMenu::hovered, this, [this](const QAction *action) { emit previewed(action->data().toInt()); });
-    connect(m_menu, &QMenu::triggered, this, [this](const QAction *action) { m_rules.keepNew(action->data().toInt()); });
+    connect(m_menu, &QMenu::triggered, this, [this](const QAction *action) { emit wayKept(action->data().toInt()); });
     connect(m_menu, &QMenu::aboutToHide, this, [this] { emit previewed(-1); });
     hide();
 }
 
-void SketchClashCard::read() {
-    const auto &question = m_rules.question();
-    if (!question)
-        return;
-    m_new->setText(question->ways.first().text);
-    m_old->setText(question->old);
-    m_measure->setText(question->measure);
-    m_measure->setVisible(!question->measure.isEmpty());
-    readWays();
+void ClashCard::ask(const ClashQuestion &question) {
+    m_question = question;
+    m_new->setVisible(!question.ways.isEmpty());
+    m_new->setText(question.ways.isEmpty() ? QString() : question.ways.first().text);
+    m_old->setText(question.old);
+    m_measure->setText(question.measure);
+    m_measure->setVisible(!question.measure.isEmpty());
+    showWays();
     write();
 }
 
-void SketchClashCard::readWays() {
-    const auto &question = m_rules.question();
-    if (!question)
-        return;
-    m_others->setVisible(question->ways.size() > 1);
+void ClashCard::askWays(const ClashQuestion &question) {
+    m_question = question;
+    showWays();
+}
+
+void ClashCard::showWays() {
+    m_others->setVisible(m_question.ways.size() > 1);
     m_menu->clear();
-    for (qsizetype i = 1; i < question->ways.size(); ++i)
-        m_menu->addAction(capital(question->ways[i].removes).replace(u'&', QStringLiteral("&&")))->setData(int(i));
-    const auto looking = question->looking ? tr("Looking for other ways…") : tr("No other rule can go instead");
+    for (qsizetype i = 1; i < m_question.ways.size(); ++i)
+        m_menu->addAction(capital(m_question.ways[i].removes).replace(u'&', QStringLiteral("&&")))->setData(int(i));
+    const auto looking = m_question.looking ? tr("Looking for other ways…") : tr("No other rule can go instead");
     m_looking->setText(looking);
     nameScreenPart(*m_looking, QLatin1StringView("DLG-SKETCH-03.E7"), looking);
-    m_looking->setVisible(question->looking || question->ways.size() == 1);
+    m_looking->setVisible(m_question.looking || m_question.ways.size() == 1);
 }
 
 /** Writes the sentence, with each rule that it names as something to point at. */
-void SketchClashCard::write() {
-    const auto &question = m_rules.question();
-    if (!question)
-        return;
+void ClashCard::write() {
     QString text, spoken;
-    for (const auto &piece : question->said) {
+    for (const auto &piece : m_question.said) {
         spoken += piece.text;
         const auto safe = piece.text.toHtmlEscaped();
         text += piece.rules.isEmpty() ? safe
                                       : QStringLiteral("<a href=\"%1\" style=\"color:%2\">%3</a>")
                                             .arg(piece.rules.first().toHtmlEscaped(), wrongColour(palette()).name(), safe);
     }
-    m_why->setText(text);
-    nameScreenPart(*m_why, QLatin1StringView("DLG-SKETCH-03.E2"), spoken);
-    showsWordsFrom(*m_why, WordsFrom::core);
+    const bool isPlain = std::ranges::all_of(m_question.said, [](const auto &piece) { return piece.rules.isEmpty(); });
+    m_why->setText(isPlain ? QString() : text);
+    m_why->setHidden(isPlain);
+    m_plain->showText(isPlain ? spoken : QString());
+    auto *shown = isPlain ? m_plain : m_why;
+    (isPlain ? m_why : m_plain)->setObjectName({});
+    nameScreenPart(*shown, QLatin1StringView("DLG-SKETCH-03.E2"), spoken);
+    showsWordsFrom(*shown, WordsFrom::core);
 }
 
-QSize SketchClashCard::sizeIn(const QSize &room) {
+QSize ClashCard::sizeIn(const QSize &room) {
     const int most = std::max(1, room.width() - scaled(16));
     int width = std::min(scaled(WIDTH), most);
-    for (auto *one : findChildren<QLayout *>()) // the line of the title too, which nobody tells of another font
-        one->invalidate();
-    while (width < most && layout()->totalHeightForWidth(width) > room.height()) // wider, when the texts are long and the view is low
+    const auto height = [&] {
+        for (auto *one : findChildren<QLayout *>()) // the line of the title too, which nobody tells of another font
+            one->invalidate();
+        return layout()->totalHeightForWidth(width);
+    };
+    m_plain->setMostLines(LINES);
+    for (int lines = LINES; lines > 1 && !m_plain->isHidden() && height() > room.height();) // before it covers more of the view
+        m_plain->setMostLines(--lines);
+    while (width < most && height() > room.height()) // wider, when the texts are long and the view is low
         width = std::min(most, width + scaled(50));
-    return {width, std::min(layout()->totalHeightForWidth(width), room.height())};
+    return {width, std::min(height(), room.height())};
 }
 
-void SketchClashCard::enter() {
+void ClashCard::enter() {
     m_old->setFocus(Qt::OtherFocusReason);
-    QAccessibleAnnouncementEvent event(this, tr("%1. %2").arg(m_title->text(), m_why->accessibleName()));
+    QAccessibleAnnouncementEvent event(this, tr("%1. %2").arg(m_title->text(), (m_plain->isHidden() ? m_why : m_plain)->accessibleName()));
     QAccessible::updateAccessibility(&event);
 }
 
 /** The shown ones, in the order in which they are read. */
-QList<QAbstractButton *> SketchClashCard::buttons() const {
+QList<QAbstractButton *> ClashCard::buttons() const {
     QList<QAbstractButton *> shown;
     for (auto *button : {static_cast<QPushButton *>(m_new), m_others, static_cast<QPushButton *>(m_old), static_cast<QPushButton *>(m_measure)})
         if (!button->isHidden())
@@ -168,10 +177,10 @@ QList<QAbstractButton *> SketchClashCard::buttons() const {
     return shown;
 }
 
-QColor SketchClashCard::lineColour() const { return wrongColour(palette()); }
+QColor ClashCard::lineColour() const { return wrongColour(palette()); }
 
 /** Previews the first way while the pointer or the focus is on it; the arrow keys are the card's. */
-bool SketchClashCard::eventFilter(QObject *watched, QEvent *event) {
+bool ClashCard::eventFilter(QObject *watched, QEvent *event) {
     const bool isReached = event->type() == QEvent::FocusIn && static_cast<QFocusEvent *>(event)->reason() != Qt::OtherFocusReason;
     if (event->type() == QEvent::Enter || isReached)
         emit previewed(watched == m_new ? 0 : -1);
@@ -180,7 +189,7 @@ bool SketchClashCard::eventFilter(QObject *watched, QEvent *event) {
     return FloatingCard::eventFilter(watched, event);
 }
 
-void SketchClashCard::changeEvent(QEvent *event) {
+void ClashCard::changeEvent(QEvent *event) {
     FloatingCard::changeEvent(event);
     if (event->type() == QEvent::PaletteChange)
         write();

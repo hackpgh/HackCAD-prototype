@@ -26,6 +26,6 @@ QList<QRect> pressedOver(const QWidget &view, const QWidget &except);
 
 /**
  * All that covers a part of a view: what can be pressed over it, and the parts of the window that are open over it, as a side panel of a
- * narrow window. In pixels of the screen, `ratio` of them for one of the view.
+ * narrow window. In pixels of the screen, `ratio` of them for one of the view. `except`: a widget over the view that is left out.
  */
-QList<QRect> lyingOver(const QWidget &view, double ratio);
+QList<QRect> lyingOver(const QWidget &view, double ratio, const QWidget *except = nullptr);

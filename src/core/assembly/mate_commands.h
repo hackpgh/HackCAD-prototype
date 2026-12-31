@@ -26,7 +26,7 @@ Clash missing(const char *field, const std::string &id);
 /** The outcome of a command; the joints in the way are only for a trial. */
 std::variant<core::Applied, core::Refusal> plain(Tried tried);
 
-/** `add_mate`, `edit_mate` or `move_instances` with their arguments; for another type a clash says so. */
+/** `add_mate`, `edit_mate`, `add_placing`, `edit_placing` or `move_instances` with their arguments; for another type a clash says so. */
 Tried try_command(const core::Model &model, const std::string &type, const json::Value &args);
 
 /** Moves instances of one sub-assembly, as `move_instances` does. */

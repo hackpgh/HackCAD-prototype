@@ -215,7 +215,9 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `test_fit`: the gaps and overlaps between the parts, the largest first. Can be read apart.
  * - `mates`: the joints of the assembly with what their free movements stand at, their limits, and what is wrong with them.
  * - `mate_pick`: what a picked face, edge or corner is good for as one side of a joint, with its lasting name.
- * - `mate_preview`: where parts would go if a joint were made or changed, or parts were moved; the document stays. Can be read apart.
+ * - `mate_preview`: where parts would go if a joint or a constraint were made or changed, or parts were moved; the document stays. Can be read apart.
+ * - `placements`: the constraints that position parts, in words, and which parts are placed, partly placed or free with the directions
+ *   that they can still move in.
  * - `links`: the links between joints with their ratio, what the firmware of a machine is told, and what is wrong with them; and the
  *   motors on joints with their speed.
  * - `link_preview`: a link as it would be if it were made or changed, or why it cannot be; the document stays.

@@ -16,6 +16,8 @@
 #include "core/assembly/lists.h"
 #include "core/assembly/mate_commands.h"
 #include "core/assembly/mate_views.h"
+#include "core/assembly/placing_commands.h"
+#include "core/assembly/placing_views.h"
 #include "core/assembly/offers.h"
 #include "core/assembly/placed_parts.h"
 #include "core/assembly/rail_end.h"
@@ -196,6 +198,8 @@ std::vector<core::Command> commands() {
     auto all = instance_commands();
     const auto of_joints = mate_commands();
     all.insert(all.end(), of_joints.begin(), of_joints.end());
+    const auto of_placings = placing_commands();
+    all.insert(all.end(), of_placings.begin(), of_placings.end());
     const auto of_links = link_commands();
     all.insert(all.end(), of_links.begin(), of_links.end());
     const auto of_gears = gear_commands();
@@ -211,6 +215,8 @@ std::vector<core::Command> commands() {
 
 std::vector<core::NamedView> views() {
     auto all = mate_views();
+    const auto of_placings = placing_views();
+    all.insert(all.end(), of_placings.begin(), of_placings.end());
     const auto of_links = link_views();
     all.insert(all.end(), of_links.begin(), of_links.end());
     const auto of_gears = gear_views();

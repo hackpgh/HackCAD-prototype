@@ -10,6 +10,7 @@
 #include "assembly_mates.h"
 #include "assembly_scene.h"
 #include "latest_job.h"
+#include "placement_list.h"
 
 #include <QJsonObject>
 #include <QObject>
@@ -49,6 +50,15 @@ public:
     const MateList &mates() const { return m_mates; }
     /** The links between joints and the motors; read only while Assembly is shown. */
     const LinkList &links() const { return m_links; }
+    /** The rules that position parts, and how firmly those of the open sub-assembly are placed; read only while Assembly is shown. */
+    const PlacementList &placements() const { return m_placements; }
+    /**
+     * Whether the view and the tree show how firmly parts are placed: while parts are positioned, and afterwards in a sub-assembly where a
+     * rule positions one. An assembly that was only put together by hand stays as plain as it was.
+     */
+    bool showsFirmness() const { return m_isShown && (m_isPositioning || m_placements.isIn(m_level)); }
+    /** The panel that positions parts opened or closed. */
+    void setPositioning(bool isPositioning);
     /** The two parts of a joint as a list shows them, such as "Slide on Rail". */
     QString pairOf(const MateList::Mate &mate) const;
     /** The joint that lets the chosen one move, also through parts that are fixed to it; null when it is not joined or more than one is chosen. */
@@ -126,7 +136,7 @@ signals:
     void choiceChanged();
     /** The scene is another, as parts moved or others are seen. */
     void drawn();
-    /** Other sub-assemblies are simplified, or parts are missing. */
+    /** Other sub-assemblies are simplified, parts are missing, or others are shown as placed or free. */
     void stateChanged();
     /** Why something could not be done; empty when the last thing could. */
     void said(const QString &why);
@@ -135,6 +145,7 @@ private:
     using Bodies = std::vector<std::shared_ptr<const render::Body>>;
 
     void read();
+    void readPlacements();
     void show();
     void showChoice();
     void follow();
@@ -153,12 +164,14 @@ private:
     AssemblyList m_list;
     MateList m_mates;
     LinkList m_links;
+    PlacementList m_placements;
     render::Scene m_scene;
     assembly_scene::Look m_look;
     QString m_open;
+    QString m_level; ///< The sub-assembly that m_placements was read for.
     QStringList m_chosen;
     QSet<QString> m_unfolded, m_simplified;
-    bool m_isShown = false, m_isExact = false;
+    bool m_isShown = false, m_isExact = false, m_isPositioning = false;
     bool m_isTelling = false; ///< While the selection of the project is set from here.
     std::optional<QJsonObject> m_wanted; ///< The newest drag of joined parts, while an earlier one is worked out.
     ApartReader m_pull;                  ///< These two last, so that they end first.

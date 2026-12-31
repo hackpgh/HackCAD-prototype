@@ -40,13 +40,15 @@ std::string still_in(const core::Model &model, const std::string &parent);
 struct Held {
     solver::Assembly assembly;
     std::vector<std::string> bodies, mates; ///< The IDs, in the order of `assembly.bodies` and of `assembly.links`.
+    std::vector<std::string> by;       ///< The placings that the links after those of the joints belong to.
+    std::vector<std::string> placings; ///< In the order of `assembly.rules`.
 
     std::optional<std::size_t> body(std::string_view id) const;
     std::optional<std::size_t> link(std::string_view id) const;
 };
 Held held(const core::Model &model, const std::string &parent);
 
-/** The sub-assemblies that have joints, each once. */
+/** The sub-assemblies that have joints or placings, each once. */
 std::vector<std::string> jointed(const core::Model &model);
 
 /** Takes over where the instances and joints are now. What moved by less than a ten thousandth of a micrometre stays as it is. */
@@ -55,14 +57,25 @@ void put(core::Model &model, const Held &held, const solver::Solved &solved);
 /** Sets one instance somewhere in its sub-assembly. The joints are not asked. */
 void put_body(core::Model &model, const std::string &id, const kernel::Motion &at);
 
-/** Why something about joints cannot be done, with the joints that are in the way. */
+/** Why something about joints cannot be done, with the joints and placings that are in the way. */
 struct Clash {
     std::string reason;
     std::vector<std::string> mates = {};
+    std::vector<std::string> placings = {};
+    std::optional<double> measured = {}; ///< What a placing that was refused has for a value where the parts stand.
 };
 
-/** Solves a sub-assembly; the smallest set of joints that disagree when there is no solution, and then nothing changes. */
+/** Solves a sub-assembly; the smallest set of joints and placings that disagree when there is no solution, and then nothing changes. */
 std::optional<Clash> solve(core::Model &model, const std::string &parent, std::string_view newest = {});
+
+/** The joints and placings of a sub-assembly that contradict each other as they are; nothing when all are held. */
+std::optional<Clash> disagreement(const core::Model &model, const std::string &parent);
+/** The others of a clash that one is part of, by their IDs and in words; none when it has no part in it. */
+struct Against {
+    std::vector<std::string> ids;
+    std::string words;
+};
+Against against_one(const core::Model &model, const Clash &clash, const std::string &id);
 
 /**
  * Moves instances of one sub-assembly as far as their joints let them (R-ASM-005 C8). One that others are reckoned from takes along all

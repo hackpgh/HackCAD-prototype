@@ -6,6 +6,10 @@
 #include "core/assembly/mate_picks.h"
 #include "core/assembly/mates.h"
 #include "core/assembly/motion_links.h"
+#include "core/assembly/placing_commands.h"
+#include "core/assembly/placing_ends.h"
+#include "core/assembly/placing_rules.h"
+#include "core/assembly/shelf_parts.h"
 #include "core/command_support.h"
 #include "core/exchange/import_commands.h"
 #include "core/params/names.h"
@@ -206,14 +210,17 @@ std::optional<Clash> hold(Model &model, const std::string &id, const json::Value
     const auto mate = find_mate(model, id);
     if (auto clash = solve(model, mate->parent, id)) {
         std::erase(clash->mates, id);
-        if (clash->mates.empty())
+        if (clash->mates.empty() && clash->placings.empty())
             return clash;
+        std::vector<std::string> others;
+        for (const auto &one : clash->mates)
+            others.push_back(words(model, *find_mate(model, one)));
+        for (const auto &one : clash->placings)
+            others.push_back(quoted(model, *find_placing(model, one)));
         auto type = said(mate->type);
         type.front() = static_cast<char>(std::tolower(static_cast<unsigned char>(type.front())));
         clash->reason = "This " + type + (mate->type == Type::fastened ? " joint and " : " and ");
-        for (std::size_t i = 0; i < clash->mates.size(); ++i)
-            clash->reason += (i == 0 ? "" : i + 1 == clash->mates.size() ? " and " : ", ") + words(model, *find_mate(model, clash->mates[i]));
-        clash->reason += " contradict each other, so nothing was moved.";
+        clash->reason += listed(others) + " contradict each other, so nothing was moved.";
         return clash;
     }
     const auto *values = args.member("values");
@@ -421,7 +428,8 @@ Tried add_automatic_mates(const Model &before, const json::Value &args) {
             const auto a = one->still.body(), b = one->moving.body();
             return (a == still->id && b == moving->id) || (b == still->id && a == moving->id) || b == moving->id;
         });
-        if (joined || moving->loose)
+        const bool positioned = std::ranges::any_of(before.placings, [&](const auto &one) { return one->parent == moving->parent && one->active() && moves(*one, moving->id); });
+        if (joined || positioned || moving->loose)
             continue;
         Mate mate{.id = "mate-" + next_number(result.model, "mate"), .parent = still->parent};
         mate.still.place = still->id;
@@ -438,6 +446,7 @@ Tried settle_mates(const Model &before, const json::Value & /*args*/) {
     Applied result{before, "Joints"};
     result.follows = true;
     result.model.mates = read_all_again(before);
+    result.model.placings = placings_read_again(before);
     for (const auto &parent : jointed(result.model))
         solve(result.model, parent); // where they no longer hold, every part stays and the view says so
     return result;
@@ -506,6 +515,10 @@ Tried try_command(const Model &model, const std::string &type, const json::Value
         return add_mate(model, args);
     if (type == "edit_mate")
         return edit_mate(model, args);
+    if (type == "add_placing")
+        return add_placing(model, args);
+    if (type == "edit_placing")
+        return edit_placing(model, args);
     return move_tried(model, args);
 }
 

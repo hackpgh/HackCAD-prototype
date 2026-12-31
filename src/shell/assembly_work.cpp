@@ -6,6 +6,7 @@
 #include "viewport.h"
 
 #include <QJsonArray>
+#include <QJsonDocument>
 
 #include <algorithm>
 #include <functional>
@@ -115,6 +116,13 @@ QStringList AssemblyWork::known(const QStringList &paths) const {
     return found;
 }
 
+void AssemblyWork::readPlacements() {
+    m_level = m_list.groupAt(m_open);
+    const auto args = m_level.isEmpty() ? QJsonObject{} : QJsonObject{{"into"_L1, m_level}};
+    const bool isRead = m_isShown && !m_list.instances.isEmpty() && !m_project.isClosed();
+    m_placements = PlacementList::read(isRead ? m_project.query(u"placements"_s, QJsonDocument(args).toJson(QJsonDocument::Compact)).value_or(QByteArray()) : QByteArray());
+}
+
 void AssemblyWork::read() {
     const auto answer = m_project.isClosed() ? std::nullopt : m_project.query(u"assembly"_s);
     m_list = AssemblyList::read(answer.value_or(QByteArray()));
@@ -122,6 +130,7 @@ void AssemblyWork::read() {
     m_links = LinkList::read(m_isShown && answer ? m_project.query(u"links"_s).value_or(QByteArray()) : QByteArray());
     while (!m_open.isEmpty() && (known({m_open}).isEmpty() || m_list.groupAt(m_open).isEmpty()))
         m_open = AssemblyList::parentOf(m_open);
+    readPlacements();
     const auto still = known(m_chosen);
     const bool otherChoice = still != m_chosen;
     m_chosen = still;
@@ -161,8 +170,11 @@ void AssemblyWork::show() {
     std::erase_if(m_look.ready, [&](const auto &body) {
         return std::ranges::none_of(bodies.bodies(), [&](const auto &one) { return one.second.body == body; });
     });
+    const bool isElsewhere = m_list.groupAt(m_open) != m_level;
+    if (isElsewhere)
+        readPlacements();
     const auto simplified = idle();
-    const bool isOther = simplified != m_simplified;
+    const bool isOther = simplified != m_simplified || isElsewhere;
     m_simplified = m_look.simplified = simplified;
     draw();
     showChoice();
@@ -281,6 +293,11 @@ void AssemblyWork::closeGroup() {
     emit choiceChanged();
 }
 
+void AssemblyWork::setPositioning(bool isPositioning) {
+    if (std::exchange(m_isPositioning, isPositioning) != isPositioning)
+        emit stateChanged();
+}
+
 void AssemblyWork::setExact(bool isExact) {
     if (std::exchange(m_isExact, isExact) != isExact && m_isShown)
         show();
@@ -393,7 +410,7 @@ void AssemblyWork::preview(const render::Vec3 &way, const std::optional<render::
         stopPreview();
         return draw();
     }
-    if (m_mates.isIn(m_list.groupAt(place()))) {
+    if (const auto here = m_list.groupAt(place()); m_mates.isIn(here) || m_placements.isIn(here)) {
         m_wanted = QJsonObject{{"type"_L1, u"move_instances"_s}, {"args"_L1, motion(way, grip)}};
         return ask();
     }

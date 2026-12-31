@@ -71,8 +71,8 @@ QList<QRect> pressedOver(const QWidget &view, const QWidget &except) {
     return found;
 }
 
-QList<QRect> lyingOver(const QWidget &view, double ratio) {
-    auto found = pressedOver(view, view);
+QList<QRect> lyingOver(const QWidget &view, double ratio, const QWidget *except) {
+    auto found = pressedOver(view, except ? *except : view);
     for (const auto *inside = &view; inside->parentWidget() && !inside->isWindow(); inside = inside->parentWidget())
         for (const auto *other : inside->parentWidget()->findChildren<QWidget *>(Qt::FindDirectChildrenOnly))
             if (other != inside && other->isVisible() && !other->isWindow())

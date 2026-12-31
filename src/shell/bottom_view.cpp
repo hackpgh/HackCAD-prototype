@@ -1,10 +1,10 @@
 #include "bottom_view.h"
 
+#include "clash_card.h"
 #include "interface_scale.h"
 #include "render_image.h"
 #include "repair_card.h"
 #include "screen_part.h"
-#include "sketch_clash_card.h"
 #include "view_corner.h"
 #include "viewport.h"
 
@@ -243,7 +243,7 @@ BottomView::Places BottomView::arrange(const render::View &view) const {
             if (card->isVisibleTo(&m_view))
                 taken.push_back(wider(card->geometry()));
     };
-    cards(m_view.findChildren<SketchClashCard *>());
+    cards(m_view.findChildren<ClashCard *>());
     cards(m_view.findChildren<RepairCard *>());
 
     Places places;

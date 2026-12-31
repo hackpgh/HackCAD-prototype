@@ -72,11 +72,37 @@ struct Ratio {
     double per = 1, offset = 0;
 };
 
+/** A point or a way of a body, and how much it counts for in an equation. */
+struct Term {
+    std::size_t body = 0;
+    kernel::Vec3 at; ///< In the axes of the body.
+    double weight = 1;
+};
+/** What an equation is about: how far points are along a line, how far two are apart, or how much ways are turned. */
+enum class Asks { along, apart, turned };
+
+/** One equation of a rule (R-ASM-011), on a plane that goes along with a body. */
+struct Equation {
+    Asks asks = Asks::along;
+    std::vector<Term> terms;    ///< The weights of points add up to 0. Of `apart` there are two.
+    std::size_t on = 0;         ///< The body of the plane.
+    kernel::Vec3 x{1, 0, 0}, z{0, 0, 1}; ///< In its axes: the way that is measured along, or turns are counted from, and the normal.
+    double value = 0;           ///< In mm or degrees.
+    double again = 360;         ///< Degrees after which a turn is the same: 180 for lines, which have no front.
+};
+/** What a part is held by beside its joints. */
+struct Rule {
+    std::vector<Equation> equations;
+};
+/** What an equation gives as the bodies stand, in mm or degrees. */
+double measured(const std::vector<kernel::Motion> &bodies, const Equation &equation);
+
 struct Assembly {
     std::vector<kernel::Motion> bodies; ///< Where each one stands.
     std::vector<Link> links;
     std::vector<Ratio> ratios = {};
     std::size_t still = 0;              ///< The body that never moves.
+    std::vector<Rule> rules = {};
 };
 
 /** Draws a point of a body towards a place. */
@@ -120,11 +146,31 @@ struct Carried {
 /** All that goes with a free movement by ratios, whichever side of them it is on, itself first. */
 std::vector<Carried> carried_by(const Assembly &assembly, const Way &way);
 
-/** The smallest set of links found that cannot hold together: none can be left out. Empty when all hold. `first` is tried first. */
+/**
+ * The smallest set of links and rules found that cannot hold together: none can be left out. Rules are numbered on from the links.
+ * Empty when all hold. `first` is tried first.
+ */
 std::vector<std::size_t> contradiction(const Assembly &assembly, std::size_t first);
 
-/** In how many ways each body can move while all joints and ratios hold, from 0 to 6; limits count for nothing. */
+/** In how many ways each body can move while all joints, ratios and rules hold, from 0 to 6; limits count for nothing. */
 std::vector<std::size_t> free_movements(const Assembly &assembly);
+
+/** One way in which a body can move: along `way`, or a turn about it. */
+struct FreeWay {
+    bool turns = false;
+    kernel::Vec3 way;     ///< Of length 1.
+    kernel::Vec3 through; ///< Of a turn: a point of its axis.
+};
+/** How people see a body: ways along `axes` are named rather than others as good, and turns about its centre. */
+struct Seen {
+    kernel::Vec3 centre;
+    std::array<kernel::Vec3, 3> axes{{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
+};
+/** The ways in which each body can move against the one of roots(), as many as there are, ways before turns; none for a root. */
+std::vector<std::vector<FreeWay>> free_ways(const Assembly &assembly, const std::vector<Seen> &seen);
+
+/** The bodies that have to do with some bodies through links and rules, those of roots() left out as ways between others. In rising order. */
+std::vector<std::size_t> together_with(const Assembly &assembly, const std::vector<std::size_t> &bodies);
 
 /** The links that close a loop and take no movement away that others have not taken; one with limits is never among them. */
 std::vector<std::size_t> not_needed(const Assembly &assembly);

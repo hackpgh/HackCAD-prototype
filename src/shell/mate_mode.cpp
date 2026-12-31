@@ -9,6 +9,7 @@
 #include "sketch_command.h"
 #include "theme.h"
 #include "viewport.h"
+#include "way_arrows.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -33,8 +34,6 @@ using render::Vec3;
 constexpr int SWAY = 1200; // milliseconds, there and back
 /** How far a part without limits sways: in millimetres, or in degrees, a tenth of a turn. */
 constexpr double FREE_WAY = 20, FREE_TURN = 36;
-/** The arrow of a joint, in pixels: half its length, the radius of the one that turns, and its head. */
-constexpr double REACH = 60, RADIUS = 28, HEAD = 9;
 /** A dash that is longer than any arrow: the line is drawn whole. */
 constexpr double WHOLE = 1e9;
 
@@ -411,24 +410,8 @@ bool MateMode::key(QKeyEvent &event) {
 render::Lines MateMode::axisLines(double pixel) const {
     render::Lines lines;
     const auto at = m_work.list().placementOf(m_work.open()).then_inside(m_tried->axis);
-    const auto arrow = [&](const Vec3 &along, const Vec3 &beside) {
-        const auto tip = along * (REACH * pixel);
-        lines.push_back({at.point(tip * -1), at.point(tip)});
-        for (const double side : {1.0, -1.0})
-            lines.push_back({at.point(tip * side + (along * -side + beside * 0.6) * (HEAD * pixel)), at.point(tip * side),
-                             at.point(tip * side + (along * -side - beside * 0.6) * (HEAD * pixel))});
-    };
-    const auto turn = [&](const Vec3 &x, const Vec3 &y) {
-        std::vector<Vec3> arc;
-        for (int step = 0; step <= 27; ++step) { // three quarters of a circle
-            const double angle = step * std::numbers::pi / 18;
-            arc.push_back(at.point((x * std::cos(angle) + y * std::sin(angle)) * (RADIUS * pixel)));
-        }
-        lines.push_back(std::move(arc));
-        const auto end = y * (-RADIUS * pixel);
-        for (const double side : {1.0, -1.0})
-            lines.push_back({at.point(end), at.point(end + (x * -1.0 + y * (0.6 * side)) * (HEAD * pixel))});
-    };
+    const auto arrow = [&](const Vec3 &along, const Vec3 &beside) { way_arrows::addSlide(lines, at, along, beside, {pixel}); };
+    const auto turn = [&](const Vec3 &x, const Vec3 &y) { way_arrows::addTurn(lines, at, x, y, {pixel}); };
     for (const auto &way : m_tried->freedoms) {
         if (way.name == "travel"_L1)
             arrow({0, 0, 1}, {1, 0, 0});

@@ -28,7 +28,8 @@ QString inMenu(QString name) { return name.replace(u'&', u"&&"_s); }
 
 AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     : QWidget(parent), m_work(work), m_sources(new QMenu(this)), m_kinds(new QMenu(this)), m_insert(new QAction(tr("Insert"), this)),
-      m_joint(new QAction(tr("Joint"), this)), m_links(new QAction(tr("Links"), this)), m_gears(new QAction(tr("Make gears"), this)),
+      m_joint(new QAction(tr("Joint"), this)), m_position(new QAction(tr("Position"), this)),
+      m_links(new QAction(tr("Links"), this)), m_gears(new QAction(tr("Make gears"), this)),
       m_group(new QAction(tr("New sub-assembly"), this)), m_open(new QAction(tr("Open"), this)), m_dissolve(new QAction(tr("Dissolve"), this)),
       m_explode(new QAction(tr("Explode"), this)), m_interference(new QAction(tr("Interference"), this)), m_bill(new QAction(tr("Print BOM"), this)),
       m_export(new QAction(tr("Export assembly"), this)), m_strip(new ToolStrip) {
@@ -41,6 +42,7 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     name(*m_insert, u"assembly-insert"_s, tr("Places a part or a sub-assembly of this project once more. A change of the part shows wherever it is placed."));
     name(*m_joint, u"assembly-joint"_s, tr("Joins two placed parts, so that one stays with the other, slides on it or turns about it."));
     m_joint->setShortcut(QKeySequence(Qt::Key_M));
+    name(*m_position, u"assembly-position"_s, tr("Places a part by rules such as centred on, lined up with or 10 mm from another part. They hold when that part changes."));
     name(*m_group, u"assembly-group"_s, tr("Puts the chosen parts together, so that they move as one. Without a choice it begins an empty one."));
     name(*m_open, u"assembly-open"_s, tr("Opens the chosen sub-assembly where it stands, to change what is in it. Esc closes it."));
     name(*m_dissolve, u"assembly-dissolve"_s, tr("Takes the chosen sub-assembly apart. Its parts stay where they are."));
@@ -54,7 +56,7 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     name(*m_links, u"assembly-links"_s, tr("Lets one joint move another, as gears, a belt, a lead screw or a rack do, or puts a motor on a joint."));
     listLinks();
     name(*m_gears, u"assembly-gears"_s, tr("Makes two gears that fit each other, for a ratio such as 3 : 1, with the joints that they turn on."));
-    m_strip->setTools({{.title = {}, .actions = {m_insert, m_joint, m_links, m_gears}},
+    m_strip->setTools({{.title = {}, .actions = {m_insert, m_joint, m_position, m_links, m_gears}},
                        {.title = {}, .actions = {m_group, m_open, m_dissolve}},
                        {.title = {}, .actions = {m_explode, m_interference, m_bill}},
                        {.title = {}, .actions = {m_export}}},
@@ -67,6 +69,7 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     layout->addWidget(m_strip, 1);
     connect(m_sources, &QMenu::aboutToShow, this, &AssemblyBar::listSources);
     connect(m_joint, &QAction::triggered, this, &AssemblyBar::jointWanted);
+    connect(m_position, &QAction::triggered, this, &AssemblyBar::positionWanted);
     connect(m_gears, &QAction::triggered, this, &AssemblyBar::gearsWanted);
     connect(m_group, &QAction::triggered, &work, &AssemblyWork::group);
     connect(m_open, &QAction::triggered, &work, [&work] { work.openGroup(work.chosen().value(0)); });
@@ -111,7 +114,9 @@ void AssemblyBar::listLinks() {
 void AssemblyBar::showTools() {
     const auto parent = m_work.list().groupAt(m_work.open());
     m_links->setEnabled(std::ranges::any_of(m_work.mates().mates, [&](const auto &mate) { return mate.parent == parent && LinkList::drivenWay(mate); }));
-    m_joint->setEnabled(m_work.list().in(m_work.list().groupAt(m_work.open())).size() > 1);
+    const auto placed = m_work.list().in(parent).size();
+    m_joint->setEnabled(placed > 1);
+    m_position->setEnabled(placed > 0); // one part can be locked where it is
     m_open->setEnabled(m_work.choseGroup());
     m_dissolve->setEnabled(m_work.choseGroup());
     const bool isPlaced = !m_work.list().places.isEmpty();
@@ -148,7 +153,7 @@ QList<SearchEntry> AssemblyBar::searchEntries(bool isShown) const {
         if (!isShown)
             entry.reason = tr("Go to Assembly first");
         else if (!action->isEnabled())
-            entry.reason = action == m_export || action == m_explode || action == m_bill || action == m_gears ? tr("Place a part first") : action == m_joint ? tr("Place two parts first") : action == m_links ? tr("Join two parts first, so that one turns or slides") : tr("Choose a sub-assembly first");
+            entry.reason = action == m_export || action == m_explode || action == m_bill || action == m_gears || action == m_position ? tr("Place a part first") : action == m_joint ? tr("Place two parts first") : action == m_links ? tr("Join two parts first, so that one turns or slides") : tr("Choose a sub-assembly first");
         else
             entry.place = tr("Assembly");
         entries << entry;

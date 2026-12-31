@@ -291,7 +291,7 @@ std::map<std::string, std::vector<Use>, std::less<>> all_uses(const Model &model
         if (const auto *milling = milled(*stock))
             add(member(*milling, "formula"), PROJECT, {"stock", stock->id, "milled", stock->name, "Mill to", ""});
     for (const auto &limit : limit_formulas(model))
-        add(member(limit.formula, "formula"), PROJECT, {"mate", limit.mate->id, limit.field, assembly::words(model, *limit.mate), limit.label, ""});
+        add(member(limit.formula, "formula"), PROJECT, {limit.kind_of, limit.id, limit.field, limit.words, limit.label, ""});
     for (const auto &part : model.parts)
         for (const auto &feature : part->features) {
             if (feature->condition) // a use too (R-PRM-012 C7)

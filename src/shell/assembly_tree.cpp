@@ -83,11 +83,26 @@ AssemblyTree::AssemblyTree(AssemblyWork &work, QWidget *parent) : QWidget(parent
     });
     connect(&work, &AssemblyWork::listChanged, this, &AssemblyTree::list);
     connect(&work, &AssemblyWork::choiceChanged, this, &AssemblyTree::showChoice);
+    connect(&work, &AssemblyWork::stateChanged, this, [this] {
+        if (freeParts() != m_free)
+            list();
+    });
     list();
+}
+
+/** The paths of the parts that nothing positions, while that is shown (R-ASM-012). */
+QStringList AssemblyTree::freeParts() const {
+    QStringList paths;
+    if (m_work.showsFirmness())
+        for (const auto &state : m_work.placements().states)
+            if (state.firmness == PlacementList::Firmness::Free)
+                paths << AssemblyList::join(m_work.open(), state.instance);
+    return paths;
 }
 
 void AssemblyTree::list() {
     m_isShowing = true;
+    m_free = freeParts();
     if (m_field)
         m_field->cancel();
     m_tree->clear();
@@ -181,6 +196,11 @@ void AssemblyTree::dress(QTreeWidgetItem &row, const QStringList &paths) {
     } else {
         row.setText(0, paths.size() > 1 ? tr("%1 × %2", "the name of a part, and how many of it").arg(source ? source->name : one.name, QString::number(paths.size())) : one.name);
     }
+    const auto free = std::ranges::count_if(paths, [this](const QString &path) { return m_free.contains(path); });
+    if (free == paths.size())
+        row.setText(0, tr("%1 · free", "the name of a part that nothing positions yet").arg(row.text(0)));
+    else if (free > 0)
+        row.setText(0, tr("%1 · %2 free", "the name of a part placed several times, and how many of them nothing positions yet").arg(row.text(0), QString::number(free)));
     if (source && !source->process.isEmpty()) {
         row.setIcon(1, processIcon(source->process, *this));
         row.setText(1, processWord(source->process));

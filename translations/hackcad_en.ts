@@ -404,6 +404,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Links</source>
         <translation type="unfinished"></translation>
     </message>
@@ -454,6 +458,10 @@
     </message>
     <message>
         <source>Joins two placed parts, so that one stays with the other, slides on it or turns about it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places a part by rules such as centred on, lined up with or 10 mm from another part. They hold when that part changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -591,6 +599,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Position…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Places the part by rules, such as centred on another one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Set beside a rail end…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -628,6 +644,21 @@
     </message>
     <message>
         <source>%1 parts without a source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 placed</source>
+        <comment>how many parts stand where they belong</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 partly placed</source>
+        <comment>how many parts can still go in some directions</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 free</source>
+        <comment>how many parts nothing positions</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -767,6 +798,16 @@
     <message>
         <source>%1 × %2</source>
         <comment>the name of a part, and how many of it</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · free</source>
+        <comment>the name of a part that nothing positions yet</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 free</source>
+        <comment>the name of a part placed several times, and how many of them nothing positions yet</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3625,6 +3666,29 @@
     </message>
     <message>
         <source>View of the circuit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ClashCard</name>
+    <message>
+        <source>These rules disagree</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove another rule instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for other ways…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No other rule can go instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -14258,6 +14322,14 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>PlacementMarks</name>
+    <message>
+        <source>free</source>
+        <comment>the tag of a part that nothing positions</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PlanPages</name>
     <message>
         <source>%1 plans</source>
@@ -14552,6 +14624,344 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Turn polygon…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PositionClash</name>
+    <message>
+        <source>These rules disagree</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PositionMode</name>
+    <message>
+        <source>Type how far apart the parts are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep %1 · removes: %2</source>
+        <comment>a new rule or its value, and the rule that goes for it</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>joint %1</source>
+        <comment>the parts of a joint</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep it as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep %1</source>
+        <comment>the value that there is</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show (%1), don&apos;t enforce it</source>
+        <comment>the value that there is</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These rules disagree. Choose in the view what to keep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <comment>a part, and how firmly it is placed</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose which constraint stays</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click what it holds to now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the distance, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how far apart they are, or leave it empty to spread them evenly, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how far apart they are, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the angle in degrees, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the direction, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click something else that it holds to, then press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the part to position; it is the one that moves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the part, face or edge to position it by</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a constraint, or click one more part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Esc goes back</source>
+        <comment>what to do next</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PositionPanel</name>
+    <message>
+        <source>Centre on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Concentric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Align</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Equal spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the part, then the part, face or opening to put it in the middle of</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>something round on the part, then something round on another one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the part or an edge of it, then the part, face or edge to measure from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the part, then the one to line it up with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>two parts or more that stand in a row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the part, the one that it mirrors, then the part or edge in the middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the part or an edge of it, then what it is turned from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>one part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a part to position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Constraints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+Select %2</source>
+        <comment>the name of a rule, and what to select for it</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the other ones too, with what to select for them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kinds of constraints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Straight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measures the shortest way from one to the other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position · %1</source>
+        <comment>the panel, and the part that it is about</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Across</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side by side, at the same height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measures left and right only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One above the other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up and down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At the same place from left to right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measures up and down only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>evenly spread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>✓ %1</source>
+        <comment>a part is placed</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take %1 away</source>
+        <comment>from what is picked</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: select %2</source>
+        <comment>the name of a rule, and what to select for it</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PositionRows</name>
+    <message>
+        <source>%1 · off</source>
+        <comment>a rule that is turned off</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <comment>a button, and the rule that it is for</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next click in the view picks what it holds to now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes its value or what it holds to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lets it hold again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps it in the list, but it holds nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes it away; the parts stay where they are</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -19309,29 +19719,6 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Select lines or curves first</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>SketchClashCard</name>
-    <message>
-        <source>These rules disagree</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Remove another rule instead</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Looking for other ways…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No other rule can go instead</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1. %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

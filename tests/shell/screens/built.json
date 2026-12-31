@@ -1870,7 +1870,7 @@
   },
   "SCR-ASM-01": {
     "E1": {
-      "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly", "Joint", "Links", "Explode", "Interference", "Print BOM"]
+      "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly", "Joint", "Position", "Links", "Explode", "Interference", "Print BOM"]
     },
     "E2": {
       "except": {
@@ -1932,6 +1932,39 @@
     "E3": {},
     "E4": {},
     "E5": {}
+  },
+  "SCR-ASM-04": {
+    "E1": {
+      "state": "kinds"
+    },
+    "E2": {
+      "except": {
+        "Equal spacing": "only while parts are spaced; assembly_position_test spacesButtonsByAParameter",
+        "Angle": "only while an angle is set; the row is then named Angle",
+        "Straight": "assembly_position_test offersTheDirectionsInWords",
+        "Across": "assembly_position_test offersTheDirectionsInWords",
+        "Up and down": "assembly_position_test offersTheDirectionsInWords",
+        "Level": "assembly_position_test offersTheDirectionsInWords",
+        "One above the other": "assembly_position_test offersTheDirectionsInWords"
+      }
+    },
+    "E3": {
+      "except": {
+        "Turn on": "on a constraint that is off; assembly_position_test changesAConstraintInItsRow"
+      }
+    },
+    "E4": {
+      "except": {
+        "Partly placed: can slide left and right": "an example; assembly_position_test dragsOnlyInTheFreeWays checks the words",
+        "Free": "for a part that nothing holds; assembly_position_test centresTheDisplayOnItsWindow"
+      }
+    },
+    "E5": {
+      "state": "contradiction",
+      "except": {
+        "Keep 12 · removes: …": "the button names the constraint that would go; assembly_position_test asksWhenTwoDistancesDisagree"
+      }
+    }
   },
   "SCR-MOTION-02": {
     "E1": {},

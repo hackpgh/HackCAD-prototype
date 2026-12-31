@@ -26,6 +26,14 @@ struct Size {
 /** Measures one part of a shape, numbered from 1 as a mesh counts them. */
 Result<Size> size_of(const Shape &shape, Part part, std::uint32_t number);
 
+/** An opening, a recess or a boss in a flat face: the middle of the box around its loop along the axes of the face, and the way the face looks. */
+struct Opening {
+    Vec3 centre;
+    Vec3 normal; ///< Of length 1, out of the body.
+};
+/** The one that an edge is on; nothing when the edge is on no inner loop of a flat face. */
+std::optional<Opening> opening_of(const Shape &shape, std::uint32_t edge);
+
 /** A face, an edge or a corner of a body, as it stands in the project. */
 struct Pick {
     Shape shape; ///< The whole body.

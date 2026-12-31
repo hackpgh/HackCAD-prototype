@@ -2,6 +2,7 @@
 
 #include "core/assembly/instances.h"
 #include "core/assembly/mate.h"
+#include "core/assembly/placing.h"
 #include "core/assembly/motion_link.h"
 #include "core/cam/job.h"
 #include "core/exchange/import_commands.h"
@@ -195,6 +196,21 @@ std::optional<Refusal> read_assembly(const json::Value &document, Model &model, 
                     return Refusal{one.id + ": " + wrong->reason};
             model.mates.push_back(std::make_shared<const assembly::Mate>(std::move(one)));
         }
+    if (const auto *placings = document.member("placings"))
+        for (const auto &value : *placings->as<json::Array>()) {
+            auto one = assembly::placing_of(value);
+            if (!was_given(one.id, "placing", model) || !seen.insert(one.id).second)
+                return Refusal{"`id` of a constraint of the assembly is used twice or does not fit `lastNumbers`: " + one.id};
+            std::vector<const json::Value *> places{value.member("plane")};
+            for (const auto &end : *value.member("ends")->as<json::Array>())
+                places.insert(places.end(), {end.member("frame"), end.member("seat")});
+            for (const auto *place : places)
+                if (const auto wrong = place ? exchange::not_a_place(*place) : std::nullopt)
+                    return Refusal{one.id + ": " + wrong->reason};
+            if (one.ends.size() < assembly::fewest_ends(one.kind) || (one.kind != assembly::Holds::spacing && one.ends.size() > assembly::fewest_ends(one.kind)))
+                return Refusal{one.id + ": the number of its `ends` does not fit its `kind`."};
+            model.placings.push_back(std::make_shared<const assembly::Placing>(std::move(one)));
+        }
     if (const auto *links = document.member("links"))
         for (const auto &value : *links->as<json::Array>()) {
             auto one = assembly::motion_link_of(value);
@@ -301,6 +317,7 @@ Changes compare(const Model &before, const Model &after) {
     compare_list(before.instances, after.instances, "instance", result);
     compare_list(before.assemblies, after.assemblies, "assembly", result);
     compare_list(before.mates, after.mates, "mate", result);
+    compare_list(before.placings, after.placings, "placing", result);
     compare_list(before.links, after.links, "link", result);
     compare_list(before.drives, after.drives, "drive", result);
     return result;
@@ -398,6 +415,8 @@ json::Value to_json(const Model &model) {
         known.emplace("assemblies", written(model.assemblies));
     if (!model.mates.empty())
         known.emplace("mates", written(model.mates));
+    if (!model.placings.empty())
+        known.emplace("placings", written(model.placings));
     if (!model.links.empty())
         known.emplace("links", written(model.links));
     if (!model.drives.empty())
@@ -474,6 +493,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         "instances",
         "assemblies",
         "mates",
+        "placings",
         "links",
         "drives",
     });

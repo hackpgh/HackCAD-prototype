@@ -169,6 +169,9 @@
         { "$ref": "#/$defs/command:repeat_mate" },
         { "$ref": "#/$defs/command:add_automatic_mates" },
         { "$ref": "#/$defs/command:settle_mates" },
+        { "$ref": "#/$defs/command:add_placing" },
+        { "$ref": "#/$defs/command:edit_placing" },
+        { "$ref": "#/$defs/command:delete_placings" },
         { "$ref": "#/$defs/command:accept_offer" },
         { "$ref": "#/$defs/command:set_cut_list" },
         { "$ref": "#/$defs/command:set_plan_set" },
@@ -4048,6 +4051,61 @@
         }
       }
     },
+    "command:add_placing": {
+      "description": "Positions a part by a rule (R-ASM-011): the part picked first goes where the rule wants it, and later follows it. Refused with what contradicts it; then nothing moves.",
+      "properties": {
+        "type": { "const": "add_placing" },
+        "args": {
+          "type": "object",
+          "required": ["kind", "ends"],
+          "additionalProperties": false,
+          "properties": {
+            "into": { "description": "The sub-assembly; without it that of the project.", "$ref": "#/$defs/id" },
+            "kind": { "$ref": "#/$defs/placing_kind" },
+            "ends": { "$ref": "#/$defs/placing_picks" },
+            "along": { "$ref": "#/$defs/placing_along" },
+            "value": { "$ref": "#/$defs/placing_value" },
+            "facing": { "$ref": "#/$defs/placing_facing" },
+            "off": { "description": "It only says what it measures.", "type": "boolean" },
+            "without": { "description": "Joints and constraints that are deleted in the same step, because they are in the way.", "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+    "command:edit_placing": {
+      "description": "Changes what is given of a constraint. `ends` picks all its parts again.",
+      "properties": {
+        "type": { "const": "edit_placing" },
+        "args": {
+          "type": "object",
+          "required": ["placing"],
+          "additionalProperties": false,
+          "properties": {
+            "placing": { "$ref": "#/$defs/id" },
+            "ends": { "$ref": "#/$defs/placing_picks" },
+            "along": { "$ref": "#/$defs/placing_along" },
+            "value": { "$ref": "#/$defs/placing_value" },
+            "facing": { "$ref": "#/$defs/placing_facing" },
+            "off": { "description": "It only says what it measures.", "type": "boolean" },
+            "without": { "description": "As that of `add_placing`.", "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+    "command:delete_placings": {
+      "description": "Takes constraints away; the parts stay where they are.",
+      "properties": {
+        "type": { "const": "delete_placings" },
+        "args": {
+          "type": "object",
+          "required": ["placings"],
+          "additionalProperties": false,
+          "properties": {
+            "placings": { "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
     "command:settle_mates": {
       "description": "Finds the picks of all joints again after shapes have changed and holds the parts there. It belongs to the undo step before it.",
       "properties": {
@@ -6405,6 +6463,73 @@
         "state": { "enum": ["likely", "lost"] }
       }
     },
+    "placing_kind": { "description": "Centre on, concentric, distance, align, equal spacing, symmetric, angle and lock position.", "enum": ["centre", "concentric", "distance", "align", "spacing", "symmetric", "angle", "lock"] },
+    "placing_along": { "description": "Left and right, up and down, or straight from one to the other. Missing: what fits how the parts stand.", "enum": ["x", "y", "straight"] },
+    "placing_value": { "description": "In mm or degrees, or a formula. Missing: as the parts stand. null spreads a row evenly between its ends.", "type": ["number", "string", "null"] },
+    "placing_facing": { "description": "The direction towards who looks at the parts, in the axes of the sub-assembly. It chooses the plane when the picks leave more than one.", "type": "array", "items": { "type": "number" } },
+    "placing_picks": {
+      "description": "What is positioned, the part that moves first and its target last; for a row all its parts, for symmetry both parts and then the line between them. With `opening` a picked edge stands for the whole opening around it.",
+      "type": "array",
+      "items": { "allOf": [{ "$ref": "#/$defs/mate_pick" }], "properties": { "opening": { "type": "boolean" } } }
+    },
+    "placing_end": {
+      "description": "As a side of a joint. `state` is `gone` when its part was deleted; `called` is the name that this had. `words` say what was picked. `seat` is where its part stood in the axes of the target.",
+      "type": "object",
+      "required": ["place"],
+      "properties": {
+        "place": { "$ref": "#/$defs/instance_path" },
+        "on": { "$ref": "#/$defs/mate_on" },
+        "name": { "$ref": "#/$defs/mate_name" },
+        "sort": { "enum": ["whole", "line", "plane", "point"] },
+        "frame": { "$ref": "#/$defs/import_place" },
+        "state": { "enum": ["likely", "lost", "gone"] },
+        "opening": { "type": "boolean" },
+        "words": { "type": "string" },
+        "called": { "type": "string" },
+        "seat": { "$ref": "#/$defs/import_place" }
+      }
+    },
+    "placing": {
+      "description": "A constraint that positions parts (R-ASM-011). `plane` is the plane that it works in, in the axes of its target; `side`, `turn`, `u` and `v` are what it keeps of how the parts stood. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "kind", "ends"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/placing_kind" },
+        "parent": { "$ref": "#/$defs/id" },
+        "ends": { "type": "array", "items": { "$ref": "#/$defs/placing_end" } },
+        "plane": { "$ref": "#/$defs/import_place" },
+        "along": { "$ref": "#/$defs/placing_along" },
+        "value": { "$ref": "#/$defs/mate_kept_limit" },
+        "side": { "enum": [1, -1] },
+        "turn": { "type": "number" },
+        "u": { "type": "number" },
+        "v": { "type": "number" },
+        "off": { "type": "boolean" }
+      }
+    },
+    "placing_shown": {
+      "description": "A constraint in words. `measured` is what stands between the parts now; `problem` says why it does not hold, and `conflicts` are the constraints and joints that it contradicts.",
+      "type": "object",
+      "required": ["id", "kind", "name", "words", "ends"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/placing_kind" },
+        "name": { "type": "string" },
+        "words": { "type": "string" },
+        "ends": { "type": "array", "items": { "$ref": "#/$defs/placing_end" } },
+        "parent": { "$ref": "#/$defs/id" },
+        "along": { "$ref": "#/$defs/placing_along" },
+        "value": { "type": "number" },
+        "formula": { "type": "string" },
+        "measured": { "type": "number" },
+        "off": { "type": "boolean" },
+        "problem": { "type": "string" },
+        "conflicts": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "vector3": { "type": "array", "items": { "type": "number" } },
     "mate_kept_limits": {
       "type": "object",
       "properties": { "travel": { "$ref": "#/$defs/mate_kept_ends" }, "turn": { "$ref": "#/$defs/mate_kept_ends" }, "x": { "$ref": "#/$defs/mate_kept_ends" }, "y": { "$ref": "#/$defs/mate_kept_ends" }, "tilt_x": { "$ref": "#/$defs/mate_kept_ends" }, "tilt_y": { "$ref": "#/$defs/mate_kept_ends" } }
@@ -6870,7 +6995,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly", "mate", "link", "drive"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly", "mate", "placing", "link", "drive"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -6937,6 +7062,7 @@
         "instances": { "description": "What the assembly places (M-ASM-1). Missing when there is nothing.", "type": "array", "items": { "$ref": "#/$defs/instance" } },
         "assemblies": { "description": "The sub-assemblies (R-ASM-002). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sub_assembly" } },
         "mates": { "description": "The joints of the assembly (M-ASM-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/mate" } },
+        "placings": { "description": "The constraints that position parts (R-ASM-011). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/placing" } },
         "links": { "description": "The links between joints (M-MOT-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/motion_link" } },
         "drives": { "description": "The motors on joints (M-MOT-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/motor_drive" } },
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
@@ -8295,12 +8421,18 @@
       "additionalProperties": false,
       "properties": { "body": { "$ref": "#/$defs/id" }, "on": { "enum": ["face", "edge", "corner"] }, "number": { "$ref": "#/$defs/count" } }
     },
+    "query:placements": {
+      "description": "The arguments of the view `placements` of hc_query().",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "into": { "description": "The sub-assembly whose instances are looked at; without it the assembly of the project.", "$ref": "#/$defs/id" } }
+    },
     "query:mate_preview": {
       "description": "The arguments of the view `mate_preview` of hc_query(): the command to try and its arguments.",
       "type": "object",
       "required": ["type", "args"],
       "additionalProperties": false,
-      "properties": { "type": { "enum": ["add_mate", "edit_mate", "move_instances"] }, "args": { "type": "object" } }
+      "properties": { "type": { "enum": ["add_mate", "edit_mate", "add_placing", "edit_placing", "move_instances"] }, "args": { "type": "object" } }
     },
     "query:links": { "description": "The arguments of the view `links` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:link_preview": {
@@ -13184,7 +13316,7 @@
       }
     },
     "view:mate_preview": {
-      "description": "What hc_query() gives for `mate_preview`: whether the command would be done, else why not and the joints in the way; and the instances that it moves with their new places. The document stays as it is.",
+      "description": "What hc_query() gives for `mate_preview`: whether the command would be done, else why not and the joints and constraints in the way; and the instances that it moves with their new places. The document stays as it is.",
       "type": "object",
       "required": ["holds", "placed"],
       "additionalProperties": false,
@@ -13201,7 +13333,10 @@
             "properties": { "instance": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/import_place" } }
           }
         },
-        "mate": { "description": "The joint as it would be.", "$ref": "#/$defs/mate_shown" }
+        "mate": { "description": "The joint as it would be.", "$ref": "#/$defs/mate_shown" },
+        "placings": { "description": "The constraints that are in the way.", "$ref": "#/$defs/ids" },
+        "measured": { "description": "Of a constraint that is refused: what stands between its parts now.", "type": "number" },
+        "placing": { "description": "The constraint as it would be.", "$ref": "#/$defs/placing_shown" }
       }
     },
     "joint_values": {
@@ -13479,6 +13614,48 @@
               "accept": { "$ref": "#/$defs/mate_offer" }
             }
           }
+        }
+      }
+    },
+    "view:placements": {
+      "description": "What hc_query() gives for `placements` (R-ASM-011, R-ASM-012): every constraint in words, and for each instance of one assembly whether it is placed, partly placed or free, with the directions that it can still move in, seen from the front: `through` is a point of the line that it turns about.",
+      "type": "object",
+      "required": ["placings", "states", "totals"],
+      "additionalProperties": false,
+      "properties": {
+        "placings": { "type": "array", "items": { "$ref": "#/$defs/placing_shown" } },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["instance", "state", "ways", "words"],
+            "additionalProperties": false,
+            "properties": {
+              "instance": { "$ref": "#/$defs/id" },
+              "state": { "enum": ["placed", "partly", "free"] },
+              "ways": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "turns", "way"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": { "enum": ["left-right", "up-down", "in-out", "slanting", "turn", "tilt"] },
+                    "turns": { "type": "boolean" },
+                    "way": { "$ref": "#/$defs/vector3" },
+                    "through": { "$ref": "#/$defs/vector3" }
+                  }
+                }
+              },
+              "words": { "type": "string" }
+            }
+          }
+        },
+        "totals": {
+          "type": "object",
+          "required": ["placed", "partly", "free"],
+          "additionalProperties": false,
+          "properties": { "placed": { "type": "integer" }, "partly": { "type": "integer" }, "free": { "type": "integer" } }
         }
       }
     },

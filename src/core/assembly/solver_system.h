@@ -57,11 +57,13 @@ class System {
 
     /** The rows of the loops, for each closing link those that it holds, one below the other; without those of the ratios. */
     Eigen::MatrixXd loops(const std::vector<std::size_t> &links) const;
-    /** The same of all closing links, and of the ratios. */
-    Eigen::MatrixXd held() const;
-
-    /** How a body moves with each free movement: six rows. */
-    Eigen::MatrixXd moves(std::size_t body) const;
+    /** The rows of all closing links, of the ratios and of the rules. */
+    std::vector<Row> held_rows() const;
+    /** The free movements between a body and its root, with what each does to the body. */
+    std::vector<std::pair<Index, Twist>> before(std::size_t body) const;
+    const Pose &at(std::size_t body) const { return at_[body]; }
+    double size() const { return size_; }
+    std::size_t count() const { return free_.size(); }
 
   private:
     /** Makes the tree: fastened joints first, so that a joint beside one is what closes a loop, then the others as they are listed. */
@@ -94,6 +96,10 @@ class System {
     /** The change of the driven side for one of the driver, both as mm. */
     double per(const Ratio &ratio) const;
 
+    /** How far an equation of a rule is off, turns as mm at size_, and the row that brings it back. */
+    double off(const Equation &equation) const;
+    Row row_of(const Equation &equation) const;
+
     Eigen::MatrixXd matrix(const std::vector<Row> &rows) const;
 
     /** How a value of a link changes, turns as mm at size_. */
@@ -124,8 +130,8 @@ class System {
     /** Whether a turn went further than a few steps would: then the loops closed on another side. */
     bool leapt(const std::vector<Inner> &before) const;
 
-    /** Changes the values of the tree, no turn that swings a pulled body or a loop round by more than one step. */
-    void move(const VectorXd &change);
+    /** Changes the values of the tree, no turn that swings a pulled body or a loop round by more than one step. True when that cut it short. */
+    bool move(const VectorXd &change);
 
     /**
      * The least change that closes the loops to first order and keeps the limits and the drives, and draws the pulled points as far

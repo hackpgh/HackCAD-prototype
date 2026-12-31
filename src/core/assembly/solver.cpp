@@ -29,11 +29,76 @@ Solved unchanged(const Assembly &assembly) {
     return solved;
 }
 
-bool can_hold(const Assembly &assembly, const std::vector<std::size_t> &links) {
-    Assembly some{.bodies = assembly.bodies, .links = {}, .still = assembly.still};
-    for (const auto i : links)
-        some.links.push_back(assembly.links[i]);
-    return System(some).close_from_beside();
+/** Six free movements between two bodies, over two more bodies: what is between them when a link is left out of the question. */
+void add_nothing(Assembly &assembly, const Link &left_out) {
+    const auto through = assembly.bodies.size();
+    const auto here = back(pose(assembly.bodies[left_out.still]));
+    const auto place = assembly.bodies[left_out.moving];
+    assembly.bodies.insert(assembly.bodies.end(), 2, place);
+    const auto add = [&](std::size_t still, std::size_t moving, Type type, const kernel::Motion &on_still) {
+        Link link;
+        link.still = still;
+        link.moving = moving;
+        link.type = type;
+        link.on_still = on_still;
+        assembly.links.push_back(link);
+    };
+    add(left_out.still, through, Type::planar, motion(then(pose(place), here)));
+    add(through, through + 1, Type::slider, {});
+    add(through + 1, left_out.moving, Type::ball, {});
+}
+
+/** Whether some links and rules, those numbered on from the links, hold together. */
+bool can_hold(const Assembly &assembly, const std::vector<std::size_t> &some) {
+    Assembly only{.bodies = assembly.bodies, .links = {}, .still = assembly.still};
+    std::vector<bool> among(assembly.links.size());
+    for (const auto i : some)
+        if (i < assembly.links.size()) {
+            among[i] = true;
+            only.links.push_back(assembly.links[i]);
+        } else {
+            only.rules.push_back(assembly.rules[i - assembly.links.size()]);
+        }
+    if (!only.rules.empty()) // without a link a part could not come to where a rule wants it
+        for (std::size_t i = 0; i < among.size(); ++i)
+            if (!among[i])
+                add_nothing(only, assembly.links[i]);
+    return System(only).close_from_beside();
+}
+
+Index rank(const Eigen::MatrixXd &matrix) {
+    if (matrix.size() == 0)
+        return 0;
+    Eigen::ColPivHouseholderQR<Eigen::MatrixXd> qr(matrix);
+    qr.setThreshold(1e-7);
+    // Of a matrix that is nothing but roundings, every column would count.
+    return matrix.cwiseAbs().maxCoeff() < 1e-7 ? 0 : qr.rank();
+}
+
+/** The bodies that a link or a rule is about. */
+std::vector<std::size_t> bodies_of(const Assembly &assembly, std::size_t item) {
+    if (item < assembly.links.size())
+        return {assembly.links[item].still, assembly.links[item].moving};
+    std::vector<std::size_t> all;
+    for (const auto &equation : assembly.rules[item - assembly.links.size()].equations) {
+        all.push_back(equation.on);
+        for (const auto &term : equation.terms)
+            all.push_back(term.body);
+    }
+    return all;
+}
+
+/** The links and rules that have to do with one: all of them while nothing is held beside joints. */
+std::vector<std::size_t> around(const Assembly &assembly, std::size_t first) {
+    std::vector<std::size_t> all(assembly.links.size() + assembly.rules.size());
+    std::iota(all.begin(), all.end(), std::size_t{0});
+    if (assembly.rules.empty() || first >= all.size())
+        return all;
+    std::vector<bool> beside(assembly.bodies.size());
+    for (const auto body : together_with(assembly, bodies_of(assembly, first)))
+        beside[body] = true;
+    std::erase_if(all, [&](std::size_t item) { return std::ranges::none_of(bodies_of(assembly, item), [&](std::size_t body) { return beside[body]; }); });
+    return all;
 }
 
 /** The links of the shortest loop through a link, itself first; only itself when it closes none. */
@@ -64,15 +129,6 @@ std::vector<std::size_t> shortest_loop(const Assembly &assembly, std::size_t lin
             break;
     }
     return loop;
-}
-
-Index rank(const Eigen::MatrixXd &matrix) {
-    if (matrix.size() == 0)
-        return 0;
-    Eigen::ColPivHouseholderQR<Eigen::MatrixXd> qr(matrix);
-    qr.setThreshold(1e-7);
-    // Of a matrix that is nothing but roundings, every column would count.
-    return matrix.cwiseAbs().maxCoeff() < 1e-7 ? 0 : qr.rank();
 }
 
 } // namespace
@@ -130,9 +186,8 @@ Solved drive(const Assembly &assembly, const std::vector<Drive> &drives) {
 }
 
 std::vector<std::size_t> contradiction(const Assembly &assembly, std::size_t first) {
-    std::vector<std::size_t> all(assembly.links.size());
-    std::iota(all.begin(), all.end(), std::size_t{0});
-    if (first < all.size())
+    auto all = around(assembly, first);
+    if (first < assembly.links.size())
         if (auto loop = shortest_loop(assembly, first); !can_hold(assembly, loop))
             all = std::move(loop);
     if (can_hold(assembly, all))
@@ -154,29 +209,6 @@ std::vector<std::size_t> contradiction(const Assembly &assembly, std::size_t fir
     }
     std::ranges::sort(all);
     return all;
-}
-
-std::vector<std::size_t> free_movements(const Assembly &assembly) {
-    const System system(assembly);
-    std::vector<std::size_t> counts;
-    const auto loops = system.held();
-    Eigen::MatrixXd stays; // the movements that keep the loops closed, as columns
-    if (loops.rows() > 0 && loops.cols() > 0) {
-        Eigen::ColPivHouseholderQR<Eigen::MatrixXd> qr(loops.transpose());
-        qr.setThreshold(1e-7);
-        const auto used = rank(loops);
-        const Eigen::MatrixXd q = qr.householderQ() * Eigen::MatrixXd::Identity(loops.cols(), loops.cols());
-        stays = q.rightCols(loops.cols() - used);
-    }
-    for (std::size_t body = 0; body < assembly.bodies.size(); ++body) {
-        if (system.root(body) != system.root(assembly.still)) {
-            counts.push_back(6);
-            continue;
-        }
-        const auto moves = system.moves(body);
-        counts.push_back(static_cast<std::size_t>(rank(stays.size() > 0 ? Eigen::MatrixXd(moves * stays) : loops.rows() > 0 && loops.cols() > 0 ? Eigen::MatrixXd() : moves)));
-    }
-    return counts;
 }
 
 std::vector<std::size_t> not_needed(const Assembly &assembly) {

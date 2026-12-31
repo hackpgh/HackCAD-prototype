@@ -34,6 +34,8 @@ class MateMode;
 class MateOffers;
 class MateRows;
 class ModelTree;
+class PlacementMarks;
+class PositionMode;
 class SnapMode;
 
 /** Shows the assembly while its tab is chosen, and the parts of the project again afterwards. */
@@ -60,6 +62,10 @@ public:
     BeltMode &belts() const { return *m_belts; }
     /** The panel of a motor at the end of a rail. */
     SnapMode &snap() const { return *m_snap; }
+    /** The panel that positions parts by rules. */
+    PositionMode &position() const { return *m_position; }
+    /** What the view draws of how firmly the parts are placed. */
+    PlacementMarks &marks() const { return *m_marks; }
     /** The joints offered for a dropped library part. */
     MateOffers &offers() const { return *m_offers; }
     /** What brings a part from Model to its joint. */
@@ -102,6 +108,7 @@ private:
     void show(bool isShown);
     void joinGears();
     void joinBelts();
+    void joinPosition();
     void closeOthers(const QObject *kept);
     void showCovered();
     void save(const Made &made);
@@ -118,6 +125,8 @@ private:
     GearMode *m_gears;
     BeltMode *m_belts;
     SnapMode *m_snap;
+    PlacementMarks *m_marks;
+    PositionMode *m_position;
     MateOffers *m_offers;
     MakeItMove *m_makeItMove;
     QPointer<AssemblyBar> m_bar;

@@ -54,6 +54,7 @@ private:
     void fill(QTreeWidgetItem &over, const QString &path);
     int matching(const QString &group);
     void dress(QTreeWidgetItem &row, const QStringList &paths);
+    QStringList freeParts() const;
     void showChoice();
     void takeChoice();
     void unfold(QTreeWidgetItem &row, bool isOpen);
@@ -68,6 +69,7 @@ private:
     QHash<QString, int> m_matching; ///< How many parts in a sub-assembly, or in the assembly, are of the chosen processes.
     QSet<QString> m_unfolded; ///< Paths of sub-assemblies.
     QSet<QString> m_spread;   ///< The rows of several placings that show each of them.
+    QStringList m_free;       ///< The paths of the parts that are listed as free.
     QPointer<NameField> m_field;
     std::function<void(QMenu &menu, const QString &path)> m_more;
     bool m_isShowing = false; ///< While the rows are changed from here.

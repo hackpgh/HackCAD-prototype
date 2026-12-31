@@ -21,6 +21,8 @@
 #include "mate_offers.h"
 #include "mate_rows.h"
 #include "model_tree.h"
+#include "placement_marks.h"
+#include "position_mode.h"
 #include "project.h"
 #include "snap_mode.h"
 #include "tool_register.h"
@@ -53,7 +55,7 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
       m_picks(new AssemblyPicks(host.project, *m_work, host.viewport, this)), m_keeping(new MateKeeping(host.project, *m_work, this)), m_mates(new MateMode(host, *m_work, this)),
       m_explode(new ExplodeMode(host, *m_work, this)),
       m_links(new LinkMode(host, *m_work, this)), m_gears(new GearMode(host, *m_work, this)), m_belts(new BeltMode(host, *m_work, this)),
-      m_snap(new SnapMode(host, *m_work, this)),
+      m_snap(new SnapMode(host, *m_work, this)), m_marks(new PlacementMarks(*m_work, host.viewport, this)), m_position(new PositionMode(host, *m_work, this)),
       m_offers(new MateOffers(host, *m_work, *m_keeping, this)), m_makeItMove(new MakeItMove(host, *m_work, *m_mates, this)), m_bar(new AssemblyBar(*m_work)), m_tabs(&host.tree),
       m_tree(new AssemblyTree(*m_work)), m_properties(new AssemblyProperties(host.project, *m_work)),
       m_askFile([](QWidget &over, const QString &suggested) {
@@ -92,6 +94,7 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
     });
     joinGears();
     joinBelts();
+    joinPosition();
     auto *joints = new MateRows(host.project, *m_work);
     m_tree->addBelow(*joints);
     connect(joints, &MateRows::editWanted, m_mates, &MateMode::edit);
@@ -141,6 +144,13 @@ void AssemblyMode::joinGears() {
             m_links->panel().refuse(why);
     });
     m_tree->setMore([this, motors](QMenu &menu, const QString &path) {
+        auto *position = menu.addAction(tr("Position…"), m_position, [this, path] {
+            closeOthers(nullptr); // another panel would take the part for itself
+            m_work->choose({path});
+            m_position->open();
+        });
+        position->setObjectName(u"position-part"_s);
+        position->setToolTip(tr("Places the part by rules, such as centred on another one"));
         motors->addTo(menu, path);
         if (!m_snap->isMotor(path))
             return;
@@ -161,7 +171,7 @@ void AssemblyMode::joinGears() {
 /** The panels of a belt drive and of a motor at the end of a rail. */
 void AssemblyMode::joinBelts() {
     connect(m_bar, &AssemblyBar::beltWanted, m_belts, &BeltMode::open);
-    for (auto *tool : std::initializer_list<AssemblyTool *>{m_belts, m_snap})
+    for (auto *tool : std::initializer_list<AssemblyTool *>{m_belts, m_snap, m_position})
         connect(tool, &AssemblyTool::openChanged, m_mates, [this, tool] {
             if (tool->isInUse()) {
                 closeOthers(tool);
@@ -172,6 +182,12 @@ void AssemblyMode::joinBelts() {
     connect(m_belts, &BeltMode::made, m_links, &LinkMode::edit); // where it can be driven
     connect(&m_links->panel(), &LinkPanel::beltWanted, m_belts, [this](const QString &link) { m_belts->edit(QString(link)); });
     connect(m_picks, &AssemblyPicks::letGo, m_snap, [this](const QString &path, const QPointF &at) { m_snap->offer(path, at); });
+}
+
+/** The panel that positions parts, and the marks of those that are not placed yet. */
+void AssemblyMode::joinPosition() {
+    connect(m_bar, &AssemblyBar::positionWanted, m_position, &PositionMode::open);
+    connect(m_explode, &ExplodeMode::openChanged, m_marks, [this] { m_marks->setLeftOut(m_explode->isInUse()); });
 }
 
 /** One panel at a time. */
@@ -185,12 +201,15 @@ void AssemblyMode::closeOthers(const QObject *kept) {
     close(m_gears);
     close(m_belts);
     close(m_snap);
+    close(m_position);
     close(m_explode);
+    if (kept)
+        m_host.openProperties(true); // one that had opened them has closed them again
 }
 
 void AssemblyMode::showCovered() {
     if (m_properties)
-        m_properties->setCovered(m_links->isInUse() || m_gears->isInUse() || m_belts->isInUse() || m_snap->isInUse());
+        m_properties->setCovered(m_links->isInUse() || m_gears->isInUse() || m_belts->isInUse() || m_snap->isInUse() || m_position->isInUse());
 }
 
 void AssemblyMode::show(bool isShown) {
@@ -293,7 +312,14 @@ QList<StatusBlock::Count> AssemblyMode::counts() const {
     const int simplified = int(names.size()), missing = int(m_work->missing().size());
     const auto which = simplified > NAMES ? tr("Simplified: %1 sub-assemblies").arg(simplified) : tr("Simplified: %1").arg(names.join(u", "_s));
     const auto without = missing == 1 ? tr("1 part without a source") : tr("%1 parts without a source").arg(missing);
-    return {{.count = simplified, .text = which, .spoken = which},
+    const auto &placements = m_work->placements();
+    const auto placed = tr("%1 placed", "how many parts stand where they belong").arg(placements.placed);
+    const auto partly = tr("%1 partly placed", "how many parts can still go in some directions").arg(placements.partly);
+    const auto free = tr("%1 free", "how many parts nothing positions").arg(placements.free);
+    return {{.count = placements.placed, .text = placed, .spoken = placed},
+            {.count = placements.partly, .text = partly, .spoken = partly},
+            {.count = placements.free, .text = free, .spoken = free},
+            {.count = simplified, .text = which, .spoken = which},
             {.count = missing, .text = tr("%1 missing").arg(missing), .spoken = without}};
 }
 

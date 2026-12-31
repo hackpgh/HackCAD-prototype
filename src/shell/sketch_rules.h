@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "clash_question.h"
 #include "latest_job.h"
 #include "parameters.h"
 #include "project.h"
@@ -92,24 +93,7 @@ struct SketchRow {
  * A rule that cannot hold beside the others, and what can be done (R-SKT-023, R-SKT-024). It is not in the sketch, so nothing has changed
  * and a file that is saved meanwhile knows nothing of it.
  */
-struct SketchQuestion {
-    /** A piece of the sentence, and the rules that it names; none for the words between. */
-    struct Said {
-        QString text;
-        QStringList rules;
-    };
-    /** One way to keep the new rule. */
-    struct Way {
-        QStringList rules;   ///< What goes.
-        QString removes;     ///< The same in words, such as "right half is 30".
-        QString text;        ///< Says all that it does, such as "Keep 50 · removes: right half is 30".
-        QJsonArray entities; ///< What would move, as it would be then.
-    };
-    QList<Said> said;
-    QList<Way> ways; ///< What takes out the rule that was added last comes first. There is at least one.
-    bool looking = false; ///< The ways after the first are still looked for, beside the window (R-SKT-023 C8).
-    QString old;     ///< Says what stays otherwise, such as "Keep 60".
-    QString measure; ///< Says that the new size would only measure; empty when the rule is no dimension.
+struct SketchQuestion : ClashQuestion {
     SketchRow added; ///< The new rule as the list would have it, without an ID.
     QJsonObject drawn; ///< Where it measures, when it is a dimension that was placed with the tool.
     QString changes; ///< The dimension that would have another size; empty for a new rule.

@@ -26,6 +26,8 @@ std::string text_or(const json::Value &value, const char *name, const char *othe
     return given ? *given->as<std::string>() : std::string(otherwise);
 }
 
+} // namespace
+
 At numbers_in(const json::Value *value) {
     At at = HERE;
     if (const auto given = eval::model_steps::numbers_of(value, at.size()); !given.empty())
@@ -57,8 +59,6 @@ std::optional<Limit> limit_of(const json::Value &value, const char *name) {
         limit.formula = *formula;
     return limit;
 }
-
-} // namespace
 
 std::string_view name_of(Type type) { return TYPES[static_cast<std::size_t>(type)]; }
 std::string_view name_of(Sort sort) { return SORTS[static_cast<std::size_t>(sort)]; }

@@ -112,6 +112,7 @@ Key key_of(const Model &model) {
     add(model.instances);
     add(model.assemblies);
     add(model.mates);
+    add(model.placings);
     add(model.links);
     for (const auto &[id, text] : model.library)
         key.push_back(text);

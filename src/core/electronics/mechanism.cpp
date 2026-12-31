@@ -32,7 +32,7 @@ Mechanism::Mechanism(const Model &model, const std::function<bool()> &stop) : m_
     for (const auto &parent : assembly::jointed(model)) {
         m_held.push_back(assembly::held(model, parent));
         const auto &links = m_held.back().assembly.links;
-        for (std::size_t link = 0; link < links.size(); ++link)
+        for (std::size_t link = 0; link < m_held.back().mates.size(); ++link) // those of placings have no movement of their own
             for (std::size_t freedom = 0; freedom < solver::freedoms(links[link].type).size(); ++freedom)
                 add({link, freedom});
     }

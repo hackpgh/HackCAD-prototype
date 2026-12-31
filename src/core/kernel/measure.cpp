@@ -4,16 +4,25 @@
  */
 #include "core/kernel/measure.h"
 
+#include "core/kernel/face.h"
 #include "core/kernel/inside.h"
 
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
+#include <BRepBndLib.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepGProp.hxx>
+#include <BRepTools.hxx>
 #include <BRep_Tool.hxx>
+#include <Bnd_Box.hxx>
 #include <GProp_GProps.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopLoc_Location.hxx>
 #include <TopoDS.hxx>
+#include <TopoDS_Wire.hxx>
+#include <gp_Ax3.hxx>
 #include <gp_Lin.hxx>
+#include <gp_Trsf.hxx>
 
 #include <algorithm>
 #include <cmath>
@@ -128,6 +137,42 @@ kernel::Result<kernel::Size> kernel::size_of(const Shape &shape, Part part, std:
         }
         return size;
     });
+}
+
+std::optional<kernel::Opening> kernel::opening_of(const Shape &shape, std::uint32_t edge) {
+    const auto opening = guarded([&]() -> Result<std::optional<Opening>> {
+        const auto found = part_of(shape, Part::edge, edge);
+        const auto faces = parts(shape.content().shape, TopAbs_FACE);
+        for (int i = 1; !found.IsNull() && i <= faces.Extent(); ++i) {
+            const auto &face = TopoDS::Face(faces(i));
+            const BRepAdaptor_Surface surface(face);
+            if (surface.GetType() != GeomAbs_Plane)
+                continue;
+            const auto outer = BRepTools::OuterWire(face);
+            for (TopExp_Explorer wire(face, TopAbs_WIRE); wire.More(); wire.Next()) {
+                if (wire.Current().IsSame(outer))
+                    continue;
+                bool on_it = false;
+                for (TopExp_Explorer one(wire.Current(), TopAbs_EDGE); one.More() && !on_it; one.Next())
+                    on_it = one.Current().IsSame(found);
+                if (!on_it)
+                    continue;
+                auto normal = vec(surface.Plane().Axis().Direction().XYZ());
+                if (face.Orientation() == TopAbs_REVERSED)
+                    normal = {-normal.x, -normal.y, -normal.z};
+                gp_Trsf flat; // so that the box lies along the face whatever way it looks
+                flat.SetTransformation(gp_Ax3(surface.Plane().Location(), direction(normal), direction(level_axis(normal))));
+                Bnd_Box box;
+                BRepBndLib::AddOptimal(wire.Current().Moved(TopLoc_Location(flat)), box, false, false);
+                box.SetGap(0);
+                gp_XYZ low, high;
+                box.Get(low.ChangeCoord(1), low.ChangeCoord(2), low.ChangeCoord(3), high.ChangeCoord(1), high.ChangeCoord(2), high.ChangeCoord(3));
+                return std::optional(Opening{vec(gp_Pnt((low + high) / 2).Transformed(flat.Inverted()).XYZ()), normal});
+            }
+        }
+        return std::optional<Opening>();
+    });
+    return opening ? *opening : std::nullopt;
 }
 
 kernel::Result<kernel::Between> kernel::between(const Pick &first, const Pick &second) {

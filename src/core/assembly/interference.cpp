@@ -108,7 +108,7 @@ void slide_all(core::Model &model, bool open, std::vector<std::string> &not_reac
     for (const auto &parent : jointed(model)) {
         const auto there = held(model, parent);
         std::vector<solver::Drive> wanted, drives;
-        for (std::size_t i = 0; i < there.assembly.links.size(); ++i) {
+        for (std::size_t i = 0; i < there.mates.size(); ++i) {
             const auto &link = there.assembly.links[i];
             const auto &names = solver::freedoms(link.type);
             const auto travel = std::ranges::find(names, "travel");

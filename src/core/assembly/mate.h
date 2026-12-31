@@ -32,7 +32,7 @@ struct End {
     core::attach::PartName name = {}; ///< Of what was picked; empty for a whole part.
     Sort sort = Sort::whole;
     At frame = HERE;                ///< In the axes of the source part; z is the line, or the normal that looks out of the part.
-    std::string state = {};         ///< `likely` or `lost` when the pick was not found again; the frame is then the last one.
+    std::string state = {};         ///< `likely` or `lost` when the pick was not found again; the frame is then the last one. Of a placing also `gone`.
 
     /** The instance that moves: the first of the place. */
     std::string body() const { return place.substr(0, place.find('/')); }
@@ -71,6 +71,11 @@ std::optional<std::size_t> freedom_named(solver::Type type, std::string_view nam
 
 json::Value to_json(const Mate &mate);
 json::Value to_json(const End &end);
+json::Value to_json(const Limit &limit);
+/** Read what fits `mate_end`, `mate_kept_limit` and `import_place` in the schema; a missing place is that of the axes themselves. */
+End end_of(const json::Value &value);
+std::optional<Limit> limit_of(const json::Value &value, const char *name);
+At numbers_in(const json::Value *value);
 /** Reads what fits `mate` in the schema. */
 Mate mate_of(const json::Value &value);
 

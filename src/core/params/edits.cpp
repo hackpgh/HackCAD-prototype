@@ -59,8 +59,8 @@ std::vector<Place> places(const Model &model) {
             result.push_back({"stock:" + stock->id, std::string(PROJECT), formula_text(*milling),
                               worth(field_value(names, PROJECT, *milling, Kind::length)), stock->name, "Mill to"});
     for (const auto &limit : limit_formulas(model))
-        result.push_back({limit.mate->id + "/" + limit.field, std::string(PROJECT), formula_text(limit.formula),
-                          worth(field_value(names, PROJECT, limit.formula, limit.kind)), assembly::words(model, *limit.mate), limit.label});
+        result.push_back({limit.id + "/" + limit.field, std::string(PROJECT), formula_text(limit.formula),
+                          worth(field_value(names, PROJECT, limit.formula, limit.kind)), limit.words, limit.label});
     for (const auto &part : model.parts)
         for (const auto &feature : part->features)
             for (const auto &[field, end, kind, formula] : formulas_of(*feature))

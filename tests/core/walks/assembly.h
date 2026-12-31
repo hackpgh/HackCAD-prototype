@@ -4,6 +4,7 @@
 #pragma once
 
 #include "core/assembly/mate.h"
+#include "core/assembly/placing.h"
 #include "core/assembly/motion_link.h"
 #include "core/json.h"
 #include "core/library/part.h"
@@ -107,6 +108,15 @@ inline Walk assembly() {
         if (step.number == 154)
             return commands::make("delete_instances", R"({"instances":[")" + all[0]->id + R"(",")" + all[1]->id + R"(",")" + all[2]->id + "\"]}");
         return commands::make("accept_offer", R"({"instance":")" + all[2]->id + R"(","at":[1,0,0,0,1,0,0,0,1,0,400,0],"still":{"place":")" + all[0]->id + "\"}}");
+    });
+    walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> { // while the three instances from above are there
+        if ((step.number != 149 && step.number != 151 && step.number != 153) || step.model.instances.size() < 3)
+            return std::nullopt;
+        if (step.number == 149)
+            return commands::make("add_placing", R"({"kind":"lock","ends":[{"place":")" + step.model.instances[2]->id + "\"}]}");
+        const auto id = "\"" + (step.model.placings.empty() ? "placing-0" : step.model.placings.back()->id) + "\"";
+        return step.number == 151 ? commands::make("edit_placing", R"({"placing":)" + id + R"(,"off":true})")
+                                  : commands::make("delete_placings", R"({"placings":[)" + id + "]}");
     });
     walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
         static constexpr std::size_t FIRST = 240;

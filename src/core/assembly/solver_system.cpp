@@ -32,6 +32,13 @@ System::System(const Assembly &assembly) : assembly_(assembly) {
     for (const auto i : closing_)
         for (const auto &[column, twist] : against(i))
             in_loop_[static_cast<std::size_t>(column)] = true;
+    for (const auto &rule : assembly.rules)
+        for (const auto &equation : rule.equations) {
+            for (const auto &term : equation.terms)
+                size_ = std::max(size_, std::min(vector(term.at).norm(), 1e4));
+            for (const auto &[column, entry] : row_of(equation).entries)
+                in_loop_[static_cast<std::size_t>(column)] = true;
+        }
     swings_ = in_loop_;
 }
 
@@ -39,6 +46,7 @@ bool System::close(const std::vector<Drive> &held) {
     const auto before = values_;
     double last = std::numeric_limits<double>::infinity();
     int stuck = 0;
+    bool short_of = false; // the last step was cut short, so a long way takes many of them
     double reach = 0; // so far from 0 that a number has no more digits
     for (std::size_t i = 0; i < values_.size(); ++i)
         for (std::size_t n = 0; n < count_of(assembly_.links[i].type); ++n)
@@ -48,14 +56,15 @@ bool System::close(const std::vector<Drive> &held) {
         const double off = error(held);
         if (off <= closed)
             return true;
-        stuck = off > last * 0.9 ? stuck + 1 : 0;
+        stuck = off > last * (short_of ? 1 : 0.9) ? stuck + 1 : 0;
         if (stuck > 5)
             break;
         last = std::min(last, off);
         const auto change = solve(held, {}, 1);
         if (!change)
             break;
-        move(*change);
+        // A mechanism that a joint closes is to stay on its side; a part that a rule turns may go all the way round.
+        short_of = move(*change) && !assembly_.rules.empty();
     }
     if (error(held) <= HELD)
         return true;
@@ -97,7 +106,7 @@ void System::pull(const std::vector<Pull> &pulls) {
         if (!(now < off) || leapt(before)) {
             values_ = before;
             place();
-            if (length < 1e-9)
+            if (length < 1e-7) // as close as it gets: only rounding is left
                 return;
             damping *= 10;
             continue;
@@ -164,13 +173,16 @@ Eigen::MatrixXd System::loops(const std::vector<std::size_t> &links) const {
     return matrix(rows);
 }
 
-Eigen::MatrixXd System::held() const {
+std::vector<Row> System::held_rows() const {
     std::vector<Row> rows;
     for (const auto link : closing_)
         add_loop(link, rows);
     for (const auto &ratio : assembly_.ratios)
         rows.push_back(row_of(ratio));
-    return matrix(rows);
+    for (const auto &rule : assembly_.rules)
+        for (const auto &equation : rule.equations)
+            rows.push_back(row_of(equation));
+    return rows;
 }
 
 Eigen::MatrixXd System::matrix(const std::vector<Row> &rows) const {
@@ -178,15 +190,6 @@ Eigen::MatrixXd System::matrix(const std::vector<Row> &rows) const {
     for (std::size_t r = 0; r < rows.size(); ++r)
         for (const auto &[column, entry] : rows[r].entries)
             all(static_cast<Index>(r), column) += entry;
-    return all;
-}
-
-Eigen::MatrixXd System::moves(std::size_t body) const {
-    Eigen::MatrixXd all = Eigen::MatrixXd::Zero(6, static_cast<Index>(free_.size()));
-    for_each_before(body, [&](Index i, const Twist &twist) {
-        all.block<3, 1>(0, i) = twist.of(at_[body].shift);
-        all.block<3, 1>(3, i) = twist.turn * size_;
-    });
     return all;
 }
 
@@ -309,9 +312,14 @@ void System::for_each_before(std::size_t body, const Visit &visit) const {
     }
 }
 
-std::vector<std::pair<Index, Twist>> System::against(std::size_t i) const {
+std::vector<std::pair<Index, Twist>> System::before(std::size_t body) const {
     std::vector<std::pair<Index, Twist>> all;
-    for_each_before(assembly_.links[i].moving, [&](Index column, const Twist &twist) { all.emplace_back(column, twist); });
+    for_each_before(body, [&](Index column, const Twist &twist) { all.emplace_back(column, twist); });
+    return all;
+}
+
+std::vector<std::pair<Index, Twist>> System::against(std::size_t i) const {
+    auto all = before(assembly_.links[i].moving);
     for_each_before(assembly_.links[i].still, [&](Index column, const Twist &twist) {
         const auto same = std::ranges::find(all, column, &std::pair<Index, Twist>::first);
         if (same == all.end())
@@ -395,6 +403,9 @@ double System::error(const std::vector<Drive> &held) const {
             largest = std::max(largest, std::abs(outside(i, n, 0)));
     for (const auto &ratio : assembly_.ratios)
         largest = std::max(largest, std::abs(off(ratio)));
+    for (const auto &rule : assembly_.rules)
+        for (const auto &equation : rule.equations)
+            largest = std::max(largest, std::abs(off(equation)));
     for (const auto &one : held)
         largest = std::max(largest, std::abs(one.value - value(one)) * unit(one.link, one.freedom) * scale(one.link, one.freedom));
     return largest;
@@ -424,7 +435,7 @@ bool System::leapt(const std::vector<Inner> &before) const {
     return false;
 }
 
-void System::move(const VectorXd &change) {
+bool System::move(const VectorXd &change) {
     double largest = 0;
     for (std::size_t i = 0; i < free_.size(); ++i)
         if (free_[i].turns && (swings_[i] || assembly_.links[free_[i].link].type == Type::ball))
@@ -450,17 +461,14 @@ void System::move(const VectorXd &change) {
             value = std::clamp(value, range.lowest * unit(link, number), range.highest * unit(link, number));
     }
     place();
+    return share < 1;
 }
 
 std::optional<VectorXd> System::solve(const std::vector<Drive> &held, const std::vector<Pull> &pulls, double damping) const {
     const auto count = static_cast<Index>(free_.size());
     if (count == 0)
         return std::nullopt;
-    std::vector<Row> fixed;
-    for (const auto i : closing_)
-        add_loop(i, fixed);
-    for (const auto &ratio : assembly_.ratios)
-        fixed.push_back(row_of(ratio));
+    auto fixed = held_rows();
     for (const auto &one : held) {
         auto row = row_of(one.link, one.freedom);
         row.wanted = (one.value - value(one)) * unit(one.link, one.freedom) * scale(one.link, one.freedom);

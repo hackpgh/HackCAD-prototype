@@ -455,14 +455,14 @@
   "SCR-ASM-01": {
     "title": "Assembly workspace",
     "clauses": {
-      "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Links, Explode, Interference, Print BOM; later also Position, Motion",
+      "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Position, Links, Explode, Interference, Print BOM; later also Motion",
       "E2": "Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show \"Gantry · 24 parts\"",
       "E3": "Joints list | joints and links | Under the tree while there are joints, \"Joints of the assembly\": type mark, the two part names and limits; \"added automatically\" on joints made for touching parts, \"not needed\" on one that others make up for, \"cannot be held\" on one that does not fit any longer; links stand under them with their kind and ratio, \"incomplete\" on one that has lost a joint; double-click changes one, Delete takes it away",
       "E4": "Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited",
       "E5": "Joint suggestion | connectors | A part dropped from the library is shown in place with \"Enter to accept · Tab for next (1 of 4)\"; Esc leaves it where it was dropped; what is offered is always a fixed joint",
       "E6": "Process filter | chips | \"Show\" and a chip for each process that a placed part has, above the tree; several can be on, and \"Showing 12 of 31\" appears beside them while one is; a sub-assembly with such parts is unfolded in the tree and says \"Frame · 6 of 6 parts\"; the view and the choice stay as they are",
       "E7": "Make it move | selected part in Model | Button in the part's menu and properties; places the parts that are not placed yet and opens this workspace with the Joint panel and the part already picked",
-      "E8": "Placement count | part constraints | In the status block: \"6 placed · 2 free\". Not built yet (#105)",
+      "E8": "Placement count | part constraints | In the status block: \"6 placed · 2 free\", with \"1 partly placed\" between them while there is one; what there is none of is left out. How the parts are marked is on SCR-ASM-04",
       "E9": "Properties of a placed part | the chosen instance | Name, \"Made from\", \"Position X\", \"Position Y\", \"Position Z\", \"Turn about X\", \"Turn about Y\", \"Turn about Z\", \"Placed as\" with Part and Reference, \"Show in the view\", \"Stays still\""
     },
     "not_in_mockup": []
@@ -488,6 +488,18 @@
       "E3": "Cut list | stock parts | \"Cut list\" beside the Cut group: stock, length in project units and pieces",
       "E4": "Cables and belts | belts of the library, wires, cables and cable chains of the wiring list | \"Cables and belts\" with the length to buy and the spare that is included; wires are one line for each colour, such as \"Red wire\" with how many, and \"Not known\" when none of them has a length; a cable and a cable chain are a line each, by name",
       "E5": "Print, PDF, CSV | - | \"Print\", \"PDF\" and \"CSV\", and at the left \"Letter\" or \"A4\"; at the top right is on how many pages it prints"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-ASM-04": {
+    "title": "Position panel",
+    "clauses": {
+      "E1": "Constraint buttons | selection | \"Centre on\", \"Concentric\", \"Distance\", \"Align\", \"Equal spacing\", \"Symmetric\", \"Angle\" and \"Lock position\"; those that do not fit the selection are hidden, and \"Show all\" reveals them with what to select; while a constraint is made or changed, only its own button is shown",
+      "E2": "Value | constraint | Number field that accepts parameters, for \"Distance\", \"Equal spacing\" and \"Angle\"; \"Straight\", \"Across\" and \"Up and down\" choose how a distance is measured, \"Level\" and \"One above the other\" how parts are aligned",
+      "E3": "Constraint list | part | In words: \"Display is centred on Screen window\", each with \"Edit\", \"Turn off\" and \"Delete\"; one that is off says so and has \"Turn on\"",
+      "E4": "State | solver | \"✓ Placed\", \"Partly placed: can slide left and right\" or \"Free\"",
+      "E5": "Conflict card | solver | The same card as in sketches, in the view beside the part, naming the constraints involved and saying what each choice removes: \"Keep 12 · removes: …\", \"Remove another rule instead\", \"Keep 10 mm\", \"Show (10 mm), don't enforce it\"",
+      "E6": "Marks in the view | all parts of the open assembly | While the panel is open, or when the assembly has a positioning constraint: a free part is drawn faint and dashed with the tag \"free\", a partly placed one has a blue arrow for each way it can still go, and a placed one is drawn plainly; the tree says \"Pi Zero · free\""
     },
     "not_in_mockup": []
   },

@@ -6,6 +6,9 @@
 #include "core/assembly/mate_commands.h"
 #include "core/assembly/mate_frames.h"
 #include "core/assembly/mates.h"
+#include "core/assembly/placing_ends.h"
+#include "core/assembly/placing_rules.h"
+#include "core/assembly/placing_views.h"
 #include "core/assembly/solver.h"
 #include "core/assembly/touching.h"
 #include "core/attach/body.h"
@@ -99,26 +102,20 @@ json::Object shown(const Model &model, const Mate &mate) {
 json::Value mates_view(const core::Session &session, const json::Value & /*args*/) {
     const auto model = session.document().snapshot();
     std::set<std::string> needless;
-    std::map<std::string, std::string> against; // by the ID of the joint: the others that it contradicts
-    std::map<std::string, std::vector<std::string>> conflicts;
+    std::map<std::string, Against> conflicts; // by the ID of the joint: what it contradicts
     json::Array free, list;
     for (const auto &parent : jointed(*model)) {
         const auto there = held(*model, parent);
-        if (there.mates.empty())
+        if (there.assembly.links.empty())
             continue;
-        if (!solver::settle(there.assembly).holds) {
-            const auto set = solver::contradiction(there.assembly, there.mates.size() - 1);
-            for (const auto one : set)
-                for (const auto other : set)
-                    if (one != other) {
-                        conflicts[there.mates[one]].push_back(there.mates[other]);
-                        auto &text = against[there.mates[one]];
-                        text += (text.empty() ? "" : ", ") + words(*model, *find_mate(*model, there.mates[other]));
-                    }
+        if (const auto clash = disagreement(*model, parent)) {
+            for (const auto &one : clash->mates)
+                conflicts.emplace(one, against_one(*model, *clash, one));
             continue;
         }
         for (const auto link : solver::not_needed(there.assembly))
-            needless.insert(there.mates[link]);
+            if (link < there.mates.size())
+                needless.insert(there.mates[link]);
         const auto ways = solver::free_movements(there.assembly);
         const auto roots = solver::roots(there.assembly);
         for (std::size_t i = 0; i < ways.size(); ++i)
@@ -130,8 +127,8 @@ json::Value mates_view(const core::Session &session, const json::Value & /*args*
         if (needless.contains(mate->id))
             its.emplace("notNeeded", json::Value{true});
         if (const auto found = conflicts.find(mate->id); found != conflicts.end()) {
-            its.insert_or_assign("problem", json::Value{"It contradicts " + against[mate->id] + ". Change or delete one of them."});
-            its.emplace("conflicts", texts(found->second));
+            its.insert_or_assign("problem", json::Value{"It contradicts " + found->second.words + ". Change or delete one of them."});
+            its.emplace("conflicts", texts(found->second.ids));
         }
         list.push_back({std::move(its)});
     }
@@ -165,6 +162,10 @@ json::Value preview(const Model &model, const json::Value &args, const std::func
         json::Object its{{"holds", {false}}, {"reason", {clash->reason}}, {"placed", {json::Array{}}}};
         if (!clash->mates.empty())
             its.emplace("conflicts", texts(clash->mates));
+        if (!clash->placings.empty())
+            its.emplace("placings", texts(clash->placings));
+        if (clash->measured)
+            its.emplace("measured", json::Value{*clash->measured});
         return {std::move(its)};
     }
     const auto &after = std::get<core::Applied>(tried).model;
@@ -173,7 +174,10 @@ json::Value preview(const Model &model, const json::Value &args, const std::func
         if (after.instances[i]->at != model.instances[i]->at)
             placed.push_back({json::Object{{"instance", {after.instances[i]->id}}, {"at", numbers(after.instances[i]->at)}}});
     json::Object its{{"holds", {true}}, {"placed", {std::move(placed)}}};
-    if (type != "move_instances") {
+    if (type == "add_placing" || type == "edit_placing") {
+        const auto *id = args.member("args")->member("placing");
+        its.emplace("placing", json::Value{shown(after, id ? *find_placing(after, *id->as<std::string>()) : *after.placings.back())});
+    } else if (type != "move_instances") {
         const auto *id = args.member("args")->member("mate");
         its.emplace("mate", json::Value{shown(after, id ? *find_mate(after, *id->as<std::string>()) : *after.mates.back())});
     }
@@ -185,7 +189,7 @@ json::Value upkeep(const Model &model, const json::Value & /*args*/, const std::
     for (const auto &pair : loose_pairs(model, stop))
         pairs.push_back({json::Object{{"still", {pair.still}}, {"moving", {pair.moving}}}});
     const auto now = read_all_again(model);
-    const bool behind = !std::ranges::equal(now, model.mates);
+    const bool behind = !std::ranges::equal(now, model.mates) || !std::ranges::equal(placings_read_again(model), model.placings);
     return {json::Object{{"behind", {behind}}, {"pairs", {std::move(pairs)}}}};
 }
 
