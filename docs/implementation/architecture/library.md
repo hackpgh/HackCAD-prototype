@@ -93,8 +93,10 @@ the details.
 | Rails MGN9 and MGN12 | cut | The usual sizes, compared with NopSCADlib. **No maker's document** |
 | Carriages MGN9C, MGN9H, MGN12C and MGN12H | bought | As the rails. **No maker's document** |
 | Lead screw nut TR8, flanged | bought | The usual brass nut, compared with NopSCADlib. **No maker's document**; other makers drill other holes |
-| GT2 pulleys and idlers with 16, 20 and 60 teeth | bought | The outside from the belt's pitch and cord; flanges, hubs and widths typical. **No maker's document**; the flanges with 60 teeth are an estimate |
+| GT2 pulleys with 16, 20, 40 and 60 teeth and idlers | bought | The outside from the belt's pitch and cord; flanges, hubs and widths typical. **No maker's document**; the flanges with 40 and 60 teeth are an estimate |
 | GT2 belt, 6 mm wide | cut | Typical, compared with NopSCADlib. **No maker's document** |
+| GT2 closed loops in 26 lengths | bought | The lists of five shops, see [Belts and pulleys](belts.md) |
+| GT2 belt clamp | printed | Drawn for HackCAD; the slot is a best guess |
 
 [NopSCADlib](https://github.com/nophead/NopSCADlib) (commit 7db2734fb6) is a GPL library: single sizes were compared with it, no code
 was taken. Threads, teeth and ball grooves are not drawn.
@@ -271,3 +273,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 15 | 2026-12-30 | Two ESP32 boards, an ADC, two motor drivers, a relay and an LED strip; what the pins of controllers can do, with sources on [the wiring page](wiring.md) (#120) |
 | 16 | 2026-12-30 | The flat on the shafts of the motors (#109) |
 | 17 | 2026-12-30 | The symbol of an electronic part (#128) |
+| 18 | 2026-12-30 | Closed GT2 loops, a belt clamp and the pulley with 40 teeth (#110) |

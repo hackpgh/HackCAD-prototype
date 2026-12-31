@@ -86,6 +86,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `mate_offers` | `instance`, `place`, `body`, `face`; optional `at`, `reach` | The joints on offer for a dropped library part, best first, each with what `accept_offer` takes; read apart |
 | `links` | `{}` | The [links between joints and the motors](assembly-links.md): joints, sizes and which the parts state, ratio, steps for the firmware, and what is missing on an incomplete one; for a [pair of printed gears](gears.md) its teeth, distance and motors under `gears` |
 | `gear_plan`, `mesh_check` | `type` and `args` of `add_gear_pair` or `edit_gear_pair`; `link`: the pair that these would make, or what fits instead; whether the teeth run free over a full turn ([Printed gears](gears.md)) |
+| `belt_plan`, `snap_plan`, `snap_ends` | `type` and `args` of `add_belt_drive` or `edit_belt_drive`; those of `snap_motor`, or `at` for the nearest end; `into`: the belt with its lengths, checks and firmware numbers; where the motor would stand; the ends of the rails and the motors ([Belts and pulleys](belts.md)) |
 | `link_preview` | `type` (`add_link` or `edit_link`) and `args` | What the link would be, or why it cannot be made |
 | `drive_preview` | `mate`, `value`; optional `freedom`, and `from`, the `values` of the answer before | Where the parts stand when a joint is brought to a value, and what stops it; also read apart |
 | `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated` and `posted`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, what is left of the blank there (`box`) and what has to be known first (`notes`), and why it cannot be simulated or posted. An operation names its faces as they are now, so `hc_query` answers `HC_BUSY` while a rebuild runs; the window reads it apart |
@@ -268,6 +269,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `add_automatic_mates`, `settle_mates` | What the upkeep of the window sends after `mate_upkeep` | Part of the undo step before it |
 | `add_link`, `edit_link`, `delete_links` | `kind`, `drivers`, `driven`; optional `name`, `sizes`, `reverse`, `steps`, `microsteps`: a [link between joints](assembly-links.md); to change it `link` and what changes, with `follow` for sizes that are read from the part again; `links` | Undo |
 | `add_gear_pair`, `edit_gear_pair`, `move_gear`, `drive_gear` | A face with a place or two `shafts`, `ratio` or `teeth`, `module`, `angle`, `backlash`, `width`; to change it `link` and what changes; `link` and `direction`; `mate`, `motor`, `side`, `movement`: [Printed gears](gears.md) | Undo |
+| `add_belt_drive`, `edit_belt_drive`, `snap_motor` | `pulley`, `idlers`, `clamp`, `closed`, `loop`, `slot`; to change it `link` and what changes; `motor`, `rail`, `end`, `side`, `out`, `beside`, `pulley`: [Belts and pulleys](belts.md) | Undo |
 | `add_drive`, `edit_drive`, `delete_drives` | `mate` and optional `speed` in rpm or mm/s; `drive` with `speed`, or `follow` for the speed of the part; `drives` | Undo |
 | `drive_joint` | `mate`, `value`, optional `freedom`: brings a joint there with all that goes with it, or as far as a limit lets it, which a notice says | Undo, one step for a whole run |
 | `add_job`, `change_job` | `machine` with `id` and `name`, `body`; optional `blank`, `zero`, `name`, `material`, and `travel` of the machine for the check that the blank fits; to change it `job` and what changes ([Machining jobs](machining-jobs.md)); to make it optional `fromModel`, with the [cuts of the model](toolpaths.md#which-cuts-a-part-asks-for) | Undo, the name of the job |
@@ -486,3 +488,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 | 6 | 2026-12-30 | `box` and `notes` of a setup in `jobs`, `first` in the depth of `bit_choice` (#425) |
 | 7 | 2026-12-30 | The views and commands of printed gears (#109) |
 | 8 | 2026-12-30 | The view `schematic` (#128) |
+| 9 | 2026-12-30 | The views and commands of belts and of the motor at a rail (#110) |

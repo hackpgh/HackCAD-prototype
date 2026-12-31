@@ -306,8 +306,8 @@ R-MOT-002 | requirements | active | pending r1 | REQ.MOT | Drive a joint with a 
 R-MOT-003 | requirements | active | pending r1 | REQ.MOT | Gear pair from a ratio and a tooth size
 R-MOT-004 | requirements | active | 0.2.0 r0 | REQ.MOT | Gear geometry, joints made with it, and mesh check
 R-MOT-005 | requirements | active | 0.2.0 r0 | REQ.MOT | Drive this gear
-R-MOT-006 | requirements | active | 0.2.0 r0 | REQ.MOT | Belt drive with real lengths
-R-MOT-007 | requirements | active | 0.2.0 r0 | REQ.MOT | Snap a motor to a rail end
+R-MOT-006 | requirements | active | pending r1 | REQ.MOT | Belt drive with real lengths
+R-MOT-007 | requirements | active | pending r1 | REQ.MOT | Snap a motor to a rail end
 R-MOT-008 | requirements | active | 0.2.0 r0 | REQ.MOT | Motion study with plot and scrubber
 R-MOT-009 | requirements | active | 0.2.0 r0 | REQ.MOT | Collisions and tight clearances during motion
 R-MOT-010 | requirements | active | 0.2.0 r0 | REQ.MOT | Test full travel and Press buttons

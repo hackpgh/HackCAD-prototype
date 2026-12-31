@@ -77,7 +77,7 @@ This is built, except where a line says otherwise. First give each part that tur
 | Link | You choose | Result |
 |---|---|---|
 | Gear pair | Two joints that turn · Driver teeth · Driven teeth | They turn against each other |
-| Belt drive | A joint that turns, and one that turns or slides · Driver teeth · Driven teeth or Belt pitch | They turn the same way, or turns become travel |
+| Belt between two joints | A joint that turns, and one that turns or slides · Driver teeth · Driven teeth or Belt pitch | They turn the same way, or turns become travel |
 | Lead screw | The joint of the screw and the slider of the nut · Travel per turn | Turns become travel: mm per turn |
 | Rack and pinion | The joint of the pinion and the slider · Driver teeth · Module | Turns become straight travel |
 
@@ -101,7 +101,16 @@ press **Stop** or Esc, or a limit is reached. Undo takes the whole run back. The
 - **Drive a gear** puts a motor below. Its shaft fits the gear, and long holes let you push it until the teeth lie well before you tighten the screws.
 - **Check mesh** looks at a full turn and tells you where teeth would hit or lose each other.
 
-Planned: making a belt with its pulleys for you, and motion studies that take the driven joint as their input.
+**Put a motor at the end of a rail.** Drag a motor in Assembly and let it go near the end of a rail. Choose **Belt side**, **Front** or **Back**, drag the two dimensions if you want it elsewhere, and leave **Add pulley GT2 20T** on. The motor stays with the end when the rail gets longer.
+
+**Lay a belt.** Choose **Links**, then **Belt drive**. Click the pulley of the motor, the idler, and the carriage where the belt clamps.
+
+- An open belt shows its loop and the length to buy, with spare for the clamp. A closed loop shows how far to move the idler.
+- **Ratio** and the steps per mm are what your firmware needs.
+- The panel says when pulleys are out of line, when a part is in the way, and when too few teeth hold the belt.
+- HackCAD does not work out the tension. The clamp is a first design that nobody has printed yet, and its two screw holes are yours to make.
+
+Planned: motion studies that take the driven joint as their input.
 
 ## Checking
 

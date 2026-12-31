@@ -36,6 +36,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Joints of the assembly](architecture/assembly-joints.md)
 - [Links and motors](architecture/assembly-links.md)
 - [Printed gears](architecture/gears.md)
+- [Belts and pulleys](architecture/belts.md)
 - [Explode and interference](architecture/assembly-explode.md)
 - [Bill of materials](architecture/bill-of-materials.md)
 - [Joinery](architecture/joinery.md)

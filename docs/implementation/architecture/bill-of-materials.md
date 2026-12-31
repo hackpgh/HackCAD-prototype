@@ -10,7 +10,7 @@ opened with **Print BOM** in the toolbar of [Assembly](assembly.md). The list is
 ## What a member can do
 
 - See the parts under Print, Cut, Laser, CNC, Cast and Buy, with how many, the size or cut length, the material and, where the library has one, the supplier part.
-- Read the cut list beside what is cut, and the length to buy of open belts, with 5 % to clamp the ends, rounded up to the next 50 mm.
+- Read the cut list beside what is cut, and the length to buy of open belts, with 5 % to clamp the ends, rounded up to the next 50 mm. The belts of [belt drives](belts.md) are under **Cables and belts**.
 - Read the wires to buy under **Cables and belts**, one line for each colour: how many, and the length with 10 % spare. They come from the [wiring list](wiring.md).
 - Print the list, or save it as a PDF, on Letter or A4. Up to 35 rows fit on one page. On further pages the heading of a group is repeated.
 - Save it as a CSV file for a spreadsheet. Text that begins with `=`, `+`, `-` or `@` is written so that no spreadsheet runs it as a formula.
@@ -89,3 +89,4 @@ Both views are read beside the window, as they measure the bodies. While a new l
 | 1 | 2026-12-30 | The page: the bill of materials and the filter by process (#104) |
 | 2 | 2026-12-30 | One count for every list (#418) |
 | 3 | 2026-12-30 | The wires by colour (#120) |
+| 4 | 2026-12-30 | The belts of belt drives (#110) |

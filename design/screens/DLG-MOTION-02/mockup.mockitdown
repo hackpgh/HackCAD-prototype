@@ -5,7 +5,7 @@ import "hackcad/motion"
 
 VStack(alignment: .leading, spacing: 14) {
   Titled(title: "camera slider") {
-    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Belt 1,370 mm", hint: "Click the pulley, then the idler, then where the belt clamps") tools: {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Belt 1370 mm", hint: "Click the pulley, then the idler, then where the belt clamps") tools: {
       AssemblyTools(on: "Links ▾")
     } left: {
       Label("Assembly tree")
@@ -40,13 +40,13 @@ VStack(alignment: .leading, spacing: 14) {
         HStack(spacing: 6) { Label("Ratio").frame(width: 50); Text("40 mm per motor turn").bold().id("E3"); Callout(3) }
         HStack(spacing: 6) {
           Label("Length").frame(width: 50)
-          VStack(alignment: .leading, spacing: 4) { Text("Loop 1,370 mm"); Text("Buy 1,450 mm").bold() }.id("E4")
+          VStack(alignment: .leading, spacing: 4) { Text("Loop 1370 mm"); Text("Buy 1450 mm").bold() }.id("E4")
           Callout(4)
         }
         Separator()
         HStack(spacing: 8) { Text("For the firmware").bold(); Callout(5) }
         VStack(alignment: .leading, spacing: 6) {
-          Text("80 steps per mm").bold()
+          Text("80.00 steps per mm").bold()
           HStack(spacing: 6) { Label("Microstepping"); ComboBox(items: ["1/8", "1/16", "1/32"], currentText: "1/16").frame(width: 80) }
         }
         .id("E5")
@@ -60,6 +60,8 @@ VStack(alignment: .leading, spacing: 14) {
   }
   OtherState(when: "With a closed loop", width: 460) {
     HStack(spacing: 8) { Label("Belt").frame(width: 50); ComboBox(items: ["Open belt with clamp", "Closed loop"], currentText: "Closed loop").frame(width: 170) }
+    HStack(spacing: 8) { Label("Closed loop of").frame(width: 100); LineEdit("240 mm").frame(width: 84).id("E7"); Callout(7) }
+    HStack(spacing: 8) { Label("Idler slot ±").frame(width: 100); LineEdit("5 mm").frame(width: 84).id("E8"); Callout(8) }
     HStack(spacing: 8) { HStack(spacing: 8) { Text("Move the idler 2.0 mm away from the motor"); PushButton("Move it") }.id("E6"); Callout(6) }
   }
 }

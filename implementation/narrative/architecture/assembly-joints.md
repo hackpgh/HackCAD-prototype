@@ -115,7 +115,7 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 ## Limits
 
-- Not built here: positioning rules and the count of free movements in the status block, belts as parts, and motion studies. [Links and motors](assembly-links.md) and [Printed gears](gears.md) have pages of their own.
+- Not built here: positioning rules and the count of free movements in the status block, and motion studies. [Links and motors](assembly-links.md) [Printed gears](gears.md) and [Belts and pulleys](belts.md) have pages of their own.
 - A part inside a closed sub-assembly cannot be moved from outside ("movable from outside", R-ASM-002 C3).
 - A [circuit board](circuit-boards.md) moves as one part, with the components on it: a potentiometer on it does not turn by itself. Joints follow its size, thickness and holes. An offer on a
   component never cuts it; an offer on the plate cuts the plate in 3D, as Insert does in Model, and the drawing of the board does not know that hole. Add holes for screws in the drawing.
@@ -142,6 +142,7 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 | Version | Date | Change |
 |---|---|---|
+| 4 | 2026-12-30 | Belts have a page of their own (#110) |
 | 3 | 2026-12-30 | Printed gears have a page of their own (#109) |
 | 2 | 2026-12-30 | Links and motors are built and have their own page (#108) |
 | 1 | 2026-12-30 | Which file reads the joints in the window (audit, #402) |

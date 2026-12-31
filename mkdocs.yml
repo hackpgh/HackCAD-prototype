@@ -148,6 +148,7 @@ nav:
       - Joints of the assembly: implementation/architecture/assembly-joints.md
       - Links and motors: implementation/architecture/assembly-links.md
       - Printed gears: implementation/architecture/gears.md
+      - Belts and pulleys: implementation/architecture/belts.md
       - Explode and interference: implementation/architecture/assembly-explode.md
       - Bill of materials: implementation/architecture/bill-of-materials.md
       - Joinery: implementation/architecture/joinery.md

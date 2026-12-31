@@ -116,7 +116,7 @@ The test holds each gear to 250 triangles a tooth at the fineness of the screen 
 - A motor on the side of the gear needs a holder of its own. The list offers each motor in its first size.
 - Dragging the pinion does not check again whether it runs into another part. Use [Interference](assembly-explode.md).
 - The flat on the shafts of NEMA 14 and 17 is drawn up to the pilot, because the seller gives its depth but not its length.
-- Belts and their pulleys as parts are #110, motion studies #111.
+- Belts have [a page of their own](belts.md); motion studies are #111.
 - Nothing was printed or tried by hand yet.
 
 ## Tests
@@ -136,3 +136,4 @@ The test holds each gear to 250 triangles a tooth at the fineness of the screen 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | First version (#109) |
+| 2 | 2026-12-30 | Belts are built (#110) |

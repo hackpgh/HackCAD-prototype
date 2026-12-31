@@ -507,7 +507,11 @@ VStack(alignment: .leading, spacing: 14) {
 
 **Kind:** Panel · **Use cases:** [UC-MOTION-02](#uc-motion-02) · **Status:** draft
 
-**Purpose.** Three clicks give a belt that fits, its length and the numbers for the firmware.
+**Purpose.**
+
+Three clicks give a belt that fits, its length and the numbers for the firmware.
+
+A slot is asked for and not read from the model, because a hole in a plate does not say what may move in it.
 
 **Mockup.**
 
@@ -519,7 +523,7 @@ import "hackcad/motion"
 
 VStack(alignment: .leading, spacing: 14) {
   Titled(title: "camera slider") {
-    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Belt 1,370 mm", hint: "Click the pulley, then the idler, then where the belt clamps") tools: {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Belt 1370 mm", hint: "Click the pulley, then the idler, then where the belt clamps") tools: {
       AssemblyTools(on: "Links ▾")
     } left: {
       Label("Assembly tree")
@@ -554,13 +558,13 @@ VStack(alignment: .leading, spacing: 14) {
         HStack(spacing: 6) { Label("Ratio").frame(width: 50); Text("40 mm per motor turn").bold().id("E3"); Callout(3) }
         HStack(spacing: 6) {
           Label("Length").frame(width: 50)
-          VStack(alignment: .leading, spacing: 4) { Text("Loop 1,370 mm"); Text("Buy 1,450 mm").bold() }.id("E4")
+          VStack(alignment: .leading, spacing: 4) { Text("Loop 1370 mm"); Text("Buy 1450 mm").bold() }.id("E4")
           Callout(4)
         }
         Separator()
         HStack(spacing: 8) { Text("For the firmware").bold(); Callout(5) }
         VStack(alignment: .leading, spacing: 6) {
-          Text("80 steps per mm").bold()
+          Text("80.00 steps per mm").bold()
           HStack(spacing: 6) { Label("Microstepping"); ComboBox(items: ["1/8", "1/16", "1/32"], currentText: "1/16").frame(width: 80) }
         }
         .id("E5")
@@ -574,6 +578,8 @@ VStack(alignment: .leading, spacing: 14) {
   }
   OtherState(when: "With a closed loop", width: 460) {
     HStack(spacing: 8) { Label("Belt").frame(width: 50); ComboBox(items: ["Open belt with clamp", "Closed loop"], currentText: "Closed loop").frame(width: 170) }
+    HStack(spacing: 8) { Label("Closed loop of").frame(width: 100); LineEdit("240 mm").frame(width: 84).id("E7"); Callout(7) }
+    HStack(spacing: 8) { Label("Idler slot ±").frame(width: 100); LineEdit("5 mm").frame(width: 84).id("E8"); Callout(8) }
     HStack(spacing: 8) { HStack(spacing: 8) { Text("Move the idler 2.0 mm away from the motor"); PushButton("Move it") }.id("E6"); Callout(6) }
   }
 }
@@ -583,8 +589,8 @@ VStack(alignment: .leading, spacing: 14) {
 **States.**
 
 - state picking: → the next pick is named, such as "Now click the idler"
-- state not lined up: → "The pulleys are 3 mm out of line" with Line up pulleys
-- state blocked: → the part that the belt passes through is named and drawn in red
+- state not lined up: → "The pulleys are 3 mm out of line" with "Line up pulleys", which moves the idler along its shaft
+- state blocked: → "The belt runs into Post, drawn in red."; the belt can still be made
 
 **Elements.**
 
@@ -592,18 +598,20 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Pulley, Idler, Clamp on | picks | Three picks in order, each named when it is made |
-| Belt | library | Open belt with clamp, or Closed loop |
+| Pulley, Idler, Clamp on | picks | Three picks in order, each named when it is made; a click on a name picks that one again |
+| Belt | member | "Open belt with clamp", or "Closed loop", which needs no clamp when the idler turns a shaft |
 | Ratio | result | "40 mm per motor turn" |
-| Length | result | Loop 1,370 mm, and Buy 1,450 mm |
-| For the firmware | motor and microstepping | "80 steps per mm" with a microstepping list, 1/16 by default |
-| Idler move | closed loop | "Move the idler 2.0 mm away from the motor" with Move it |
+| Length | result | "Loop 1370 mm" and "Buy 1450 mm", or "Buy the closed loop of 232 mm" |
+| For the firmware | motor and microstepping | "80.00 steps per mm" with a "Microstepping" list, 1/16 by default |
+| Idler move | closed loop | "Move the idler 2.0 mm away from the motor" with "Move it" |
+| Closed loop of | closed loop | The nearest closed loop of the library, or the length of one that the member has |
+| Idler slot ± | closed loop | How far the idler can be moved to each side; a loop that needs more is refused. 0 stands for no slot given, and then nothing is refused |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Belt drive in the Motion tools or the Links menu
+- entry: "Belt drive" in the Links menu, or "Change the belt" at its link, where the pulleys and the clamp are fixed
 
 ### DLG-MOTION-03 Linkage { #dlg-motion-03 }
 
@@ -1111,7 +1119,7 @@ VStack(alignment: .leading, spacing: 14) {
       ZStack(alignment: .topLeading) {
         Viewport(picture: "SCR-MOTION-02/viewport.svg", cube: "shared/cube-iso.svg")
         HStack(alignment: .top, spacing: 6) {
-          VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Gear pair"); PopupRow(line: "Belt drive"); PopupRow(line: "Lead screw"); PopupRow(line: "Rack and pinion"); Separator(); PopupRow(line: "Motor") }
+          VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Gear pair"); PopupRow(line: "Belt drive"); PopupRow(line: "Belt between two joints"); PopupRow(line: "Lead screw"); PopupRow(line: "Rack and pinion"); Separator(); PopupRow(line: "Motor") }
             .frame(width: 140).background(.surface).border(.separator).id("E1")
           Callout(1)
         }
@@ -1191,10 +1199,17 @@ VStack(alignment: .leading, spacing: 14) {
           HStack(spacing: 8) { Label("Belt side"); RadioButton("Front"); RadioButton("Back", checked: true) }
           HStack(spacing: 8) { Label("From the rail end"); LineEdit("32 mm").frame(width: 84) }
           HStack(spacing: 8) { Label("From the rail centre"); LineEdit("64 mm").frame(width: 84) }
+          CheckBox("Add pulley GT2 20T", checked: true)
         }
         .frame(maxWidth: .infinity)
       }
       .id("E8")
+    }
+    OtherState(when: "A link with a real belt", width: 300) {
+      VStack(alignment: .leading, spacing: 9) {
+        HStack(spacing: 8) { Text("Belt drive").bold(); Callout(9) }
+        VStack(alignment: .leading, spacing: 9) { Text("The belt is 1370 mm long. Buy 1450 mm."); PushButton("Change the belt") }.id("E9")
+      }
     }
   }
 }
@@ -1215,14 +1230,15 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Links menu | while a joint turns or slides | "Gear pair", "Belt drive", "Lead screw", "Rack and pinion", and "Motor", which drives a joint without a link |
+| Links menu | while a joint turns or slides | "Gear pair", "Belt drive", which opens DLG-MOTION-02, "Belt between two joints", "Lead screw", "Rack and pinion", and "Motor", which drives a joint without a link |
 | Link details | link | "Driver" and "Driven" as lists of the joints that fit, the sizes that the kind needs, such as "Belt pitch" and "Driver teeth", "Ratio", and "Reverse direction" |
 | For the firmware | link | "80.00 steps per mm" or per degree, with "Steps per turn" of the motor and "Microstepping" |
 | Drive | link or joint | "Add a motor" or "Delete motor"; the speed of a motor, such as 60 rpm, "from the part" or typed, with "Run"; and a Turn handle to move the joint by hand |
 | Drive together | driver of a link | Ties more joints, such as the second screw of a gantry, to one motion |
 | Check mesh | gear link | "Check mesh" looks at one full turn and says "No tooth collisions in a full turn." or where teeth run into each other or lose contact; a change of the gears marks the result as out of date; "Change the gears" opens DLG-MOTION-01 |
 | Drive this gear | gear's right-click menu, or "Drive a gear" at the link | The motors of the library that turn, "Room to move" for the length of the slots, ± 1.5 mm by default, and "On the side of the gear"; one click adds the motor, its holes, the bore of the gear and the drive |
-| Rail-end snap | motor near a rail | Belt side: Front or Back, and a dimension that can be dragged or typed. Not built yet (#110) |
+| Rail-end snap | motor put down near the end of a rail, or "Set beside a rail end…" in its menu in the tree | "Belt side" with "Front" or "Back", "From the rail end" and "From the rail centre", which can be typed or dragged in the view, and "Add pulley GT2 20T" |
+| Belt | link with a real belt | "The belt is 1370 mm long. Buy 1450 mm." with what is wrong with it now, and "Change the belt", which opens DLG-MOTION-02 |
 
 </div>
 

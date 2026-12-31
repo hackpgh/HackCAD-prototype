@@ -38,7 +38,7 @@ VStack(alignment: .leading, spacing: 14) {
       ZStack(alignment: .topLeading) {
         Viewport(picture: "SCR-MOTION-02/viewport.svg", cube: "shared/cube-iso.svg")
         HStack(alignment: .top, spacing: 6) {
-          VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Gear pair"); PopupRow(line: "Belt drive"); PopupRow(line: "Lead screw"); PopupRow(line: "Rack and pinion"); Separator(); PopupRow(line: "Motor") }
+          VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Gear pair"); PopupRow(line: "Belt drive"); PopupRow(line: "Belt between two joints"); PopupRow(line: "Lead screw"); PopupRow(line: "Rack and pinion"); Separator(); PopupRow(line: "Motor") }
             .frame(width: 140).background(.surface).border(.separator).id("E1")
           Callout(1)
         }
@@ -118,10 +118,17 @@ VStack(alignment: .leading, spacing: 14) {
           HStack(spacing: 8) { Label("Belt side"); RadioButton("Front"); RadioButton("Back", checked: true) }
           HStack(spacing: 8) { Label("From the rail end"); LineEdit("32 mm").frame(width: 84) }
           HStack(spacing: 8) { Label("From the rail centre"); LineEdit("64 mm").frame(width: 84) }
+          CheckBox("Add pulley GT2 20T", checked: true)
         }
         .frame(maxWidth: .infinity)
       }
       .id("E8")
+    }
+    OtherState(when: "A link with a real belt", width: 300) {
+      VStack(alignment: .leading, spacing: 9) {
+        HStack(spacing: 8) { Text("Belt drive").bold(); Callout(9) }
+        VStack(alignment: .leading, spacing: 9) { Text("The belt is 1370 mm long. Buy 1450 mm."); PushButton("Change the belt") }.id("E9")
+      }
     }
   }
 }

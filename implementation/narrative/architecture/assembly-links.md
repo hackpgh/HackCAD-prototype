@@ -9,7 +9,7 @@ R-MOT-002 on the screen SCR-MOTION-02, on the joints that [Joints of the assembl
 
 ## What a member can do
 
-- **Links** in the toolbar of Assembly offers Gear pair, Belt drive, Lead screw and Rack and pinion for joints that are there. The panel asks for the joint
+- **Links** in the toolbar of Assembly offers Gear pair, Belt between two joints, Lead screw and Rack and pinion for joints that are there; **Belt drive** opens a [panel of its own](belts.md). The panel asks for the joint
   that drives, the one that is driven and the sizes, and says the ratio. OK adds the link; the panel stays open to try it.
 
 | Link | From | To | One turn of the driver |
@@ -78,7 +78,7 @@ the same results were tested on one computer only.
 
 ## Limits
 
-- [Printed gears](gears.md) makes a pair with its joints, link and motor (#109). Not built: belts and pulleys as parts and the snap at the end of a rail (#110), motion studies (#111).
+- [Printed gears](gears.md) makes a pair with its joints, link and motor (#109). [Belts and pulleys](belts.md) lays a belt with its real length and puts a motor at the end of a rail (#110). Not built: motion studies (#111).
 - A link needs joints of the same sub-assembly. The links of a closed sub-assembly are held, but are listed only while it is open.
 - A ball joint and a planar joint cannot be linked or driven.
 - A left-handed screw is made with Reverse direction.
@@ -101,6 +101,7 @@ the same results were tested on one computer only.
 
 | Version | Date | Change |
 |---|---|---|
+| 4 | 2026-12-30 | Belts and the motor at a rail have a page of their own (#110) |
 | 3 | 2026-12-30 | Making gears has a page of its own (#109) |
 | 2 | 2026-12-30 | What ends a run without keeping it (#104) |
 | 1 | 2026-12-30 | First version (#108) |
