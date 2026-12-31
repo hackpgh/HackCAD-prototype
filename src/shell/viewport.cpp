@@ -467,6 +467,7 @@ std::vector<Vec3> Viewport::pointsToFit() const {
 }
 
 void Viewport::fitAtOnce() {
+    m_camera = m_turn.target(); // a turn on its way, as after a sketch, arrives instead of ending half way
     m_turn.stop();
     m_camera.fit(pointsToFit(), viewSize());
     cameraMoved();

@@ -42,6 +42,7 @@
 #include "core/stock/project.h"
 #include "core/tolerance/commands.h"
 #include "core/turning/turning.h"
+#include "core/tutorials.h"
 
 #include <functional>
 #include <map>
@@ -103,6 +104,7 @@ const std::vector<Module> &modules() {
         {"exchange", exchange::commands(), exchange::views(), {}},
         {"drawing", drawing::commands(), drawing::views(), drawing::apart_views()},
         {"electronics", electronics::commands(), electronics::views(), electronics::apart_views()},
+        {"tutorials", {}, tutorial_views(), {}},
         {"library", library_commands::commands(), library_commands::views(), {library_commands::template_apart_view(), library_commands::machine_apart_view(), library_commands::shapes_apart_view()}},
         {"parts_list", {}, library_commands::parts_list_views(), library_commands::parts_list_apart_views()},
     };

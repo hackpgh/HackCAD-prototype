@@ -317,6 +317,7 @@ void PdfDialog::exportFile() {
         showNote(*m_problem, saved.problem);
     } else if (!saved.path.isEmpty()) {
         m_written = saved.path;
+        emit m_project.fileMade(QStringLiteral("pdf"));
         accept();
     }
 }

@@ -1,4 +1,5 @@
 // The kernel adapter (R-FEAT-001 TC-1 to TC-3).
+#include "core/kernel/history.h"
 #include "core/kernel/kernel.h"
 
 #include <array>
@@ -362,6 +363,23 @@ TEST(kernel_mesh, meshing_leaves_the_shape_alone) {
     EXPECT_LT(coarse.triangles.size(), fine.triangles.size());
     EXPECT_EQ(again.triangles.size(), fine.triangles.size());
     EXPECT_NEAR(measured(cylinder).high.x, 10, 1e-6);
+}
+
+// A leg stands in the middle of a face: its front cannot be pushed yet, and that is said instead of a crash (#139).
+TEST(kernel_push, a_face_that_stands_within_another) {
+    const auto base = extrude({rectangle(0, 0, 101.6, 50.8), {}, {}}, UP, 6.35);
+    const auto leg = extrude({rectangle(0, 6.35, 50.8, 12.7), {}, {{0, 0, 6.35}}}, UP, 50.8);
+    ASSERT_TRUE(base && leg);
+    const auto bracket = combine(Boolean::join, *base, *leg);
+    ASSERT_EQ(outcome(bracket), "ok");
+    const auto faces = static_cast<std::uint32_t>(measure(*bracket)->faces);
+    int refused = 0;
+    for (std::uint32_t face = 1; face <= faces; ++face)
+        if (const auto pushed = push_faces_traced(*bracket, {face}, 6.35); !pushed) {
+            ++refused;
+            EXPECT_EQ(pushed.failure().reason, "The faces around it cannot follow it.");
+        }
+    EXPECT_GE(refused, 1);
 }
 
 // A-KERN-1 K5, and more than it asks: the threads also share one shape.

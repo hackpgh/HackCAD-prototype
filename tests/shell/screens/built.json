@@ -318,11 +318,7 @@
       }
     },
     "E9": {},
-    "E10": {
-      "except": {
-        "Phone stand": "the project of the first tutorial, which its own issue decides"
-      }
-    }
+    "E10": {}
   },
   "SCR-SHELL-02": {
     "E1": {
@@ -1156,6 +1152,18 @@
         "kernel_failure: BRep_API: command not done": "an example of a failure the coach does not know; viewport_repair_test checks it"
       }
     }
+  },
+  "SCR-HELP-04": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "→ Press Finish sketch.": "an example, the action of the moment; tutorials_test plays them all",
+        "Why: …": "the reason of the step stands there"
+      }
+    },
+    "E3": {},
+    "E4": {},
+    "E5": {}
   },
   "SCR-DRAW-01": {
     "E1": {},

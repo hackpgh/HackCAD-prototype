@@ -29,6 +29,19 @@ inline double degrees(const Vec3 &a, const Vec3 &b) { return std::atan2(length(c
 
 inline double apart(const QPointF &a, const Vec2 &b) { return std::hypot(a.x() - b.x, a.y() - b.y); }
 
+// What a body holds, in mm³, from its triangles.
+inline double volumeOf(const render::Body &body) {
+    double sum = 0;
+    for (std::size_t i = 0; i + 2 < body.triangles.size(); i += 3) {
+        const auto at = [&](std::size_t n) {
+            const auto &p = body.vertices[body.triangles[n]].position;
+            return Vec3{p[0], p[1], p[2]};
+        };
+        sum += dot(at(i), cross(at(i + 1), at(i + 2))) / 6;
+    }
+    return sum;
+}
+
 // A window with a block from the core in it.
 struct Opened {
     Project project;

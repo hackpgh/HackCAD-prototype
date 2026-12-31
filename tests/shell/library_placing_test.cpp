@@ -132,18 +132,7 @@ struct Placing : Opened {
     bool ghostComes(int within) {
         return QTest::qWaitFor([this] { return placing().ghost().isCurrent() && placing().ghost().body(); }, within);
     }
-    double volume() {
-        double sum = 0;
-        const auto &body = *view.bodies().bodies().begin()->second;
-        for (std::size_t i = 0; i + 2 < body.triangles.size(); i += 3) {
-            const auto at = [&](std::size_t n) {
-                const auto &p = body.vertices[body.triangles[n]].position;
-                return Vec3{p[0], p[1], p[2]};
-            };
-            sum += dot(at(i), cross(at(i + 1), at(i + 2))) / 6;
-        }
-        return sum;
-    }
+    double volume() { return volumeOf(*view.bodies().bodies().begin()->second); }
 };
 
 const LibraryInsertion MOTOR{.part = u"nema-17"_s, .size = u"NEMA 17"_s, .mode = u"footprint"_s, .settings = {}};

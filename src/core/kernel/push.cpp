@@ -131,7 +131,7 @@ Result<Made> push_faces_traced(const Shape &shape, const std::vector<std::uint32
         for (const auto number : faces)
             offset.SetOffsetOnFace(TopoDS::Face(all(static_cast<int>(number))), distance);
         offset.MakeOffsetShape();
-        if (!offset.IsDone())
+        if (!offset.IsDone() || offset.Shape().IsNull()) // done, and yet nothing: a face that stands within another one
             return Failure{Error::kernel_failure, "The faces around it cannot follow it."};
         TopoDS_Shape result = offset.Shape();
         if (result.ShapeType() != TopAbs_SOLID)

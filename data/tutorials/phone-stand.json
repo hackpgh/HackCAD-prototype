@@ -1,0 +1,219 @@
+{
+  "format": 1,
+  "id": "phone-stand",
+  "type": "print3d",
+  "name": "Phone stand",
+  "make": "Make a phone stand",
+  "finished": "You made a phone stand",
+  "picture": "part-stand",
+  "minutes": 10,
+  "steps": [
+    {
+      "text": "Draw the outline of the stand",
+      "why": "Most parts begin as a flat drawing, a sketch. The stand is 80 mm wide and 60 mm deep.",
+      "do": [
+        { "text": "Press Sketch in the toolbar.", "control": "sketch" },
+        { "text": "Choose the plane Top. It lies flat like a table.", "control": "plane-top", "using": "sketch" },
+        { "text": "Press Rectangle.", "control": "rectangle" },
+        { "text": "Click in the view. This is the first corner.", "control": "view", "using": "rectangle", "click": [[0, 0]] },
+        {
+          "text": "Move the pointer to the upper right. Type 80, press Tab, type 60 and press Enter.",
+          "control": "sketch-value",
+          "using": "rectangle",
+          "move": [60, 40],
+          "keys": "80\t60\n"
+        }
+      ],
+      "until": [
+        { "feature": "sketch", "as": "foot", "of": { "attachment": { "plane": "top" } } },
+        { "rectangle": [80, 60], "in": "@foot" }
+      ],
+      "commands": [
+        {
+          "type": "add_sketch",
+          "args": { "part": "part-1", "attachment": { "plane": "top" }, "entities": [], "constraints": [] }
+        },
+        {
+          "type": "draw_shape",
+          "args": { "feature": "@foot", "shape": "rectangle", "points": [[0, 0], [60, 40]], "values": [80, 60], "automatic": true }
+        }
+      ]
+    },
+    {
+      "text": "Pull the outline up to a block",
+      "why": "Extrude gives a flat outline a height. Now it is a body that can be printed.",
+      "do": [
+        { "text": "Press Finish sketch.", "control": "finish-sketch" },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.5, 0.5, 0]] },
+        { "text": "Type 25 for the height and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "25\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "as": "block",
+          "of": { "sketch": "@foot" },
+          "with": { "distance": [25, 30] },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 25 } }
+        }
+      ],
+      "commands": [{ "type": "add_extrude", "args": { "part": "part-1", "sketch": "@foot", "regions": ["@foot.region"], "distance": 25 } }]
+    },
+    {
+      "text": "Draw the slot for the phone on top",
+      "why": "You can draw on a face of a body too. The slot is longer than the block, so that it is open at both ends.",
+      "do": [
+        { "text": "Press Sketch in the toolbar.", "control": "sketch" },
+        { "text": "Click the top face of the block.", "control": "view", "using": "sketch", "click": [[0.5, 0.5, 1]] },
+        { "text": "Press Rectangle.", "control": "rectangle" },
+        {
+          "text": "Click to the left of the block. This is the first corner.",
+          "control": "view",
+          "using": "rectangle",
+          "click": [[-0.12, 0.5, 1]]
+        },
+        {
+          "text": "Move the pointer to the upper right. Type 100, press Tab, type 12 and press Enter.",
+          "control": "sketch-value",
+          "using": "rectangle",
+          "move": [1.1, 0.7, 1],
+          "keys": "100\t12\n"
+        }
+      ],
+      "until": [
+        {
+          "feature": "sketch",
+          "as": "slot",
+          "of": { "attachment": { "face": { "feature": "@block", "path": "@block/@foot.face/end" } } }
+        },
+        { "rectangle": [100, 12], "in": "@slot" }
+      ],
+      "commands": [
+        {
+          "type": "add_sketch",
+          "args": {
+            "part": "part-1",
+            "attachment": { "face": { "feature": "@block", "path": "@block/@foot.face/end" } },
+            "entities": [],
+            "constraints": []
+          }
+        },
+        {
+          "type": "draw_shape",
+          "args": {
+            "feature": "@slot",
+            "shape": "rectangle",
+            "points": [
+              [{ "across": -0.12, "of": "@foot", "from_middle": true }, { "up": 0.5, "of": "@foot", "from_middle": true }],
+              [{ "across": 1.1, "of": "@foot", "from_middle": true }, { "up": 0.7, "of": "@foot", "from_middle": true }]
+            ],
+            "values": [100, 12],
+            "automatic": true
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cut the slot into the block",
+      "why": "The outline goes into the block and takes material away. The minus sign means into it.",
+      "do": [
+        { "text": "Press Finish sketch.", "control": "finish-sketch" },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.5, 0.56, 1]] },
+        { "text": "Choose Cut under Operation.", "control": "extrude-operation", "using": "extrude", "choose": "cut" },
+        { "text": "Type -15 and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "-15\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "as": "cut",
+          "of": { "sketch": "@slot" },
+          "with": { "distance": [15], "operation": "cut", "reverse": true },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 15, "operation": "cut", "reverse": true } }
+        }
+      ],
+      "commands": [
+        {
+          "type": "add_extrude",
+          "args": {
+            "part": "part-1",
+            "sketch": "@slot",
+            "regions": ["@slot.region"],
+            "distance": 15,
+            "operation": "cut",
+            "reverse": true
+          }
+        }
+      ]
+    },
+    {
+      "text": "Pull the front out",
+      "why": "Push-pull moves a face that is there already. A longer front keeps the stand from tipping over.",
+      "do": [
+        { "text": "Click the front face of the block.", "control": "view", "click": [[0.5, 0, 0.3]] },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Type 10 for the distance and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "10\n" }
+      ],
+      "until": [
+        {
+          "feature": "push_pull",
+          "as": "front",
+          "of": { "faces": { "feature": "@block", "path": "@block/@foot.bottom/side" } },
+          "with": { "distance": [10] },
+          "fix": { "type": "edit_push_pull", "args": { "feature": "@near", "distance": 10 } }
+        }
+      ],
+      "commands": [
+        {
+          "type": "add_push_pull",
+          "args": { "faces": [{ "feature": "@block", "path": "@block/@foot.bottom/side" }], "distance": 10 }
+        }
+      ]
+    },
+    {
+      "text": "Round the edge at the back",
+      "why": "A round edge is nicer to touch.",
+      "do": [
+        { "text": "Press Fillet and chamfer in the toolbar.", "control": "edges" },
+        { "text": "Click the long edge at the back of the top.", "control": "view", "using": "edges", "click": [[0.5, 1, 1]] },
+        { "text": "Type 3 for the size and press Enter.", "control": "edges-size", "using": "edges", "keys": "3\n" }
+      ],
+      "until": [{ "feature": "fillet", "as": "round" }],
+      "commands": [
+        {
+          "type": "add_fillet",
+          "args": {
+            "part": "part-1",
+            "groups": [{ "letter": "A", "edges": [{ "feature": "@block", "path": "@block/@foot.top/side+@block/@foot.face/end" }] }],
+            "sizeA": 3
+          }
+        }
+      ]
+    },
+    {
+      "text": "Make the stand higher",
+      "why": "Every step can be changed later. The slot and the round edge come along.",
+      "do": [
+        { "text": "Double-click the step in the timeline at the bottom.", "control": "step", "of": "@block" },
+        { "text": "Type 30 for the height and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "30\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "of": { "sketch": "@foot" },
+          "with": { "distance": [30] },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 30 } }
+        }
+      ]
+    },
+    {
+      "text": "Save it as a file for the printer",
+      "why": "The program of the printer, the slicer, reads this file. Your project itself stays as it is.",
+      "do": [
+        { "text": "Press Export below.", "control": "export" },
+        { "text": "Press Export. The file goes into the folder that is shown.", "control": "export-files", "using": "export" }
+      ],
+      "until": [{ "made": ["stl", "3mf"] }]
+    }
+  ]
+}

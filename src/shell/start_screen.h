@@ -9,6 +9,7 @@
 #include "settings.h"
 #include "start_recent.h"
 #include "steady_scroll_area.h"
+#include "tutorial_offer.h"
 
 #include <QList>
 #include <QString>
@@ -24,6 +25,7 @@ class QPushButton;
 class QRadioButton;
 class QVBoxLayout;
 class SampleGallery;
+class Picture;
 class TypeCard;
 
 /** The start screen, SCR-SHELL-01. It asks what to make and lists the last projects; others create and open them. */
@@ -39,6 +41,8 @@ public:
     RecentLooks &recentLooks() { return m_looks; }
     /** The samples (E9). */
     SampleGallery &gallery() const { return *m_gallery; }
+    /** The tutorials, of which the card shows the one of the chosen type (E10). */
+    void setTutorials(const QList<TutorialOffer> &tutorials);
     /** Whether the files of the last projects or the samples are still being read. */
     bool isReading() const;
 
@@ -59,6 +63,8 @@ signals:
     void templateWanted(const Project::Start &start, const QString &id);
     /** The member wants to find the file of a project that was moved. */
     void locateWanted(const QString &path);
+    /** The member wants a tutorial, from its beginning when `fresh`, else from where it was left. */
+    void tutorialWanted(const QString &id, bool fresh);
     /** The member wants a new project from a sample: a file, or the starter of a built-in one. */
     void sampleWanted(const QString &file, const QString &starter, const QString &title, const QString &type);
 
@@ -79,6 +85,7 @@ private:
     void showType();
     void showToolSets();
     void showTemplates();
+    void showTutorial();
     void showRecent();
     void showRows();
     void checkName();
@@ -98,6 +105,11 @@ private:
     QLabel *m_nameProblem, *m_openProblem;
     QRadioButton *m_millimetres, *m_inches;
     QPushButton *m_create;
+    QList<TutorialOffer> m_tutorials;
+    QString m_tutorial; ///< The one on the card.
+    Picture *m_tutorialPicture;
+    QLabel *m_tutorialText;
+    QPushButton *m_tutorialStart, *m_tutorialAgain;
     SampleGallery *m_gallery;
     RecentLooks m_looks;
 };

@@ -382,6 +382,14 @@ void WorkspacesTest::theTypeIsShown() {
     QVERIFY(app.project.create(u"woodworking"_s));
     QCOMPARE(chip()->text(), u"Woodworking ▾"_s);
     QVERIFY(!app.tabs().contains(u"Print"_s));
+    // Back again in the open window, where nothing else in the row changes: the tab has its room (#139)
+    QApplication::processEvents();
+    auto *workspaces = app.window.findChild<WorkspaceSwitch *>();
+    const auto *bar = workspaces->tabs();
+    const int without = bar->width();
+    workspaces->showPrint(true);
+    QTRY_VERIFY(bar->width() > without && bar->width() >= bar->sizeHint().width());
+    QVERIFY(app.tabs().contains(u"Print"_s));
 }
 
 // R-VIEW-003.C7

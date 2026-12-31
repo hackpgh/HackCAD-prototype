@@ -1,0 +1,214 @@
+{
+  "format": 1,
+  "id": "shelf",
+  "type": "woodworking",
+  "name": "Shelf",
+  "make": "Make a small shelf",
+  "finished": "You made a small shelf",
+  "picture": "part-shelf",
+  "minutes": 10,
+  "steps": [
+    {
+      "text": "Draw the outline of the board",
+      "why": "Most parts begin as a flat drawing, a sketch. The board is 24 inches wide and 8 inches deep.",
+      "do": [
+        { "text": "Press Sketch in the toolbar.", "control": "sketch" },
+        { "text": "Choose the plane Top. It lies flat like a table.", "control": "plane-top", "using": "sketch" },
+        { "text": "Press Rectangle.", "control": "rectangle" },
+        { "text": "Click in the view. This is the first corner.", "control": "view", "using": "rectangle", "click": [[0, 0]] },
+        {
+          "text": "Move the pointer to the upper right. Type 24, press Tab, type 8 and press Enter.",
+          "control": "sketch-value",
+          "using": "rectangle",
+          "move": [400, 130],
+          "keys": "24\t8\n"
+        }
+      ],
+      "until": [
+        { "feature": "sketch", "as": "board", "of": { "attachment": { "plane": "top" } } },
+        { "rectangle": [609.6, 203.2], "in": "@board" }
+      ],
+      "commands": [
+        {
+          "type": "add_sketch",
+          "args": { "part": "part-1", "attachment": { "plane": "top" }, "entities": [], "constraints": [] }
+        },
+        {
+          "type": "draw_shape",
+          "args": {
+            "feature": "@board",
+            "shape": "rectangle",
+            "points": [[0, 0], [400, 130]],
+            "values": [609.6, 203.2],
+            "automatic": true
+          }
+        }
+      ]
+    },
+    {
+      "text": "Give the board its thickness",
+      "why": "Extrude gives a flat outline a height. The board is 3/4 inch thick.",
+      "do": [
+        { "text": "Press Finish sketch.", "control": "finish-sketch" },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.5, 0.5, 0]] },
+        {
+          "text": "Type 3/4 for the thickness and press Enter.",
+          "control": "extrude-distance",
+          "using": "extrude",
+          "keys": "3/4\n"
+        }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "as": "shelf",
+          "of": { "sketch": "@board" },
+          "with": { "distance": [19.05, 25.4] },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 19.05 } }
+        }
+      ],
+      "commands": [
+        {
+          "type": "add_extrude",
+          "args": { "part": "part-1", "sketch": "@board", "regions": ["@board.region"], "distance": 19.05 }
+        }
+      ]
+    },
+    {
+      "text": "Draw the back board on top",
+      "why": "You can draw on a face of a body too. The back board stands near the rear edge.",
+      "do": [
+        { "text": "Press Sketch in the toolbar.", "control": "sketch" },
+        { "text": "Click the top face of the board.", "control": "view", "using": "sketch", "click": [[0.5, 0.5, 1]] },
+        { "text": "Press Rectangle.", "control": "rectangle" },
+        {
+          "text": "Click near the rear left corner of the board, a little inside of it.",
+          "control": "view",
+          "using": "rectangle",
+          "click": [[0.04, 0.9, 1]]
+        },
+        {
+          "text": "Move the pointer to the front right. Type 22, press Tab, type 3/4 and press Enter.",
+          "control": "sketch-value",
+          "using": "rectangle",
+          "move": [0.7, 0.7, 1],
+          "keys": "22\t3/4\n"
+        }
+      ],
+      "until": [
+        {
+          "feature": "sketch",
+          "as": "strip",
+          "of": { "attachment": { "face": { "feature": "@shelf", "path": "@shelf/@board.face/end" } } }
+        },
+        { "rectangle": [558.8, 19.05], "in": "@strip" }
+      ],
+      "commands": [
+        {
+          "type": "add_sketch",
+          "args": {
+            "part": "part-1",
+            "attachment": { "face": { "feature": "@shelf", "path": "@shelf/@board.face/end" } },
+            "entities": [],
+            "constraints": []
+          }
+        },
+        {
+          "type": "draw_shape",
+          "args": {
+            "feature": "@strip",
+            "shape": "rectangle",
+            "points": [
+              [{ "across": 0.04, "of": "@board", "from_middle": true }, { "up": 0.9, "of": "@board", "from_middle": true }],
+              [{ "across": 0.7, "of": "@board", "from_middle": true }, { "up": 0.7, "of": "@board", "from_middle": true }]
+            ],
+            "values": [558.8, 19.05],
+            "automatic": true
+          }
+        }
+      ]
+    },
+    {
+      "text": "Pull the back board up",
+      "why": "New body makes a board of its own, so that the plan lists two boards.",
+      "do": [
+        { "text": "Press Finish sketch.", "control": "finish-sketch" },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.5, 0.85, 1]] },
+        { "text": "Choose New body under Operation.", "control": "extrude-operation", "using": "extrude", "choose": "new_body" },
+        { "text": "Type 6 for the height and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "6\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "as": "back",
+          "of": { "sketch": "@strip" },
+          "with": { "distance": [152.4], "operation": [null, "new_body"] },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 152.4, "operation": "new_body" } }
+        }
+      ],
+      "commands": [
+        {
+          "type": "add_extrude",
+          "args": { "part": "part-1", "sketch": "@strip", "regions": ["@strip.region"], "distance": 152.4, "operation": "new_body" }
+        }
+      ]
+    },
+    {
+      "text": "Make the back board thicker",
+      "why": "Push-pull moves a face that is there already, without a new sketch. The board becomes 1 inch thick.",
+      "do": [
+        { "text": "Click the wide front face of the back board.", "control": "view", "click": [[0.5, 0.806, 0.6]] },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        {
+          "text": "Type 1/4 for the distance and press Enter.",
+          "control": "extrude-distance",
+          "using": "extrude",
+          "keys": "1/4\n"
+        }
+      ],
+      "until": [
+        {
+          "feature": "push_pull",
+          "as": "thicker",
+          "of": { "faces": { "feature": "@back", "path": "@back/@strip.bottom/side" } },
+          "with": { "distance": [6.35] },
+          "fix": { "type": "edit_push_pull", "args": { "feature": "@near", "distance": 6.35 } }
+        }
+      ],
+      "commands": [
+        {
+          "type": "add_push_pull",
+          "args": { "faces": [{ "feature": "@back", "path": "@back/@strip.bottom/side" }], "distance": 6.35 }
+        }
+      ]
+    },
+    {
+      "text": "Make the shelf thicker",
+      "why": "Every step can be changed later. The back board moves up with it, and both boards are 1 inch thick.",
+      "do": [
+        { "text": "Double-click the step in the timeline at the bottom.", "control": "step", "of": "@shelf" },
+        { "text": "Type 1 for the thickness and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "1\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "of": { "sketch": "@board" },
+          "with": { "distance": [25.4] },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 25.4 } }
+        }
+      ]
+    },
+    {
+      "text": "Save the plan for the workshop",
+      "why": "The plan has the boards to cut with their sizes. You can print it and take it to the saw.",
+      "do": [
+        { "text": "Open the Drawing tab.", "control": "drawing-tab" },
+        { "text": "Press Plan set in the row above the sheet.", "control": "plan-set" },
+        { "text": "Press Export PDF in the window.", "control": "plan-export", "using": "plan-set" }
+      ],
+      "until": [{ "made": ["plans"] }]
+    }
+  ]
+}

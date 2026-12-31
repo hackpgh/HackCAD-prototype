@@ -543,6 +543,17 @@
     },
     "not_in_mockup": []
   },
+  "SCR-HELP-04": {
+    "title": "Interactive tutorial",
+    "clauses": {
+      "E1": "Panel with the tutorial's name, progress (\"2 of 8\", a bar) and time left (\"9 min left\") | the tutorial file | docked at the right, above the properties; over the view while the right side is folded away",
+      "E2": "Step text: what the step makes, the one action to do now (\"→ Press Finish sketch.\") and one line on why (\"Why: …\") | the tutorial file | the action changes as the member goes on; its control has a ring and an arrow in the window, in a dialog too",
+      "E3": "\"Show me\" button | — | a drawn hand shows over the window where to click and what to type for the action, without doing it",
+      "E4": "\"Back\" and \"Skip step\" buttons | — | \"Skip step\" does the step for the member; \"Back\" shows an earlier step again and undoes nothing",
+      "E5": "\"Leave tutorial\" button | — | —"
+    },
+    "not_in_mockup": []
+  },
   "SCR-LIB-01": {
     "title": "Library rail",
     "clauses": {
@@ -922,7 +933,7 @@
       "E7": "\"Open…\" button | — | opens the system file dialog for `.hackcad` files",
       "E8": "\"Templates\" row: \"Box\", \"Enclosure\", \"Bracket\" and the selected type's own, such as \"Bookshelf\" | the selected type profile | a click creates a new, unsaved project from the template with the name and units shown above; the template stays as it is",
       "E9": "\"Samples\" gallery | the samples of HackCAD, of the space library and the member's own | a card per published sample project; its content belongs to the library design (SCR-LIB-03)",
-      "E10": "\"10-minute tutorial\" card | the selected type's tutorial | names the project it builds, such as \"Phone stand\"; starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line"
+      "E10": "\"10-minute tutorial\" card | the selected type's tutorial | names the project it builds, such as \"Make a phone stand\", and changes with the type; \"Start\" starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line"
     },
     "not_in_mockup": []
   },

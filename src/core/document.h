@@ -7,6 +7,7 @@
 #include "core/commands.h"
 #include "core/model.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -59,6 +60,9 @@ class Document {
 
     /** The content now. It stays as it is when the document changes. */
     std::shared_ptr<const Model> snapshot() const { return model_; }
+
+    /** How many steps undo could take back. */
+    std::size_t undo_depth() const { return done_.size(); }
 
     /** Counts the changes since the document was opened, undo and redo included. */
     std::uint64_t revision() const { return revision_; }

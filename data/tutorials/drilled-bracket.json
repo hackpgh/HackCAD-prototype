@@ -1,0 +1,257 @@
+{
+  "format": 1,
+  "id": "drilled-bracket",
+  "type": "machining",
+  "name": "Drilled bracket",
+  "make": "Make a drilled bracket",
+  "finished": "You made a drilled bracket",
+  "picture": "part-bracket",
+  "minutes": 10,
+  "steps": [
+    {
+      "text": "Draw the outline of the base",
+      "why": "Most parts begin as a flat drawing, a sketch. The base is 4 inches wide and 2 inches deep.",
+      "do": [
+        { "text": "Press Sketch in the toolbar.", "control": "sketch" },
+        { "text": "Choose the plane Top. It lies flat like a table.", "control": "plane-top", "using": "sketch" },
+        { "text": "Press Rectangle.", "control": "rectangle" },
+        { "text": "Click in the view. This is the first corner.", "control": "view", "using": "rectangle", "click": [[0, 0]] },
+        {
+          "text": "Move the pointer to the upper right. Type 4, press Tab, type 2 and press Enter.",
+          "control": "sketch-value",
+          "using": "rectangle",
+          "move": [80, 35],
+          "keys": "4\t2\n"
+        }
+      ],
+      "until": [
+        { "feature": "sketch", "as": "base", "of": { "attachment": { "plane": "top" } } },
+        { "rectangle": [101.6, 50.8], "in": "@base" }
+      ],
+      "commands": [
+        {
+          "type": "add_sketch",
+          "args": { "part": "part-1", "attachment": { "plane": "top" }, "entities": [], "constraints": [] }
+        },
+        {
+          "type": "draw_shape",
+          "args": { "feature": "@base", "shape": "rectangle", "points": [[0, 0], [80, 35]], "values": [101.6, 50.8], "automatic": true }
+        }
+      ]
+    },
+    {
+      "text": "Give the base its thickness",
+      "why": "Extrude gives a flat outline a height. The base is a quarter of an inch thick.",
+      "do": [
+        { "text": "Press Finish sketch.", "control": "finish-sketch" },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.5, 0.5, 0]] },
+        {
+          "text": "Type 0.25 for the thickness and press Enter.",
+          "control": "extrude-distance",
+          "using": "extrude",
+          "keys": "0.25\n"
+        }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "as": "plate",
+          "of": { "sketch": "@base" },
+          "with": { "distance": [6.35] },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 6.35 } }
+        }
+      ],
+      "commands": [{ "type": "add_extrude", "args": { "part": "part-1", "sketch": "@base", "regions": ["@base.region"], "distance": 6.35 } }]
+    },
+    {
+      "text": "Make the base thicker",
+      "why": "Push-pull moves a face that is there already, without a new sketch. A thicker base does not bend so easily.",
+      "do": [
+        { "text": "Click the top face of the base.", "control": "view", "click": [[0.5, 0.5, 1]] },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        {
+          "text": "Type 0.125 for the distance and press Enter.",
+          "control": "extrude-distance",
+          "using": "extrude",
+          "keys": "0.125\n"
+        }
+      ],
+      "until": [
+        {
+          "feature": "push_pull",
+          "as": "thick",
+          "of": { "faces": { "feature": "@plate", "path": "@plate/@base.face/end" } },
+          "with": { "distance": [3.175] },
+          "fix": { "type": "edit_push_pull", "args": { "feature": "@near", "distance": 3.175 } }
+        }
+      ],
+      "commands": [
+        {
+          "type": "add_push_pull",
+          "args": { "faces": [{ "feature": "@plate", "path": "@plate/@base.face/end" }], "distance": 3.175 }
+        }
+      ]
+    },
+    {
+      "text": "Draw the upright leg on top",
+      "why": "You can draw on a face of a body too. The leg stands near the rear edge.",
+      "do": [
+        { "text": "Press Sketch in the toolbar.", "control": "sketch" },
+        { "text": "Click the top face of the base.", "control": "view", "using": "sketch", "click": [[0.5, 0.5, 1]] },
+        { "text": "Press Rectangle.", "control": "rectangle" },
+        {
+          "text": "Click near the rear left corner of the base, a little inside of it.",
+          "control": "view",
+          "using": "rectangle",
+          "click": [[0.125, 0.9, 1]]
+        },
+        {
+          "text": "Move the pointer to the front right. Type 3, press Tab, type 0.25 and press Enter.",
+          "control": "sketch-value",
+          "using": "rectangle",
+          "move": [0.7, 0.7, 1],
+          "keys": "3\t0.25\n"
+        }
+      ],
+      "until": [
+        {
+          "feature": "sketch",
+          "as": "strip",
+          "of": { "attachment": { "face": { "feature": "@plate", "path": "@plate/@base.face/end" } } }
+        },
+        { "rectangle": [76.2, 6.35], "in": "@strip" }
+      ],
+      "commands": [
+        {
+          "type": "add_sketch",
+          "args": {
+            "part": "part-1",
+            "attachment": { "face": { "feature": "@plate", "path": "@plate/@base.face/end" } },
+            "entities": [],
+            "constraints": []
+          }
+        },
+        {
+          "type": "draw_shape",
+          "args": {
+            "feature": "@strip",
+            "shape": "rectangle",
+            "points": [
+              [{ "across": 0.125, "of": "@base", "from_middle": true }, { "up": 0.9, "of": "@base", "from_middle": true }],
+              [{ "across": 0.7, "of": "@base", "from_middle": true }, { "up": 0.7, "of": "@base", "from_middle": true }]
+            ],
+            "values": [76.2, 6.35],
+            "automatic": true
+          }
+        }
+      ]
+    },
+    {
+      "text": "Pull the leg up",
+      "why": "The leg joins the base, so that the bracket is one piece.",
+      "do": [
+        { "text": "Press Finish sketch.", "control": "finish-sketch" },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.5, 0.84, 1]] },
+        { "text": "Choose Join under Operation.", "control": "extrude-operation", "using": "extrude", "choose": "join" },
+        { "text": "Type 2 for the height and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "2\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "as": "leg",
+          "of": { "sketch": "@strip" },
+          "with": { "distance": [50.8, 63.5], "operation": "join" },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 50.8, "operation": "join" } }
+        }
+      ],
+      "commands": [
+        {
+          "type": "add_extrude",
+          "args": { "part": "part-1", "sketch": "@strip", "regions": ["@strip.region"], "distance": 50.8, "operation": "join" }
+        }
+      ]
+    },
+    {
+      "text": "Drill two holes into the base",
+      "why": "The size of the screw decides how wide a hole is. Here it is a #10 screw; HackCAD knows its size.",
+      "do": [
+        { "text": "Press Hole in the toolbar.", "control": "hole" },
+        {
+          "text": "Click the base twice: once on the left and once on the right.",
+          "control": "view",
+          "using": "hole",
+          "click": [[0.2, 0.4, 0.158], [0.8, 0.4, 0.158]]
+        },
+        { "text": "Press OK.", "control": "hole-ok", "using": "hole" }
+      ],
+      "until": [{ "feature": "hole", "as": "holes" }],
+      "commands": [
+        {
+          "type": "add_hole",
+          "args": {
+            "part": "part-1",
+            "kind": "simple",
+            "size": "#10",
+            "face": { "feature": "@plate", "path": "@plate/@base.face/end" },
+            "positions": [
+              { "x": { "across": 0.2, "of": "@base" }, "y": { "up": 0.4, "of": "@base" } },
+              { "x": { "across": 0.8, "of": "@base" }, "y": { "up": 0.4, "of": "@base" } }
+            ],
+            "through": true
+          }
+        }
+      ]
+    },
+    {
+      "text": "Make the leg higher",
+      "why": "Every step can be changed later, without drawing it again. The holes and the base stay as they are.",
+      "do": [
+        { "text": "Double-click the step in the timeline at the bottom.", "control": "step", "of": "@leg" },
+        { "text": "Type 2.5 for the height and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "2.5\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "of": { "sketch": "@strip" },
+          "with": { "distance": [63.5] },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 63.5, "operation": "join" } }
+        }
+      ]
+    },
+    {
+      "text": "Put the bracket on a drawing",
+      "why": "The workshop makes the bracket from a drawing with its views and sizes.",
+      "do": [
+        { "text": "Open the Drawing tab.", "control": "drawing-tab" },
+        { "text": "Press New sheet.", "control": "new-sheet" },
+        { "text": "Press Create sheet.", "control": "create-sheet", "using": "new-sheet" }
+      ],
+      "until": [{ "sheet": true }],
+      "commands": [
+        {
+          "type": "add_sheet",
+          "args": {
+            "parts": ["part-1"],
+            "size": "Letter",
+            "projection": "third",
+            "layout": "shop",
+            "scale": 1,
+            "views": [{ "kind": "front", "x": 80, "y": 80 }, { "kind": "top", "x": 80, "y": 160 }, { "kind": "right", "x": 200, "y": 80 }]
+          }
+        }
+      ]
+    },
+    {
+      "text": "Save the drawing as a PDF",
+      "why": "Anybody can open and print a PDF. Your project itself stays as it is.",
+      "do": [
+        { "text": "Open the Drawing tab.", "control": "drawing-tab" },
+        { "text": "Press Export PDF in the row above the sheet.", "control": "drawing-export" },
+        { "text": "Press Export PDF in the window.", "control": "export-pdf", "using": "drawing-export" }
+      ],
+      "until": [{ "made": ["pdf"] }]
+    }
+  ]
+}

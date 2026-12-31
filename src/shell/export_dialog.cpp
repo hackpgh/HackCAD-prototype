@@ -709,6 +709,8 @@ void ExportDialog::wrote(const Writing &writing, const ExportEnd &end) {
     const bool saved = !end.files.isEmpty();
     if (saved)
         m_settings.setLastExport(m_project.path(), {.format = m_wanted->format(), .quality = m_wanted->quality(), .folder = m_endFolder});
+    if (saved)
+        emit m_project.fileMade(m_wanted->format());
     if (saved && std::exchange(m_opens, false))
         openSlicer(); // I5: only once every file is complete (R-XCH-005 C5)
     showFiles();

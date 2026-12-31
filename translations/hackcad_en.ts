@@ -3134,6 +3134,545 @@
     </message>
 </context>
 <context>
+    <name>CoreWords</name>
+    <message>
+        <source>Drilled bracket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a drilled bracket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You made a drilled bracket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the outline of the base</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Most parts begin as a flat drawing, a sketch. The base is 4 inches wide and 2 inches deep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Sketch in the toolbar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the plane Top. It lies flat like a table.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Rectangle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click in the view. This is the first corner.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the pointer to the upper right. Type 4, press Tab, type 2 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give the base its thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extrude gives a flat outline a height. The base is a quarter of an inch thick.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Finish sketch.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Extrude in the toolbar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click inside the rectangle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 0.25 for the thickness and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the base thicker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push-pull moves a face that is there already, without a new sketch. A thicker base does not bend so easily.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the top face of the base.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 0.125 for the distance and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the upright leg on top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can draw on a face of a body too. The leg stands near the rear edge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click near the rear left corner of the base, a little inside of it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the pointer to the front right. Type 3, press Tab, type 0.25 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull the leg up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The leg joins the base, so that the bracket is one piece.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose Join under Operation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 2 for the height and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drill two holes into the base</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The size of the screw decides how wide a hole is. Here it is a #10 screw; HackCAD knows its size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Hole in the toolbar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the base twice: once on the left and once on the right.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press OK.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the leg higher</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every step can be changed later, without drawing it again. The holes and the base stay as they are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double-click the step in the timeline at the bottom.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 2.5 for the height and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the bracket on a drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The workshop makes the bracket from a drawing with its views and sizes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the Drawing tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press New sheet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Create sheet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the drawing as a PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Anybody can open and print a PDF. Your project itself stays as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Export PDF in the row above the sheet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Export PDF in the window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ESP32 case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a case for an ESP32 board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You made a case for an ESP32 board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the outline of the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Most parts begin as a flat drawing, a sketch. These sizes are an example: measure your own board before you print.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the pointer to the upper right. Type 64, press Tab, type 38 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull the outline up to a block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extrude gives a flat outline a height. The block becomes the case.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 16 for the height and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make room for the parts on the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push-pull moves a face that is there already. Higher walls leave room for pins and plugs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the top face of the block.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 4 for the distance and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hollow the block out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shell takes the inside away and leaves a wall. The top stays open so that the board goes in.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Shell in the toolbar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 2 for the wall and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the opening for the USB plug</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can draw on a face of a body too, also on one that stands upright.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the front face of the case.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click on the front face, a little to the left of its middle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the pointer to the upper right. Type 12, press Tab, type 8 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut the opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The outline goes into the wall and takes material away. The minus sign means into it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose Cut under Operation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type -4 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the case higher</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every step can be changed later. The hollow and the opening come along.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 18 for the height and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save it as a file for the printer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The program of the printer, the slicer, reads this file. Your project itself stays as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Export below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Export. The file goes into the folder that is shown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Phone stand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a phone stand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You made a phone stand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the outline of the stand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Most parts begin as a flat drawing, a sketch. The stand is 80 mm wide and 60 mm deep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the pointer to the upper right. Type 80, press Tab, type 60 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extrude gives a flat outline a height. Now it is a body that can be printed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 25 for the height and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the slot for the phone on top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can draw on a face of a body too. The slot is longer than the block, so that it is open at both ends.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to the left of the block. This is the first corner.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the pointer to the upper right. Type 100, press Tab, type 12 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut the slot into the block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The outline goes into the block and takes material away. The minus sign means into it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type -15 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull the front out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push-pull moves a face that is there already. A longer front keeps the stand from tipping over.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the front face of the block.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 10 for the distance and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round the edge at the back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A round edge is nicer to touch.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Fillet and chamfer in the toolbar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the long edge at the back of the top.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 3 for the size and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the stand higher</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every step can be changed later. The slot and the round edge come along.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 30 for the height and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shelf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a small shelf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You made a small shelf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the outline of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Most parts begin as a flat drawing, a sketch. The board is 24 inches wide and 8 inches deep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the pointer to the upper right. Type 24, press Tab, type 8 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give the board its thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extrude gives a flat outline a height. The board is 3/4 inch thick.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 3/4 for the thickness and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw the back board on top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can draw on a face of a body too. The back board stands near the rear edge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the top face of the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click near the rear left corner of the board, a little inside of it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the pointer to the front right. Type 22, press Tab, type 3/4 and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull the back board up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New body makes a board of its own, so that the plan lists two boards.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose New body under Operation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 6 for the height and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the back board thicker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push-pull moves a face that is there already, without a new sketch. The board becomes 1 inch thick.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the wide front face of the back board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 1/4 for the distance and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the shelf thicker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every step can be changed later. The back board moves up with it, and both boards are 1 inch thick.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type 1 for the thickness and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the plan for the workshop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The plan has the boards to cut with their sizes. You can print it and take it to the saw.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Plan set in the row above the sheet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CornersPanel</name>
     <message>
         <source>All the same</source>
@@ -17886,15 +18425,7 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Make a phone stand</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The tutorial comes in a later version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -17911,6 +18442,18 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>No projects yet · Choose what you&apos;re making to start one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Begins the tutorial again in a new project. The other one is kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Continue · %1 of %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -20445,6 +20988,193 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>This square is %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TutorialControls</name>
+    <message>
+        <source>Press the arrow to the end in the timeline. Then all steps are in the part again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The place to click is on a side that you do not see. Click the corner of the small cube between Front, Right and Top, or choose Isometric in the View menu.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 It lies outside of what you see: choose Zoom to fit in the View menu.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close the window that is open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Finish sketch.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Esc to close the tool that is open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the Model tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click beside the part, or press Esc there. Then nothing is selected, and the toolbar has all its tools again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 It is under More at the end of the toolbar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose %1 in the toolbar first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TutorialMode</name>
+    <message>
+        <source>Go to the &amp;marked control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This step could not be done for you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 Undo to the last step and try it by hand.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>   Tab   </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>   Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TutorialPanel</name>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave tutorial</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tutorial</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tutorial and progress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steps done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo to the last step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows where to click and what to type. It does not do the step.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looks at the step before. Nothing is undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back and Skip step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start your own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min left</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>✓ Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That&apos;s fine. To carry on: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Goes on to the next step.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Does this step for you, with the sizes of the tutorial.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1 of %2. %3. %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TutorialStart</name>
+    <message>
+        <source>&amp;Tutorials</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 of %3</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

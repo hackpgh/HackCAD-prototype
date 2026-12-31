@@ -404,6 +404,7 @@ void PlanSetDialog::save(const Set &, const QByteArray &pdf) {
     if (saved.path.isEmpty())
         return;
     m_written = saved.path;
+    emit m_project.fileMade(u"plans"_s);
     if (const auto now = choice(); now != m_kept) {
         disconnect(&m_project, nullptr, this, nullptr); // the pages are saved, nothing is to be read again
         m_project.execute(commandText(u"set_plan_set"_s, now, {}));

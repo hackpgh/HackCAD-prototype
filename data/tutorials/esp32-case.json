@@ -1,0 +1,214 @@
+{
+  "format": 1,
+  "id": "esp32-case",
+  "type": "electronics",
+  "toolSets": ["print3d"],
+  "name": "ESP32 case",
+  "make": "Make a case for an ESP32 board",
+  "finished": "You made a case for an ESP32 board",
+  "picture": "part-enclosure",
+  "minutes": 10,
+  "steps": [
+    {
+      "text": "Draw the outline of the case",
+      "why": "Most parts begin as a flat drawing, a sketch. These sizes are an example: measure your own board before you print.",
+      "do": [
+        { "text": "Press Sketch in the toolbar.", "control": "sketch" },
+        { "text": "Choose the plane Top. It lies flat like a table.", "control": "plane-top", "using": "sketch" },
+        { "text": "Press Rectangle.", "control": "rectangle" },
+        { "text": "Click in the view. This is the first corner.", "control": "view", "using": "rectangle", "click": [[0, 0]] },
+        {
+          "text": "Move the pointer to the upper right. Type 64, press Tab, type 38 and press Enter.",
+          "control": "sketch-value",
+          "using": "rectangle",
+          "move": [50, 28],
+          "keys": "64\t38\n"
+        }
+      ],
+      "until": [
+        { "feature": "sketch", "as": "floor", "of": { "attachment": { "plane": "top" } } },
+        { "rectangle": [64, 38], "in": "@floor" }
+      ],
+      "commands": [
+        {
+          "type": "add_sketch",
+          "args": { "part": "part-1", "attachment": { "plane": "top" }, "entities": [], "constraints": [] }
+        },
+        {
+          "type": "draw_shape",
+          "args": { "feature": "@floor", "shape": "rectangle", "points": [[0, 0], [50, 28]], "values": [64, 38], "automatic": true }
+        }
+      ]
+    },
+    {
+      "text": "Pull the outline up to a block",
+      "why": "Extrude gives a flat outline a height. The block becomes the case.",
+      "do": [
+        { "text": "Press Finish sketch.", "control": "finish-sketch" },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.5, 0.5, 0]] },
+        { "text": "Type 16 for the height and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "16\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "as": "case",
+          "of": { "sketch": "@floor" },
+          "with": { "distance": [16, 18] },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 16 } }
+        }
+      ],
+      "commands": [{ "type": "add_extrude", "args": { "part": "part-1", "sketch": "@floor", "regions": ["@floor.region"], "distance": 16 } }]
+    },
+    {
+      "text": "Make room for the parts on the board",
+      "why": "Push-pull moves a face that is there already. Higher walls leave room for pins and plugs.",
+      "do": [
+        { "text": "Click the top face of the block.", "control": "view", "click": [[0.5, 0.5, 1]] },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Type 4 for the distance and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "4\n" }
+      ],
+      "until": [
+        {
+          "feature": "push_pull",
+          "as": "higher",
+          "of": { "faces": { "feature": "@case", "path": "@case/@floor.face/end" } },
+          "with": { "distance": [4] },
+          "fix": { "type": "edit_push_pull", "args": { "feature": "@near", "distance": 4 } }
+        }
+      ],
+      "commands": [{ "type": "add_push_pull", "args": { "faces": [{ "feature": "@case", "path": "@case/@floor.face/end" }], "distance": 4 } }]
+    },
+    {
+      "text": "Hollow the block out",
+      "why": "Shell takes the inside away and leaves a wall. The top stays open so that the board goes in.",
+      "do": [
+        { "text": "Press Shell in the toolbar.", "control": "shell" },
+        { "text": "Click the top face of the block.", "control": "view", "using": "shell", "click": [[0.5, 0.5, 1]] },
+        { "text": "Type 2 for the wall and press Enter.", "control": "shell-wall", "using": "shell", "keys": "2\n" }
+      ],
+      "until": [
+        {
+          "feature": "shell",
+          "as": "hollow",
+          "with": { "wall": [2], "faces": { "path": "@case/@floor.face/end" } },
+          "fix": {
+            "type": "edit_shell",
+            "args": { "feature": "@near", "wall": 2, "faces": [{ "feature": "@case", "path": "@case/@floor.face/end" }] }
+          }
+        }
+      ],
+      "commands": [
+        {
+          "type": "add_shell",
+          "args": { "part": "part-1", "body": "@case", "faces": [{ "feature": "@case", "path": "@case/@floor.face/end" }], "wall": 2 }
+        }
+      ]
+    },
+    {
+      "text": "Draw the opening for the USB plug",
+      "why": "You can draw on a face of a body too, also on one that stands upright.",
+      "do": [
+        { "text": "Press Sketch in the toolbar.", "control": "sketch" },
+        { "text": "Click the front face of the case.", "control": "view", "using": "sketch", "click": [[0.5, 0, 0.5]] },
+        { "text": "Press Rectangle.", "control": "rectangle" },
+        {
+          "text": "Click on the front face, a little to the left of its middle.",
+          "control": "view",
+          "using": "rectangle",
+          "click": [[0.4, 0, 0.3]]
+        },
+        {
+          "text": "Move the pointer to the upper right. Type 12, press Tab, type 8 and press Enter.",
+          "control": "sketch-value",
+          "using": "rectangle",
+          "move": [0.55, 0, 0.6],
+          "keys": "12\t8\n"
+        }
+      ],
+      "until": [
+        {
+          "feature": "sketch",
+          "as": "plug",
+          "of": { "attachment": { "face": { "feature": "@case", "path": "@case/@floor.bottom/side" } } }
+        },
+        { "rectangle": [12, 8], "in": "@plug" }
+      ],
+      "commands": [
+        {
+          "type": "add_sketch",
+          "args": {
+            "part": "part-1",
+            "attachment": { "face": { "feature": "@case", "path": "@case/@floor.bottom/side" } },
+            "entities": [],
+            "constraints": []
+          }
+        },
+        {
+          "type": "draw_shape",
+          "args": {
+            "feature": "@plug",
+            "shape": "rectangle",
+            "points": [
+              [{ "across": 0.4, "of": "@floor", "from_middle": true }, -4],
+              [{ "across": 0.55, "of": "@floor", "from_middle": true }, 2]
+            ],
+            "values": [12, 8],
+            "automatic": true
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cut the opening",
+      "why": "The outline goes into the wall and takes material away. The minus sign means into it.",
+      "do": [
+        { "text": "Press Finish sketch.", "control": "finish-sketch" },
+        { "text": "Press Extrude in the toolbar.", "control": "extrude" },
+        { "text": "Click inside the rectangle.", "control": "view", "using": "extrude", "click": [[0.47, 0, 0.5]] },
+        { "text": "Choose Cut under Operation.", "control": "extrude-operation", "using": "extrude", "choose": "cut" },
+        { "text": "Type -4 and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "-4\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "as": "opening",
+          "of": { "sketch": "@plug" },
+          "with": { "distance": [4], "operation": "cut", "reverse": true },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 4, "operation": "cut", "reverse": true } }
+        }
+      ],
+      "commands": [
+        {
+          "type": "add_extrude",
+          "args": { "part": "part-1", "sketch": "@plug", "regions": ["@plug.region"], "distance": 4, "operation": "cut", "reverse": true }
+        }
+      ]
+    },
+    {
+      "text": "Make the case higher",
+      "why": "Every step can be changed later. The hollow and the opening come along.",
+      "do": [
+        { "text": "Double-click the step in the timeline at the bottom.", "control": "step", "of": "@case" },
+        { "text": "Type 18 for the height and press Enter.", "control": "extrude-distance", "using": "extrude", "keys": "18\n" }
+      ],
+      "until": [
+        {
+          "feature": "extrude",
+          "of": { "sketch": "@floor" },
+          "with": { "distance": [18] },
+          "fix": { "type": "edit_extrude", "args": { "feature": "@near", "distance": 18 } }
+        }
+      ]
+    },
+    {
+      "text": "Save it as a file for the printer",
+      "why": "The program of the printer, the slicer, reads this file. Your project itself stays as it is.",
+      "do": [
+        { "text": "Press Export below.", "control": "export" },
+        { "text": "Press Export. The file goes into the folder that is shown.", "control": "export-files", "using": "export" }
+      ],
+      "until": [{ "made": ["stl", "3mf"] }]
+    }
+  ]
+}

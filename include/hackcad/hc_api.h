@@ -187,6 +187,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `export`: the bodies that can be exported, and how exact the qualities `draft`, `normal` and `fine` are.
  * - `measure`: the size of a picked face, edge or corner, and for two picks the distance, the nearest points, the distance
  *   between centres or axes and the angle, worked out on the exact shapes.
+ * - `tutorials`: the built-in tutorials, one for each project type (R-APP-022).
+ * - `tutorial`: how far the project is with one of them, and what to do next (R-APP-021).
  * - `stock`: the lumber and sheet goods of the project, with their sizes.
  * - `stock_cuts`: the parts cut from a stock, with their finished size and the way their grain runs.
  * - `plan_set`: the sheets that printed plans can have, and the pages of those chosen, drawn in mm on paper (R-WOOD-019). Can be read apart.

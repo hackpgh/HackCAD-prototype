@@ -630,6 +630,19 @@ void ViewportCameraTest::fitsUntilTheMemberMoves() {
     QVERIFY(runCommand(opened.project, "edit_extrude", R"({"feature":"extrude-1","width":40})"));
     QCOMPARE(view.camera(), moved);
 
+    // A change while the view turns by itself, as after a sketch: it arrives where it was going, and does not stay half way
+    Opened turning;
+    const auto home = turning.view.place();
+    QVERIFY(home.untouched);
+    turning.look(StandardView::top, {20, 10, 5}, 60);
+    turning.view.setWantsNoMotion([] { return false; });
+    turning.view.goTo(home);
+    QVERIFY(turning.view.isMoving());
+    QVERIFY(runCommand(turning.project, "edit_extrude", R"({"feature":"extrude-1","width":80})"));
+    QTRY_VERIFY(!turning.view.isMoving());
+    QCOMPARE(turning.view.camera().azimuth, home.camera.azimuth);
+    QCOMPARE(turning.view.camera().elevation, home.camera.elevation);
+
     // A step chosen in the history bar is moving the camera too (C9)
     Opened other;
     QTRY_VERIFY(other.window.findChild<QAbstractButton *>(QStringLiteral("step-extrude-1")));

@@ -63,6 +63,8 @@ public:
     bool open(const QString &path);
     /** Opens a sample as a new project without a file, which the list of the last projects does not get (R-LIB-011 C5). */
     bool openSample(const QString &path, const QString &name);
+    /** Saves a project that has no file yet beside the last one, under its name or the first free one like it: "Shelf 2". */
+    bool saveNew();
     /** Asks where a project of the list went, corrects the list and opens it (R-APP-015 C2). */
     bool locate(const QString &missing);
     /** Says when the project has a type that this computer lacks, once the types are read. */

@@ -137,6 +137,14 @@ bool ProjectFiles::saveTo(const QString &path) {
     return true;
 }
 
+bool ProjectFiles::saveNew() {
+    const QFileInfo wanted(suggestedPath(m_project, m_settings, {}, {}, SUFFIX));
+    auto path = wanted.filePath();
+    for (int number = 2; QFileInfo::exists(path); ++number)
+        path = QDir(wanted.path()).filePath(QStringLiteral("%1 %2.%3").arg(wanted.completeBaseName()).arg(number).arg(wanted.suffix()));
+    return saveTo(path);
+}
+
 bool ProjectFiles::create(const Project::Start &start, const QString &starter) {
     if (!mayClose())
         return false;

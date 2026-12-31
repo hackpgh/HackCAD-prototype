@@ -2,6 +2,7 @@
 // part and how the two lines of one label are set up; and what a click in the empty view does while the tool Fit is active.
 #include "app_window.h"
 #include "fit_mode.h"
+#include "name_field.h"
 #include "selection.h"
 #include "tool_register.h"
 
@@ -39,7 +40,8 @@ void PropertiesLinesTest::theWoodworkingLinesStandInTheirOrder() {
     const auto *properties = holder(process->parentWidget()->layout(), process);
     QVERIFY(properties);
     const int first = properties->indexOf(process);
-    QCOMPARE(first, 1); // under the name field
+    QVERIFY(first > 0);
+    QVERIFY(qobject_cast<const NameField *>(properties->itemAt(first - 1)->widget())); // the panel of a tutorial may stand above it
     const QStringList under{u"SCR-WOOD-03.E5"_s, u"fitNotice"_s, u"stockOfBody"_s, u"DLG-WOOD-01.E3"_s};
     for (int i = 0; i < under.size(); ++i) {
         const auto *item = properties->itemAt(first + 1 + i);

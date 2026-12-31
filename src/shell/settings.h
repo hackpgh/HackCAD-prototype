@@ -227,6 +227,10 @@ public:
     QString slicerProgram(const QString &slicer) const { return m_slicers.value(slicer).toString(); }
     /** Remembers it. */
     void setSlicerProgram(const QString &slicer, const QString &program);
+    /** How far the member came in a tutorial that was left part-way (SCR-HELP-04 S4), as TutorialMode wrote it; empty when there is none. */
+    QJsonObject tutorial(const QString &id) const;
+    /** Remembers it; an empty one forgets it. */
+    void keepTutorial(const QString &id, const QJsonObject &progress);
     /** The font chosen last for a text on a part or in a sketch (R-SKT-042); empty for the built-in one. */
     const QString &artFont() const { return m_artFont; }
     void setArtFont(const QString &font);
@@ -247,6 +251,8 @@ signals:
     void toolUsesChanged();
     /** typedShapes() is different. */
     void hintsChanged();
+    /** tutorial() is different for one of them. */
+    void tutorialsChanged();
     /** shrunkGroups() is different. */
     void shrunkGroupsChanged();
     /** The profile folder is another one, or it can be reached now and could not before, or the other way round. */
@@ -301,6 +307,7 @@ private:
     bool m_maximized = false;
     QVariantMap m_panels;
     QVariantMap m_slicers; ///< The programs chosen by hand, by slicer.
+    QVariantMap m_tutorials; ///< How far each tutorial came, by its ID, as JSON.
     QString m_artFont;
     QStringList m_exports; ///< The path of each project with its last export, as JSON; the last one first.
     QStringList m_cuttings; ///< Likewise with its last cutting file.

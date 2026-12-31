@@ -177,6 +177,7 @@ void WorkspaceSwitch::showPrint(bool shown) {
         const QSignalBlocker quiet(m_tabs);
         m_tabs->setTabVisible(Print, shown);
     }
+    m_tabs->updateGeometry(); // which Qt leaves out: in a window that is already open the tab had no room
     m_actions[Print]->setVisible(shown); // which also switches its shortcut off
 }
 

@@ -15,6 +15,7 @@
 #include "start_screen.h"
 #include "status_bar.h"
 #include "tester_reports.h"
+#include "tutorial_start.h"
 #include "viewport.h"
 #include "view_corner.h"
 #include "workspace_frame.h"
@@ -162,6 +163,8 @@ void StartWindow::makeMenus() {
     guided->setChecked(m_settings.isGuided());
     connect(guided, &QAction::toggled, &m_settings, &Settings::setGuided);
     connect(&m_settings, &Settings::guidedChanged, guided, [this, guided] { guided->setChecked(m_settings.isGuided()); });
+
+    new TutorialStart(m_project, m_settings, m_files, *m_start, m_frame->modes(), *help, this);
 
     m_insert->setToolTipsVisible(true);
     connect(&m_tools, &ToolRegister::activeChanged, this, [this] {

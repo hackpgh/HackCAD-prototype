@@ -286,19 +286,54 @@ QLayout *StartScreen::makeTutorial() {
     auto *inside = new QVBoxLayout(card);
     setScaledMargins(*inside, 10);
     setScaledSpacing(*inside, 8);
-    inside->addWidget(new Picture(QStringLiteral("part-stand"), {196, 126}));
-    for (auto *line : {boldLabel(tr("10-minute tutorial")), quietLabel(tr("Make a phone stand"))}) {
+    m_tutorialPicture = new Picture(QStringLiteral("part-stand"), {196, 126});
+    inside->addWidget(m_tutorialPicture);
+    m_tutorialText = quietLabel({});
+    m_tutorialText->setObjectName(QStringLiteral("tutorialOffer"));
+    for (auto *line : {boldLabel(tr("10-minute tutorial")), m_tutorialText}) {
         line->setWordWrap(true); // the card is as wide as its picture, and some letters are wider (#219)
         inside->addWidget(line);
     }
-    auto *start = new QPushButton(tr("Start"));
-    start->setObjectName(QStringLiteral("startTutorial"));
-    start->setEnabled(false);
-    start->setToolTip(tr("The tutorial comes in a later version"));
-    inside->addWidget(start, 0, Qt::AlignLeft);
+    m_tutorialStart = new QPushButton;
+    m_tutorialStart->setObjectName(QStringLiteral("startTutorial"));
+    connect(m_tutorialStart, &QPushButton::clicked, this, [this] { emit tutorialWanted(m_tutorial, false); });
+    m_tutorialAgain = new QPushButton(tr("Start again"));
+    m_tutorialAgain->setObjectName(QStringLiteral("tutorialAgain"));
+    m_tutorialAgain->setToolTip(tr("Begins the tutorial again in a new project. The other one is kept."));
+    connect(m_tutorialAgain, &QPushButton::clicked, this, [this] { emit tutorialWanted(m_tutorial, true); });
+    for (auto *button : {m_tutorialStart, m_tutorialAgain})
+        inside->addWidget(button, 0, Qt::AlignLeft);
+    connect(&m_settings, &Settings::tutorialsChanged, this, &StartScreen::showTutorial);
     layout->addWidget(card);
     layout->addStretch();
     return layout;
+}
+
+void StartScreen::setTutorials(const QList<TutorialOffer> &tutorials) {
+    m_tutorials = tutorials;
+    showTutorial();
+}
+
+/** The tutorial of the chosen type, or of the built-in one that it is based on; before one is chosen, that for 3D printing. */
+void StartScreen::showTutorial() {
+    if (m_tutorials.isEmpty())
+        return;
+    const auto of = [this](const QString &type) { return std::ranges::find(m_tutorials, type, &TutorialOffer::type); };
+    const auto *type = m_types.type(m_type);
+    auto offer = of(m_type);
+    if (offer == m_tutorials.end() && type)
+        offer = of(type->basedOn);
+    if (offer == m_tutorials.end())
+        offer = of(QStringLiteral("print3d"));
+    if (offer == m_tutorials.end())
+        return;
+    m_tutorial = offer->id;
+    m_tutorialPicture->setName(offer->picture);
+    m_tutorialText->setText(offer->make);
+    const auto progress = m_settings.tutorial(offer->id);
+    m_tutorialStart->setText(progress.isEmpty() ? tr("Start")
+                                                : tr("Continue · %1 of %2").arg(progress.value("step").toInt()).arg(progress.value("steps").toInt()));
+    m_tutorialAgain->setVisible(!progress.isEmpty());
 }
 
 bool StartScreen::event(QEvent *event) {
@@ -400,6 +435,7 @@ void StartScreen::showType() {
         (type && type->units != QLatin1String("mm") ? m_inches : m_millimetres)->setChecked(true);
     showToolSets();
     showTemplates();
+    showTutorial();
     checkName();
 }
 

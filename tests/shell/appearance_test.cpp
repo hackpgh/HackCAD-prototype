@@ -268,6 +268,7 @@ Opened openSmall(const QString &screen, const QString &state) {
     auto opened = openScreen(screen, state);
     if (opened.window)
         takePicture(*opened.window, SMALLEST);
+    settleLayout(); // the panel of a tutorial goes over the view in a narrow window: its lines need more rounds to find their height
     if (!settled(qobject_cast<StartWindow *>(opened.window.get())))
         opened.window.reset();
     return opened;

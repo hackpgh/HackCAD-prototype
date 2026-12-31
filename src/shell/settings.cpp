@@ -27,7 +27,7 @@ constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP
     LANGUAGE("language"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
-    PANELS("panels"), EXPORTS("exports"), CUTTINGS("cuttings"), SLICERS("slicers"), ART_FONT("text/font");
+    PANELS("panels"), EXPORTS("exports"), CUTTINGS("cuttings"), SLICERS("slicers"), TUTORIALS("tutorials"), ART_FONT("text/font");
 constexpr QLatin1StringView REPORT_REPOSITORY("reports/repository"), DEFAULT_REPOSITORY("hackpgh/HackCAD-prototype");
 /** The themes by the names they have in the profile. */
 constexpr std::pair<ThemeChoice, QLatin1StringView> THEMES[] = {{ThemeChoice::System, QLatin1StringView("system")},
@@ -153,6 +153,10 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
     m_file->beginGroup(SLICERS);
     for (const auto &slicer : m_file->childKeys())
         m_slicers[slicer] = m_file->value(slicer);
+    m_file->endGroup();
+    m_file->beginGroup(TUTORIALS);
+    for (const auto &tutorial : m_file->childKeys())
+        m_tutorials[tutorial] = m_file->value(tutorial);
     m_file->endGroup();
 }
 
@@ -485,6 +489,16 @@ void Settings::setSlicerProgram(const QString &slicer, const QString &program) {
         return;
     m_slicers[slicer] = program;
     write(SLICERS + QLatin1Char('/') + slicer, program);
+}
+
+QJsonObject Settings::tutorial(const QString &id) const { return exportEntry(m_tutorials.value(id).toString()); }
+
+void Settings::keepTutorial(const QString &id, const QJsonObject &progress) {
+    if (tutorial(id) == progress)
+        return;
+    m_tutorials[id] = progress.isEmpty() ? QString() : QString::fromUtf8(QJsonDocument(progress).toJson(QJsonDocument::Compact));
+    write(TUTORIALS + QLatin1Char('/') + id, m_tutorials[id]);
+    emit tutorialsChanged();
 }
 
 /** Puts a value into the file at once. When that fails, the choice still holds until the app ends. */

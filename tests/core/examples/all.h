@@ -35,6 +35,7 @@
 #include "stock.h"
 #include "tolerance.h"
 #include "turning.h"
+#include "tutorials.h"
 #include "variants.h"
 
 #include <vector>
@@ -77,6 +78,7 @@ inline std::vector<Set> all() {
         inlay(),
         plans(),
         cam(),
+        tutorials(),
     };
 }
 

@@ -8056,6 +8056,103 @@
         }
       }
     },
+    "query:tutorials": {
+      "description": "The view `tutorials` takes no arguments.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "view:tutorials": {
+      "description": "What hc_query() gives for `tutorials`: the built-in tutorials, one for each project type (R-APP-022), and the names of the controls that they can point at.",
+      "type": "object",
+      "required": ["tutorials", "controls"],
+      "additionalProperties": false,
+      "properties": {
+        "tutorials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "toolSets", "name", "make", "finished", "picture", "minutes", "steps"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "type": { "description": "The project type it is for, such as `print3d`.", "type": "string" },
+              "toolSets": {
+                "description": "The tool sets that its project has besides those of the type.",
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "name": { "type": "string" },
+              "make": { "description": "What it promises, such as `Make a phone stand`.", "type": "string" },
+              "finished": { "description": "What it says at the end, such as `You made a phone stand`.", "type": "string" },
+              "picture": { "description": "The drawn picture of the thing, by name.", "type": "string" },
+              "minutes": { "type": "number" },
+              "steps": { "description": "How many.", "type": "number" }
+            }
+          }
+        },
+        "controls": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "query:tutorial": {
+      "description": "The arguments of the view `tutorial` of hc_query(): which one, and what the document cannot tell: the kinds of file that were written since it began, and the steps that were skipped.",
+      "type": "object",
+      "required": ["tutorial"],
+      "additionalProperties": false,
+      "properties": {
+        "tutorial": { "$ref": "#/$defs/id" },
+        "made": { "type": "array", "items": { "type": "string" } },
+        "skipped": { "type": "array", "items": { "type": "number" } }
+      }
+    },
+    "view:tutorial": {
+      "description": "What hc_query() gives for `tutorial`: how far the project is with it (R-APP-021 C2). An empty object for one that is not known.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tutorial": { "$ref": "#/$defs/id" },
+        "current": { "description": "The number of the first step that is not done, from 1; 0 when all are.", "type": "number" },
+        "holds": { "description": "How many of its conditions hold already, so that a change on the way to it can be told from one beside it.", "type": "number" },
+        "undo": { "description": "How many steps undo could take back.", "type": "number" },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text", "why", "done", "do", "commands"],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "type": "string" },
+              "why": { "type": "string" },
+              "done": { "type": "boolean" },
+              "made": { "description": "The kinds of file of which the step wants one.", "type": "array", "items": { "type": "string" } },
+              "do": {
+                "description": "What to do, one after the other. The one to show is the last whose control can be used now.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["text", "control"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "text": { "type": "string" },
+                    "control": { "description": "One of `controls` of `view:tutorials`.", "type": "string" },
+                    "using": { "description": "Only while this one is in use, such as the tool of a button.", "type": "string" },
+                    "of": { "description": "The step of the timeline that is meant.", "type": "string" },
+                    "click": { "description": "Where to click in the view: in the open sketch in mm, or in the box around the model from 0 to 1 in each direction.", "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
+                    "move": { "description": "Where to move the pointer then, as in `click`.", "type": "array", "items": { "type": "number" } },
+                    "choose": { "description": "What to choose in the control.", "type": "string" },
+                    "keys": { "description": "What to type, with tabs and line feeds for Tab and Enter.", "type": "string" }
+                  }
+                }
+              },
+              "commands": {
+                "description": "What does the step for somebody who skips it, one after the other; read the view again after each, as a name like `@foot` stands for what is not there yet.",
+                "type": "array",
+                "items": { "type": "object", "required": ["type", "args"], "additionalProperties": false, "properties": { "type": { "type": "string" }, "args": { "type": "object" } } }
+              }
+            }
+          }
+        }
+      }
+    },
     "query:step_shapes": {
       "description": "The arguments of the view `step_shapes` of hc_query() and hc_query_apart(): the part, by its ID.",
       "type": "object",

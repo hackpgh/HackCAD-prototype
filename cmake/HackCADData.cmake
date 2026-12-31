@@ -48,5 +48,24 @@ hackcad_embed(bits.inc ${HACKCAD_BIT_FILES})
 file(GLOB HACKCAD_STARTER_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/starters/*.json")
 list(SORT HACKCAD_STARTER_FILES)
 hackcad_embed(starters.inc ${HACKCAD_STARTER_FILES})
+# The built-in tutorials (R-APP-021, R-APP-022).
+file(GLOB HACKCAD_TUTORIAL_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/tutorials/*.json")
+list(SORT HACKCAD_TUTORIAL_FILES)
+hackcad_embed(tutorials.inc ${HACKCAD_TUTORIAL_FILES})
+# Their texts once more, as lupdate finds texts only in source files (R-APP-027 C1). The app shows them with coreWords().
+set(texts "")
+foreach(file IN LISTS HACKCAD_TUTORIAL_FILES)
+    file(STRINGS "${file}" lines ENCODING UTF-8 REGEX "\"(text|why|name|make|finished)\": \"")
+    foreach(line IN LISTS lines)
+        string(REGEX MATCH "\"(text|why|name|make|finished)\": (\"[^\"]*\")" found "${line}")
+        string(REPLACE ";" "@semicolon@" found "${CMAKE_MATCH_2}") # which would end an entry of the list
+        list(APPEND texts "    QT_TRANSLATE_NOOP(\"CoreWords\", ${found}),\n")
+    endforeach()
+endforeach()
+list(REMOVE_DUPLICATES texts)
+list(JOIN texts "" texts)
+string(REPLACE "@semicolon@" ";" texts "${texts}")
+file(CONFIGURE OUTPUT "${HACKCAD_GENERATED}/tutorial_texts.h" CONTENT
+    "// Written by cmake/HackCADData.cmake from data/tutorials.\n#include <QtGlobal>\n[[maybe_unused]] constexpr const char *tutorialTexts[]{\n@texts@};\n" @ONLY)
 # The built-in font (R-SKT-042 C9): the whole file as its makers release it, docs/dependencies.md.
 hackcad_embed(font.inc "${PROJECT_SOURCE_DIR}/data/fonts/Inter-Bold.ttf")

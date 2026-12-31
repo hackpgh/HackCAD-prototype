@@ -321,6 +321,8 @@ signals:
     void rebuilt(qint64 milliseconds);
     /** The ghost that requestPreview() gave this number can be taken. */
     void previewReady(quint64 number);
+    /** A dialog wrote files of the project: the format, such as "stl" or "pdf", or "plans" for the pages of a plan. The dialog says so. */
+    void fileMade(const QString &kind);
 
 private:
     bool finish(int status);

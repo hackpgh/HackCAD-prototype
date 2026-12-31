@@ -66,6 +66,7 @@ public:
         Measure,         ///< Reading sizes and distances, over everything else, also in an open sketch (MeasureMode).
         Tolerance,       ///< The labels of the sizes that have a tolerance, while its tool is on (ToleranceMode).
         Section,         ///< The plane of the section view and its arrow (SectionMode).
+        Tutorial,        ///< The ring around what a tutorial points at (TutorialPointer).
     };
 
     ViewLayer() = default;
