@@ -89,12 +89,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (96)
+## Not started (94)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-021 | Tutorial engine | — | 0.2.0 |  |  |
-| R-APP-022 | A 10-minute tutorial for each project type | — | 0.2.0 |  |  |
 | R-APP-023 | Hints for eccentric spacers and belt tension | — | 0.2.0 |  |  |
 | R-APP-030 | Open the last autosave of a damaged file | — | 0.21.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
@@ -190,7 +188,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (233)
+## Implemented (235)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -209,6 +207,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-015 | Recent projects and starter templates | 0.21.1 | 0.21.1 | 2026-12-25 | #60 |
 | R-APP-016 | Hint bar and first actions | 0.20.18 | 0.20.18 | 2026-12-22 | #64 |
 | R-APP-020 | Works offline and sends nothing unasked | 0.21.0 | 0.21.0 | 2026-12-25 | #138 |
+| R-APP-021 | Tutorial engine | 0.2.0 | 0.2.0 | 2026-12-30 | #139 |
+| R-APP-022 | A 10-minute tutorial for each project type | 0.2.0 | 0.2.0 | 2026-12-30 | #139 |
 | R-APP-028 | Rename a part, a sketch or a step in place | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-029 | A Name field in Properties | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |

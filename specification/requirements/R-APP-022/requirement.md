@@ -2,8 +2,8 @@
 id: R-APP-022
 title: A 10-minute tutorial for each project type
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.APP
 slot: reqs
 order: 22
@@ -11,7 +11,8 @@ source: [F-APP-4.AC4, F-APP-4.AC5, F-APP-4.C5, SRC-15#p2, SRC-15#p3, SRC-16#p11]
 constrained_by: [A-HELP-1]
 design: [SCR-SHELL-01.E10, SCR-HELP-04.S3]
 requires: [R-APP-021]
-hash: 5ace90420df1
+hash: 64994c87183f
+refs: [A-HELP-1]
 ---
 
 C1: A-HELP-1 MUST ship four tutorials: phone stand (3D print), shelf (woodworking), ESP32 case (electronics) and drilled bracket (machining).

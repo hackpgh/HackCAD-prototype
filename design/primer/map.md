@@ -162,7 +162,7 @@ SCR-ELEC-09 | screens | active | 0.4.0 r1 | - | Electronics design check
 SCR-HELP-01 | screens | active | 0.17.1 r3 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
-SCR-HELP-04 | screens | active | 0.4.0 r1 | - | Interactive tutorial
+SCR-HELP-04 | screens | active | pending r2 | - | Interactive tutorial
 SCR-LIB-01 | screens | active | 0.17.4 r9 | - | Library rail
 SCR-LIB-02 | screens | active | 0.17.1 r5 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.17.1 r5 | - | Sample gallery on the start screen
@@ -194,7 +194,7 @@ SCR-PARAM-03 | screens | active | 0.17.0 r2 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
 SCR-PRINT-01 | screens | active | pending r4 | - | Print tab
 SCR-PRINT-02 | screens | active | 0.17.0 r2 | - | Compare orientations
-SCR-SHELL-01 | screens | active | 0.17.1 r7 | - | Start screen
+SCR-SHELL-01 | screens | active | pending r8 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.16.7 r8 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.16.1 r6 | - | Status bar
@@ -250,7 +250,7 @@ UC-EXPORT-03 | usecases | active | 0.17.0 r1 | - | Send a multicolour print to t
 UC-EXPORT-04 | usecases | active | 0.1.0 r0 | - | Print a plan at true scale
 UC-EXPORT-05 | usecases | active | 0.16.5 r1 | - | Bring in a part or a mesh
 UC-HELP-01 | usecases | active | 0.1.0 r0 | - | Make a part with guidance
-UC-HELP-02 | usecases | active | 0.1.0 r0 | - | Build a first part in the tutorial
+UC-HELP-02 | usecases | active | pending r1 | - | Build a first part in the tutorial
 UC-HELP-03 | usecases | active | 0.1.0 r0 | - | Repair a failed step
 UC-HELP-04 | usecases | active | 0.1.0 r0 | - | Report a problem as a tester
 UC-LIB-01 | usecases | active | 0.17.0 r1 | - | Publish a part as a template

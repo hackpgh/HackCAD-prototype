@@ -2,15 +2,15 @@
 id: SCR-SHELL-01
 title: Start screen
 status: active
-version: 0.17.1
-rev: 7
+version: pending
+rev: 8
 maturity: draft
 area: SHELL
 serves: [F-TYPE-1, F-APP-1 (E2 E3 E6 E7 E8), F-TYPE-3 (E4), F-LIB-3 (E9), F-APP-4 (E10), F-APP-2 (S5)]
 satisfies: [F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.AC5, F-APP-1.AC6, F-APP-1.AC7, F-LIB-3.AC7, F-APP-2.AC5]
 source: [SRC-45, SRC-15#p5, SRC-15#p38, SRC-16#p2, SRC-24#p2, SRC-25#p2, SRC-27#p2]
-hash: 34a35c4c361e
-pins: [definition@0.12.1]
+hash: c845e5bd5f06
+pins: [definition@0.12.4]
 refs: [SCR-HELP-04, SCR-LIB-03, SCR-SHELL-02]
 ---
 
@@ -23,7 +23,7 @@ E6: "Recent" list | the member's last ten projects | newest first; thumbnail, na
 E7: "Open…" button | — | opens the system file dialog for `.hackcad` files
 E8: "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a new, unsaved project from the template with the name and units shown above; the template stays as it is
 E9: "Samples" gallery | the samples of HackCAD, of the space library and the member's own | a card per published sample project; its content belongs to the library design (SCR-LIB-03)
-E10: "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Phone stand"; starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line
+E10: "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Make a phone stand", and changes with the type; "Start" starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line
 S1: state first run: no recent projects → "Recent" shows "No projects yet · Choose what you're making to start one"
 S2: state nothing chosen: no card selected → "Create" is disabled and its tooltip says "Choose what you're making first"
 S3: state invalid name: the name contains \ / : * ? " < > or | → red outline and a message naming the character, such as "A name can't contain :"; "Create" is disabled

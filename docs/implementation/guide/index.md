@@ -29,6 +29,30 @@ The start screen asks what you are making, not which tools you want. Each projec
 
 A part's fabrication process also matters, not just the project type: every body carries a process chip (print, cut, laser, CNC, cast or bought) that decides which tools and exports apply to it. Most real projects mix methods, and tool sets (Motion, Electronics, CNC toolpaths) add tools to a project without changing its type.
 
+## Your first ten minutes
+
+HackCAD has a short tutorial for each project type. It runs in the program itself, and you make a real part with the real tools.
+
+| Tutorial | For | You end with |
+|---|---|---|
+| Phone stand | 3D print | A file for the printer |
+| Shelf | Woodworking | A plan with the boards to cut |
+| ESP32 case | Electronics | A file for the printer |
+| Drilled bracket | Machining | A drawing as a PDF |
+
+1. On the start screen, choose what you want to make. Press **Start** on the card of the tutorial. You can also open the menu **Help** and choose **Tutorials**.
+2. Do what the panel says, one action at a time. A ring and an arrow show where to click.
+3. The step is ticked when the part is right. Any way to get there counts.
+
+You cannot get stuck:
+
+- **Show me** shows where to click and what to type.
+- **Skip step** does the step for you.
+- **Undo to the last step** appears when you changed something else.
+- **Leave tutorial** stops at any time. The start screen offers to continue at the same step later.
+
+A tutorial has its own project file. Your other projects are not changed.
+
 ## Tutorials
 
 Each tutorial is a complete walk-through with a screenshot of every step. Start with whichever matches your craft; all of them teach ideas that carry over to the others.

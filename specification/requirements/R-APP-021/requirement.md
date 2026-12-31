@@ -2,8 +2,8 @@
 id: R-APP-021
 title: Tutorial engine
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.APP
 slot: reqs
 order: 21
@@ -11,8 +11,9 @@ source: [F-APP-4.AC4, F-APP-4.C5, SRC-16#p11, SRC-15#p18]
 constrained_by: [A-HELP-1, A-UI-1]
 design: [SCR-HELP-04, FL-HELP-02, UC-HELP-02]
 requires: [R-APP-016]
-hash: 3e56767d51d0
+hash: 65e119f163b0
 pins: [specification@0.21.4]
+refs: [A-HELP-1, A-UI-1]
 ---
 
 C1: A-HELP-1 MUST run a tutorial from a data file that gives, for each step, the text, the reason, the control to point at, and the condition on the document that makes it done.

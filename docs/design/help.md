@@ -56,7 +56,7 @@
 
 **Main success scenario.**
 
-1. On SCR-SHELL-01 the member selects "3D print" and clicks the card "Phone stand".
+1. On SCR-SHELL-01 the member selects "3D print" and clicks "Start" on the tutorial card, which says "Make a phone stand".
 2. SCR-HELP-04 shows the first step and rings the control to use.
 3. The member does the step; it ticks and the next one appears.
 4. After the last step the member clicks "Export it" or "Start your own".
@@ -700,7 +700,11 @@ ZStack(alignment: .topLeading) {
 
 **Kind:** — · **Use cases:** [UC-HELP-02](#uc-help-02) · **Status:** draft
 
-**Purpose.** A real project built in the real window, one step at a time. It uses the member's own clicks, so what is learned carries over directly. Ctrl/Cmd+J for jumping to the ringed control is assumed.
+**Purpose.**
+
+A real project built in the real window, one step at a time. It uses the member's own clicks, so what is learned carries over directly. The ring is never the only sign: an arrow stands beside it and the text names the control.
+
+Each tutorial has a project and a file of its own, so the member's work is not touched. When the member opens another project the tutorial ends, and the start screen offers to continue.
 
 **Mockup.**
 
@@ -727,14 +731,16 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   VStack(alignment: .leading, spacing: 10) {
     VStack(alignment: .leading, spacing: 5) {
       HStack(spacing: 8) { Text("Make a phone stand").font(.headline); Callout(1) }
-      HStack { Text("4 of 10"); Spacer(); Text("6 min left").foregroundStyle(.secondary) }
-      ProgressBar(value: 40, textVisible: false)
+      HStack { Text("2 of 8"); Spacer(); Text("9 min left").foregroundStyle(.secondary) }
+      ProgressBar(value: 12, textVisible: false)
     }
     .frame(maxWidth: .infinity).id("E1").ref("F-APP-4.AC4")
     HStack(alignment: .top, spacing: 8) {
       VStack(alignment: .leading, spacing: 5) {
-        Text("Type 60 in Distance, then press Enter").bold()
-        Text("Why: 60 mm is wide enough to hold a phone steady").foregroundStyle(.secondary)
+        Text("✓ Draw the outline of the stand").foregroundStyle(.secondary)
+        Text("Pull the outline up to a block").bold()
+        Text("→ Type 25 for the height and press Enter.")
+        Text("Why: Extrude gives a flat outline a height. Now it is a body that can be printed.").foregroundStyle(.secondary)
       }
       .id("E2")
       Spacer()
@@ -749,7 +755,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   VBoxLayout(spacing: 10) {
     FormLayout {
       FormRow("Profile:") { LineEdit("1 region") }
-      FormRow("Distance:") { LineEdit("60 mm").state(.focused).highlight(color: .blue) }
+      FormRow("Distance:") { LineEdit("25 mm").state(.focused).highlight(color: .blue) }
       FormRow("Direction:") { ComboBox(items: ["One side", "Symmetric", "Two distances"], currentText: "One side") }
       FormRow("Operation:") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "New body") }
     }
@@ -764,10 +770,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **States.**
 
-- state step done: → a check mark, and the next step appears by itself
+- state step done: → a check mark with the name of the step, and the next step appears by itself; while an earlier step shows, "Skip step" is "Next"
 - state off the path: the member did something else → "That's fine. To carry on: ‹step›" with "Undo to the last step"
-- state finished: → "You made a phone stand" with "Export it", "Start your own" and "Try another"
-- state returning: the tutorial was left part-way → SCR-SHELL-01 shows "Continue · 4 of 10"
+- state finished: → "You made a phone stand" with "Export it", "Start your own" and "Try another"; "Leave tutorial" is "Close"
+- state returning: the tutorial was left part-way → SCR-SHELL-01 shows "Continue · 2 of 8" and "Start again"
+- state elsewhere: the control of the action cannot be used now (another workspace, a side of the part that is not seen, a timeline that is rolled back) → the action says the way back to it, and that is ringed
 
 **Elements.**
 
@@ -775,10 +782,10 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Panel with the tutorial's name, progress ("4 of 10") and time left | the tutorial file | docked at the right, above the properties |
-| Step text: what to do and one line on why | the tutorial file | the step's control is ringed in the window |
-| "Show me" button | — | plays the step as a short animation over the window without doing it |
-| "Back" and "Skip step" buttons | — | "Skip step" does the step for the member |
+| Panel with the tutorial's name, progress ("2 of 8", a bar) and time left ("9 min left") | the tutorial file | docked at the right, above the properties; over the view while the right side is folded away |
+| Step text: what the step makes, the one action to do now ("→ Press Finish sketch.") and one line on why ("Why: …") | the tutorial file | the action changes as the member goes on; its control has a ring and an arrow in the window, in a dialog too |
+| "Show me" button | — | a drawn hand shows over the window where to click and what to type for the action, without doing it |
+| "Back" and "Skip step" buttons | — | "Skip step" does the step for the member; "Back" shows an earlier step again and undoes nothing |
 | "Leave tutorial" button | — | — |
 
 </div>

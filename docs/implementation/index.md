@@ -54,6 +54,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Variants and batch export](architecture/variants.md)
 - [The history of a part](architecture/history.md)
 - [The hint bar and the error coach](architecture/hints-and-coach.md)
+- [Built-in tutorials](architecture/tutorials.md)
 - [Drawing sheets](architecture/drawings.md)
 - [Files for the laser cutter](architecture/cutting.md)
 - [The project netlist and the circuit file](architecture/electronics.md)

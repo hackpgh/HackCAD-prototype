@@ -292,7 +292,7 @@ The sources allow telemetry if a member opts in. None is planned, so none is bui
 
 **Requires:** R-APP-016
 
-**Requirement.** A tutorial is a data file. Each step has its text, a reason, the control to point at, and a condition on the model that decides when it is done. A step is ticked when the condition holds, no matter which way the member got there, and unticked if an undo makes it false. The control is ringed in the real window, and a hidden panel or tab is opened first. No tool is locked. If the member has done something that prevents the step, the app offers to undo to the last finished step. "Skip step" does the step for them. A tutorial that is left can be continued at the same step. A faulty tutorial file is refused with the number of the faulty step.
+**Requirement.** A tutorial is a data file. Each step has its text, a reason, the control to point at, and a condition on the model that decides when it is done. A step is ticked when the condition holds, no matter which way the member got there, and unticked if an undo makes it false. Each step has short actions, one at a time, and the control of the action is ringed in the real window, with an arrow beside it; a hidden panel or tab is opened first. No tool is locked. If the member has done something that prevents the step, the app offers to undo to the last finished step. "Skip step" does the step for them. A tutorial that is left can be continued at the same step, as long as its project file is there; otherwise it begins anew. A faulty tutorial file is refused with the number of the faulty step.
 
 **Rationale.** Checking the model, not the clicks, means the member has really done it (AC4) and can explore on the way.
 
@@ -304,7 +304,7 @@ The sources allow telemetry if a member opts in. None is planned, so none is bui
 
 **Requires:** R-APP-021
 
-**Requirement.** Four tutorials ship with the app: a phone stand (3D print), a shelf (woodworking), an ESP32 case (electronics) and a drilled bracket (machining). Each has at most 12 steps (assumed, so that it fits in 10 minutes). Each includes a sketch, a push-pull and a change to an existing value, because these are the core of every later project. Each ends with the output that craft needs: a print file for the stand and the case, a printed plan for the shelf, and a PDF drawing for the bracket. All parts they use are included, so they run offline. A first-time member should finish one within 10 minutes.
+**Requirement.** Four tutorials ship with the app: a phone stand (3D print), a shelf (woodworking), an ESP32 case (electronics) and a drilled bracket (machining). Each has at most 12 steps (assumed, so that it fits in 10 minutes). Each includes a sketch, a push-pull and a change to an existing value, because these are the core of every later project. Each ends with the output that craft needs: a print file for the stand and the case, a printed plan for the shelf, and a PDF drawing for the bracket. They use only tools that exist: the case has no lid and no board in it, the shelf is two boards without a joint, and the two shop projects are in inches. All parts they use are included, so they run offline. A first-time member should finish one within 10 minutes.
 
 **Rationale.** The success target is that 80 % of new members finish their first own part within 15 minutes after this tutorial (SRC-15#p3).
 
