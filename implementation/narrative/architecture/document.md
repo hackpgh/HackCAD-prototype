@@ -81,7 +81,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `assembly` | `{}` | The placed parts and sub-assemblies, and what can be placed ([Assembly](assembly.md)) |
 | `mates` | `{}` | The [joints of the assembly](assembly-joints.md): type, parts, axis, values and limits, which are not needed or cannot be held, and in how many ways each part can still move |
 | `mate_pick` | `body`, `on` (`face`, `edge` or `corner`) and `number` | What the pick is for a joint: a line, a flat face or a point, and which types it suits |
-| `mate_preview` | `type` (`add_mate`, `edit_mate` or `move_instances`) and `args` | Where the parts would stand, or why not and which joints are in the way; also read apart |
+| `placements` | optional `into` | The [constraints that position parts](assembly-positions.md) in words with their problems, and for each part `placed`, `partly` or `free` with its free ways, and the totals |
+| `mate_preview` | `type` (`add_mate`, `edit_mate`, `move_instances`, `add_placing` or `edit_placing`) and `args` | Where the parts would stand, or why not and which joints are in the way; also read apart |
 | `mate_upkeep` | `{}` | Whether joined parts have to be put together again, and which loose parts touch another; read apart |
 | `mate_offers` | `instance`, `place`, `body`, `face`; optional `at`, `reach` | The joints on offer for a dropped library part, best first, each with what `accept_offer` takes; read apart |
 | `links` | `{}` | The [links between joints and the motors](assembly-links.md): joints, sizes and which the parts state, ratio, steps for the firmware, and what is missing on an incomplete one; for a [pair of printed gears](gears.md) its teeth, distance and motors under `gears` |
@@ -268,6 +269,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `insert_instance`, `set_instance`, `move_instances`, `delete_instances`, `create_assembly`, `regroup_instances`, `dissolve_assembly` | The placed parts and sub-assemblies ([Assembly](assembly.md)); `set_instance` with `grounded` chooses the one that stays still | Undo, with the name of the part or "3 parts" |
 | `add_mate`, `edit_mate` | `type`, `still`, `moving`; optional `into`, `offset`, `align`, `reverse`, `limits`, `values`: a [joint of the assembly](assembly-joints.md) | Undo, such as "Slider: Carriage on Rail" |
 | `repeat_mate`, `delete_mates` | `mate` and `instances`: Same as first; `mates` | Undo |
+| `add_placing`, `edit_placing`, `delete_placings` | `kind` (`centre`, `concentric`, `distance`, `align`, `spacing`, `symmetric`, `angle`, `lock`) and `ends`, the part that moves first; optional `into`, `along`, `value`, `off`, and `without` for those that give way; to change it `placing` and what changes; `placings`: [Positioning parts](assembly-positions.md) | Undo, such as "Centre on: Display" |
 | `accept_offer` | `instance`, `at`, `still`, optional `cut`: puts a dropped part where it was offered, joins it and cuts its holes | Undo, one step |
 | `add_automatic_mates`, `settle_mates` | What the upkeep of the window sends after `mate_upkeep` | Part of the undo step before it |
 | `add_link`, `edit_link`, `delete_links` | `kind`, `drivers`, `driven`; optional `name`, `sizes`, `reverse`, `steps`, `microsteps`: a [link between joints](assembly-links.md); to change it `link` and what changes, with `follow` for sizes that are read from the part again; `links` | Undo |
@@ -494,3 +496,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 | 9 | 2026-12-30 | The views and commands of belts and of the motor at a rail (#110) |
 | 10 | 2026-12-30 | The views and commands of modules, mounting plates and typed boards (#121) |
 | 11 | 2026-12-31 | The views `setup_turn` and `side_export`, and pins by diameter in `add_setup` and `change_setup` (#94) |
+| 12 | 2026-12-31 | The view and the commands of positioning (#105) |

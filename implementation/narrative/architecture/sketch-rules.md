@@ -47,7 +47,7 @@ The marks and the list do not know each other. Both light and choose a row in `S
 | `src/shell/rule_list.h` | `RuleList`: the list in the Properties panel |
 | `src/shell/sketch_constrain.h`, `rule_picker.h` | The ways to a new rule, and the list that Space opens |
 | `src/shell/sketch_clash.h` | `SketchClash`: shows the card while a rule waits, finds its place, keeps the pointer off the shapes, draws where they would go |
-| `src/shell/sketch_clash_card.h` | `SketchClashCard`: the card itself, DLG-SKETCH-03 |
+| `src/shell/sketch_clash_card.h` | `SketchClashCard`: the card itself, DLG-SKETCH-03. What it shares with the card of [positioned parts](assembly-positions.md) is `ClashCard` in `clash_card.h` |
 | `src/shell/sentence_button.h` | `SentenceButton`: a button with as many lines of text as it needs, on this card, the repair card and the library rail |
 | `src/shell/place_beside.h` | `placeBeside()`: where a frame over the view covers nothing. For the card and for the fields of `SketchValues` |
 | `src/shell/sketch_rule_kinds.h` | The table of rules for menu, picker, keys and hints |

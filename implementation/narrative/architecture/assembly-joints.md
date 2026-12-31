@@ -91,7 +91,8 @@ PlaneGCS, which solves sketches, works in the plane only, so the assembly has it
 2. A joint that closes a loop gives equations between those free movements. They are solved in steps that change the movements as little as possible, with no turn larger than 0.1 rad in a step.
    A mechanism thus goes on on the side on which it is, and does not jump to the mirrored solution (R-ASM-004 C4).
 3. A limit that is reached is held for the rest of the solution. A drag is a wish that comes after the joints: the part goes as near to the pointer as they allow.
-4. When a loop cannot be closed, nothing moves. Joints are then left out, first many and then one at a time, until a set remains of which none can be left out, and that set is what the member reads:
+4. The [constraints that position parts](assembly-positions.md#one-solver-for-joints-and-constraints) are further equations of the same kind and are solved with the loops.
+5. When a loop cannot be closed, nothing moves. Joints are then left out, first many and then one at a time, until a set remains of which none can be left out, and that set is what the member reads:
    "This slider and Fixed: Carriage on Rail contradict each other, so nothing was moved." (C5)
 
 Each sub-assembly is solved on its own and is one rigid body where it is placed. There is no chance and no clock in the solver, so the same project gives the same positions every time. This was
@@ -115,7 +116,7 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 ## Limits
 
-- Not built here: positioning rules and the count of free movements in the status block, and motion studies. [Links and motors](assembly-links.md) [Printed gears](gears.md) and [Belts and pulleys](belts.md) have pages of their own.
+- Not built here: motion studies. [Positioning parts](assembly-positions.md), [Links and motors](assembly-links.md), [Printed gears](gears.md) and [Belts and pulleys](belts.md) have pages of their own.
 - A part inside a closed sub-assembly cannot be moved from outside ("movable from outside", R-ASM-002 C3).
 - A [circuit board](circuit-boards.md) moves as one part, with the components on it: a potentiometer on it does not turn by itself. Joints follow its size, thickness and holes. An offer on a
   component never cuts it; an offer on the plate cuts the plate in 3D, as Insert does in Model, and the drawing of the board does not know that hole. Add holes for screws in the drawing.
@@ -142,6 +143,7 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 | Version | Date | Change |
 |---|---|---|
+| 5 | 2026-12-31 | The solver also holds positioning constraints, which have a page of their own (#105) |
 | 4 | 2026-12-30 | Belts have a page of their own (#110) |
 | 3 | 2026-12-30 | Printed gears have a page of their own (#109) |
 | 2 | 2026-12-30 | Links and motors are built and have their own page (#108) |

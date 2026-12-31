@@ -438,7 +438,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 Where parts are put together, joined, moved and checked.
 
-Placing, grouping, moving, the joints, their links, Make it move, the exploded view, the check for interference, the bill of materials and the filters are built; positioning and motion studies come with their own issues. A part goes to the right of what is there and can then be dragged over the ground, nudged or given a position. A drag out of the tree or the library does not place a part yet: Insert has all parts and sub-assemblies of the project in its list, and Insert in the library places a part here while this workspace is shown. A part of the library can be dropped on a placed part: what fits there is shown, and Enter joins the two. What is chosen always belongs to one sub-assembly, so that it can move and be grouped together.
+Placing, grouping, moving, positioning, the joints, their links, Make it move, the exploded view, the check for interference, the bill of materials and the filters are built; motion studies come with their own issue. A part goes to the right of what is there and can then be dragged over the ground, nudged or given a position. A drag out of the tree or the library does not place a part yet: Insert has all parts and sub-assemblies of the project in its list, and Insert in the library places a part here while this workspace is shown. A part of the library can be dropped on a placed part: what fits there is shown, and Enter joins the two. What is chosen always belongs to one sub-assembly, so that it can move and be grouped together.
 
 **Mockup.**
 
@@ -480,7 +480,7 @@ VStack(alignment: .leading, spacing: 14) {
         HStack(spacing: 6) {
           Callout(8)
           VStack(alignment: .leading, spacing: 3) {
-            Text("6 placed · 2 free").bold().id("E8")
+            Text("6 placed · 1 partly placed · 2 free").bold().id("E8")
             Text("Simplified: Gantry").foregroundStyle(.secondary)
           }
           .padding(8).background(.surface).border(.separator).cornerRadius(4)
@@ -551,14 +551,14 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Links, Explode, Interference, Print BOM; later also Position, Motion |
+| Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Position, Links, Explode, Interference, Print BOM; later also Motion |
 | Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show "Gantry · 24 parts" |
 | Joints list | joints and links | Under the tree while there are joints, "Joints of the assembly": type mark, the two part names and limits; "added automatically" on joints made for touching parts, "not needed" on one that others make up for, "cannot be held" on one that does not fit any longer; links stand under them with their kind and ratio, "incomplete" on one that has lost a joint; double-click changes one, Delete takes it away |
 | Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited |
 | Joint suggestion | connectors | A part dropped from the library is shown in place with "Enter to accept · Tab for next (1 of 4)"; Esc leaves it where it was dropped; what is offered is always a fixed joint |
 | Process filter | chips | "Show" and a chip for each process that a placed part has, above the tree; several can be on, and "Showing 12 of 31" appears beside them while one is; a sub-assembly with such parts is unfolded in the tree and says "Frame · 6 of 6 parts"; the view and the choice stay as they are |
 | Make it move | selected part in Model | Button in the part's menu and properties; places the parts that are not placed yet and opens this workspace with the Joint panel and the part already picked |
-| Placement count | part constraints | In the status block: "6 placed · 2 free". Not built yet (#105) |
+| Placement count | part constraints | In the status block: "6 placed · 2 free", with "1 partly placed" between them while there is one; what there is none of is left out. How the parts are marked is on SCR-ASM-04 |
 | Properties of a placed part | the chosen instance | Name, "Made from", "Position X", "Position Y", "Position Z", "Turn about X", "Turn about Y", "Turn about Z", "Placed as" with Part and Reference, "Show in the view", "Stays still" |
 
 </div>
@@ -566,7 +566,7 @@ VStack(alignment: .leading, spacing: 14) {
 **Entry and exit.**
 
 - entry: the Assembly tab (Ctrl/Cmd+2), or Make it move in Model
-- Dragging a part moves it only as its joints allow; a part held by a fixed joint moves the whole fixed group
+- Dragging a part moves it only as its joints and positioning constraints allow; a part held by a fixed joint moves the whole fixed group
 - M opens the Joint panel; Escape leaves it
 - Double-clicking a sub-assembly, in the view or in the tree, opens it in place, with the rest dimmed; Esc closes it
 
@@ -780,7 +780,11 @@ VBoxLayout(spacing: 12) {
 
 **Kind:** Panel · **Use cases:** [UC-ASM-03](#uc-asm-03) · **Status:** draft
 
-**Purpose.** Positions whole parts with the words members know from sketches.
+**Purpose.**
+
+Positions whole parts with the words members know from sketches.
+
+The panel is open in the properties while the view and the tree stay in use. A constraint is not a step of the History: it is made, changed and deleted in the list of the panel, and each of these is one step of undo. While a constraint is made the parts stand in the view as they would stand with it.
 
 **Mockup.**
 
@@ -788,7 +792,7 @@ VBoxLayout(spacing: 12) {
 import QtWidgets
 import "hackcad/shell"
 import "hackcad/motion"
-@Screen(title: "retro handheld — HackCAD", id: "SCR-ASM-04", device: .wide)
+@Screen(title: "retro handheld — HackCAD", id: "SCR-ASM-04", device: .fit, chrome: "none")
 
 struct ConstraintRow: View {
   var line: String
@@ -801,61 +805,107 @@ struct ConstraintRow: View {
   }
 }
 
-AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "Display", hint: "Type the distance, then press Enter") tools: {
-  AssemblyTools(on: "Position")
-} left: {
-  Label("Assembly tree")
-  TreeWidget {
-    TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
-    TreeWidgetItem("Display") { ProcessChip(process: "bought", on: true) }.selected()
-    TreeWidgetItem("D-pad") { ProcessChip(process: "print") }
-    TreeWidgetItem("Button cap × 4") { ProcessChip(process: "print") }
-    TreeWidgetItem("Pi Zero · free") { ProcessChip(process: "bought") }
-    TreeWidgetItem("LiPo · free") { ProcessChip(process: "bought") }
+// One thing that was picked, with the cross that takes it away.
+struct Pick: View {
+  var name: String
+  var body: some View {
+    HStack(spacing: 4) { Text(name); Spacer(); Text("×") }
   }
-  .frame(maxHeight: .infinity)
-} viewport: {
-  ZStack(alignment: .bottomTrailing) {
-    Viewport(picture: "SCR-ASM-04/viewport.svg")
-    HStack { Text("6 placed · 2 free").bold().padding(8).background(.surface).border(.separator).cornerRadius(4) }.padding(12)
-  }
-} right: {
-  VBoxLayout(alignment: .leading, spacing: 10) {
-    HStack(spacing: 8) { Text("Position · Display").bold(); Callout(1) }
-    VStack(alignment: .leading, spacing: 5) {
-      HStack(spacing: 5) { PushButton("Centre on"); PushButton("Distance", checked: true); PushButton("Align") }
-      HStack(spacing: 5) { PushButton("Symmetric"); PushButton("Angle"); PushButton("Lock position") }
-      Link("Show all", destination: "#")
-    }
-    .id("E1")
-    HStack(spacing: 8) { Label("Distance:"); LineEdit("10 mm").state(.focused).frame(width: 110).id("E2"); Callout(2) }
-    VStack(alignment: .leading, spacing: 7) {
-      HStack(spacing: 8) { Text("⚠ These rules disagree").bold().foregroundStyle(.red); Callout(5) }
-      Text("Distance to the case edge is 10, but Display is centred on Screen window, which puts it at 12")
-      PushButton("Keep 10 · removes: centred")
-      PushButton("Keep 12")
-      PushButton("Show (12), don't enforce it")
-    }
-    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.red, width: 2).cornerRadius(4).id("E5")
-    HStack(spacing: 8) { Text("Constraints").bold(); Callout(3) }
-    VStack(spacing: 6) {
-      ConstraintRow(line: "Display is centred on Screen window")
-    }
-    .id("E3")
-    HStack(spacing: 8) { Text("✓ Placed").bold().foregroundStyle(.green).id("E4"); Callout(4) }
-    Spacer()
-    PanelEnd(ready: false)
-  }
-  .padding(6).frame(maxHeight: .infinity)
-} history: {
-  Step(label: "Front shell"); Step(label: "Display"); Step(label: "D-pad"); Step(label: "Buttons"); Step(label: "Centre on: Display"); Step(label: "Distance · preview", state: "active"); RollbackBar()
 }
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "retro handheld") {
+    AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "Display", hint: "Choose which constraint stays · Esc goes back") tools: {
+      AssemblyTools(on: "Position")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
+        TreeWidgetItem("Display") { ProcessChip(process: "bought", on: true) }.selected()
+        TreeWidgetItem("D-pad") { ProcessChip(process: "print") }
+        TreeWidgetItem("Button cap × 4") { ProcessChip(process: "print") }
+        TreeWidgetItem("Pi Zero · free") { ProcessChip(process: "bought") }
+        TreeWidgetItem("LiPo · free") { ProcessChip(process: "bought") }
+      }
+      .frame(maxHeight: .infinity)
+    } viewport: {
+      ZStack(alignment: .bottomTrailing) {
+        ZStack(alignment: .topLeading) {
+          ZStack { Viewport(picture: "SCR-ASM-04/viewport.svg") }.id("E6")
+          HStack(alignment: .top, spacing: 6) {
+            Callout(5)
+            VStack(alignment: .leading, spacing: 7) {
+              Text("These rules disagree").bold().foregroundStyle(.red)
+              Text("“Display is 12 mm from the left edge of Front shell” and “Display is centred on Screen window” contradict each other, so nothing was moved.")
+              PushButton("Keep 12 · removes: Display is centred on Screen window")
+              PushButton("Remove another rule instead")
+              PushButton("Keep 10 mm")
+              PushButton("Show (10 mm), don't enforce it")
+            }
+            .padding(8).frame(width: 370, alignment: .leading).background(.surface).border(.red, width: 2).cornerRadius(4).id("E5")
+          }
+          .padding(.leading, 410).padding(.top, 12)
+        }
+        HStack(spacing: 6) { Callout(6); Text("6 placed · 1 partly placed · 2 free").bold().padding(8).background(.surface).border(.separator).cornerRadius(4) }.padding(12)
+      }
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 10) {
+        HStack(spacing: 8) { Text("Position · Display").bold(); Callout(1) }
+        VStack(spacing: 4) { Pick(name: "the left edge of Display"); Pick(name: "the left edge of Front shell") }
+        HStack(spacing: 5) { PushButton("Distance", checked: true) }.id("E1")
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 5) { PushButton("Straight", checked: true); PushButton("Across"); PushButton("Up and down") }
+          HStack(spacing: 8) { Label("Distance"); LineEdit("12").state(.focused).frame(width: 110); Callout(2) }
+        }
+        .id("E2")
+        HStack(spacing: 8) { Text("Constraints").bold(); Callout(3) }
+        VStack(spacing: 6) {
+          ConstraintRow(line: "Display is centred on Screen window")
+          ConstraintRow(line: "Display is 10 mm from the left edge of Front shell")
+        }
+        .id("E3")
+        HStack(spacing: 8) { Text("✓ Placed").bold().foregroundStyle(.green).id("E4"); Callout(4) }
+        Spacer()
+        HStack { Spacer(); PushButton("Cancel"); PushButton("Change") }
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Front shell"); Step(label: "Sketch 1"); Step(label: "Screen window"); RollbackBar()
+    }
+  }
+  HStack(alignment: .top, spacing: 14) {
+    OtherState(when: "Nothing selected", width: 290) {
+      Text("Position").bold()
+      Text("Select a part to position").foregroundStyle(.secondary)
+    }
+    OtherState(when: "One part selected, with Show all", width: 420) {
+      Text("Position · Display").bold()
+      Pick(name: "Display")
+      HStack(spacing: 5) { PushButton("Centre on").disabled(); PushButton("Concentric").disabled(); PushButton("Distance").disabled(); PushButton("Align").disabled() }
+      HStack(spacing: 5) { PushButton("Equal spacing").disabled(); PushButton("Symmetric").disabled(); PushButton("Angle").disabled() }
+      HStack(spacing: 5) { PushButton("Lock position"); PushButton("Show all", checked: true) }
+      Text("Centre on: select the part, then the part, face or opening to put it in the middle of").foregroundStyle(.secondary)
+      Text("Concentric: select something round on the part, then something round on another one").foregroundStyle(.secondary)
+      Text("Distance: select the part or an edge of it, then the part, face or edge to measure from").foregroundStyle(.secondary)
+      Text("… one line for each of the others").foregroundStyle(.secondary)
+    }
+    OtherState(when: "The opening is gone", width: 420) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Display is centred on Screen window").foregroundStyle(.red)
+        Text("Screen window is no longer there, so this holds the place where it was. Pick it again.").foregroundStyle(.red)
+        HStack(spacing: 4) { PushButton("Pick again"); PushButton("Turn off"); PushButton("Delete") }
+      }
+      .padding(6).background(.surface).border(.red).cornerRadius(3)
+    }
+  }
+}
+.padding(4)
 ```
 
 **States.**
 
 - state nothing selected: → "Select a part to position"
-- state lost reference: the opening no longer exists → the constraint turns red with Pick again; the part stays where it was
+- state lost reference: what a constraint holds to no longer exists → the constraint turns red with "Pick again"; the part stays where it was
 
 **Elements.**
 
@@ -863,26 +913,32 @@ AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Constraint buttons | selection | Centre on, Concentric, Distance, Align, Equal spacing, Symmetric, Angle and Lock position; those that do not fit the selection are hidden, and Show all reveals them with what to select |
-| Value | constraint | Number field that accepts parameters, for Distance, Equal spacing and Angle |
-| Constraint list | part | In words: "Display is centred on Screen window", each with Edit, Turn off and Delete |
-| State | solver | "Placed", "Partly placed: can slide left and right" or "Free" |
-| Conflict card | solver | The same card as in sketches, naming the constraints involved |
+| Constraint buttons | selection | "Centre on", "Concentric", "Distance", "Align", "Equal spacing", "Symmetric", "Angle" and "Lock position"; those that do not fit the selection are hidden, and "Show all" reveals them with what to select; while a constraint is made or changed, only its own button is shown |
+| Value | constraint | Number field that accepts parameters, for "Distance", "Equal spacing" and "Angle"; "Straight", "Across" and "Up and down" choose how a distance is measured, "Level" and "One above the other" how parts are aligned |
+| Constraint list | part | In words: "Display is centred on Screen window", each with "Edit", "Turn off" and "Delete"; one that is off says so and has "Turn on" |
+| State | solver | "✓ Placed", "Partly placed: can slide left and right" or "Free" |
+| Conflict card | solver | The same card as in sketches, in the view beside the part, naming the constraints involved and saying what each choice removes: "Keep 12 · removes: …", "Remove another rule instead", "Keep 10 mm", "Show (10 mm), don't enforce it" |
+| Marks in the view | all parts of the open assembly | While the panel is open, or when the assembly has a positioning constraint: a free part is drawn faint and dashed with the tag "free", a partly placed one has a blue arrow for each way it can still go, and a placed one is drawn plainly; the tree says "Pi Zero · free" |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Position in the toolbar, or a part's right-click menu
+- entry: "Position" in the toolbar, or a part's right-click menu
+- The part that is picked first is the one that moves; the first click on it picks the whole part, another click on the same face picks that face, and an edge or a hole picks itself
+- Enter adds the constraint and Escape goes back one step; a drag moves the part only in the ways that are still free
 
 ## UX requirements
 
 ### UXR-ASM-001 Placed, partly placed and free look different without colour { #uxr-asm-001 }
 
-The colours follow the UX design: solid ink, blue arrows, and blue dashes.
+A free part is drawn faint, with its own edges dashed in the ink that solid parts have; the arrows are blue. The edges and the shape of the marks carry the difference, so it does not rest on colour.
+
+An assembly without any positioning constraint shows no marks, since every part of it that no joint holds would be dashed. The count in the status block is always there.
 
 | | Statement |
 |---|---|
-| C1 | Placed parts MUST be drawn solid; partly placed parts MUST show an arrow for each direction still free; free parts MUST have a dashed outline and a "free" tag. |
+| C1 | Placed parts MUST be drawn solid; partly placed parts MUST show an arrow for each direction still free; free parts MUST have a dashed outline and a "free" tag, in the shaded displays; without shading the tag alone marks them. |
 | C2 | The three states MUST be distinguishable in a black-and-white screenshot. |
+| C3 | The marks MUST be shown while the Position panel is open or the open assembly has a positioning constraint, and MUST be left out while parts are drawn apart by Explode. |
 | V1 | Convert a screenshot with all three states to grayscale and name the state of each part. |

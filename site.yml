@@ -132,6 +132,7 @@ nav:
       - Machined faces and geometric tolerances: implementation/architecture/machined-faces.md
       - Assembly: implementation/architecture/assembly.md
       - Joints of the assembly: implementation/architecture/assembly-joints.md
+      - Positioning parts: implementation/architecture/assembly-positions.md
       - Links and motors: implementation/architecture/assembly-links.md
       - Printed gears: implementation/architecture/gears.md
       - Belts and pulleys: implementation/architecture/belts.md

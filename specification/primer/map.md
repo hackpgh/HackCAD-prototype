@@ -3,7 +3,7 @@
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
 A-API-1 | architecture | active | 0.21.3 r24 | ARCH.1 | C interface
-A-ASM-1 | architecture | active | pending r3 | ARCH.1 | Assembly and joint solver
+A-ASM-1 | architecture | active | pending r4 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | pending r4 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
@@ -24,7 +24,7 @@ A-PROF-1 | architecture | active | 0.21.4 r5 | ARCH.1 | Type, printer and machin
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
-A-SOLV-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Sketch solver
+A-SOLV-1 | architecture | active | pending r8 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | 0.21.4 r15 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.21.4 r4 | ARCH.1 | Woodworking
@@ -112,8 +112,8 @@ R-ASM-007 | requirements | active | 0.2.0 r0 | REQ.ASM | An inserted mount is it
 R-ASM-008 | requirements | active | pending r2 | REQ.ASM | Exploded view and build order
 R-ASM-009 | requirements | active | pending r1 | REQ.ASM | Interference and tightest gap
 R-ASM-010 | requirements | active | pending r4 | REQ.ASM | Bill of materials by process
-R-ASM-011 | requirements | active | 0.2.0 r0 | REQ.ASM | Positioning constraints for parts
-R-ASM-012 | requirements | active | 0.2.0 r0 | REQ.ASM | Placed, partly placed and free
+R-ASM-011 | requirements | active | pending r1 | REQ.ASM | Positioning constraints for parts
+R-ASM-012 | requirements | active | pending r1 | REQ.ASM | Placed, partly placed and free
 R-CAM-001 | requirements | active | 0.21.4 r3 | REQ.CAM | Job, setup and operation records
 R-CAM-002 | requirements | active | 0.21.4 r2 | REQ.CAM | The blank and the machine's travel
 R-CAM-003 | requirements | active | pending r2 | REQ.CAM | Work zero, marker and explanations

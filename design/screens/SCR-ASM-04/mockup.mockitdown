@@ -1,7 +1,7 @@
 import QtWidgets
 import "hackcad/shell"
 import "hackcad/motion"
-@Screen(title: "retro handheld — HackCAD", id: "SCR-ASM-04", device: .wide)
+@Screen(title: "retro handheld — HackCAD", id: "SCR-ASM-04", device: .fit, chrome: "none")
 
 struct ConstraintRow: View {
   var line: String
@@ -14,52 +14,98 @@ struct ConstraintRow: View {
   }
 }
 
-AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "Display", hint: "Type the distance, then press Enter") tools: {
-  AssemblyTools(on: "Position")
-} left: {
-  Label("Assembly tree")
-  TreeWidget {
-    TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
-    TreeWidgetItem("Display") { ProcessChip(process: "bought", on: true) }.selected()
-    TreeWidgetItem("D-pad") { ProcessChip(process: "print") }
-    TreeWidgetItem("Button cap × 4") { ProcessChip(process: "print") }
-    TreeWidgetItem("Pi Zero · free") { ProcessChip(process: "bought") }
-    TreeWidgetItem("LiPo · free") { ProcessChip(process: "bought") }
+// One thing that was picked, with the cross that takes it away.
+struct Pick: View {
+  var name: String
+  var body: some View {
+    HStack(spacing: 4) { Text(name); Spacer(); Text("×") }
   }
-  .frame(maxHeight: .infinity)
-} viewport: {
-  ZStack(alignment: .bottomTrailing) {
-    Viewport(picture: "SCR-ASM-04/viewport.svg")
-    HStack { Text("6 placed · 2 free").bold().padding(8).background(.surface).border(.separator).cornerRadius(4) }.padding(12)
-  }
-} right: {
-  VBoxLayout(alignment: .leading, spacing: 10) {
-    HStack(spacing: 8) { Text("Position · Display").bold(); Callout(1) }
-    VStack(alignment: .leading, spacing: 5) {
-      HStack(spacing: 5) { PushButton("Centre on"); PushButton("Distance", checked: true); PushButton("Align") }
-      HStack(spacing: 5) { PushButton("Symmetric"); PushButton("Angle"); PushButton("Lock position") }
-      Link("Show all", destination: "#")
-    }
-    .id("E1")
-    HStack(spacing: 8) { Label("Distance:"); LineEdit("10 mm").state(.focused).frame(width: 110).id("E2"); Callout(2) }
-    VStack(alignment: .leading, spacing: 7) {
-      HStack(spacing: 8) { Text("⚠ These rules disagree").bold().foregroundStyle(.red); Callout(5) }
-      Text("Distance to the case edge is 10, but Display is centred on Screen window, which puts it at 12")
-      PushButton("Keep 10 · removes: centred")
-      PushButton("Keep 12")
-      PushButton("Show (12), don't enforce it")
-    }
-    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.red, width: 2).cornerRadius(4).id("E5")
-    HStack(spacing: 8) { Text("Constraints").bold(); Callout(3) }
-    VStack(spacing: 6) {
-      ConstraintRow(line: "Display is centred on Screen window")
-    }
-    .id("E3")
-    HStack(spacing: 8) { Text("✓ Placed").bold().foregroundStyle(.green).id("E4"); Callout(4) }
-    Spacer()
-    PanelEnd(ready: false)
-  }
-  .padding(6).frame(maxHeight: .infinity)
-} history: {
-  Step(label: "Front shell"); Step(label: "Display"); Step(label: "D-pad"); Step(label: "Buttons"); Step(label: "Centre on: Display"); Step(label: "Distance · preview", state: "active"); RollbackBar()
 }
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "retro handheld") {
+    AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "Display", hint: "Choose which constraint stays · Esc goes back") tools: {
+      AssemblyTools(on: "Position")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
+        TreeWidgetItem("Display") { ProcessChip(process: "bought", on: true) }.selected()
+        TreeWidgetItem("D-pad") { ProcessChip(process: "print") }
+        TreeWidgetItem("Button cap × 4") { ProcessChip(process: "print") }
+        TreeWidgetItem("Pi Zero · free") { ProcessChip(process: "bought") }
+        TreeWidgetItem("LiPo · free") { ProcessChip(process: "bought") }
+      }
+      .frame(maxHeight: .infinity)
+    } viewport: {
+      ZStack(alignment: .bottomTrailing) {
+        ZStack(alignment: .topLeading) {
+          ZStack { Viewport(picture: "SCR-ASM-04/viewport.svg") }.id("E6")
+          HStack(alignment: .top, spacing: 6) {
+            Callout(5)
+            VStack(alignment: .leading, spacing: 7) {
+              Text("These rules disagree").bold().foregroundStyle(.red)
+              Text("“Display is 12 mm from the left edge of Front shell” and “Display is centred on Screen window” contradict each other, so nothing was moved.")
+              PushButton("Keep 12 · removes: Display is centred on Screen window")
+              PushButton("Remove another rule instead")
+              PushButton("Keep 10 mm")
+              PushButton("Show (10 mm), don't enforce it")
+            }
+            .padding(8).frame(width: 370, alignment: .leading).background(.surface).border(.red, width: 2).cornerRadius(4).id("E5")
+          }
+          .padding(.leading, 410).padding(.top, 12)
+        }
+        HStack(spacing: 6) { Callout(6); Text("6 placed · 1 partly placed · 2 free").bold().padding(8).background(.surface).border(.separator).cornerRadius(4) }.padding(12)
+      }
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 10) {
+        HStack(spacing: 8) { Text("Position · Display").bold(); Callout(1) }
+        VStack(spacing: 4) { Pick(name: "the left edge of Display"); Pick(name: "the left edge of Front shell") }
+        HStack(spacing: 5) { PushButton("Distance", checked: true) }.id("E1")
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 5) { PushButton("Straight", checked: true); PushButton("Across"); PushButton("Up and down") }
+          HStack(spacing: 8) { Label("Distance"); LineEdit("12").state(.focused).frame(width: 110); Callout(2) }
+        }
+        .id("E2")
+        HStack(spacing: 8) { Text("Constraints").bold(); Callout(3) }
+        VStack(spacing: 6) {
+          ConstraintRow(line: "Display is centred on Screen window")
+          ConstraintRow(line: "Display is 10 mm from the left edge of Front shell")
+        }
+        .id("E3")
+        HStack(spacing: 8) { Text("✓ Placed").bold().foregroundStyle(.green).id("E4"); Callout(4) }
+        Spacer()
+        HStack { Spacer(); PushButton("Cancel"); PushButton("Change") }
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Front shell"); Step(label: "Sketch 1"); Step(label: "Screen window"); RollbackBar()
+    }
+  }
+  HStack(alignment: .top, spacing: 14) {
+    OtherState(when: "Nothing selected", width: 290) {
+      Text("Position").bold()
+      Text("Select a part to position").foregroundStyle(.secondary)
+    }
+    OtherState(when: "One part selected, with Show all", width: 420) {
+      Text("Position · Display").bold()
+      Pick(name: "Display")
+      HStack(spacing: 5) { PushButton("Centre on").disabled(); PushButton("Concentric").disabled(); PushButton("Distance").disabled(); PushButton("Align").disabled() }
+      HStack(spacing: 5) { PushButton("Equal spacing").disabled(); PushButton("Symmetric").disabled(); PushButton("Angle").disabled() }
+      HStack(spacing: 5) { PushButton("Lock position"); PushButton("Show all", checked: true) }
+      Text("Centre on: select the part, then the part, face or opening to put it in the middle of").foregroundStyle(.secondary)
+      Text("Concentric: select something round on the part, then something round on another one").foregroundStyle(.secondary)
+      Text("Distance: select the part or an edge of it, then the part, face or edge to measure from").foregroundStyle(.secondary)
+      Text("… one line for each of the others").foregroundStyle(.secondary)
+    }
+    OtherState(when: "The opening is gone", width: 420) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Display is centred on Screen window").foregroundStyle(.red)
+        Text("Screen window is no longer there, so this holds the place where it was. Pick it again.").foregroundStyle(.red)
+        HStack(spacing: 4) { PushButton("Pick again"); PushButton("Turn off"); PushButton("Delete") }
+      }
+      .padding(6).background(.surface).border(.red).cornerRadius(3)
+    }
+  }
+}
+.padding(4)

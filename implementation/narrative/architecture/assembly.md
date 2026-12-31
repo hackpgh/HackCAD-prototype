@@ -7,7 +7,7 @@ title: Assembly
 How parts are placed any number of times and put together in sub-assemblies, and how the view stays quick with hundreds of them, as the
 code on `main` is built (#102, #103). It implements R-ASM-001, R-ASM-002 and R-ASM-003 on the screen SCR-ASM-01, as part of A-ASM-1, and keeps each placing as M-ASM-1. How placed parts are joined so that they move
 is on [Joints of the assembly](assembly-joints.md), how they are pulled apart and checked for clashes on [Explode and interference](assembly-explode.md), and how they are counted
-on [Bill of materials](bill-of-materials.md). Positioning rules are not built yet.
+on [Bill of materials](bill-of-materials.md). How they are held in their places is on [Positioning parts](assembly-positions.md).
 
 ## What a member can do
 
@@ -168,3 +168,4 @@ Not measured: the minimum hardware, Windows and Linux.
 |---|---|---|
 | 1 | 2026-12-30 | The entity of a placing and the rest of the window files (audit, #402) |
 | 2 | 2026-12-30 | Explode, interference and the bill of materials have pages of their own (#104) |
+| 3 | 2026-12-31 | Positioning has a page of its own (#105) |

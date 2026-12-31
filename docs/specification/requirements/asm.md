@@ -200,17 +200,17 @@ page_id: REQ.ASM
 
 **Requires:** R-ASM-001
 
-**Requirement.** Whole parts take the constraints that sketches have. They are solved by the sketch solver, with each part as one rigid shape on a plane.
+**Requirement.** Whole parts take the constraints that sketches have. They are solved by the solver of the joints, together with these, so a part can have a joint and constraints at the same time. A part that only constraints hold is one rigid shape on a plane.
 
 - The assembly solver must offer centre on, concentric, distance, align (horizontal or vertical), equal spacing, symmetric, angle and lock position, between parts, or between a part and a face, edge or opening.
-- The sketch solver must solve them with each part as a rigid body with two shifts and one turn on the chosen plane, within 0.001 mm and 0.001 degrees.
-- The assembly solver must keep constraints when their target moves or changes size, and must move the part with it.
-- The assembly solver must refuse a constraint that contradicts others, must leave all parts in place when it refuses one, and must show the sketches' conflict card with the constraints in words.
+- The assembly solver must solve them together with the joints and links, with each part that no joint holds as a rigid body with two shifts and one turn on the chosen plane, within 0.001 mm and 0.001 degrees.
+- The assembly solver must keep constraints when their target moves or changes size, and must move the part with it. The part that is picked first moves; the part that stays still never does.
+- The assembly solver must refuse a constraint that contradicts others, must leave all parts in place when it refuses one, and must show the sketches' conflict card with the constraints and joints in words and what each choice removes.
 - The assembly solver must mark a constraint whose target no longer exists, keep the part where it is, and offer to pick again.
 - The assembly solver must accept values, units and parameters for distance, equal spacing and angle.
 - The assembly solver must solve 50 parts with 100 constraints within 16 ms on the minimum hardware.
 
-**Rationale.** One language for sketches and parts, solved by PlaneGCS (SRC-15#p46, SRC-28#p19). Automatic layout and Place from case build on this later. The 50 parts and 100 constraints are assumed; the 16 ms is the sketch budget in SRC-15#p57.
+**Rationale.** One language for sketches and parts (SRC-28#p19). SRC-15#p46 proposed the sketch solver for it. As built the joint solver does it (#105): PlaneGCS works in one plane and knows no joints, so two solvers in turn could undo each other's work, and a contradiction between a joint and a constraint could not be named. Automatic layout and Place from case build on this later. The 50 parts and 100 constraints are assumed; the 16 ms is the sketch budget in SRC-15#p57.
 
 **Verification.** GoogleTest covers each constraint with its counts of free movement, contradictions and random drags. A display centred on its opening follows the opening.
 
@@ -222,13 +222,15 @@ page_id: REQ.ASM
 
 **Requirement.** Every part shows whether it is held, partly held or free, and the totals are always in view. Dragging respects the state.
 
-- The assembly solver must report each part as Placed with no free movement left, Free with all of them, and otherwise Partly placed with the list of directions that are free.
+- The assembly solver must report each part as Placed with no free movement left, Free with all of them, and otherwise Partly placed with the list of directions that are free. The states are against the part that stays still. Of a group that hangs together but not on that part, one part is Free and takes the others along, and these are reported against it.
 - The viewport must draw placed parts solid, partly placed parts with an arrow for each free direction, and free parts with a dashed outline and the tag "free".
-- The app window must show the totals as "6 placed · 2 free", with "· 1 partly placed" when there are any, and update them after each change.
+- The app window must show the totals as "6 placed · 2 free", with "· 1 partly placed" when there are any, leave out a state that no part has, and update them after each change.
 - The assembly solver must move a dragged part only in its free directions, and must not move a placed part.
 - The core's interface must give the state and the free directions to other components, so that automatic layout can respect them.
 
 **Rationale.** The states and their look are from SRC-28#p19. Colour must never be the only sign (SRC-16#p8).
+
+The directions are counted at the place where a part stands. A part whose constraints prevent a movement only together, at just this place, is still reported as able to make it.
 
 **Verification.** GoogleTest for states and dragging; Qt Test and a grayscale screenshot for the look. The three states can be told apart in a black-and-white screenshot.
 

@@ -70,6 +70,33 @@ A part without a joint can be dragged anywhere. One part always stays where it i
 
 The list **Joints of the assembly** under the tree has them all. Double-click one to change it, press Delete to take it away.
 
+## Positioning parts
+
+This part is built. A joint says how a part may move; a constraint says where it is: the display in the middle of its window, the button 10 mm from the edge.
+
+1. Click **Position** in Assembly. Click the part you want to put in its place. It is the one that moves.
+2. Click what it goes by: another part, an edge, a hole or an opening. A first click on a part takes the whole part; click the same face again if you mean that face.
+3. Choose one of the constraints that are shown. **Show all** shows the others and what to select for them.
+4. Type a value if it has one, or a formula such as `=gap`, and press Enter.
+
+| Constraint | Example |
+|---|---|
+| Centre on | The display in its window |
+| Concentric | A knob over its hole |
+| Distance | A button 10 mm from the edge of the case |
+| Align | Two buttons level, or one above the other |
+| Equal spacing | Four buttons 14 mm apart, with one value for all |
+| Symmetric | The right speaker as the mirror image of the left one |
+| Angle | A knob turned by 30° |
+| Lock position | A part that must not move any more |
+
+The panel says how far a part is held: **Placed**, **Partly placed** with the ways it can still go, or **Free**. In the view a free part is dashed with the tag "free", and arrows show the ways that are left. The corner of the view counts them all.
+Drag a partly placed part, and it moves only along its arrows.
+
+If two constraints cannot both be true, nothing moves. A card names them and lets you choose which one stays. If a part still turns although you want it straight, add an **Angle** of 0°.
+
+When you change the case, the parts follow. If the window they were centred on is gone, the constraint turns red: click **Pick again** and then what it should hold to now.
+
 ## Links between joints
 
 This is built, except where a line says otherwise. First give each part that turns or slides its joint. Then choose **Links** in the toolbar, pick the joint that drives and the one that follows it, and click **OK**.

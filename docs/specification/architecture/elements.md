@@ -62,7 +62,7 @@ flowchart LR
   A_ASM_1 -->|"assembly commands and the reference…"| A_DOC_1
   A_ASM_1 -->|"shapes of the parts"| A_EVAL_1
   A_ASM_1 -->|"interference and distance"| A_KERN_1
-  A_ASM_1 -->|"flat placement of parts as rigid bodies"| A_SOLV_1
+  A_ASM_1 -->|"only the look and the words of the…"| A_SOLV_1
   A_ASM_1 -->|"connectors and footprints of library…"| A_LIB_1
   A_BLD_1 -->|"the app that is built and packaged"| A_UI_1
   A_CAM_1 -->|"job, setup and operation commands"| A_DOC_1
@@ -340,15 +340,15 @@ Names are built from the operation history the kernel adapter returns. OCCT's ow
 
 Solves sketches: given lines, arcs and circles plus constraints and dimensions, it finds positions that satisfy all of them, and says what is still free. It wraps PlaneGCS, the solver from FreeCAD (SRC-15#p43, SRC-17#p3), and adds what HackCAD needs to explain itself: each remaining freedom as a direction, and each clash as the smallest useful set of rules that disagree.
 
-The same solver places parts on boards and plates. There each part is a rigid body with two positions and an angle, and only the directions the solver reports as free may be moved by auto layout (SRC-15#p46).
+The parts of an assembly are not placed by it: the positioning constraints need the joints and links of the assembly at the same time, so A-ASM-1 solves them (#105).
 
 The component is stateless: a sketch and a drag target go in, positions and a report come out. Property tests throw random drags at it and check that constraints still hold and that the count of freedoms is right (SRC-15#p58). The repeatability limit of 1e-6 mm is assumed. PlaneGCS is LGPL, so it is built as its own shared library from a pinned FreeCAD release. Its upstream source also uses Boost.Graph headers and FreeCAD's console and configuration headers; HackCAD supplies small stand-ins for these, so the only extra dependency is Eigen.
 
 Solving a whole sketch and finding what is free or in conflict are PlaneGCS's own. A drag step is not: PlaneGCS with a temporary drag rule solves densely and is too slow for a frame. A drag first meets the rules with the point pinned where the pointer is, using a sparse least-change Newton step over PlaneGCS's own rule errors and gradients; where the pointer is out of reach, it moves the point as near to the pointer as the rules allow, by steps along the rules followed by the same Newton step back onto them; only where both fail does it fall back to PlaneGCS with a temporary drag rule.
 
-**As built.** The solver is in `src/core/sketch`: `solver.cpp` (solve, free directions, drag), `gcs_model.h` and `gcs_model.cpp` (a sketch as PlaneGCS works on it: solving, dragging and the checks of a result), `gcs_rules.*` (what each constraint type becomes, in one place: a type has an enumerator, a name and a `case`, and a type left out does not compile) `freedom.cpp` and `missing.cpp` (what is free of each shape, and what is still missing); these are the only files that know PlaneGCS and Eigen. The same folder holds what a sketch needs besides solving: drawing of shapes, suggestions while drawing, the editing commands (fillet, offset, trim, mirror, spline points), regions and the saved form. `clash.cpp` explains a new or changed rule that cannot hold: it halves the rules until the fewest that still clash are left (QuickXplain), names them in one sentence, and solves each way out before it is offered; a large sketch is judged first by what lies near the rule and by the rules that its sparse equations blame, with `solve_patiently()` for far starts. `lock_position.cpp`, `fits.cpp`, `dimensions.cpp`, `measure.cpp`, `sizes.cpp` and `standing.cpp` give Lock position, the rules that fit a selection, the dimension that a pick gives and what it measures, formulas for sizes, and what a sketch still needs. The search remembers nothing from an earlier one, so a card is the same in any order. Over 440 wishes on 11 sketches the clashes take 0.17 s on average and one, the frame of 544 rules, takes 4.7 s, so K5 is met on average only. The placement of parts waits for its stage.
+**As built.** The solver is in `src/core/sketch`: `solver.cpp` (solve, free directions, drag), `gcs_model.h` and `gcs_model.cpp` (a sketch as PlaneGCS works on it: solving, dragging and the checks of a result), `gcs_rules.*` (what each constraint type becomes, in one place: a type has an enumerator, a name and a `case`, and a type left out does not compile) `freedom.cpp` and `missing.cpp` (what is free of each shape, and what is still missing); these are the only files that know PlaneGCS and Eigen. The same folder holds what a sketch needs besides solving: drawing of shapes, suggestions while drawing, the editing commands (fillet, offset, trim, mirror, spline points), regions and the saved form. `clash.cpp` explains a new or changed rule that cannot hold: it halves the rules until the fewest that still clash are left (QuickXplain), names them in one sentence, and solves each way out before it is offered; a large sketch is judged first by what lies near the rule and by the rules that its sparse equations blame, with `solve_patiently()` for far starts. `lock_position.cpp`, `fits.cpp`, `dimensions.cpp`, `measure.cpp`, `sizes.cpp` and `standing.cpp` give Lock position, the rules that fit a selection, the dimension that a pick gives and what it measures, formulas for sizes, and what a sketch still needs. The search remembers nothing from an earlier one, so a card is the same in any order. Over 440 wishes on 11 sketches the clashes take 0.17 s on average and one, the frame of 544 rules, takes 4.7 s, so K5 is met on average only.
 
-**Level.** component · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-4, F-SKT-5, F-SKT-6, F-SKT-7, F-SKT-8, F-ASM-4
+**Level.** component · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-4, F-SKT-5, F-SKT-6, F-SKT-7, F-SKT-8
 
 | | Statement |
 |---|---|
@@ -356,7 +356,6 @@ Solving a whole sketch and finding what is free or in conflict are PlaneGCS's ow
 | P2 | provides: degrees of freedom — the count, each free direction with the geometry it moves, how each shape can move as a whole, and the sizes and places that are still missing |
 | P3 | provides: conflict report — the constraints that disagree, the redundant ones, and for a new or changed constraint the fixes that would resolve it, each with the geometry it leads to |
 | P4 | provides: refusal of a constraint that does not fit its entities, and auto-constraint suggestions while drawing |
-| P5 | provides: rigid 2D placement — parts as bodies with constraints, and their free directions (not built yet) |
 | P6 | provides: the sketch editing that needs the solver — fillet, offset, trim and extend, mirror, patterns and splines |
 | P7 | provides: lock position — the rules that hold the shapes of a selection where they are, adding only what is missing, and the dimension that a pick gives, with the size that a reference dimension measures |
 | K1 | A drag step of a sketch with 200 entities SHOULD finish in under 16 ms at the 95th percentile |
@@ -624,28 +623,30 @@ The code is in the core modules `stock`, `joints`, `cabinets`, `assembly` and `p
 
 Puts parts together. An instance is only a reference to a part, library item, board or sub-assembly, plus a transform, so a 500-part assembly stays light (SRC-15#p45). Joints (fastened, revolute, slider, cylindrical, planar, ball) are solved by a small rigid-body solver that finds where every instance sits and how it can still move.
 
-Flat placement, such as a button that must line up with a case opening, is a different problem and goes to the sketch solver with each part as a rigid body (SRC-15#p46). The result of either is a transform and a state in plain words: Placed, Partly placed or Free.
+Flat placement, such as a button that must line up with a case opening, is solved by the same solver at the same time. SRC-15#p46 proposed the sketch solver with each part as a rigid body; but that one works in one plane and knows no joints, so a part could not have both, and neither solver could name a contradiction between them. The result is a transform and a state in plain words: Placed, Partly placed or Free.
 
 The component also answers questions about the whole: what overlaps, what order it explodes in, and what to buy, print and cut, grouped by fabrication process. The 16 ms target for a dragged joint is assumed from the sketch budget; the sources ask only that 500 parts stay interactive (SRC-15#p21).
 
-**As built.** `src/core/assembly` has the instances and the sub-assemblies: `instance.h` for what the project keeps, `instances.h` for the ways to a part through the sub-assemblies, `instance_commands.cpp` for the commands and `instance_views.cpp` for the view `assembly`. The project keeps two flat lists, `instances` and `assemblies`. The bodies of a part are made once; placing it adds a turn and a shift for the view and for a STEP file, which writes each part once and names it at every place. Positioning, interference, the exploded view and the bill of materials come later.
+**As built.** `src/core/assembly` has the instances and the sub-assemblies: `instance.h` for what the project keeps, `instances.h` for the ways to a part through the sub-assemblies, `instance_commands.cpp` for the commands and `instance_views.cpp` for the view `assembly`. The project keeps two flat lists, `instances` and `assemblies`. The bodies of a part are made once; placing it adds a turn and a shift for the view and for a STEP file, which writes each part once and names it at every place. Interference is in `interference.cpp`, the exploded view and the bill of materials are listed on the pages of the implementation site.
 
 The solver of the joints is `solver.cpp` with `solver_system.cpp` and `solver_pose.h`; it knows only bodies, frames and numbers. The bodies form a tree from the one that stays still, and a body of the tree has only the free movements of its joint, so such a joint is held exactly. A joint that closes a loop gives equations between these movements. They are solved by steps of least change from where the parts stand, in small turns, with the sparse factorisation of Eigen that the sketch solver uses too. The other constraint library of the project, PlaneGCS, works in a plane and cannot hold bodies in space. Each sub-assembly is solved on its own and is one rigid body where it is placed, so its joints cannot be moved from outside. `mate.h` has what the project keeps of a joint, `mates.h` the joints at work after every command, `mate_frames.h` what a pick is good for, `touching.h` the parts that touch, and `offers.h` the suggestions. On an Apple M5 Pro a chain of 499 hinges pulled at its end takes 3.5 ms.
+
+Positioning constraints are called placings in the code, since "constraint" and "rule" are taken by the sketches. `placing.h` has what the project keeps of one, `placing_ends.h` the picked face, edge, opening or whole part and its place after a change, `placing_rules.h` what the solver gets and the sentences that people read, `placing_commands.h` and `placing_views.h` the commands and the view, and `placing_states.h` the states. To the solver each one is a rule: a few equations between places and turns of bodies (`solver_rules.cpp`). A part that no joint leads to gets a link of its own that lets it shift twice and turn once in the plane of its constraint. `solver_free.cpp` finds the free directions from the same equations. On an Apple M5 Pro one step of dragging takes about 5 ms with 50 parts and 100 constraints.
 
 **Level.** component · **Realizes.** F-ASM-1, F-ASM-2, F-ASM-3, F-ASM-4, F-WOOD-8, F-SKT-11
 
 | | Statement |
 |---|---|
 | P1 | provides: instances and sub-assemblies — insert, move, group, and edit the source part in place |
-| P2 | provides: `solver::solve(problem)`, `pull` and `drive` — a transform for every instance and the values of every joint, or a set of joints that disagree; `ways` gives the free movements of every instance |
+| P2 | provides: `solver::solve(problem)`, `pull` and `drive` — a transform for every instance and the values of every joint, or a set of joints that disagree; `free_movements` counts the free movements of every instance, and `free_ways` finds their directions |
 | P3 | provides: joint suggestions from the connectors of a library part, and fixed joints for parts that touch |
-| P4 | provides: part positioning constraints with Placed, Partly placed and Free states |
+| P4 | provides: part positioning constraints between parts and to a face, edge or opening, solved together with the joints, and the state of each part — Placed, Partly placed with its free directions, or Free — in the view `placements` |
 | P5 | provides: interference check — pairs that overlap, with the volume, and pairs closer than a given gap |
 | P6 | provides: exploded order and bill of materials grouped by process |
 | U1 | uses A-DOC-1 — assembly commands and the reference graph |
 | U2 | uses A-EVAL-1 — shapes of the parts |
 | U3 | uses A-KERN-1 — interference and distance |
-| U4 | uses A-SOLV-1 — flat placement of parts as rigid bodies |
+| U4 | uses A-SOLV-1 — only the look and the words of the conflict card; it solves nothing for the assembly |
 | U5 | uses A-LIB-1 — connectors and footprints of library parts |
 | K1 | An instance MUST NOT copy the geometry of its source |
 | K2 | Reference bodies MUST be left out of the bill of materials and exports |

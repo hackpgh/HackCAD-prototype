@@ -139,10 +139,10 @@ FL-WOOD-03 | flows | active | 0.16.7 r0 | - | Design a turned leg and print its 
 FL-WOOD-04 | flows | active | 0.16.7 r0 | - | Inlay a compass rose
 FL-WOOD-05 | flows | active | 0.16.7 r0 | - | Cut list, shopping and plans
 FL-WOOD-06 | flows | active | 0.17.2 r1 | - | One project, several shops
-SCR-ASM-01 | screens | active | pending r7 | - | Assembly workspace
+SCR-ASM-01 | screens | active | pending r8 | - | Assembly workspace
 SCR-ASM-02 | screens | active | pending r2 | - | Explode and interference
 SCR-ASM-03 | screens | active | pending r4 | - | Bill of materials
-SCR-ASM-04 | screens | active | 0.4.0 r1 | - | Position panel
+SCR-ASM-04 | screens | active | pending r2 | - | Position panel
 SCR-CAM-01 | screens | active | pending r11 | - | CAM workspace
 SCR-CAM-02 | screens | active | pending r9 | - | Operation panel
 SCR-CAM-03 | screens | active | pending r2 | - | Simulation
@@ -314,7 +314,7 @@ UC-WOOD-03 | usecases | active | 0.16.7 r2 | - | Design a turned leg and print i
 UC-WOOD-04 | usecases | active | 0.16.7 r2 | - | Inlay a compass rose
 UC-WOOD-05 | usecases | active | 0.16.7 r2 | - | Cut list, shopping and plans
 UC-WOOD-06 | usecases | active | 0.17.3 r4 | - | One project, several shops
-UXR-ASM-001 | requirements | active | 0.1.0 r0 | - | Placed, partly placed and free look different without colour
+UXR-ASM-001 | requirements | active | pending r1 | - | Placed, partly placed and free look different without colour
 UXR-CAM-001 | requirements | active | 0.1.0 r0 | - | The safe choice is the default
 UXR-CAM-002 | requirements | active | 0.1.0 r0 | - | Shop words are explained where they are used
 UXR-DRAW-001 | requirements | active | 0.1.0 r0 | - | Sheets look the same for everyone
