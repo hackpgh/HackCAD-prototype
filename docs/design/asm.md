@@ -438,7 +438,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 Where parts are put together, joined, moved and checked.
 
-Placing, grouping, moving, the joints, their links and Make it move are built; positioning, motion studies, exploded view, interference, parts list and filters come with their own issues. A part goes to the right of what is there and can then be dragged over the ground, nudged or given a position. A drag out of the tree or the library does not place a part yet: Insert has all parts and sub-assemblies of the project in its list, and Insert in the library places a part here while this workspace is shown. A part of the library can be dropped on a placed part: what fits there is shown, and Enter joins the two. What is chosen always belongs to one sub-assembly, so that it can move and be grouped together.
+Placing, grouping, moving, the joints, their links, Make it move, the exploded view, the check for interference, the bill of materials and the filters are built; positioning and motion studies come with their own issues. A part goes to the right of what is there and can then be dragged over the ground, nudged or given a position. A drag out of the tree or the library does not place a part yet: Insert has all parts and sub-assemblies of the project in its list, and Insert in the library places a part here while this workspace is shown. A part of the library can be dropped on a placed part: what fits there is shown, and Enter joins the two. What is chosen always belongs to one sub-assembly, so that it can move and be grouped together.
 
 **Mockup.**
 
@@ -551,12 +551,12 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Links; later also Position, Motion, Explode, Interference, Print BOM |
+| Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Links, Explode, Interference, Print BOM; later also Position, Motion |
 | Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show "Gantry · 24 parts" |
 | Joints list | joints and links | Under the tree while there are joints, "Joints of the assembly": type mark, the two part names and limits; "added automatically" on joints made for touching parts, "not needed" on one that others make up for, "cannot be held" on one that does not fit any longer; links stand under them with their kind and ratio, "incomplete" on one that has lost a joint; double-click changes one, Delete takes it away |
 | Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited |
 | Joint suggestion | connectors | A part dropped from the library is shown in place with "Enter to accept · Tab for next (1 of 4)"; Esc leaves it where it was dropped; what is offered is always a fixed joint |
-| Process filter | chips | Row of chips above the tree; several can be on, and "Showing 12 of 31" appears beside them. Not built yet (#104) |
+| Process filter | chips | "Show" and a chip for each process that a placed part has, above the tree; several can be on, and "Showing 12 of 31" appears beside them while one is; a sub-assembly with such parts is unfolded in the tree and says "Frame · 6 of 6 parts"; the view and the choice stay as they are |
 | Make it move | selected part in Model | Button in the part's menu and properties; places the parts that are not placed yet and opens this workspace with the Joint panel and the part already picked |
 | Placement count | part constraints | In the status block: "6 placed · 2 free". Not built yet (#105) |
 | Properties of a placed part | the chosen instance | Name, "Made from", "Position X", "Position Y", "Position Z", "Turn about X", "Turn about Y", "Turn about Z", "Placed as" with Part and Reference, "Show in the view", "Stays still" |
@@ -613,6 +613,7 @@ AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "
     VStack(spacing: 2) {
       Slider(value: 75, maximum: 100)
       HStack { Text("Assembled").font(.caption); Spacer(); Text("Exploded").font(.caption) }
+      PushButton("▶ Play")
     }
     .frame(width: 250).id("E1")
     HStack(spacing: 8) { Text("Build order"); Callout(2) }
@@ -624,6 +625,8 @@ AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "
     Text("Interference").bold()
     HStack(spacing: 6) { Label("Positions"); ComboBox(items: ["As shown", "All open", "All closed"], currentText: "As shown").frame(width: 130).id("E7"); Callout(7) }
     HStack(spacing: 6) { CheckBox("Include reference parts", checked: true).id("E3"); Callout(3) }
+    PushButton("Check 9 bodies")
+    Text("9 bodies checked. 1 overlap.").foregroundStyle(.red)
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 8) { Text("⚠ Overlaps").bold().foregroundStyle(.red); Callout(4) }
       HStack { Text("LiPo and Controller board"); Spacer(); Text("3.2 mm³").bold() }.padding(6).frame(width: 256).border(.red, width: 2).cornerRadius(3).id("E4")
@@ -646,10 +649,12 @@ AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "
 
 **States.**
 
-- state not checked: → Check button with the number of bodies
+- state not checked: → the button says how many bodies it looks at, "Check 9 bodies"; while nothing is placed it checks the parts as they stand in Model, and says so
 - state clean: → "9 bodies checked. 0 overlaps." with a check mark
 - state overlaps: → E4 with a red triangle
-- state out of date: a part or joint moved → "Moved since this check"
+- state out of date: a part, a joint or a fit changed → "Moved since this check" above the old result
+- state checking: → "Checking… You can go on working." and the button is "Stop"
+- state incomplete: a body could not be checked, or a joint did not reach its end → "Not checked:" with each name and why, or "Did not reach the end of its joint: Drawer"; the check mark is left out
 
 **Elements.**
 
@@ -657,20 +662,21 @@ AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Explode slider | joints | From Assembled to Exploded; parts leave along their joint directions, last-joined first |
-| Build order | joints | Numbered list that follows the slider |
-| Include reference parts | - | On by default, so that travel envelopes and cameras count |
-| Overlaps | check result | Pairs with the size of the overlap; click to zoom to it, with the overlap drawn red and hatched |
-| Intended fits | fits on features | Press fits and similar, listed apart |
-| Tightest gap | check result | "0.2 mm · Front shell to Back shell" |
-| Positions | joints | As shown, All open, or All closed |
+| Explode slider | joints | From "Assembled" to "Exploded", and a button that plays it; parts leave along their joint directions, last-joined first |
+| Build order | joints | Numbered list that follows the slider; a step is dragged to another place, or moved with Alt and an arrow key; a part that nothing lets out has a warning |
+| Include reference parts | - | "Include reference parts", on by default, so that travel envelopes and cameras count |
+| Overlaps | check result | Pairs with the size of the overlap; the largest first, 60 at most and "and 12 more"; click to zoom to it, with the overlap drawn red and hatched; left out while there are none |
+| Intended fits | fits on features, threads, library parts | Press fits, screws in their threads, inserts in their holes and screws of pocket-hole joints, listed apart, each with what it is, such as "Press fit" |
+| Tightest gap | check result | The two bodies with the least room between them that do not touch: "0.2 mm · Front shell to Back shell" |
+| Positions | joints | "Positions" with As shown, All open, or All closed; for the last two the parts are drawn where the check had them while a result is looked at |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Explode or Interference in the toolbar
-- While Explode is open, Space switches between assembled and exploded; elsewhere Space repeats the last tool
+- entry: Explode or Interference in the toolbar of Assembly, one panel for both; Interference puts the keyboard on the button of the check
+- While Explode is open, Space switches between assembled and exploded, the left and right arrows go a step, and Esc closes it with the parts together and the view as it was
+- While the panel is open parts can be chosen, but not moved
 
 ### SCR-ASM-03 Bill of materials { #scr-asm-03 }
 
@@ -701,7 +707,7 @@ struct BomGroup: View {
 
 VBoxLayout(spacing: 12) {
   VStack(alignment: .leading, spacing: 14) {
-    HStack { Text("camera slider").font(.title2); Spacer(); Text("Bill of materials · Page 1 of 1").foregroundStyle(.secondary) }
+    HStack { Text("camera slider").font(.title2); Spacer(); Text("Prints on 1 page").foregroundStyle(.secondary) }
     HStack(alignment: .top, spacing: 8) {
       VStack(alignment: .leading, spacing: 14) {
         VStack(alignment: .leading, spacing: 4) {
@@ -747,8 +753,9 @@ VBoxLayout(spacing: 12) {
 
 **States.**
 
-- state undecided: parts without a process → "Not decided" first, with chips to set it
-- state empty: no parts to make or buy → "Reference parts are never listed. Add a part to make or buy."
+- state empty: no parts to make or buy → "Reference parts are never listed. Add a part to make or buy."; Print, PDF and CSV are off
+- state left out: a drawn part is not placed while others are, or a part has no shape now → a line below the lists, on paper too: "Not counted, as it is not placed in the assembly: Knob"
+- state late: the project changed → the old list stays until the new one is there, and Print, PDF and CSV are off until then
 
 **Elements.**
 
@@ -756,17 +763,17 @@ VBoxLayout(spacing: 12) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Groups | process chips | Print, Cut, Laser, CNC, Cast and Buy; empty groups are left out |
-| Rows | parts and library data | Quantity, name, size or cut length, material and supplier part |
-| Cut list | stock parts | Beside the Cut group, with lengths in project units |
-| Cables and belts | electronics and motion | Lengths to buy, including the spare |
-| Print, PDF, CSV | - | Letter or A4 |
+| Groups | processes | Print, Cut, Laser, CNC, Cast and Buy, each with its word and a chip; empty groups are left out |
+| Rows | parts and library data | "Qty", "Name", size or cut length, "Material" and, where a part has one, the supplier part; equal parts are added through all sub-assemblies |
+| Cut list | stock parts | "Cut list" beside the Cut group: stock, length in project units and pieces |
+| Cables and belts | belts of the library | "Cables and belts" with the length to buy and the spare that is included; there are no cables in HackCAD yet (#123) |
+| Print, PDF, CSV | - | "Print", "PDF" and "CSV", and at the left "Letter" or "A4"; at the top right is on how many pages it prints |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Print BOM in the toolbar
+- entry: Print BOM in the toolbar of Assembly; the list follows the project while it is open
 
 ### SCR-ASM-04 Position panel { #scr-asm-04 }
 

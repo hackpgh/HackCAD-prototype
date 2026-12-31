@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (80)
+## Partly implemented (81)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -21,7 +21,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-910 | Early releases are unsigned builds with an install note | 0.20.18 | 0.20.18 | 2026-12-22 | #57 |
 | R-ASM-001 | Instances of one source | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ASM-002 | Sub-assemblies | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
-| R-ASM-003 | Large assemblies stay quick | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-003 | Large assemblies stay quick | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
+| R-ASM-009 | Interference and tightest gap | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
 | R-DRW-001 | Sheets, projection and scale | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
@@ -89,7 +90,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (108)
+## Not started (104)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -99,9 +100,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-030 | Open the last autosave of a damaged file | — | 0.21.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
-| R-ASM-008 | Exploded view and build order | — | 0.21.3 |  |  |
-| R-ASM-009 | Interference and tightest gap | — | 0.2.0 |  |  |
-| R-ASM-010 | Bill of materials by process | — | 0.2.0 |  |  |
 | R-ASM-011 | Positioning constraints for parts | — | 0.2.0 |  |  |
 | R-ASM-012 | Placed, partly placed and free | — | 0.2.0 |  |  |
 | R-CAM-009 | Operations made from the model's features | — | 0.2.0 |  |  |
@@ -174,7 +172,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-045 | Show as breadboard | — | 0.2.0 |  |  |
 | R-ELEC-046 | Schematic layout, tidying and symbol styles | — | 0.2.0 |  |  |
 | R-ELEC-047 | Printable build sheet | — | 0.2.0 |  |  |
-| R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
 | R-LIB-017 | Electronics modules with real holes and ports | — | 0.2.0 |  |  |
 | R-MACH-007 | Pattern linked to the finished part, in three states | — | 0.2.0 |  |  |
 | R-MACH-008 | Shrink from a sourced list | — | 0.2.0 |  |  |
@@ -202,7 +199,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (221)
+## Implemented (224)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -239,6 +236,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ASM-005 | Joint limits and dragging | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-ASM-006 | Joint suggestions, automatic fixed joints and Make it move | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ASM-007 | An inserted mount is its own step | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
+| R-ASM-008 | Exploded view and build order | 0.21.3 | 0.21.3 | 2026-12-30 | #104 |
+| R-ASM-010 | Bill of materials by process | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
 | R-CAM-001 | Job, setup and operation records | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-002 | The blank and the machine's travel | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-003 | Work zero, marker and explanations | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
@@ -266,6 +265,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-011 | Board to 3D | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FAB-001 | A process on every body | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
 | R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-FAB-004 | Filter the model tree by process | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |

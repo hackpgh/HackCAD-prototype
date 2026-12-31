@@ -26,6 +26,7 @@ R-MOT-002 on the screen SCR-MOTION-02, on the joints that [Joints of the assembl
 - **For the firmware** says the steps per mm or per degree, from the steps per turn of the motor (200) and the microstepping (16).
 - **Motor** in the same menu, or **Drive joint** in the menu of a joint in the list, drives any joint that turns or slides. It can be turned with the Turn handle, set to a typed value, or
   given a motor with a speed and **Run**. The speed is the one that the part states, otherwise 60 rpm or 10 mm/s. Stop, Esc or a limit ends a run where it stands, and Undo takes the whole run back.
+  Opening the Joint panel or the [exploded view and the check](assembly-explode.md) ends a run without keeping it: the parts go back to where they stood.
 
 ## How the parts fit together
 
@@ -100,4 +101,5 @@ the same results were tested on one computer only.
 
 | Version | Date | Change |
 |---|---|---|
+| 2 | 2026-12-30 | What ends a run without keeping it (#104) |
 | 1 | 2026-12-30 | First version (#108) |

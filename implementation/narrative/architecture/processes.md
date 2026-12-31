@@ -43,7 +43,7 @@ copies of the body that is changed, so that they keep theirs.
 | `cut_lists` | cut | the [cut list, the lumber order and the sheet layout](cut-list.md), and the part pages of the [plans](plans.md) |
 | `plates` | print | the plates, packing, the bed check, the filament slots with their grams |
 | `checks` | all | the [test fit](test-fit.md), which also shows a part that runs into a reference body |
-| `parts_list` | all but ref | the parts list; the bill of materials comes later |
+| `parts_list` | all but ref | the [bill of materials](bill-of-materials.md) |
 
 One body picked by hand can be exported whatever its process. Of several, those that are not made are left out.
 
@@ -118,3 +118,4 @@ passed the rule above.
 | 2 | 2026-12-27 | Queued tests named (audit, #371) |
 | 3 | 2026-12-27 | The cut list is written as `cut-list.csv`; the test fit counts reference bodies (#81) |
 | 4 | 2026-12-28 | The plans are written as `plans.pdf` into the folder of the cut parts (#82) |
+| 5 | 2026-12-30 | The bill of materials (#104) |

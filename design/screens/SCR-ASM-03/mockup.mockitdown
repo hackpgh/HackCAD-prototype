@@ -18,7 +18,7 @@ struct BomGroup: View {
 
 VBoxLayout(spacing: 12) {
   VStack(alignment: .leading, spacing: 14) {
-    HStack { Text("camera slider").font(.title2); Spacer(); Text("Bill of materials · Page 1 of 1").foregroundStyle(.secondary) }
+    HStack { Text("camera slider").font(.title2); Spacer(); Text("Prints on 1 page").foregroundStyle(.secondary) }
     HStack(alignment: .top, spacing: 8) {
       VStack(alignment: .leading, spacing: 14) {
         VStack(alignment: .leading, spacing: 4) {

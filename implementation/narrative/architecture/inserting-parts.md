@@ -52,7 +52,7 @@ Deleting a `library_part` step deletes its footprints with it (`project_commands
 | Part + mount | a body, and in its host the holes and what holds the part | yes | no |
 
 A body is left out of exports and of print checks through `eval::model_imports::is_left_out()`, which now knows library parts as well
-as imported references; `exchange::left_out()` names them. The view `parts_list` counts the inserted parts in Part and Footprint mode
+as imported references; `exchange::left_out()` names them. The view `parts_list`, the [bill of materials](bill-of-materials.md), counts the inserted parts in Part and Footprint mode
 with every copy (R-LIB-015 C3), by part, size, process and the settings that shape the part (below); `inserted_parts` lists every inserted part with its mode, size, settings, place, joint and footprints.
 
 ### What makes a line of its own (R-LIB-015 C6, C7)
@@ -180,7 +180,7 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 
 | File | What it does |
 |---|---|
-| `src/core/library/insert_commands.h`, `.cpp` | The module `library`: `insert_part`, `edit_part`, the views `inserted_parts`, `parts_list`, `part_matches` |
+| `src/core/library/insert_commands.h`, `.cpp` | The module `library`: `insert_part`, `edit_part`, the views `inserted_parts`, `part_matches`; the [parts list](bill-of-materials.md) is in `parts_list.h` |
 | `src/core/library/matches.cpp` | `read_part_matches()`: the joints, best first |
 | `src/core/library/build.h`, `.cpp` | `model_of()`, `shape_values_of()`, `cuts_of()`, `preset_mode()`, `is_locked()`, `keep()` |
 | `src/core/eval/model_library.h`, `.cpp` | The step `library_part`: its settings, its place |
@@ -226,7 +226,6 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 - **An unlinked copy and a newer version of its part:** after the update its holes are those of the new version, while its shape stays the old one.
 - **A footprint that is switched off** when Keep linked is switched off stays off for the copy.
 - **A size and a changed length are two lines:** a part of one size that is changed to the measures of another size is not counted with that size.
-- **No screen shows the parts list yet:** it is a view of the core; the bill of materials is queued (#104).
 
 ## Revision history
 
@@ -239,3 +238,4 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | 5 | 2026-12-28 | Part + mount (#103) |
 | 6 | 2026-12-30 | A mirrored part keeps its holes and its count when Keep linked is switched off (#347) |
 | 7 | 2026-12-30 | Two lengths of a part are two lines of the parts list (#409) |
+| 8 | 2026-12-30 | The parts list has a file, a page and a dialog (#104) |

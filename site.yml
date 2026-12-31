@@ -129,6 +129,8 @@ nav:
       - Assembly: implementation/architecture/assembly.md
       - Joints of the assembly: implementation/architecture/assembly-joints.md
       - Links and motors: implementation/architecture/assembly-links.md
+      - Explode and interference: implementation/architecture/assembly-explode.md
+      - Bill of materials: implementation/architecture/bill-of-materials.md
       - Joinery: implementation/architecture/joinery.md
       - Cabinets, drawers and panels from boards: implementation/architecture/cabinets.md
       - Test fit and build order: implementation/architecture/test-fit.md

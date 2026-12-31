@@ -2,23 +2,24 @@
 id: SCR-ASM-03
 title: Bill of materials
 status: active
-version: 0.4.0
-rev: 1
+version: pending
+rev: 2
 maturity: draft
 area: ASM
 kind: Preview
 serves: [F-ASM-3]
 satisfies: [F-ASM-3.AC3, F-ASM-3.AC4]
-hash: fc4d15b652b6
-pins: [definition@0.12.1, design@0.17.1]
+hash: f58fc923b6b5
+pins: [definition@0.12.4]
 ---
 
-E1: Groups | process chips | Print, Cut, Laser, CNC, Cast and Buy; empty groups are left out
-E2: Rows | parts and library data | Quantity, name, size or cut length, material and supplier part
-E3: Cut list | stock parts | Beside the Cut group, with lengths in project units
-E4: Cables and belts | electronics and motion | Lengths to buy, including the spare
-E5: Print, PDF, CSV | - | Letter or A4
-S1: state undecided: parts without a process → "Not decided" first, with chips to set it
-S2: state empty: no parts to make or buy → "Reference parts are never listed. Add a part to make or buy."
-I1: entry: Print BOM in the toolbar
+E1: Groups | processes | Print, Cut, Laser, CNC, Cast and Buy, each with its word and a chip; empty groups are left out
+E2: Rows | parts and library data | "Qty", "Name", size or cut length, "Material" and, where a part has one, the supplier part; equal parts are added through all sub-assemblies
+E3: Cut list | stock parts | "Cut list" beside the Cut group: stock, length in project units and pieces
+E4: Cables and belts | belts of the library | "Cables and belts" with the length to buy and the spare that is included; there are no cables in HackCAD yet (#123)
+E5: Print, PDF, CSV | - | "Print", "PDF" and "CSV", and at the left "Letter" or "A4"; at the top right is on how many pages it prints
+S2: state empty: no parts to make or buy → "Reference parts are never listed. Add a part to make or buy."; Print, PDF and CSV are off
+S3: state left out: a drawn part is not placed while others are, or a part has no shape now → a line below the lists, on paper too: "Not counted, as it is not placed in the assembly: Knob"
+S4: state late: the project changed → the old list stays until the new one is there, and Print, PDF and CSV are off until then
+I1: entry: Print BOM in the toolbar of Assembly; the list follows the project while it is open
 A1: A real table with headings, so that a screen reader can move by column

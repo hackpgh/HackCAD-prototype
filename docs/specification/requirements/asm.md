@@ -163,14 +163,14 @@ page_id: REQ.ASM
 **Requirement.** Every pair of bodies is compared. Overlaps are listed with their size, overlaps that a press fit intends are listed apart, and the tightest gap is given.
 
 - The assembly solver must report each pair of bodies whose shared volume is more than 0.001 mm3, with both names and the volume, and must not report parts that only touch.
-- The assembly solver must list an overlap that comes from a fit stored on a feature apart as intended, as long as it is no deeper than that fit.
+- The assembly solver must list an overlap that is meant apart, with what it is: a fit stored on a feature, as long as the overlap is no deeper than that fit, a screw in the thread of its hole, an insert or a pressed library part in its hole, and the screw of a pocket-hole joint.
 - The assembly solver must report the smallest distance between bodies that do not touch, with both names.
 - The assembly solver must include reference bodies, such as travel envelopes, unless the member turns them off.
 - The assembly solver must be able to check the positions as shown, with all sliding joints at their highest limit, and with all at their lowest.
 - The assembly solver must mark the result out of date when a part, a joint value or a fit changes, and must report a body that could not be checked instead of leaving it out.
-- The assembly solver must check the handheld's nine bodies in under 2 s, and 500 parts in under 30 s in the background, on the minimum hardware.
+- The assembly solver must let the member stop a check and go on working while it runs, and must check the handheld's nine bodies in under 2 s, and 500 parts in under 30 s in the background, on the minimum hardware.
 
-**Rationale.** Fits by design are listed apart (SRC-18#p28). Open drawers and the mill's envelope are checked in SRC-23#p16. A silent omission would look like a pass. The volume limit and the times are assumed.
+**Rationale.** Fits by design are listed apart (SRC-18#p28); a screw is drawn at its full diameter and a thread is not cut into the hole, so without its own line every screw would look like a mistake. Open drawers and the mill's envelope are checked in SRC-23#p16. A silent omission would look like a pass. The volume limit and the times are assumed.
 
 **Verification.** GoogleTest with exact solids; the tutorials' values as acceptance tests. The handheld gives 9 bodies, 0 overlaps and a tightest gap of 0.2 mm.
 
@@ -183,13 +183,13 @@ page_id: REQ.ASM
 **Requirement.** The list is worked out from the model whenever it is opened. It says what to print, cut, mill, cast and buy, and how many.
 
 - The assembly solver must group parts under Print, Cut, Laser, CNC, Cast and Buy by their process, adding equal parts together across sub-assemblies.
-- The assembly solver must leave out reference bodies and parts inserted in Reference mode, and must list parts without a process first as "Not decided".
-- The assembly solver must list cut length for stock parts, and the lengths of belts and cables with their spare.
+- The assembly solver must leave out reference bodies and parts inserted in Reference mode, and must name the drawn parts that are not placed while others are, and the parts that have no shape, instead of leaving them out silently.
+- The assembly solver must list cut length for stock parts, and the length to buy of an open belt with its spare.
 - The drawing engine must print the list with the cut list on one Letter or A4 page for up to 35 rows at 9 pt or more, and must repeat the group's heading on further pages.
 - The importer and exporter must write the same rows as CSV with a header row, and must write text that begins with =, +, - or @ so that a spreadsheet does not run it as a formula.
-- The app window must filter the model tree by one or more processes, show how many parts are shown out of how many, and leave the view and the selection unchanged.
+- The app window must filter the tree of the Assembly tab by one or more processes, show how many parts are shown out of how many, and leave the view and the selection unchanged.
 
-**Rationale.** The sources group by how parts are obtained (SRC-27#p24), and one list serves the whole project (SRC-19#p26). The number of rows is assumed.
+**Rationale.** The sources group by how parts are obtained (SRC-27#p24), and one list serves the whole project (SRC-19#p26). The number of rows is assumed. A body always has a process (R-FAB-001), so there is no group for parts without one. Cables do not exist yet (#123). The tree of the Model tab has its own filter for one process (R-FAB-004).
 
 **Verification.** GoogleTest compares rows; a PDF test counts pages; Qt Test covers the filter. The camera slider's list shows the 600 mm rail under Cut, on one page.
 

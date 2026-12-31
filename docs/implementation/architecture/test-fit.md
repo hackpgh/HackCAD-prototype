@@ -45,7 +45,8 @@ flowchart TD
 | `src/shell/fit_test.h` | Runs the test after every change of a project with joints, beside the window |
 | `src/shell/fit_places.h` | The outlines and labels in the view, and the card with Fix fit and Show |
 | `src/shell/fit_notice.h` | What a new or changed joint left open, while other tools are open |
-| `src/shell/exploded_view.h` | Pulls copies of the bodies apart and moves them, as the stand-in of the view; the model knows nothing of it |
+| `src/shell/exploded_view.h` | Pulls copies of the bodies apart and moves them, as the stand-in of the view; the model knows nothing of it. [Explode](assembly-explode.md) of the assembly uses it too |
+| `src/shell/explode_controls.h` | The slider and the list of the build order, shared with it |
 
 ## What counts as a gap or an overlap
 
@@ -113,3 +114,4 @@ proportion.
 | 3 | 2026-12-27 | The message is placed by the function that places the other woodworking lines (refactor, #374) |
 | 4 | 2026-12-28 | **Print order** opens the [plan set](plans.md) (#82) |
 | 5 | 2026-12-28 | Parts stay apart when the pictures of the history come late (#368) |
+| 6 | 2026-12-30 | The slider, the order and the exploded view are shared with the assembly (#104) |

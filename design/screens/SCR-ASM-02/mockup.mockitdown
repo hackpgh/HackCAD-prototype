@@ -32,6 +32,7 @@ AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "
     VStack(spacing: 2) {
       Slider(value: 75, maximum: 100)
       HStack { Text("Assembled").font(.caption); Spacer(); Text("Exploded").font(.caption) }
+      PushButton("▶ Play")
     }
     .frame(width: 250).id("E1")
     HStack(spacing: 8) { Text("Build order"); Callout(2) }
@@ -43,6 +44,8 @@ AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "
     Text("Interference").bold()
     HStack(spacing: 6) { Label("Positions"); ComboBox(items: ["As shown", "All open", "All closed"], currentText: "As shown").frame(width: 130).id("E7"); Callout(7) }
     HStack(spacing: 6) { CheckBox("Include reference parts", checked: true).id("E3"); Callout(3) }
+    PushButton("Check 9 bodies")
+    Text("9 bodies checked. 1 overlap.").foregroundStyle(.red)
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 8) { Text("⚠ Overlaps").bold().foregroundStyle(.red); Callout(4) }
       HStack { Text("LiPo and Controller board"); Spacer(); Text("3.2 mm³").bold() }.padding(6).frame(width: 256).border(.red, width: 2).cornerRadius(3).id("E4")

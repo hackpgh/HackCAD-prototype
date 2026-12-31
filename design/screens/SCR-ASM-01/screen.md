@@ -3,22 +3,22 @@ id: SCR-ASM-01
 title: Assembly workspace
 status: active
 version: pending
-rev: 6
+rev: 7
 maturity: draft
 area: ASM
 kind: Workspace
 serves: [F-ASM-1, F-ASM-2 (E3 E5 E7 I3), F-ASM-3 (E6), F-ASM-4 (E8)]
 satisfies: [F-ASM-1.AC1, F-ASM-1.AC2, F-ASM-1.AC3, F-ASM-1.AC4, F-ASM-2.AC1, F-ASM-2.AC2, F-ASM-2.AC5, F-ASM-3.AC5, F-ASM-4.AC3, F-ASM-4.AC4]
-hash: 0be8b3ccb34e
+hash: 17d8afe80fe3
 pins: [definition@0.12.4]
 ---
 
-E1: Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Links; later also Position, Motion, Explode, Interference, Print BOM
+E1: Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Links, Explode, Interference, Print BOM; later also Position, Motion
 E2: Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show "Gantry · 24 parts"
 E3: Joints list | joints and links | Under the tree while there are joints, "Joints of the assembly": type mark, the two part names and limits; "added automatically" on joints made for touching parts, "not needed" on one that others make up for, "cannot be held" on one that does not fit any longer; links stand under them with their kind and ratio, "incomplete" on one that has lost a joint; double-click changes one, Delete takes it away
 E4: Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited
 E5: Joint suggestion | connectors | A part dropped from the library is shown in place with "Enter to accept · Tab for next (1 of 4)"; Esc leaves it where it was dropped; what is offered is always a fixed joint
-E6: Process filter | chips | Row of chips above the tree; several can be on, and "Showing 12 of 31" appears beside them. Not built yet (#104)
+E6: Process filter | chips | "Show" and a chip for each process that a placed part has, above the tree; several can be on, and "Showing 12 of 31" appears beside them while one is; a sub-assembly with such parts is unfolded in the tree and says "Frame · 6 of 6 parts"; the view and the choice stay as they are
 E7: Make it move | selected part in Model | Button in the part's menu and properties; places the parts that are not placed yet and opens this workspace with the Joint panel and the part already picked
 E8: Placement count | part constraints | In the status block: "6 placed · 2 free". Not built yet (#105)
 E9: Properties of a placed part | the chosen instance | Name, "Made from", "Position X", "Position Y", "Position Z", "Turn about X", "Turn about Y", "Turn about Z", "Placed as" with Part and Reference, "Show in the view", "Stays still"

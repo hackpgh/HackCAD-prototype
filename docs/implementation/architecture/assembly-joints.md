@@ -115,7 +115,7 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 ## Limits
 
-- Not built here: explode along joints, positioning rules and the count of free movements in the status block, gears and belts as parts, and motion studies. [Links and motors](assembly-links.md) have a page of their own.
+- Not built here: positioning rules and the count of free movements in the status block, gears and belts as parts, and motion studies. [Links and motors](assembly-links.md) have a page of their own.
 - A part inside a closed sub-assembly cannot be moved from outside ("movable from outside", R-ASM-002 C3).
 - A [circuit board](circuit-boards.md) moves as one part, with the components on it: a potentiometer on it does not turn by itself. Joints follow its size, thickness and holes. An offer on a
   component never cuts it; an offer on the plate cuts the plate in 3D, as Insert does in Model, and the drawing of the board does not know that hole. Add holes for screws in the drawing.

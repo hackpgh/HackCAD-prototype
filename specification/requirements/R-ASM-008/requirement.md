@@ -2,8 +2,8 @@
 id: R-ASM-008
 title: Exploded view and build order
 status: active
-version: 0.21.3
-rev: 1
+version: pending
+rev: 2
 page: REQ.ASM
 slot: reqs
 order: 8
@@ -11,7 +11,7 @@ source: [F-ASM-3.C1]
 constrained_by: [A-ASM-1, A-REND-1]
 design: [SCR-ASM-02.E1, SCR-ASM-02.E2, SCR-ASM-02.I2]
 requires: [R-ASM-004]
-hash: 05530fc3f719
+hash: 410b7435ca40
 pins: [specification@0.21.4]
 refs: [A-ASM-1, A-UI-1]
 ---

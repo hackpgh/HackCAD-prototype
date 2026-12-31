@@ -34,6 +34,8 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Assembly](architecture/assembly.md)
 - [Joints of the assembly](architecture/assembly-joints.md)
 - [Links and motors](architecture/assembly-links.md)
+- [Explode and interference](architecture/assembly-explode.md)
+- [Bill of materials](architecture/bill-of-materials.md)
 - [Joinery](architecture/joinery.md)
 - [Cabinets, drawers and panels from boards](architecture/cabinets.md)
 - [Test fit and build order](architecture/test-fit.md)

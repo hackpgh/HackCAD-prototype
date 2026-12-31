@@ -1,0 +1,68 @@
+---
+title: Bill of materials
+---
+
+# Bill of materials
+
+How the program counts what has to be made and bought, and how it prints the list, as the code on `main` is built (#104). It implements R-ASM-010 on the screen SCR-ASM-03,
+opened with **Print BOM** in the toolbar of [Assembly](assembly.md). The list is the view `parts_list` of the core. It is worked out new each time and never kept.
+
+## What a member can do
+
+- See the parts under Print, Cut, Laser, CNC, Cast and Buy, with how many, the size or cut length, the material and, where the library has one, the supplier part.
+- Read the cut list beside what is cut, and the length to buy of open belts, with 5 % to clamp the ends, rounded up to the next 50 mm.
+- Print the list, or save it as a PDF, on Letter or A4. Up to 35 rows fit on one page. On further pages the heading of a group is repeated.
+- Save it as a CSV file for a spreadsheet. Text that begins with `=`, `+`, `-` or `@` is written so that no spreadsheet runs it as a formula.
+- Show only some processes in the tree of the Assembly tab, with the chips above it. "Showing 12 of 31" says how many parts are left; the view and what is chosen stay as they are.
+
+## What is counted
+
+| | Counted |
+|---|---|
+| Nothing is placed in Assembly | Every part of the project once |
+| Something is placed | Each placing, through all sub-assemblies: a gantry with 4 screws that is placed twice needs 8 |
+| Copies by a pattern or a mirror inside a part | Each copy, times the placings; also a mirrored copy that is no longer linked |
+| Variants | The variant in use |
+| Hidden placings | Yes: hiding only changes the view |
+| References, and placings used as a reference | No |
+| A drawn part that is not placed while others are | No, and the list names it: "Not counted, as it is not placed in the assembly: Knob" |
+| A part that has no shape now | No, and the list names it |
+
+Library parts are one line when part, size, process and the settings that shape them are the same ([Inserting library parts](inserting-parts.md)). Drawn bodies are one line when name,
+size and material are the same.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `src/core/library/parts_list.h` | The lines, the cut lengths, what is not counted; the views `parts_list` and `parts_list_csv` |
+| `src/core/csv.h` | Fields and lines of a CSV file |
+| `src/core/assembly/instances.h` | The placings through all sub-assemblies |
+| `src/shell/bill_dialog.h` | The dialog: a table for each process, that a screen reader can read by column |
+| `src/shell/bill_pages.h` | The same tables as pages |
+| `src/shell/process_picks.h` | The chips above the tree of the assembly |
+
+Both views are read beside the window, as they measure the bodies. While a new list is made the old one stays, and Print, PDF and CSV are off.
+
+## Limits
+
+- **How many of the project** are built is not asked: the list is for one.
+- The numbers set for printing copies and those of other variants are not added.
+- The cut list, the lumber order and the sheet layout of woodworking, the plan set and the print bed still go by the parts in Model, not by how often they are placed. The cut list
+  in this dialog does go by the placings.
+- Cables are not listed: there are none yet (#123).
+- There are no prices.
+
+## Tests
+
+| What | Where |
+|---|---|
+| R-ASM-010 C1 to C4, C7, C8: sub-assemblies, copies, variants, references | `tests/core/library/parts_list_test.cpp` |
+| The dialog, one page for 35 rows, headings on further pages, the chips | `tests/shell/assembly_bill_test.cpp` |
+| The screen against its design | `tests/shell/screens/asm_bill.cpp` |
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-30 | The page: the bill of materials and the filter by process (#104) |

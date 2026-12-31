@@ -97,9 +97,9 @@ Planned: making both gears or a belt with its pulleys for you, a check of the me
 
 | Tool | What it does |
 |---|---|
-| Interference | Lists parts that overlap, with the overlap shown in red. Fits by design (a press fit) are listed apart |
+| Interference | Lists parts that overlap, with the overlap shown in red, and the tightest gap. Fits by design (a press fit, a screw in its thread, an insert) are listed apart, with what they are |
 | Section | Slices the view along a plane so you can see inside: lips, sockets, clearances |
-| Explode | Spreads parts apart along their joint directions. The slider runs from assembled to exploded; Space toggles |
+| Explode | Spreads parts apart along their joint directions. The slider runs from assembled to exploded; Space plays it while the panel is open. The list below sets the build order |
 | Motion study | Key joint values over time; Play runs it and checks for collisions at every step. Export as video |
 | Measure (M) | Distance, angle or radius between anything you click. Shows as a reference value; nothing changes |
 | Reference body | A body marked reference (a camera envelope, a hand, a wall) that's checked for clearance but never made |
@@ -112,7 +112,7 @@ Planned: making both gears or a belt with its pulleys for you, a check of the me
 | CAM | Bodies with the CNC chip | Setups, toolpaths, simulation and G-code for your machine profile |
 | Drawing | Any body or assembly | Orthographic views with dimensions; PDF, DXF or SVG |
 | Export | Any body, a flat face or one sketch | STL, 3MF and STEP of bodies; DXF and SVG of a flat face or a sketch |
-| BOM | The whole project | Parts grouped by process chip (print, cut, laser, CNC, cast, bought), with cut lengths and cable lengths |
+| BOM | The whole project | Parts grouped by process chip (print, cut, laser, CNC, cast, bought), with the lengths to cut; cables are not in it yet |
 
 ## Process chips
 

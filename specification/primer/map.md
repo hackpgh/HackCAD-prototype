@@ -109,9 +109,9 @@ R-ASM-004 | requirements | active | 0.21.4 r1 | REQ.ASM | Joint types and solvin
 R-ASM-005 | requirements | active | 0.2.0 r0 | REQ.ASM | Joint limits and dragging
 R-ASM-006 | requirements | active | 0.21.4 r2 | REQ.ASM | Joint suggestions, automatic fixed joints and Make it move
 R-ASM-007 | requirements | active | 0.2.0 r0 | REQ.ASM | An inserted mount is its own step
-R-ASM-008 | requirements | active | 0.21.3 r1 | REQ.ASM | Exploded view and build order
-R-ASM-009 | requirements | active | 0.2.0 r0 | REQ.ASM | Interference and tightest gap
-R-ASM-010 | requirements | active | 0.2.0 r0 | REQ.ASM | Bill of materials by process
+R-ASM-008 | requirements | active | pending r2 | REQ.ASM | Exploded view and build order
+R-ASM-009 | requirements | active | pending r1 | REQ.ASM | Interference and tightest gap
+R-ASM-010 | requirements | active | pending r1 | REQ.ASM | Bill of materials by process
 R-ASM-011 | requirements | active | 0.2.0 r0 | REQ.ASM | Positioning constraints for parts
 R-ASM-012 | requirements | active | 0.2.0 r0 | REQ.ASM | Placed, partly placed and free
 R-CAM-001 | requirements | active | 0.21.4 r3 | REQ.CAM | Job, setup and operation records

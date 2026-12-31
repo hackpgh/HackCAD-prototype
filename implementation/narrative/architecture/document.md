@@ -163,7 +163,9 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `tolerance_sizes` | `part` | The sizes of a part that can have a tolerance |
 | `machined_faces` | `{}` | The [marks on faces](machined-faces.md#what-is-kept): name, finish, datum letter, whether the face is there, and its body and numbers |
 | `geometric_tolerance` | `face`, or `sheet` and `tolerance` | The face in words, its datum letter, the characteristics with meaning, picture and why one does not fit, and the datums there are |
-| `parts_list` | `{}` | The library parts inserted as Part or Footprint, counted by part, size, settings and process |
+| `parts_list`, `parts_list_csv` | `{}` | The [bill of materials](bill-of-materials.md): what is made and bought, by process, through all placings, with what is not counted; and the same as a CSV file |
+| `interference` | `positions`, `references` | Which bodies [share volume](assembly-explode.md), which of those are meant to, the tightest gap and what could not be checked |
+| `interference_key` | `{}` | Differs when the result of a check is out of date |
 | `part_matches` | `feature`, `body`, `face`; optional `at`, `reach` | The joints an inserted part may make with a face, best first |
 | `part_template` | optional `part`, `name`, `shelf`, `tags`, `source`, `settings`, `sizes` | A part of the project as a library template, or why it cannot be one ([The space library](space-library.md#the-publish-dialog)) |
 | `machine_travel` | `{}` | Each machine in the project with its travel box, its feet and the bodies that reach into it |
@@ -338,7 +340,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `turning` | `turning/commands.cpp`: `start_turning`, `add_turning`, `edit_turning` ([Turning profile and template](turning.md)) | `turning/views.cpp`: `turning`, `turning_template` | `tests/core/examples/turning.h` |
 | `drawing` | `drawing/commands.cpp` with `dimension_commands.cpp`, `section_commands.cpp`, `hole_table_commands.cpp`, `geometric_tolerance_commands.cpp` ([Drawing sheets](drawings.md)) | `sheets`, `sheet_plan`, `sheet`, `sheet_edges`, `dimension_of`, `dimension_at`, `geometric_tolerance`, `import_plan` | `tests/core/examples/drawing.h` |
 | `electronics` | `electronics/commands.cpp` ([The project netlist](electronics.md)), with `board_commands.cpp` ([Circuit boards](circuit-boards.md)) and `proto_commands.cpp` ([Proto boards](proto-boards.md)) | `netlist`; `board_check`, `trace_preview`, `spot_preview` (`board_views.cpp`); `proto_board`, `joined_holes`, `hole_preview` (`proto_views.cpp`) | `tests/core/examples/electronics.h` |
-| `library` | `library/insert_commands.cpp`: `insert_part`, `edit_part`, `update_part`; `library/sketch_shapes.cpp`: `add_part_shape`, `show_part_shape` ([Inserting library parts](inserting-parts.md), [The shape of a library part](part-shapes.md)) | `inserted_parts`, `part_matches`, `parts_list`, `part_template`, `machine_travel`, `part_shapes` | `tests/core/examples/library.h` |
+| `library` | `library/insert_commands.cpp`: `insert_part`, `edit_part`, `update_part`; `library/sketch_shapes.cpp`: `add_part_shape`, `show_part_shape` ([Inserting library parts](inserting-parts.md), [The shape of a library part](part-shapes.md)) | `inserted_parts`, `part_matches`, `parts_list`, `parts_list_csv`, `part_template`, `machine_travel`, `part_shapes` | `tests/core/examples/library.h` |
 | `stock` | `stock/project.cpp`: `use_stock`, `change_stock`; `stock/cut.cpp`: `add_stock_cut`, `edit_stock_cut`, `add_stock_bar`, `edit_stock_bar`; `stock/glue_up.cpp`: `add_glue_up`, `edit_glue_up`; `stock/cut_list.cpp`: `set_cut_list` ([Lumber and sheet goods](stock.md), [Cutting parts from stock](stock-cuts.md), [Cut list](cut-list.md)) | `stock`, `stock_cuts`, `glue_ups`, `glue_up_preview`; `cut_list`, `cut_list_csv`, `lumber_order`, `sheet_layout` (also read apart) | `tests/core/examples/stock.h` |
 | `tolerance` | `tolerance/commands.cpp`: `set_tolerance`, `set_sheet_tolerance` ([Tolerances and fits](tolerances.md)) | `tolerance/views.cpp`: `tolerance`, `tolerance_sizes` | `tests/core/examples/tolerance.h` |
 | `marks` | `marks/commands.cpp`: `mark_machined`, `unmark_machined`, `set_datum`, `remove_datum` ([Machined faces](machined-faces.md)) | `marks/commands.cpp`: `machined_faces` | `tests/core/examples/marks.h` |
@@ -471,3 +473,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The views of artwork, turning and the boards, and the modules `artwork`, `inlay` and `turning` (audit, #402) |
+| 2 | 2026-12-30 | The views of the bill of materials and of the check for interference (#104) |
