@@ -222,7 +222,7 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
     if (const auto *kept = !bit && job && !tool.empty() ? tool_in(*job, tool) : nullptr; kept && kept->bit)
         bit = &*kept->bit;
     std::optional<json::Object> measured;
-    const auto piece = setup ? workpiece_in(model, *job, *setup) : std::nullopt;
+    const auto piece = setup ? workpiece_in(model, *job, *setup, stop) : std::nullopt;
     const auto from_blank = number_in(*args.as<json::Object>(), "depthFromBlank");
     std::string wrong;
     if (piece) {
@@ -275,7 +275,7 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
         if (measured && shown)
             measured->emplace("depth", json::Value{*shown});
         auto depth = depth_json(*piece, asked, shown);
-        if (auto first = cut_first(remaining(model, *job, *place(model, job->body, job->blank).blank, *setup), model.units); !first.empty())
+        if (auto first = cut_first(remaining(model, *job, *place(model, job->body, job->blank).blank, *setup, stop), model.units); !first.empty())
             depth.emplace("first", text(std::move(first)));
         result.emplace("depth", json::Value{std::move(depth)});
     }

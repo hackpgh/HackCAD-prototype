@@ -64,7 +64,7 @@ std::string key_of(Job job, const Placed &placed, const std::vector<Remaining> &
         hash.add(json::write(box_json(*placed.blank)));
     // Only a job that counts on a thinner blank gets another key by it; what was made of the others before stays good.
     for (const auto &one : left)
-        if (!one.taken.empty())
+        if (!one.taken.empty() || one.doubt)
             hash.add(json::write(box_json(one.blank)));
     hash.add(machine ? json::write(to_json(*machine)) : std::string());
     return eval::text_of(hash.key());
@@ -118,7 +118,7 @@ json::Value operation_json(const Model &model, const Job &job, const Operation &
                          {"problem", text(problem.value_or(std::string()))}}};
 }
 
-json::Value setup_json(const Model &model, const Job &job, const Setup &setup, const Placed &placed, const Remaining *left, const Material &material) {
+json::Value setup_json(const Model &model, const Job &job, const Setup &setup, const Placed &placed, const Remaining *left, const Material &material, const Stop &stop) {
     json::Array pins, operations, notes;
     for (const auto &pin : setup.pins)
         pins.push_back(to_json(pin));
@@ -135,7 +135,7 @@ json::Value setup_json(const Model &model, const Job &job, const Setup &setup, c
         result.emplace("box", box_json(left->blank));
     } else if (placed.blank)
         result.emplace("frame", frame_json(frame_of(*placed.blank, job.zero, setup.flip)));
-    for (auto &note : left ? notes_of(model, job, *placed.blank, setup) : std::vector<std::string>{})
+    for (auto &note : left ? notes_of(model, job, *placed.blank, setup, stop) : std::vector<std::string>{})
         notes.push_back(text(std::move(note)));
     result.emplace("notes", json::Value{std::move(notes)});
     return {std::move(result)};
@@ -168,7 +168,7 @@ Texts texts_of(const std::optional<Box> &blank, Units units) {
     return {.size = size_text(size.x, size.y, units), .thickness = stock::length_text(size.z, units)};
 }
 
-json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job, const std::vector<Machine> &machines, const json::Value &args) {
+json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job, const std::vector<Machine> &machines, const json::Value &args, const Stop &stop) {
     const auto *machine = find(machines, job.machine.id);
     const auto placed = place(model, job.body, job.blank);
     auto problem = placed.problem;
@@ -188,13 +188,13 @@ json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job,
     std::vector<Remaining> left;
     for (const auto &setup : job.setups)
         if (placed.problem.empty())
-            left.push_back(remaining(model, job, *placed.blank, setup));
+            left.push_back(remaining(model, job, *placed.blank, setup, stop));
     const auto key = key_of(job, placed, left, machine, material), post_key = post_key_of(job, key);
     json::Array setups, tools;
     for (const auto &tool : job.tools)
         tools.push_back(tool_json(tool));
     for (std::size_t i = 0; i < job.setups.size(); ++i)
-        setups.push_back(setup_json(model, job, job.setups[i], placed, left.empty() ? nullptr : &left[i], material));
+        setups.push_back(setup_json(model, job, job.setups[i], placed, left.empty() ? nullptr : &left[i], material, stop));
     json::Object result{
         {"id", text(job.id)},
         {"name", text(job.name)},
@@ -229,8 +229,10 @@ json::Value jobs_apart(const Model &model, const json::Value &args, const std::f
     for (const auto &job : model.jobs) {
         if (stop())
             return {json::Object{{"stopped", {true}}}};
-        jobs.push_back(job_json(model, plan, *job, machines, args));
+        jobs.push_back(job_json(model, plan, *job, machines, args, stop));
     }
+    if (stop())
+        return {json::Object{{"stopped", {true}}}};
     return {json::Object{{"jobs", {std::move(jobs)}}}};
 }
 

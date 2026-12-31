@@ -197,7 +197,9 @@ std::optional<json::Value> job_json(const Model &model, const eval::Plan &plan, 
     for (const auto &setup : job.setups) {
         if (stop())
             return {};
-        const auto piece = workpiece_in(model, job, setup);
+        const auto piece = workpiece_in(model, job, setup, stop);
+        if (stop())
+            return {};
         json::Array operations, other_side;
         for (const auto &operation : setup.operations) {
             Toolpath path;

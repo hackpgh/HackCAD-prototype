@@ -1,4 +1,4 @@
-// A setup starts from the blank as the setups before leave it (R-CAM-040 C6 to C8).
+// A setup starts from the blank as the setups before leave it (R-CAM-040 C6 to C9).
 #include "../hole_parts.h"
 #include "core/cam/remaining.h"
 #include "one_cut.h"
@@ -73,18 +73,30 @@ std::vector<std::string> worked_on_both_sides(random_shapes::Source &random, dou
 }
 
 /** What the machine would do in the setup that is gone to: the bit goes through what is really left. */
-void cut_setup(Several &mill, Sheet &sheet, int &cuts, int &noted) {
+void cut_setup(Several &mill, Sheet &sheet, int &cuts, int &noted, int *doubted = nullptr) {
     const auto &setup = mill.work.setups[mill.at];
     const auto model = mill.document().snapshot();
     const auto notes = cam::notes_of(*model, mill.work, mill.whole(), setup);
     const bool gone = std::ranges::any_of(notes, [](const std::string &one) { return one.starts_with("The zero is on the top of the blank, and "); });
+    const auto doubt = cam::remaining(*model, mill.work, mill.whole(), setup).doubt;
+    const double thick = sheet.reach(true) - sheet.reach(false);
+    if (doubt) {
+        ASSERT_TRUE(doubted) << doubt->why;
+        ++*doubted;
+        EXPECT_FALSE(notes.empty());
+        EXPECT_LE(doubt->least, thick + 1e-6);
+        EXPECT_GE(doubt->most, thick - 1e-6);
+    } else {
+        EXPECT_NEAR(mill.piece->blank_top - mill.piece->blank_bottom, thick, 1e-6) << "nothing is said about a thickness that is not certain";
+    }
     auto frame = mill.piece->frame;
     const bool on_top = std::abs(mill.piece->blank_top) < 1e-6;
     // A member who is told that the zero is cut away measures it elsewhere; anybody else touches off where the program says.
     if (!gone) {
         const auto touched = sheet.touched(frame, on_top);
         ASSERT_TRUE(touched) << "nothing is said about a zero that is cut away";
-        EXPECT_NEAR(*touched, frame.origin.z, 1e-6) << "the zero is somewhere else than the program thinks";
+        if (!doubt)
+            EXPECT_NEAR(*touched, frame.origin.z, 1e-6) << "the zero is somewhere else than the program thinks";
         frame.origin.z = *touched;
     }
     noted += gone;
@@ -158,6 +170,79 @@ TEST_P(RandomSetups, no_cut_goes_deeper_than_planned_in_what_the_setups_before_l
 }
 
 INSTANTIATE_TEST_SUITE_P(parts, RandomSetups, testing::Range(1U, 25U));
+
+namespace {
+
+/** Random parts with faces at several heights on both sides, whose blank comes off in pieces. */
+struct RandomPieces : testing::TestWithParam<unsigned> {};
+
+/** Steps and grooves across a part, from above and from below; no two of them meet. */
+std::vector<std::string> stepped_on_both_sides(random_shapes::Source &random, double width, double depth, double height) {
+    auto steps = drawings::plate({}, width, depth, height);
+    int number = 1;
+    for (const bool under : {false, true})
+        for (int i = random.below(3); i > 0; --i) {
+            const double from = i == 1 ? -1 : random.from(width / 2, width - 14), wide = i == 1 ? random.from(8, width / 2 - 2) : random.from(7, 12);
+            const bool across = random.below(3) > 0;
+            const auto shape = across ? box(from, -1, from + wide, depth + 1) : box(from, -1, from + wide, random.from(8, depth - 8));
+            for (auto &one : on_top(under ? 0 : height, shape, random.from(1, height / 2 - 1), true, under)) {
+                if (const auto place = one.find("SKETCH"); place != std::string::npos)
+                    one.replace(place, 6, std::to_string(number++));
+                steps.push_back(std::move(one));
+            }
+        }
+    return steps;
+}
+
+} // namespace
+
+// trace: R-CAM-040/TC-8
+TEST_P(RandomPieces, what_several_cuts_leave_is_known_or_said_not_to_be_certain) {
+    random_shapes::Source random(GetParam() + 500);
+    const std::vector<std::string> flips{"none", "x", "y"};
+    int cuts = 0, noted = 0, doubted = 0, taken = 0;
+    for (int round = 0; round < 3; ++round) {
+        const Lies lies{.margin = std::vector<double>{0, 2, 3, 8}[static_cast<std::size_t>(random.below(4))],
+                        .above = random.from(1, 4),
+                        .under = random.from(1, 4),
+                        .flip = flips[static_cast<std::size_t>(random.below(3))],
+                        .zero_on_top = random.below(2) == 0};
+        Several mill(stepped_on_both_sides(random, 50, 40, random.from(9, 14)), lies);
+        mill.work.zero.place = PLACES[static_cast<std::size_t>(random.below(9))];
+        const int outline = random.below(6);
+        for (int i = 0; i < 4; ++i) {
+            if (i > 0)
+                mill.turn(flips[static_cast<std::size_t>(random.below(3))]);
+            const auto level = mill.faces([&](std::uint32_t face) { return mill.piece->facing(face) == 1; });
+            for (const auto &face : level)
+                if (random.below(4) > 0) {
+                    auto &one = mill.add("pocket", {face}, flat(random.below(2) ? 6 : 4));
+                    one.on = random.below(8) > 0;
+                    if (random.below(10) == 0)
+                        one.tool.clear();
+                }
+            if (random.below(6) == 0)
+                mill.add("face", {}, flat(12));
+            if (i == outline)
+                mill.add("contour", mill.walls(), flat(6), cutting({{"tabs", tabs(random.below(2) ? 4 : 0, 6, 2)}}));
+        }
+        Sheet sheet(mill.whole());
+        for (std::size_t i = 0; i < mill.work.setups.size(); ++i) {
+            SCOPED_TRACE("round " + std::to_string(round));
+            mill.go(i);
+            taken += static_cast<int>(cam::remaining(*mill.document().snapshot(), mill.work, mill.whole(), mill.work.setups[i]).taken.size());
+            cut_setup(mill, sheet, cuts, noted, &doubted);
+            if (HasFatalFailure())
+                return;
+        }
+    }
+    RecordProperty("cuts", cuts);
+    RecordProperty("noted", noted);
+    RecordProperty("doubted", doubted);
+    RecordProperty("taken", taken);
+}
+
+INSTANTIATE_TEST_SUITE_P(parts, RandomPieces, testing::Range(1U, 25U));
 
 // trace: R-CAM-040/TC-8
 TEST(setups, a_pocket_that_takes_all_of_the_top_counts_like_a_facing) {
