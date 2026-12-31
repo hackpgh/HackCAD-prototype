@@ -3,7 +3,7 @@ id: R-TYPE-006
 title: "Toolbar: tool sets and selection"
 status: active
 version: pending
-rev: 2
+rev: 3
 page: REQ.TYPE
 slot: reqs
 order: 6
@@ -11,7 +11,7 @@ source: [F-TYPE-3.AC2, F-TYPE-3.AC4, F-TYPE-3.C3, F-TYPE-3.C4, SRC-15#p23, SRC-1
 constrained_by: [A-UI-1, A-PROF-1]
 design: [SCR-SHELL-05.E1, SCR-SHELL-05.E2, SCR-SHELL-05.S1, SCR-SHELL-05.S4, SCR-SHELL-05.I2, SCR-SHELL-05.I3, SCR-SHELL-05.I9]
 requires: [R-TYPE-004, R-TYPE-001]
-hash: ffbddc718b33
+hash: c446e23be5c6
 refs: [A-UI-1]
 pins: [specification@0.21.4]
 ---

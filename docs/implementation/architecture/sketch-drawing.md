@@ -89,7 +89,7 @@ starts from the typed value, else from the one the pointer gives, keeps it withi
 
 `Suggest` tries one rule after the other on a copy of the sketch, in this order, and keeps those that hold:
 
-1. Joins: each new point with an existing point, else the origin, else the middle of a line, else a curve within reach.
+1. Joins: each new point with an existing point, else the origin, else the middle of a line, else a curve within reach. The edges of the face the sketch lies on count too, after the sketch's own geometry: [What a sketch catches of the body](projected-edges.md#what-a-sketch-catches-of-the-body).
 2. Horizontal or vertical, within 3°.
 3. Tangent for an arc that goes on from a line or arc; parallel or square to the line it meets, only where 2 gave nothing.
 

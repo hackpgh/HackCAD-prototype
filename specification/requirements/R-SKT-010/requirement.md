@@ -2,8 +2,8 @@
 id: R-SKT-010
 title: Obvious rules are added while drawing
 status: active
-version: 0.8.12
-rev: 1
+version: pending
+rev: 2
 page: REQ.SKT
 slot: reqs
 order: 10
@@ -11,8 +11,8 @@ source: [F-SKT-3.C2, F-SKT-3.AC1]
 constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-008]
 design: [SCR-SKETCH-01.E5, SCR-SKETCH-01.I5, UXR-SKETCH-003.C1]
-hash: 129aea5f85f1
-refs: [A-SOLV-1, A-UI-1]
+hash: 2482070ac993
+refs: [A-SOLV-1, A-UI-1, R-SKT-026]
 pins: [specification@0.21.4]
 ---
 
@@ -28,4 +28,5 @@ C9: A-SOLV-1 MUST propose an on curve constraint for a new circle or three-point
 C10: A-SOLV-1 MAY move existing geometry to add a proposed constraint only when the constraint cannot be met otherwise, and by no more than twice the sum of the distances that C1 and C2 allow.
 C11: A-UI-1 MUST make the 8 screen pixels grow with the interface scale.
 C12: A-SOLV-1 MUST keep the end of a shape with a typed size where that size puts it, also when a point is near the pointer.
+C13: A-SOLV-1 MUST also propose the rules of C2 to the straight, round and elliptic edges that bound the flat face the sketch lies on, as the body stood before the sketch, prefer the sketch's own geometry where both are equally good, and add each edge that is used as projected construction geometry (R-SKT-026).
 V1: Lines at 2.9° and 3.1° are drawn, with and without Alt, and the rules that were added are compared.

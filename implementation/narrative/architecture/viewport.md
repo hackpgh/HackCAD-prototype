@@ -494,6 +494,11 @@ that runs exactly along the side of a box of the tree, which is common in a stra
 of a [section](section-view.md), the ghosts and every tool that asks for a face use these two. Do not join the two products in `TriangleAim::side_of()` to one
 expression: the compiler may then round them differently for the two triangles, and gaps come back.
 
+### Narrow faces
+
+On a face, an edge or a corner gets at most a third of the face's width from its side (R-VIEW-003 C1), so the middle third of a strip a few pixels wide is
+the face. `Scene::pick_seen()` measures the distance to the edge and to the one across from it. Beside the face the 6 units stay, and so do they on a face wider than 18.
+
 ## Measured
 
 On an Apple M5 Pro with macOS 27.2, a release build:

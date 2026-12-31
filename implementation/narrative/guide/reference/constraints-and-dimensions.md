@@ -25,7 +25,7 @@ Blue isn't an error. A sketch can be used for a feature while partly free; HackC
 
 ### 2 · Which rules exist
 
-HackCAD adds obvious rules as you draw (auto constraints): a line drawn nearly flat becomes horizontal; a line ending on a point snaps to it. A faint glyph appears as each is added. Hold Alt while drawing to skip them.
+HackCAD adds obvious rules as you draw (auto constraints): a line drawn nearly flat becomes horizontal; a line ending on a point snaps to it. On a sketch that lies on a face, the corners and edges of the part count too, and the middles of its edges and the centres of its holes: the line ends exactly there and follows when the part changes. A faint glyph appears as each is added. Hold Alt while drawing to skip them.
 
 Glyphs sit beside the geometry they belong to: — horizontal, | vertical, ⊥ perpendicular, = equal. Hover a glyph to highlight what it ties together; click it to select it; Delete removes it.
 

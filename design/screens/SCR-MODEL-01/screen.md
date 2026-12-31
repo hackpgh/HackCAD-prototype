@@ -2,15 +2,15 @@
 id: SCR-MODEL-01
 title: Model workspace
 status: active
-version: 0.16.9
-rev: 15
+version: pending
+rev: 16
 area: MODEL
 maturity: draft
 serves: [F-TYPE-1 (E3), F-HIST-2 (E5 S3 S4), F-FEAT-6 (E1 E2), F-SKT-1 (E7 S5 I4 I5), F-APP-6 (E1 E2 E6 I4 I6 S6)]
 satisfies: [F-HIST-2.AC4, F-HIST-2.AC7, F-SKT-1.AC7, F-SKT-1.AC10, F-APP-6.AC1, F-APP-6.AC2, F-APP-6.AC4, F-APP-6.AC5, F-APP-6.AC6]
 source: [SRC-41, SRC-40, SRC-38, SRC-15#p34, SRC-15#p35, SRC-16#p4, SRC-16#p5, SRC-16#p14, SRC-37]
-hash: b2605c70b50d
-pins: [definition@0.12.1, design@0.17.1]
+hash: cb9cf8bd0778
+pins: [definition@0.12.4]
 refs: [DLG-EXPORT-05, DLG-MODEL-01, SCR-SHELL-05]
 ---
 
@@ -19,10 +19,10 @@ E2: Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Ed
 E3: Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own tools.
 E4: Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds.
 E5: Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | "Showing the last good model · Shell 1 needs attention", under it the reason and what to do, with Fix; for several failed steps "Shell 1 and 2 more need attention"; without a last good model only "Shell 1 needs attention".
-E6: Properties panel | the active tool, or the selected part, sketch or step | for the active tool its fields, then OK and Cancel; for one selected part, sketch or step a "Name" field at the top, which renames it as I6 does when Enter is pressed or the field is left, and Esc puts the old name back; with several selected the field is not shown.
+E6: Properties panel | the active tool, or the selected part, sketch or step | for the active tool its fields, then OK and Cancel, with the keyboard in the first field once what the tool works on is picked or a step is opened; for one selected part, sketch or step a "Name" field at the top, which renames it as I6 does when Enter is pressed or the field is left, and Esc puts the old name back; with several selected the field is not shown.
 E7: Sketch in place | the selected sketch, while no sketch is open | its plane as a rectangle in the plane colour, filled at 12 % with a 1 px border, reaching beyond the sketch's shapes by 15 % of their larger side on every side (an empty sketch: the size of the origin planes, about its origin); its shapes in the accent colour, closed regions lightly filled; at its origin a red X and a green Y arrow and a blue arrow along its normal, on the side a positive extrude goes, each 40 px long; under the rectangle's corner nearest the bottom of the screen (above it where there is no room), centred, the label in the small font on a rounded box of the background colour, such as "Sketch 1 · on Side 1 of Extrude 1", in the words the core gives the face; what a body hides of it is drawn dashed at half strength.
 S1: empty part: the viewport shows the three origin planes and "Click a plane and press S to sketch, or drag in a part from the library".
-S2: rebuilding: a thin progress line at the lower edge of the toolbar after 300 ms, filled by the steps that are done; the model stays usable.
+S2: rebuilding: a thin progress line at the lower edge of the toolbar after 300 ms, filled by the steps that are done; the model stays usable; a tool whose step is being built stays open with "Building the step…" until it is done, so that a step that fails can be put right.
 S3: a step failed: E5; the tree marks the part and the step with a warning triangle, and the steps that wait for it with a dashed circle; the tooltips give the reason.
 S4: a step was matched by likeness: no banner; the tree marks the part with an amber exclamation circle and the status bar says "1 step to check", which opens DLG-MODEL-01; while another step has failed it is not said.
 S5: a sketch selected: a sketch row in E1 or a card in the Sketches tab is selected → E7 shows; the camera does not move.

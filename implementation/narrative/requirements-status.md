@@ -49,7 +49,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-006 | Repair a lost or likely reference | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
-| R-HIST-008 | Show the history and roll it back | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
+| R-HIST-008 | Show the history and roll it back | 0.2.0 | 0.2.0 | 2026-12-30 | #424 |
 | R-HIST-010 | Explain a failed step and offer fixes that work | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.10.38 | 0.10.38 | 2026-12-21 | #307 |
 | R-LIB-005 | Snap a dragged part into place and propose how it joins | 0.2.0 | 0.2.0 | 2026-12-23 | #56 |
@@ -205,7 +205,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-016 | Hint bar and first actions | 0.20.18 | 0.20.18 | 2026-12-22 | #64 |
 | R-APP-020 | Works offline and sends nothing unasked | 0.21.0 | 0.21.0 | 2026-12-25 | #138 |
 | R-APP-021 | Tutorial engine | 0.2.0 | 0.2.0 | 2026-12-30 | #139 |
-| R-APP-022 | A 10-minute tutorial for each project type | 0.2.0 | 0.2.0 | 2026-12-30 | #139 |
+| R-APP-022 | A 10-minute tutorial for each project type | 0.2.0 | 0.2.0 | 2026-12-30 | #424 |
 | R-APP-028 | Rename a part, a sketch or a step in place | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-029 | A Name field in Properties | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
@@ -289,7 +289,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.19.8 | 0.19.8 | 2026-12-21 | #307 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-HIST-011 | Draw a picture of every step | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
-| R-HIST-013 | Say which step is being edited and offer the way back | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
+| R-HIST-013 | Say which step is being edited and offer the way back | 0.2.0 | 0.2.0 | 2026-12-30 | #424 |
 | R-HIST-014 | List the steps built on an open sketch | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-HIST-015 | List the steps that made a face | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
 | R-HIST-016 | Show the finished part while its sketch is edited | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
@@ -341,7 +341,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-007 | Unsuitable faces lead to an offer, not a refusal | 0.2.0 | 0.2.0 | 2026-12-15 | #14 |
 | R-SKT-008 | Draw lines, arcs, circles and rectangles | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-009 | Draw slots, polygons and ellipses | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
-| R-SKT-010 | Obvious rules are added while drawing | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
+| R-SKT-010 | Obvious rules are added while drawing | 0.8.12 | 0.8.12 | 2026-12-30 | #424 |
 | R-SKT-011 | Closed outlines become regions | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-012 | Splines and rounded sketch corners | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |
 | R-SKT-014 | Mirrored and patterned shapes follow the original | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
@@ -352,7 +352,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-022 | Lock position in one step | 0.2.0 | 0.2.0 | 2026-12-16 | #20 |
 | R-SKT-023 | A clash is explained before anything changes | 0.14.7 | 0.14.7 | 2026-12-21 | #307 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.15 | 0.10.15 | 2026-12-21 | #307 |
-| R-SKT-026 | Project edges and faces into a sketch, linked | 0.10.9 | 0.10.9 | 2026-12-16 | #20 |
+| R-SKT-026 | Project edges and faces into a sketch, linked | 0.10.9 | 0.10.9 | 2026-12-30 | #424 |
 | R-SKT-027 | Projected geometry outlives its source | 0.10.9 | 0.10.9 | 2026-12-16 | #28 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.10.15 | 0.10.15 | 2026-12-19 | #270 |
 | R-SKT-029 | All four angles are shown before one is placed | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
@@ -384,11 +384,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
-| R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-30 | #395 |
+| R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-30 | #424 |
 | R-TYPE-010 | When the Print tab appears | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-TYPE-017 | Common tools in every project type | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
-| R-VIEW-003 | Highlight and select | 0.21.0 | 0.21.0 | 2026-12-30 | #346 |
+| R-VIEW-003 | Highlight and select | 0.21.0 | 0.21.0 | 2026-12-30 | #424 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
 | R-VIEW-006 | Section view in the viewport | 0.21.1 | 0.21.1 | 2026-12-25 | #69 |
 | R-VIEW-007 | Display modes | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |

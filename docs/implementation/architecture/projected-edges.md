@@ -26,6 +26,8 @@ flowchart TD
 |---|---|
 | `src/core/kernel/project.h` | `meets()`: which two faces meet in an edge. `project()`: what an edge becomes on a plane |
 | `src/core/attach/projection.h` | Names of edges, `project()`, `refresh()`, `relink()`, `break_link()`, and `follow_sources()` for the document |
+| `src/core/attach/outline.h` | `outline_of()`: the edges of its face that a sketch can catch |
+| `src/core/attach/sources.h` | `Sources`: the body an edge is looked for in. `Changes`: which bodies a command may have changed |
 | `src/core/attach/projection_commands.h` | The commands `project_edges`, `relink_edge`, `break_link` |
 | `src/core/attach/views.h` | The view `sketch_projection` |
 | `src/shell/sketch_project.h` | `SketchProject`: the tool, its preview, and picking a new source. `linksOf()`: which shapes are linked, and which lost their source |
@@ -59,6 +61,28 @@ These are refused, with the reason in the hint bar:
 | The line where a round face closes on itself | This line only closes a round face. Pick an edge between two faces |
 | In the sketch already | This edge is projected already |
 | While the body is [being rebuilt](rebuilding.md#who-may-wait) | The model is still being rebuilt. Try again when that is done. |
+
+## What a sketch catches of the body
+
+A sketch on a flat face catches the corners of that face, the middles of its edges, the centres of its round edges and holes, and the edges themselves (R-SKT-010 C13).
+`draw_shape` does it when `outline` is true, which the drawing tools of the window set.
+
+1. `outline_of()` finds the edges of the face near the points of the new shape, as lines, circles, arcs and ellipses that are not in the sketch yet.
+2. `Suggest` tries them after the sketch's own geometry, with the same reach and the same rules (joined, midpoint, on curve).
+3. An edge that a rule holds on to stays, as projected construction geometry. The others are left out again.
+
+- **It stays linked.** The point is tied to a projected edge, so it follows the body like every projected edge does, and Break link ends that. A point put on the
+  place of the corner without a link would leave the same thin ledge at the next change of the body.
+- **Exact.** The point has the coordinates of the edge, not of the pointer. A cut from 1e-6 mm beside the corner left a ledge; caught, it leaves none and the body can be meshed.
+- **Not in the way.** Only the edges of the sketch's own face count, the sketch's own points come first, Alt catches nothing, and a typed size wins. The edges are construction, so they divide no region.
+- **Quick.** 2.9 ms for a move of the pointer on a face with 104 edges on an Apple M-series Mac.
+
+Not caught: edges of round faces and of other faces than the sketch's own, splines, and edges without a name that lasts. There is no mark before the first click, and
+dragging a finished point does not catch the body.
+
+**The body before the sketch.** A cut made from the sketch takes away the corner that the sketch is tied to. `Sources` therefore looks for an edge in the body as it stood
+before the sketch, and in the present one only for an edge that a later step made (R-SKT-026 C10). `Changes` says which bodies a command may have changed: those of a part from its first
+changed step on, so a change of an earlier step is followed too. A step after the sketch counts only when the body itself was made after it.
 
 ## By name: Project ▸ From part
 
@@ -100,7 +124,7 @@ Refusals, in the hint bar or from the command:
 
 ## Following the source
 
-`Document` calls `follow_sources()` after every command, once the sketches have their planes. It looks only at sketches whose source feature changed or whose plane may have moved. Undo and redo restore the document as it was, with no new calculation.
+`Document` calls `follow_sources()` after every command, once the sketches have their planes. It looks only at sketches whose source body may have changed, by the step itself or one before it, or whose plane may have moved. Undo and redo restore the document as it was, with no new calculation.
 
 ```mermaid
 stateDiagram-v2
@@ -146,6 +170,7 @@ The time of `refresh()` does not include making the body.
 | Test | What it checks |
 |---|---|
 | `projection.*` in `tests/core/projection_test.cpp` | Every kind of edge, faces, other parts, refusals; following; renumbered, divided and deleted sources; undo, saving, numbers that are not given out again; both repairs; the time with 200 edges |
+| `sketch_on_body.*` in `tests/core/sketch_on_body_test.cpp` | R-SKT-010 TC-11 to TC-13 and R-SKT-026 TC-8: exact places, only what is meant, following the body through its own cut and an earlier one, no ledge, a hundred holes |
 | `viewport_project_test`, three of its cases also at 200 % | The tool, its preview, dashes and marks in each theme, the motor that is deleted, both repairs, saving and opening. Needs a graphics device, no display |
 | `closing_test` | The view or the mode deleted while the tool is on |
 | `named_features.*` in `tests/core/named_features_test.cpp` | R-SKT-037 TC-2 and TC-3: what a part offers, behind the bar and switched off; a tick and an untick as one step each; refusals and both views |
@@ -155,7 +180,6 @@ The time of `refresh()` does not include making the body.
 ## Known limits
 
 - **Tested on blocks.** Since #29 an extrude makes any region of a sketch, so round holes come from the app; the tests of this page still use blocks, and pipes and divided edges bodies that the tests make.
-- **Features that use a sketch (issue 29):** `follow_sources()` asks whether the source feature itself changed. It must then also ask for the features that this one is made from. `depends_on()` already follows them.
 - **Under the pointer.** The model's own edge lies beneath the projected one. While the pointer is on it or on its face, its highlight fills the gaps between the dashes; the mark of the link stays.
 - **In a narrow window at 200 %** the hint about lost edges is cut at its end, with "…".
 - **No library parts.** C1 of R-SKT-037 waits for the library: only parts made in the project have named features.

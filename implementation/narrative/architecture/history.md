@@ -60,6 +60,7 @@ The panel of a step that is opened again still reads that step's condition from 
 
 | On the bar | What happens |
 |---|---|
+| Double-click a step | Opens it. The `roll_back` of its first click is taken back (`takeBackRoll()`), so the bar stays where it was; a step behind the bar is rolled to |
 | Click a step | `roll_back` to it, and what it made is selected; later steps are faded (opacity 0.45) and the hint bar says "New steps go here · Roll to end to see the finished part" |
 | The bar | A handle of 4 × 22 px after the last built step, dragged between the steps; "Release to build up to Extrude 1" while it moves |
 | Roll to end | A small button ⇥ just after the bar, shown only while the part is rolled back |
@@ -147,7 +148,7 @@ Built in #34 (R-HIST-013, R-HIST-014, R-HIST-015, SCR-MODEL-04, SCR-MODEL-02 S6,
   (200 %, wide letters, the two switches of a sketch beside it) it ends in "…" and the tooltip has all of it (#285).
 - `ModelOperationMode::editStep()` reads `step_settings`, starts the tool and calls the tool's `load()`, which fills the panel and the picks; what the
   panel then shows is kept as the settings it was opened with. OK or Back to latest sends `replace_step` only when the panel shows something else, so one
-  opening is one undo step whatever was typed in between. While a step is open again the ghost is not drawn: the model shows the step as it was until
+  opening is one undo step whatever was typed in between. Back to latest then also moves the bar to the end. While a step is open again the ghost is not drawn: the model shows the step as it was until
   OK. When the rebuild says the step cannot be built, the question "Keep the changes to Extrude 2?" offers Keep (the step stays red, the last good
   model shows), Discard (undo) and Cancel (undo, the panel stays open with the reason).
 - The tools that open their steps: Extrude (of regions), Revolve, Sweep, Loft, Hole, Fillet, Chamfer, Pattern, Mirror and Combine. They do not open,

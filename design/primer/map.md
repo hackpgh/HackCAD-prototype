@@ -162,7 +162,7 @@ SCR-ELEC-09 | screens | active | 0.4.0 r1 | - | Electronics design check
 SCR-HELP-01 | screens | active | 0.17.1 r3 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
-SCR-HELP-04 | screens | active | pending r2 | - | Interactive tutorial
+SCR-HELP-04 | screens | active | pending r3 | - | Interactive tutorial
 SCR-LIB-01 | screens | active | 0.17.4 r9 | - | Library rail
 SCR-LIB-02 | screens | active | 0.17.1 r5 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.17.1 r5 | - | Sample gallery on the start screen
@@ -171,11 +171,11 @@ SCR-MACH-02 | screens | active | 0.17.4 r2 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.17.4 r2 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.17.4 r4 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.16.9 r15 | - | Model workspace
+SCR-MODEL-01 | screens | active | pending r16 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.15.4 r8 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
-SCR-MODEL-04 | screens | active | 0.15.11 r4 | - | Editing banner and Used by strip
-SCR-MODEL-05 | screens | active | 0.15.8 r5 | - | Extrude and Push-pull
+SCR-MODEL-04 | screens | active | pending r5 | - | Editing banner and Used by strip
+SCR-MODEL-05 | screens | active | pending r6 | - | Extrude and Push-pull
 SCR-MODEL-06 | screens | active | 0.12.3 r2 | - | Fillet and Chamfer
 SCR-MODEL-07 | screens | active | 0.15.6 r2 | - | Shell and Draft
 SCR-MODEL-08 | screens | active | 0.17.4 r5 | - | Hole

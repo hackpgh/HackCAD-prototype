@@ -783,7 +783,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Element | Content source | Behaviour |
 |---|---|---|
 | Panel with the tutorial's name, progress ("2 of 8", a bar) and time left ("9 min left") | the tutorial file | docked at the right, above the properties; over the view while the right side is folded away |
-| Step text: what the step makes, the one action to do now ("→ Press Finish sketch.") and one line on why ("Why: …") | the tutorial file | the action changes as the member goes on; its control has a ring and an arrow in the window, in a dialog too |
+| Step text: what the step makes, the one action to do now ("→ Press Finish sketch.") and one line on why ("Why: …") | the tutorial file | the action changes as the member goes on; its control has a ring and an arrow in the window, in a dialog too; the arrow keeps off this panel, unless the control is in it |
 | "Show me" button | — | a drawn hand shows over the window where to click and what to type for the action, without doing it |
 | "Back" and "Skip step" buttons | — | "Skip step" does the step for the member; "Back" shows an earlier step again and undoes nothing |
 | "Leave tutorial" button | — | — |

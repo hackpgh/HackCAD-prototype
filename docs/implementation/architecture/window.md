@@ -207,6 +207,8 @@ common tools on the bar (R-TYPE-017). A profile never lists a common tool; the c
 
 Tools that no issue has built are shown as in the mockup, disabled, and their tooltip says that they come in a later version. The menus Insert and
 Project show the same actions. A built tool that cannot use the selection says what to select, as in "Select an edge first".
+A body or step in the selection, as after every new step, also offers the tools that then ask for a face, an edge or a region of it: Extrude, Hole, Hole wizard, Pocket, Fillet, Chamfer,
+Inlay, Turning and Edge profile (#424).
 A finished sketch in the selection (a `Kind::body` item whose id is a sketch feature) is the use `Sketch`, not `Body` (#249, R-TYPE-017 C7):
 Sketch, Extrude, Revolve, Sweep, Loft and Measure take it; Pattern, Mirror, Combine, Hole and Fillet ask for something else ("Select a sketch
 first" is the hint of a tool that needs one).

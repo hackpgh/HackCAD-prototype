@@ -1269,7 +1269,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **States.**
 
 - empty part: the viewport shows the three origin planes and "Click a plane and press S to sketch, or drag in a part from the library".
-- rebuilding: a thin progress line at the lower edge of the toolbar after 300 ms, filled by the steps that are done; the model stays usable.
+- rebuilding: a thin progress line at the lower edge of the toolbar after 300 ms, filled by the steps that are done; the model stays usable; a tool whose step is being built stays open with "Building the step…" until it is done, so that a step that fails can be put right.
 - a step failed: E5; the tree marks the part and the step with a warning triangle, and the steps that wait for it with a dashed circle; the tooltips give the reason.
 - a step was matched by likeness: no banner; the tree marks the part with an amber exclamation circle and the status bar says "1 step to check", which opens DLG-MODEL-01; while another step has failed it is not said.
 - a sketch selected: a sketch row in E1 or a card in the Sketches tab is selected → E7 shows; the camera does not move.
@@ -1286,7 +1286,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own tools. |
 | Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds. |
 | Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | "Showing the last good model · Shell 1 needs attention", under it the reason and what to do, with Fix; for several failed steps "Shell 1 and 2 more need attention"; without a last good model only "Shell 1 needs attention". |
-| Properties panel | the active tool, or the selected part, sketch or step | for the active tool its fields, then OK and Cancel; for one selected part, sketch or step a "Name" field at the top, which renames it as I6 does when Enter is pressed or the field is left, and Esc puts the old name back; with several selected the field is not shown. |
+| Properties panel | the active tool, or the selected part, sketch or step | for the active tool its fields, then OK and Cancel, with the keyboard in the first field once what the tool works on is picked or a step is opened; for one selected part, sketch or step a "Name" field at the top, which renames it as I6 does when Enter is pressed or the field is left, and Esc puts the old name back; with several selected the field is not shown. |
 | Sketch in place | the selected sketch, while no sketch is open | its plane as a rectangle in the plane colour, filled at 12 % with a 1 px border, reaching beyond the sketch's shapes by 15 % of their larger side on every side (an empty sketch: the size of the origin planes, about its origin); its shapes in the accent colour, closed regions lightly filled; at its origin a red X and a green Y arrow and a blue arrow along its normal, on the side a positive extrude goes, each 40 px long; under the rectangle's corner nearest the bottom of the screen (above it where there is no room), centred, the label in the small font on a rounded box of the background colour, such as "Sketch 1 · on Side 1 of Extrude 1", in the words the core gives the face; what a body hides of it is drawn dashed at half strength. |
 
 </div>
@@ -1594,7 +1594,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Element | Content source | Behaviour |
 |---|---|---|
 | Amber banner | above the viewport while a step before the end is edited | "Editing step 3 of 9 · Sketch 1". |
-| Back to latest | button in the banner | finishes the edit and returns to the end of the history. |
+| Back to latest | button in the banner | finishes the edit and returns to the end of the history, wherever the rollback bar stood. |
 | Result / At this step | two-way switch in the banner, only for a sketch that feeds later steps | Result is the default. |
 | Used by strip | under the toolbar while such a sketch is open | chips of the steps built on the sketch, in build order: "Extrude 1 › Fillet 2 › Shell 1". |
 | Chip | one step | its name; a click finishes the sketch, opens the step's panel and opens the sketch again when the panel closes. |
@@ -1684,7 +1684,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Direction | One side, Symmetric, Two distances | Two distances adds a second field. |
 | Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face. |
 | Taper | angle, default 0° | + leans the sides in, − leans them out. |
-| Operation | New body, Join, Cut, Intersect, in a drop-down | on a sketch that lies on a face of a body, preselected from the side the extrude goes to (Join out of the body, Cut into it) until one is chosen in the list; a cut shows its icon on the value. |
+| Operation | New body, Join, Cut, Intersect, in a drop-down | on a sketch that lies on a face of a body, preselected from the side the extrude goes to (Join out of the body, Cut into it), whether it is dragged or typed, until one is chosen in the list; a cut shows its icon on the value. |
 | Part it holds | drop-down: None, or a body of the project ("Extrude 2 · Pin") | shown only when one flat face is picked; when a body is chosen a Fit row (Clearance, Running, Slip, Press; Slip by default) appears and Distance reads Depth: OK makes a socket of that part in the face, sized with the printer's gap for the fit (SCR-MODEL-09). |
 | Arrow and floating value | a small arrow at the middle of the picked regions, along the normal of their sketch, with the distance in a small box beside its tip | drag the arrow, or type to replace the value; none on picked faces, and an arrow seen end on cannot be grabbed, so a click there picks. |
 | Ghost | translucent blue faces with dashed edges: the faces the step makes, and those it takes away whole | follows every input from the first valid one; also shown by Revolve, Sweep and Loft. |
@@ -1696,8 +1696,8 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 - entry: E, or Push-pull or Extrude on the toolbar, with a region or face selected.
 - Tab moves to the next field; typing replaces the value; clicking empty space never commits.
-- dragging into the body switches Join to Cut; dragging out switches back; an operation picked by hand is not changed by dragging. A drag moves in steps that fit the zoom (0.1, 0.5, 1 or 5 mm; 1/32, 1/16, 1/8 or 1/4 in) and puts the focus in the distance, so typing replaces the dragged value.
-- Enter or OK commits and selects the new step; Esc cancels the tool, after it has closed the properties where they lie over the view in a narrow window.
+- dragging into the body, or typing a distance with a minus, switches Join to Cut; dragging out or typing without it switches back; an operation picked by hand is not changed by either. A drag moves in steps that fit the zoom (0.1, 0.5, 1 or 5 mm; 1/32, 1/16, 1/8 or 1/4 in) and puts the focus in the distance, so typing replaces the dragged value.
+- Enter or OK commits and selects the new step, and the toolbar then still offers the tools for its body; the panel stays until the step is built, with "Building the step…" in it after 300 ms; Esc cancels the tool, after it has closed the properties where they lie over the view in a narrow window.
 
 ### SCR-MODEL-06 Fillet and Chamfer { #scr-model-06 }
 

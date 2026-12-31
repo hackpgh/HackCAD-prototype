@@ -3,20 +3,20 @@ id: SCR-HELP-04
 title: Interactive tutorial
 status: active
 version: pending
-rev: 2
+rev: 3
 maturity: draft
 area: HELP
 serves: [F-APP-4]
 satisfies: [F-APP-4.AC4]
 over: SCR-SHELL-02
 source: [SRC-16#p11, SRC-15#p2, SRC-15#p38]
-hash: e18d954f27e3
+hash: f1fa069cb3ce
 pins: [definition@0.12.4]
 refs: [SCR-SHELL-01]
 ---
 
 E1: Panel with the tutorial's name, progress ("2 of 8", a bar) and time left ("9 min left") | the tutorial file | docked at the right, above the properties; over the view while the right side is folded away
-E2: Step text: what the step makes, the one action to do now ("→ Press Finish sketch.") and one line on why ("Why: …") | the tutorial file | the action changes as the member goes on; its control has a ring and an arrow in the window, in a dialog too
+E2: Step text: what the step makes, the one action to do now ("→ Press Finish sketch.") and one line on why ("Why: …") | the tutorial file | the action changes as the member goes on; its control has a ring and an arrow in the window, in a dialog too; the arrow keeps off this panel, unless the control is in it
 E3: "Show me" button | — | a drawn hand shows over the window where to click and what to type for the action, without doing it
 E4: "Back" and "Skip step" buttons | — | "Skip step" does the step for the member; "Back" shows an earlier step again and undoes nothing
 E5: "Leave tutorial" button | — | —

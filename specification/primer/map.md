@@ -261,12 +261,12 @@ R-HIST-004 | requirements | active | 0.17.2 r2 | REQ.HIST | Name faces and edges
 R-HIST-005 | requirements | active | 0.19.8 r2 | REQ.HIST | Find each reference again after a rebuild, or say that it is a guess
 R-HIST-006 | requirements | active | 0.19.8 r3 | REQ.HIST | Repair a lost or likely reference
 R-HIST-007 | requirements | active | 0.10.14 r1 | REQ.HIST | Test naming on a corpus of real models
-R-HIST-008 | requirements | active | 0.2.0 r0 | REQ.HIST | Show the history and roll it back
+R-HIST-008 | requirements | active | pending r1 | REQ.HIST | Show the history and roll it back
 R-HIST-009 | requirements | active | 0.2.0 r0 | REQ.HIST | Reorder and suppress steps
 R-HIST-010 | requirements | active | 0.21.4 r1 | REQ.HIST | Explain a failed step and offer fixes that work
 R-HIST-011 | requirements | active | 0.21.4 r4 | REQ.HIST | Draw a picture of every step
 R-HIST-012 | requirements | active | 0.10.38 r1 | REQ.HIST | Enlarge a step and compare it side by side
-R-HIST-013 | requirements | active | 0.2.0 r0 | REQ.HIST | Say which step is being edited and offer the way back
+R-HIST-013 | requirements | active | pending r1 | REQ.HIST | Say which step is being edited and offer the way back
 R-HIST-014 | requirements | active | 0.17.2 r2 | REQ.HIST | List the steps built on an open sketch
 R-HIST-015 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps that made a face
 R-HIST-016 | requirements | active | 0.19.10 r2 | REQ.HIST | Show the finished part while its sketch is edited
@@ -350,7 +350,7 @@ R-SKT-006 | requirements | active | 0.19.7 r3 | REQ.SKT | A sketch follows its f
 R-SKT-007 | requirements | active | 0.2.0 r0 | REQ.SKT | Unsuitable faces lead to an offer, not a refusal
 R-SKT-008 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw lines, arcs, circles and rectangles
 R-SKT-009 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw slots, polygons and ellipses
-R-SKT-010 | requirements | active | 0.8.12 r1 | REQ.SKT | Obvious rules are added while drawing
+R-SKT-010 | requirements | active | pending r2 | REQ.SKT | Obvious rules are added while drawing
 R-SKT-011 | requirements | active | 0.8.12 r1 | REQ.SKT | Closed outlines become regions
 R-SKT-012 | requirements | active | 0.10.1 r2 | REQ.SKT | Splines and rounded sketch corners
 R-SKT-013 | requirements | active | 0.9.3 r1 | REQ.SKT | Offset, trim and extend
@@ -366,7 +366,7 @@ R-SKT-022 | requirements | active | 0.2.0 r0 | REQ.SKT | Lock position in one st
 R-SKT-023 | requirements | active | 0.14.7 r7 | REQ.SKT | A clash is explained before anything changes
 R-SKT-024 | requirements | active | 0.12.6 r5 | REQ.SKT | Three ways out of a clash
 R-SKT-025 | requirements | active | 0.10.15 r2 | REQ.SKT | Rules that are already implied are dropped
-R-SKT-026 | requirements | active | 0.10.9 r1 | REQ.SKT | Project edges and faces into a sketch, linked
+R-SKT-026 | requirements | active | pending r2 | REQ.SKT | Project edges and faces into a sketch, linked
 R-SKT-027 | requirements | active | 0.10.9 r1 | REQ.SKT | Projected geometry outlives its source
 R-SKT-028 | requirements | active | 0.10.15 r1 | REQ.SKT | One Dimension tool picks the kind from the clicks
 R-SKT-029 | requirements | active | 0.2.0 r0 | REQ.SKT | All four angles are shown before one is placed
@@ -404,7 +404,7 @@ R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles overri
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
 R-TYPE-004 | requirements | active | 0.10.11 r2 | REQ.TYPE | Main window with fixed regions
 R-TYPE-005 | requirements | active | 0.2.0 r0 | REQ.TYPE | Workspace tabs keep everything
-R-TYPE-006 | requirements | active | pending r2 | REQ.TYPE | Toolbar: tool sets and selection
+R-TYPE-006 | requirements | active | pending r3 | REQ.TYPE | Toolbar: tool sets and selection
 R-TYPE-007 | requirements | active | 0.21.2 r1 | REQ.TYPE | Change the type, add tool sets, show all tools
 R-TYPE-008 | requirements | active | 0.7.1 r1 | REQ.TYPE | Command search
 R-TYPE-009 | requirements | active | 0.2.0 r0 | REQ.TYPE | Guided mode belongs to the member
@@ -418,7 +418,7 @@ R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-TYPE-017 | requirements | active | 0.21.4 r9 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.21.4 r11 | REQ.VIEW | Move the camera
-R-VIEW-003 | requirements | active | 0.21.0 r3 | REQ.VIEW | Highlight and select
+R-VIEW-003 | requirements | active | pending r4 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.10.12 r1 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | 0.21.1 r2 | REQ.VIEW | Status block
 R-VIEW-006 | requirements | active | 0.21.1 r2 | REQ.VIEW | Section view in the viewport

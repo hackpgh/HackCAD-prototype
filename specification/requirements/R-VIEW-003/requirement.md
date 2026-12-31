@@ -2,8 +2,8 @@
 id: R-VIEW-003
 title: Highlight and select
 status: active
-version: 0.21.0
-rev: 3
+version: pending
+rev: 4
 page: REQ.VIEW
 slot: reqs
 order: 3
@@ -11,12 +11,12 @@ source: [SRC-45, SRC-41, F-VIEW-1.AC16, F-VIEW-1.AC2, F-VIEW-1.C3, SRC-16#p5, SR
 constrained_by: [A-REND-1, A-UI-1]
 design: [SCR-SHELL-06.I5, UXR-SHELL-002.C1, UXR-SHELL-002.C2]
 requires: [R-VIEW-001]
-hash: bac470f672f0
+hash: dedc1464472a
 refs: [A-REND-1, A-UI-1]
 pins: [specification@0.21.4]
 ---
 
-C1: A-REND-1 MUST find the face, edge or vertex under the pointer, preferring a vertex and then an edge within 6 px over a face.
+C1: A-REND-1 MUST find the face, edge or vertex under the pointer, preferring a vertex and then an edge within 6 px over a face, but on a narrow face within no more than a third of its width from each side.
 C2: A-UI-1 MUST highlight that item in light blue with a thin outline within 50 ms of the pointer stopping.
 C3: A-UI-1 MUST select on click exactly the highlighted item, replacing the selection, and show it in blue with a thicker outline.
 C4: A-UI-1 MUST add or remove an item with Shift+click, and clear the selection with a click on empty space or Esc.

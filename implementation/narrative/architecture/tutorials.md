@@ -93,9 +93,23 @@ tutorial begins anew. Opening another project ends the tutorial and keeps the pl
 - A change to the model while the view was turning by itself, as after a sketch, stopped the view half way. It arrives now.
 - The Print tab could not be seen when a 3D print project was opened in a window that already stood open: the row of tabs did not ask for its room. It has it at once now.
 
+## Rough edges that the tutorials found
+
+Eight more, each with a test since #424:
+
+| What was in the way | As it is now |
+|---|---|
+| A sketch on a face did not catch the corners of the body | It does, exactly, and stays linked: [What a sketch catches of the body](projected-edges.md#what-a-sketch-catches-of-the-body) |
+| The step just made stays selected, and that hid Hole and Extrude | It stays selected, because Delete, hiding and patterns start from it. The toolbar offers these tools for a selected body or step now, and they ask for the face |
+| A typed minus did not choose Cut | It does, as dragging into the body did. An operation chosen in the list stays |
+| A double-click on a step left the history rolled back | The bar stays where it was. Back to latest goes to the end from anywhere |
+| Shell, and a step opened again, did not take the keyboard | Every model tool puts it in its first field, unless something else is being typed in. It was so only in windows of 1440 px and wider |
+| Narrow faces were hard to pick | The middle third of a face is always the face: [Narrow faces](viewport.md#narrow-faces) |
+| A tool stays open until the rebuild ends | Right as it is: a step that cannot be built is taken back, and its settings must still be there. After 300 ms the panel says "Building the step…" |
+| The arrow could lie over the first line of the panel | It keeps off the panel, unless the marked control is in it |
+
 ## Known limits
 
 - **R-APP-022 C5:** nobody has measured the 10 minutes with a first-time member.
 - The texts are in English only, as those of the rest of the program.
-- A sketch does not catch the corners of the body it is drawn on, so the tutorials ask for sizes and not for corners.
-- Editing a step from the history needs a double-click, and the history stays rolled back after a single click; the texts say what to press.
+- Editing a step from the history needs a double-click. A single click rolls the history back on purpose, and it stays there until Roll to end; the tutorial then says what to press.

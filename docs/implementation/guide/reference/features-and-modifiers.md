@@ -11,7 +11,7 @@ Features make solid shape from sketches; modifiers change shape that already exi
 
 | Feature | Settings | Result |
 |---|---|---|
-| Extrude (E) | Profile · Distance, or To face · Direction: one side, Symmetric, two distances · Start: on the sketch or offset · Taper angle · Operation | Pulls a flat profile straight out into a solid. Taper leans the sides in (+) or out (−) |
+| Extrude (E) | Profile · Distance, or To face · Direction: one side, Symmetric, two distances · Start: on the sketch or offset · Taper angle · Operation | Pulls a flat profile straight out into a solid. On a face of a part, a distance with a minus cuts into it and one without joins, until you choose the operation yourself. Taper leans the sides in (+) or out (−) |
 | Revolve | Profile · Axis (a line or edge) · Angle (360° or less) · Operation | Spins a profile around an axis: knobs, bushings, turned legs |
 | Sweep | Profile · Path · Keep profile upright or follow the path | Pushes a profile along a curve: handles, cable channels |
 | Loft | Two or more profiles on different planes · Guide curves | Blends one shape into another: a round-to-square adapter |
