@@ -33,9 +33,12 @@ render::Vec3 vectorOf(const QJsonValue &read);
 /** Whether HackCAD can work out where the bit goes in an operation of this type. */
 bool hasToolpath(const QString &type);
 struct CamOperation;
+struct CamSetup;
 struct CamJob;
 /** An operation of a job; null when it is not there. */
 const CamOperation *operationOf(const CamJob &job, const QString &id);
+/** A setup of a job; null when it is not there. */
+const CamSetup *setupOf(const CamJob &job, const QString &id);
 /** How deep an operation goes, in how many layers and how long it takes, in a sentence; only while its toolpath is there. */
 QString pathLine(const CamOperation &operation);
 
@@ -68,6 +71,7 @@ struct CamSetup {
     QString id, name;
     bool isBottom = false;
     QString flip; ///< `none`, `x` or `y`.
+    QJsonObject turn = {}; ///< How the blank is turned before it, and its pins, as the core's view `setup_turn` has it.
     QList<CamOperation> operations;
     std::optional<BlankPlace> place; ///< Nothing while the blank cannot be placed.
     QStringList notes;     ///< What has to be known before this setup, such as what has to be cut first (R-CAM-040 C7).

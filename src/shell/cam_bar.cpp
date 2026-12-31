@@ -10,7 +10,6 @@
 #include <QAction>
 #include <QCursor>
 #include <QHBoxLayout>
-#include <QMenu>
 #include <QToolTip>
 
 #include <utility>
@@ -18,16 +17,17 @@
 using Qt::StringLiterals::operator""_s;
 
 CamBar::CamBar(QWidget *parent)
-    : QWidget(parent), m_job(new QAction(tr("Job setup"), this)), m_setup(new QAction(tr("Add setup"), this)), m_flips(new QMenu(this)), m_strip(new ToolStrip) {
+    : QWidget(parent), m_job(new QAction(tr("Job setup"), this)), m_setup(new QAction(tr("Add setup"), this)), m_strip(new ToolStrip) {
     nameScreenPart(*this, QLatin1StringView("SCR-CAM-01.E1"), tr("CAM toolbar"));
     setProperty("takesToolbarPlace", true); // as high as the toolbar it stands for
     m_job->setObjectName(u"cam-job"_s);
     m_job->setToolTip(tr("%1\n%2").arg(m_job->text(), tr("Choose the machine, the blank and its zero.")));
     connect(m_job, &QAction::triggered, this, &CamBar::jobWanted);
     m_setup->setObjectName(u"cam-setup"_s);
-    m_flips->setObjectName(u"camFlips"_s);
-    for (const auto &[text, flip] : {std::pair{tr("Same side"), u"none"_s}, std::pair{tr("Flip on X"), u"x"_s}, std::pair{tr("Flip on Y"), u"y"_s}})
-        connect(m_flips->addAction(text), &QAction::triggered, this, [this, flip] { emit setupWanted(flip); });
+    connect(m_setup, &QAction::triggered, this, [this] {
+        if (m_hasJob)
+            emit setupWanted();
+    });
 
     const auto later = [this](const QString &text, const QString &name) {
         auto *action = new QAction(text, this);
@@ -48,10 +48,14 @@ CamBar::CamBar(QWidget *parent)
     auto *relief = later(tr("Relief"), u"cam-relief"_s);
     m_cuts << relief;
     m_ends = {later(tr("Simulate"), u"cam-simulate"_s), later(tr("Post G-code"), u"cam-post"_s), later(tr("Setup sheet"), u"cam-setup-sheet"_s)};
-    m_later = {relief, m_ends[1], m_ends[2]};
+    m_later = {relief, m_ends[1]};
     connect(m_ends.first(), &QAction::triggered, this, [this] {
         if (m_hasJob)
             emit simulateWanted();
+    });
+    connect(m_ends.last(), &QAction::triggered, this, [this] {
+        if (m_hasJob)
+            emit sheetWanted();
     });
     // A click says the same as the pointer; there is nothing to do yet.
     for (auto *action : QList<QAction *>{m_setup} + m_cuts + m_ends)
@@ -83,7 +87,6 @@ QString CamBar::reason(const QString &action) const {
 void CamBar::showJob(bool hasJob) {
     if (std::exchange(m_hasJob, hasJob) == hasJob)
         return;
-    m_setup->setMenu(hasJob ? m_flips : nullptr);
     m_setup->setToolTip(hasJob ? tr("%1\n%2").arg(m_setup->text(), tr("Cut the same blank again, as it lies or turned over."))
                                : tr("%1: %2").arg(m_setup->text(), reason(m_setup->objectName())));
     for (auto *action : m_cuts + m_ends) {
@@ -91,8 +94,10 @@ void CamBar::showJob(bool hasJob) {
         const auto why = reason(action->objectName());
         action->setToolTip(!hasJob ? tr("%1: %2").arg(action->text(), why) : why.isEmpty() && kind ? tr("%1\n%2").arg(action->text(), kind->line) : why);
     }
-    if (hasJob)
+    if (hasJob) {
         m_ends.first()->setToolTip(tr("%1\n%2").arg(m_ends.first()->text(), tr("Cut the blank on the screen first: every move is checked, and the time is worked out.")));
+        m_ends.last()->setToolTip(tr("%1\n%2").arg(m_ends.last()->text(), tr("Show how the blank lies, how it is turned over and where the pins are.")));
+    }
     const auto marked = hasJob ? m_later : QList<QAction *>{m_setup} + m_cuts + m_ends;
     m_strip->setTools({{.title = {}, .actions = {m_job, m_setup}}, {.title = {}, .actions = m_cuts}, {.title = {}, .actions = m_ends}}, m_job, marked);
 }

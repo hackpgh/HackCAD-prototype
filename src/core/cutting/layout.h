@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/cutting/kerf.h"
+#include "core/cutting/profile.h"
 
 #include <cstddef>
 #include <string>
@@ -37,6 +38,8 @@ struct Laid {
     std::vector<Contour> contours;
     std::vector<Operation> operations;
     double width = 0, height = 0;
+    std::vector<Layer> own = {}; ///< The layer of each contour, where a file does not go by the profile (R-CAM-019 C2); then the origin stays where it is.
+    Point low = {};              ///< The lower left corner of such a file.
 };
 
 /** The contours of a check that are not left out, laid at 0,0. */

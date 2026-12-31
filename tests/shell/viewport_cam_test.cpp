@@ -13,7 +13,9 @@
 #include "machined_mode.h"
 #include "machined_panel.h"
 #include "selection.h"
+#include "setup_panel.h"
 #include "setup_tree.h"
+#include "setup_work.h"
 #include "theme.h"
 #include "timeline.h"
 #include "tool_button.h"
@@ -308,9 +310,9 @@ void ViewportCamTest::setupsAndOperations() {
     Shop shop;
     shop.go();
     QVERIFY(shop.create());
-    const auto actions = shop.button(u"cam-setup"_s).defaultAction()->menu()->actions();
-    QCOMPARE(actions.size(), 3);
-    actions[1]->trigger();
+    shop.button(u"cam-setup"_s).click();
+    QVERIFY(shop.ready());
+    QTest::mouseClick(shop.mode().setups().panel().findChild<QPushButton *>(u"setupOk"_s), Qt::LeftButton);
     QVERIFY(shop.ready());
     auto &tree = shop.overview().setups();
     QCOMPARE(tree.topLevelItemCount(), 2);
@@ -321,9 +323,13 @@ void ViewportCamTest::setupsAndOperations() {
     QVERIFY(shop.layer().blank()->z.z < 0);
 
     // The outline came with the job, as its shape is in the model; here the rows are of cuts that somebody adds.
-    QVERIFY(tree.topLevelItem(0)->child(0)->text(0).startsWith("1 Outline"_L1));
+    // It is cut from the last side, and the holes for the pins that hold the blank there come first (R-CAM-017 C4, C7).
+    QCOMPARE(tree.topLevelItem(0)->childCount(), 1);
+    QVERIFY2(tree.topLevelItem(0)->child(0)->text(0).startsWith("1 Pin holes"_L1), qPrintable(tree.topLevelItem(0)->child(0)->text(0)));
+    QVERIFY(tree.topLevelItem(1)->child(0)->text(0).startsWith("1 Outline"_L1));
     const auto setup = shop.job()["setups"_L1].toArray()[0].toObject()["id"_L1].toString();
-    QVERIFY(run(shop.project, u"delete_operation"_s, {{u"operation"_s, shop.job()["setups"_L1][0]["operations"_L1][0]["id"_L1]}}));
+    QVERIFY(run(shop.project, u"delete_operation"_s, {{u"operation"_s, shop.job()["setups"_L1][1]["operations"_L1][0]["id"_L1]}}));
+    QVERIFY(run(shop.project, u"change_setup"_s, {{u"setup"_s, u"setup-2"_s}, {u"pins"_s, QJsonArray()}}));
     for (const auto &kind : {u"face"_s, u"pocket"_s})
         QVERIFY(run(shop.project, u"add_operation"_s, {{u"setup"_s, setup}, {u"type"_s, kind}}));
     QVERIFY(shop.ready());

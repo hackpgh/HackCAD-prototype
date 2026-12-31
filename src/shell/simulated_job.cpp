@@ -94,7 +94,7 @@ QString troubleName(const QString &kind) {
            : kind == "uncut"_L1     ? QCoreApplication::translate("Simulation", "Uncut material")
            : kind == "rapid"_L1     ? QCoreApplication::translate("Simulation", "Rapid move through stock")
            : kind == "too_short"_L1 ? QCoreApplication::translate("Simulation", "Bit too short")
-           : kind == "clamp"_L1     ? QCoreApplication::translate("Simulation", "Too close to a clamp")
+           : kind == "clamp"_L1     ? QCoreApplication::translate("Simulation", "Too close to a clamp or pin")
            : kind == "travel"_L1    ? QCoreApplication::translate("Simulation", "Beyond the travel of the machine")
                                     : QCoreApplication::translate("Simulation", "Problem");
 }

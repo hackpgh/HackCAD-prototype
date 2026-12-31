@@ -1707,6 +1707,30 @@
     },
     "E9": {}
   },
+  "DLG-CAM-02": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {
+      "except": {
+        "Pin 1 lands 1.0 in from its hole": "only with a pin beside the axis; the picture pins wrong shows it, viewport_setup_test checks it"
+      }
+    },
+    "E5": {
+      "except": {
+        "Turn the blank over so that the left edge goes to the right.": "only for a turn on the Y axis; viewport_setup_test checks it"
+      }
+    },
+    "E6": {}
+  },
+  "SCR-CAM-04": {
+    "E4": {
+      "except": {
+        "Turn the blank over so that the front edge goes to the back. Put it on the two pins.": "drawn on the page, which is a picture; viewport_setup_test checks the steps"
+      }
+    },
+    "E7": {}
+  },
   "SCR-CAM-02": {
     "E1": {},
     "E2": {

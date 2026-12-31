@@ -176,6 +176,10 @@ void SetupTree::contextMenuEvent(QContextMenuEvent *event) {
         menu->addAction(tr("Move up"), this, [this] { move(-1); })->setEnabled(at > 0);
         menu->addAction(tr("Move down"), this, [this] { move(1); })->setEnabled(at + 1 < setup->childCount());
         menu->addAction(isOn ? tr("Turn off") : tr("Turn on"), this, [this, id = idOf(item), isOn] { emit onWanted(id, !isOn); });
+    } else {
+        menu->addAction(tr("Change setup…"), this, [this, id = idOf(item)] { emit changeSetupWanted(id); });
+        menu->addAction(tr("Export side as DXF…"), this, [this, id = idOf(item)] { emit exportWanted(id, u"dxf"_s); });
+        menu->addAction(tr("Export side as SVG…"), this, [this, id = idOf(item)] { emit exportWanted(id, u"svg"_s); });
     }
     auto *removing = menu->addAction(tr("Delete"), this, &SetupTree::remove);
     if (!item->parent() && topLevelItemCount() < 2) {

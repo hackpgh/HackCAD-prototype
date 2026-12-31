@@ -9,7 +9,6 @@
 #include <QWidget>
 
 class QAction;
-class QMenu;
 class ToolStrip;
 
 /**
@@ -28,8 +27,10 @@ public:
 
 signals:
     void jobWanted();
-    /** Another setup is to be added, with the blank turned: `none`, `x` or `y`. */
-    void setupWanted(const QString &flip);
+    /** Another setup is to be added. */
+    void setupWanted();
+    /** The setup sheet is to be shown. */
+    void sheetWanted();
     /** A cut of this type is to be planned, by its ID in the schema such as `pocket`. */
     void cutWanted(const QString &type);
     void simulateWanted();
@@ -38,7 +39,6 @@ private:
     QAction *m_job, *m_setup;
     QList<QAction *> m_cuts, m_later; ///< All cuts in their order, and of the whole bar what is not built yet.
     QList<QAction *> m_ends;
-    QMenu *m_flips;
     ToolStrip *m_strip;
     bool m_hasJob = true;
 };

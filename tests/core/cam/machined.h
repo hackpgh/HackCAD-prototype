@@ -24,6 +24,7 @@ struct Lies {
     double margin = 10, above = 0, under = 0; ///< How much larger the blank is, in mm; above and under as the model lies.
     std::string flip = "none";                ///< How the blank is turned over in its setup.
     bool zero_on_top = true;
+    double right = 0, back = 0;               ///< How much more there is on these sides, so that the part is not in the middle.
 };
 
 struct Machined : Mill {

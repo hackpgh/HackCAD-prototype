@@ -146,6 +146,11 @@ struct Names {
 /** The layers the drawing uses, each once, with layer 0 first. */
 std::vector<Layer> layers_of(const Laid &laid, const CutProfile &profile) {
     std::vector<Layer> result{{.name = "0", .colour = "#000000", .width = 0}};
+    for (const auto &layer : laid.own)
+        if (std::ranges::find(result, layer.name, &Layer::name) == result.end())
+            result.push_back(layer);
+    if (!laid.own.empty())
+        return result;
     for (const auto operation : {Operation::cut, Operation::score, Operation::engrave}) {
         bool used = false;
         for (const auto each : laid.operations)
@@ -173,16 +178,17 @@ void header(Writer &w, const Laid &laid, int seed) {
     }
     w.put(9, "$INSBASE");
     w.point(10, {});
+    const Point high = laid.low + Point{laid.width, laid.height};
     w.put(9, "$EXTMIN");
-    w.point(10, {});
+    w.point(10, laid.low);
     w.put(9, "$EXTMAX");
-    w.point(10, {laid.width, laid.height});
+    w.point(10, high);
     w.put(9, "$LIMMIN");
-    w.number(10, 0);
-    w.number(20, 0);
+    w.number(10, laid.low.x);
+    w.number(20, laid.low.y);
     w.put(9, "$LIMMAX");
-    w.number(10, laid.width);
-    w.number(20, laid.height);
+    w.number(10, high.x);
+    w.number(20, high.y);
     w.put(9, "$MEASUREMENT");
     w.put(70, 1);
     w.put(9, "$INSUNITS");
@@ -220,8 +226,8 @@ void tables(Writer &w, const Laid &laid, const std::vector<Layer> &layers, Names
         w.number(20, 0);
         w.number(11, 1);
         w.number(21, 1);
-        w.number(12, laid.width / 2);
-        w.number(22, laid.height / 2);
+        w.number(12, laid.low.x + laid.width / 2);
+        w.number(22, laid.low.y + laid.height / 2);
         w.number(40, std::max(laid.height, laid.width) * 1.1 + 1);
         w.number(41, 1.5);
     });
@@ -478,7 +484,7 @@ std::string dxf_text(const Laid &laid, const CutProfile &profile, DxfVersion ver
     body.put(2, "ENTITIES");
     Entities entities(body, names.model, polylines);
     for (std::size_t i = 0; i < laid.contours.size(); ++i)
-        entities.contour(laid.contours[i], layer_of(profile, laid.operations[i]).name);
+        entities.contour(laid.contours[i], laid.own.empty() ? layer_of(profile, laid.operations[i]).name : laid.own[i].name);
     body.put(0, "ENDSEC");
     if (body.r2000())
         objects(body);

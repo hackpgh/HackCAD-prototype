@@ -37,6 +37,10 @@ signals:
     void moveWanted(const QString &operation, int to);
     void deleteOperationWanted(const QString &operation);
     void deleteSetupWanted(const QString &setup);
+    /** The turn of the blank and the pins of a setup are to be shown. */
+    void changeSetupWanted(const QString &setup);
+    /** The outlines of a setup are to be saved, as `dxf` or `svg`. */
+    void exportWanted(const QString &setup, const QString &format);
     /** The bit and the speeds of an operation are to be shown. */
     void openWanted(const QString &operation);
     /** An operation is to be cut, or left out. */

@@ -26,6 +26,7 @@ class CamPaths;
 class CutPanel;
 class JobOverview;
 class JobPanel;
+class SetupWork;
 class SimulationDesk;
 class ToolLibraryDialog;
 class ToolpathLayer;
@@ -52,6 +53,8 @@ public:
     MachineLibrary &machines() const { return *m_machines; }
     BitLibrary &bits() const { return *m_bits; }
     CutPanel &cut() const;
+    /** The panel Add setup, the turn in the view and the setup sheet. */
+    SetupWork &setups() const { return *m_setups; }
     SimulationDesk &simulation() const { return *m_desk; }
 
     /** The files of this job were just posted as it is now; it says so when they no longer match (R-CAM-008 C9). */
@@ -75,6 +78,8 @@ private:
     void openCut(const QString &operation);
     void planCut(const QString &type);
     void openPanel();
+    void openSetup(const QString &setup);
+    void acceptSetup(const QString &command, const QJsonObject &args);
     void simulate();
     void setClick();
     void takeJawFace();
@@ -90,7 +95,7 @@ private:
     /** Whether the view shows the simulated blank instead of the blank and the paths. */
     bool isPlaying() const;
     /** Whether a panel stands in the place of the list of the job. */
-    bool isPanelOpen() const { return m_isSettingUp || m_isCutting || m_isSimulating; }
+    bool isPanelOpen() const;
     QJsonArray machineList() const;
     void take(const QJsonObject &answer);
     void show();
@@ -107,6 +112,7 @@ private:
     QPointer<JobPanel> m_panel;
     QPointer<CutPanel> m_cut;
     QPointer<ToolLibraryDialog> m_library;
+    SetupWork *m_setups;
     BlankLayer *m_layer;
     ToolpathLayer *m_lines;
     CamPaths *m_paths;

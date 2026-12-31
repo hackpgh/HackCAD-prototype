@@ -46,6 +46,11 @@ const CamOperation *operationOf(const CamJob &job, const QString &id) {
     return nullptr;
 }
 
+const CamSetup *setupOf(const CamJob &job, const QString &id) {
+    const auto found = std::ranges::find(job.setups, id, &CamSetup::id);
+    return found == job.setups.end() ? nullptr : &*found;
+}
+
 QString pathLine(const CamOperation &operation) {
     if (operation.state != OperationState::Ready)
         return {};
@@ -100,7 +105,7 @@ CamJob CamJob::from(const QJsonObject &read) {
     const auto box = read["box"_L1].toObject();
     for (const auto &one : read["setups"_L1].toArray()) {
         CamSetup setup{.id = one["id"_L1].toString(), .name = one["name"_L1].toString(), .isBottom = one["side"_L1].toString() == "bottom"_L1,
-                       .flip = one["flip"_L1].toString(), .operations = {}, .place = BlankPlace::from(one["box"_L1].toObject(box), one["frame"_L1].toObject()), .notes = {}, .otherSide = {}};
+                       .flip = one["flip"_L1].toString(), .turn = one["turn"_L1].toObject(), .operations = {}, .place = BlankPlace::from(one["box"_L1].toObject(box), one["frame"_L1].toObject()), .notes = {}, .otherSide = {}};
         for (const auto &note : one["notes"_L1].toArray())
             setup.notes << note.toString();
         setup.workholding = one["workholding"_L1].toObject();

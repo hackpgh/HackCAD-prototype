@@ -14,6 +14,8 @@ namespace core::cam {
 
 /** Where an operation is cut among the others; a lower one comes first. */
 int rank_of(const Operation &operation);
+/** Whether it is the outline that frees the part. */
+bool is_outline(const Operation &operation);
 
 /** Where a new operation goes: behind the last one that is cut before it or with it. */
 std::size_t place_for(const std::vector<Operation> &operations, const Operation &one);

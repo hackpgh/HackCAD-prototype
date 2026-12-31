@@ -1,6 +1,7 @@
 #include "core/cam/grip.h"
 
 #include "core/attach/body.h"
+#include "core/cam/turn.h"
 #include "core/cam/workpiece.h"
 #include "core/eval/plan.h"
 #include "core/stock/library.h"
@@ -262,6 +263,23 @@ void check_vise(Grip &grip, const Model &model, const Job &job, std::size_t setu
     grip.text = grip.reasons.empty() ? "The jaws have enough contact: " + percent(*grip.contact) + " of their area." : grip.reasons.front();
 }
 
+// trace: R-CAM-022.C8
+/** What holds the blank against the registration pins: they need a board under the blank, and nothing over them. */
+void check_pins_under(Grip &grip, const std::vector<PinHole> &pins, bool drilled_here, bool in_vise) {
+    if (pins.empty() || grip.state == Grip::State::open)
+        return;
+    if (in_vise)
+        warn(grip, "Registration pins stand in a board under the blank. Check that there is one between the jaws, or take clamps.");
+    for (const auto &one : grip.obstacles)
+        for (const auto &pin : pins) {
+            const double x = std::max({one.box.low.x - pin.at.x, 0.0, pin.at.x - one.box.high.x}), y = std::max({one.box.low.y - pin.at.y, 0.0, pin.at.y - one.box.high.y});
+            if (std::hypot(x, y) < pin.diameter / 2)
+                warn(grip, first_upper(one.name) + (drilled_here ? " is where the hole of " + pin.name + " is drilled" : " stands on " + pin.name) + ". Move one of them.");
+        }
+    if (!grip.reasons.empty())
+        grip.text = grip.reasons.front();
+}
+
 /** The grips that were worked out, by their keys: the list of the jobs is asked for after every change. */
 class Known {
   public:
@@ -303,6 +321,14 @@ Grip grip_of(const Model &model, const Job &job, std::size_t setup, const Remain
     const auto frame = left.frame(one);
     for (const double value : {frame.origin.x, frame.origin.y, frame.origin.z})
         hash.add(value);
+    // The pins that stand under it, or the holes for them that are drilled in the first setup.
+    std::vector<PinHole> pins;
+    if (std::ranges::any_of(job.setups, [](const Setup &each) { return !each.pins.empty(); }))
+        if (const auto whole = place(model, job.body, job.blank).blank)
+            pins = setup == 0 ? holes_in(job, 0, *whole) : standing_pins(job, setup);
+    for (const auto &pin : pins)
+        for (const double value : {pin.at.x, pin.at.y, pin.diameter})
+            hash.add(value);
     const auto key = eval::text_of(hash.key());
     auto found = known().find(key);
     if (!found) {
@@ -329,6 +355,7 @@ Grip grip_of(const Model &model, const Job &job, std::size_t setup, const Remain
             grip.text = "Nobody said what holds the blank.";
             grip.unheld = "Nobody said what holds the blank, so nobody checked whether the bit or its holder hits a clamp.";
         }
+        check_pins_under(grip, pins, setup == 0, one.holding.kind == "vise");
         if (stop())
             return grip;
         known().keep(grip);

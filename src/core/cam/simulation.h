@@ -20,10 +20,15 @@
 
 namespace core::cam {
 
-/** Something that stands on the machine: a clamp or a jaw, in the coordinates of a setup. */
+/** How far the bit and its holder have to keep from a clamp, in mm (C6). */
+inline constexpr double KEEP_OFF = 2;
+
+/** Something that stands on the machine: a clamp, a jaw or a registration pin, in the coordinates of a setup. */
 struct Obstacle {
     Box box;
     std::string name;
+    double radius = 0;      ///< Of a round one, in the middle of its box; 0 for a box.
+    double keep = KEEP_OFF; ///< How far the bit and its holder have to keep from it, in mm.
 };
 
 /** An operation with its path. */
@@ -31,6 +36,7 @@ struct Planned {
     std::string id, name, type;
     Bit bit;
     Toolpath path;
+    std::optional<double> lowest = {}; ///< As deep as its tip may go into the board under the blank, in the coordinates of the setup.
 };
 
 /** A round hole whose width is measured in the blank after a setup, in the coordinates of that setup (SCR-CAM-03 E6). */
@@ -51,6 +57,7 @@ struct PlannedSetup {
     std::string unheld = {};             ///< Why the distance to what holds the blank cannot be checked, or not fully; empty when it can.
     std::vector<Planned> operations = {};
     std::vector<Measured> measured = {};
+    std::vector<std::string> unknown = {}; ///< What else nobody can tell about it.
 };
 
 /** What a simulation starts from. */
@@ -79,7 +86,7 @@ struct Finding {
     Box around = {};                      ///< All of the place, in the model.
     double size = 0;                      ///< How deep, how much too short, how near or how much too far, in mm.
     Section section = Section::bit;
-    std::string what = {};                ///< The name of a clamp or an axis: two of them are two findings.
+    std::string what = {};                ///< The name of a clamp, a pin or an axis, or `board`: two of them are two findings.
     std::string text = {};                ///< Such as `1 mm too deep`.
 };
 
@@ -100,9 +107,6 @@ struct Finished {
 inline constexpr double DEEP = 0.1;
 /** The side of a cell that every move is checked with, in mm (C9). */
 inline constexpr double CHECKED = 0.1;
-/** How far the bit and its holder have to keep from a clamp, in mm (C6). */
-inline constexpr double KEEP_OFF = 2;
-
 struct Step;
 class Playback;
 

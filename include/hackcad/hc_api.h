@@ -197,6 +197,9 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `job_plan`: a machining job worked out before it is made: the blank, its size and where the zero lies. Can be read apart.
  * - `toolpaths`: where the bit goes in each operation of a job, how long that takes, and what the bit does not reach (R-CAM-009 to
  *   R-CAM-012). It is worked out from the shapes, which can take a second: read it with hc_query_apart().
+ * - `setup_turn`: how the blank is turned before a setup, as words and pictures, and whether its pins stand in their holes (R-CAM-017,
+ *   R-CAM-018). Can be read apart.
+ * - `side_export`: one side of a job as the text of a DXF or SVG file with a layer for every depth (R-CAM-019). Can be read apart.
  * - `cut_list`: the parts that are cut, below their stock, equal ones in one row (R-WOOD-016). Can be read apart, as the next three.
  * - `cut_list_csv`: the same as the text of a CSV file.
  * - `parts_list`: everything that is made or bought, with how many are needed as they are placed. Can be read apart.

@@ -3162,18 +3162,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Same side</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Flip on X</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Flip on Y</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Relief</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3203,6 +3191,10 @@
     </message>
     <message>
         <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show how the blank lies, how it is turned over and where the pins are.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3242,6 +3234,10 @@
     </message>
     <message>
         <source>Click a corner of the blank to put the zero there, or drag the zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pins stand beside the part, on the line around which the blank is turned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7269,6 +7265,18 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Tables for spreadsheets (*.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SVG drawings (*.svg)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DXF drawings (*.dxf)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -17397,6 +17405,286 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>SetupPanel</name>
+    <message>
+        <source>1 Before</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 Halfway</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3 After</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Registration pins</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put pins on the axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this margin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How to turn the blank over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The turn in three pictures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show again how the blank is turned over.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add setup and Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On X axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Over the front edge: it goes to the back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On Y axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Over the left edge: it goes to the right.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same side up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The blank lies as the model is drawn, with its top up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two pins of this size hold the blank in its place after the turn. A 1/4 in dowel or steel pin is usual.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin diameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the middle of the pin is from the edge of the blank. The pin stays on the axis of the turn.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whether the pin holes line up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from the front edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from the left edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from the back edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from the right edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin %1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 ✓</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SetupSheet</name>
+    <message>
+        <source>Front of the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How to turn the blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 Before</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 Halfway</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3 After</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>T%1  %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>T%1  %2, drawer %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take the blank off the board and put the pins into their holes in the board. %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 Put it on the two pins.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fix the blank to the board. Keep clamps and screws away from what is cut.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fix the blank to the board. Keep clamps and screws away from what is cut and from the pin holes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Touch off the bit at the zero that the picture shows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: no bit is chosen yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 with T%2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setup sheet · %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setup sheet · %1 · %2 · %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 · Member: ____________________</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>NOT READY TO RUN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There are no files for the machine yet. This sheet shows how the blank lies, how it is turned and where the pins are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SetupSheetDialog</name>
+    <message>
+        <source>Setup sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not ready to run: HackCAD cannot make the files for the machine yet, and the sheet is printed with them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Page preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n page(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>SetupTree</name>
     <message>
         <source>needs a bit</source>
@@ -17489,11 +17777,42 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Change setup…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export side as DXF…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export side as SVG…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>A job has at least one setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SetupWork</name>
+    <message>
+        <source>Add setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model is still being worked out. Export the side when it is done.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The side could not be exported</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -18208,7 +18527,7 @@ Drag it to another place, or press Alt and an arrow key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Too close to a clamp</source>
+        <source>Too close to a clamp or pin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -22949,6 +23268,17 @@ Drag it to another place, or press Alt and an arrow key</source>
     <name>TravelEnvelope</name>
     <message>
         <source>In the travel box: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TurnPicture</name>
+    <message>
+        <source>Left edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front edge</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

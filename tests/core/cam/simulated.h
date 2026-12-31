@@ -8,6 +8,9 @@
 #include "setups.h"
 
 #include <algorithm>
+#include <cmath>
+#include <iterator>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -66,5 +69,43 @@ template <class Change> void change_paths(cam::Planned &operation, const Change 
 
 /** A square of moves from a place, down and up again. */
 inline std::shared_ptr<const cam::Path> moves(std::vector<cam::Move> all) { return std::make_shared<const cam::Path>(cam::Path{.moves = std::move(all)}); }
+
+/** The blank after all setups of a program, cut by the tests' own code, which shares nothing with the simulation. */
+inline Sheet swept(const cam::Program &program) {
+    Sheet sheet(program.blank);
+    for (const auto &setup : program.setups) {
+        auto lying = sheet.lying(setup.frame);
+        for (const auto &operation : setup.operations)
+            sweep(lying, operation.path, end_of(operation.bit));
+        sheet.take(setup.frame, lying);
+    }
+    return sheet;
+}
+
+/** Compares what the simulation leaves with that. */
+inline void expect_same_left(const cam::Program &program, const cam::Simulation &result) {
+    const auto sheet = swept(program);
+    const auto last = result.playback->at(result.playback->length());
+    const auto &grid = last.stock.top.grid();
+    int compared = 0, off = 0;
+    for (int y = 2; y + 2 < sheet.high; ++y)
+        for (int x = 2; x + 2 < sheet.wide; ++x) {
+            const auto here = sheet.place(x, y);
+            // At a wall both are right to within a cell; only level places can be compared.
+            bool level = true;
+            for (int dy = -2; dy <= 2; ++dy)
+                for (int dx = -2; dx <= 2; ++dx)
+                    level = level && std::abs(sheet.up[sheet.place(x + dx, y + dy)] - sheet.up[here]) < 1e-6 && std::abs(sheet.down[sheet.place(x + dx, y + dy)] - sheet.down[here]) < 1e-6;
+            if (!level)
+                continue;
+            const core::cutting::Point at{sheet.box.low.x + (x + 0.5) * Sheet::CELL, sheet.box.low.y + (y + 0.5) * Sheet::CELL};
+            const int column = static_cast<int>((at.x - grid.low.x) / grid.cell), row = static_cast<int>((at.y - grid.low.y) / grid.cell);
+            ++compared;
+            const double left = std::max(0.0, last.stock.thickness(column, row)), wanted = sheet.is_gone(here) ? 0 : sheet.up[here] - sheet.down[here];
+            off += std::abs(left - wanted) > 0.02;
+        }
+    EXPECT_GT(compared, 5000);
+    EXPECT_EQ(off, 0);
+}
 
 } // namespace cam_work

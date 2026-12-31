@@ -1,10 +1,13 @@
 // What holds the blank of a setup, and whether it holds enough of it (R-CAM-022).
 #include "core/cam/cam.h"
 #include "core/cam/grip.h"
+#include "core/cam/turn.h"
 #include "simulated.h"
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cstddef>
 #include <string>
 #include <utility>
 #include <vector>
@@ -210,6 +213,62 @@ TEST(grip, the_plan_says_it_before_the_job_is_made) {
     params_fixtures::run(flange, command("change_job", {{"job", text("job-1")}, {"setup", text("setup-1")}, {"workholding", {json::Object{{"kind", text("tape")}}}}}));
     EXPECT_EQ(word(grip_in(flange), "state"), "open");
     EXPECT_NE(params_fixtures::refusal(flange, command("change_job", {{"job", text("job-1")}, {"setup", text("setup-9")}, {"workholding", vise}})), "");
+}
+
+namespace {
+
+/** A plate that is turned over on two pins, with something that holds it in one of the setups. */
+struct TurnedPlate : Several {
+    TurnedPlate() : Several(shaped(60, 40, 12, {}), {.margin = 15}) {
+        turn("x");
+        work.setups[1].pins = cam::new_pins(*document().snapshot(), work, 1, 6).pins;
+    }
+    cam::Grip grip(std::size_t setup) const {
+        const auto &model = *document().snapshot();
+        return cam::grip_of(model, work, setup, cam::remaining(model, work, whole(), work.setups[setup]));
+    }
+    /** A clamp of 20 by 20 mm with its middle beside pin 1, from the corner of the blank. */
+    void clamp(std::size_t setup, double beside) {
+        const auto corner = cam::footprint_of(whole(), work.zero, work.setups[1].flip).low;
+        const auto &pin = work.setups[1].pins[0];
+        work.setups[setup].holding = {.kind = "clamps", .clamps = {{.x = pin.x - corner.x - 10 + beside, .y = pin.y - corner.y - 10, .width = 20, .depth = 20, .height = 25}}};
+    }
+};
+
+} // namespace
+
+// trace: R-CAM-022.C5, R-CAM-022.C8, R-CAM-022/TC-4
+TEST(grip, a_clamp_on_a_pin_is_named) {
+    TurnedPlate plate;
+    plate.clamp(0, 0);
+    EXPECT_EQ(plate.grip(0).state, State::warned);
+    EXPECT_EQ(plate.grip(0).text, "Clamp 1 is where the hole of pin 1 is drilled. Move one of them.");
+    plate.clamp(1, 0);
+    EXPECT_EQ(plate.grip(1).text, "Clamp 1 stands on pin 1. Move one of them.");
+    // By hand: half the clamp and the radius of the pin are 13 mm.
+    plate.clamp(1, 12.9);
+    EXPECT_EQ(plate.grip(1).state, State::warned);
+    plate.clamp(1, 13.1);
+    EXPECT_EQ(plate.grip(1).state, State::enough);
+    plate.clamp(1, -13.1);
+    const auto was = plate.grip(1).key;
+    EXPECT_EQ(plate.grip(1).state, State::enough);
+    // Whoever confirmed it looked at the pins where they were.
+    plate.work.setups[1].pins[0].x -= 1;
+    EXPECT_NE(plate.grip(1).key, was);
+    EXPECT_EQ(plate.grip(1).state, State::warned);
+}
+
+// trace: R-CAM-022.C8
+TEST(grip, a_vise_needs_a_board_for_the_pins) {
+    TurnedPlate plate;
+    plate.work.blank = {.kind = "margin", .margin = 15};
+    plate.go(1);
+    plate.work.setups[1].holding = {.kind = "vise"};
+    plate.work.setups[1].holding.face = *plate.walls().front().member("face");
+    const auto grip = plate.grip(1);
+    ASSERT_EQ(grip.state, State::warned);
+    EXPECT_TRUE(std::ranges::any_of(grip.reasons, [](const std::string &one) { return one.starts_with("Registration pins stand in a board under the blank."); })) << grip.text;
 }
 
 // trace: R-CAM-022.C1

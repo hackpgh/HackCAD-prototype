@@ -4127,6 +4127,9 @@
             "name": { "$ref": "#/$defs/name" },
             "flip": { "$ref": "#/$defs/flip" },
             "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } },
+            "diameter": { "description": "Puts two pins of this diameter into the margin (R-CAM-017 C2), when `pins` is not given.", "$ref": "#/$defs/length" },
+            "margin": { "description": "Another margin for the blank in the same step, in mm.", "$ref": "#/$defs/length" },
+            "travel": { "description": "How far the machine moves, from its profile; a size that is missing is not known (R-CAM-002 C7). It is not kept.", "$ref": "#/$defs/reach" },
             "workholding": { "oneOf": [{ "$ref": "#/$defs/workholding" }, { "type": "null" }] }
           }
         }
@@ -4145,6 +4148,9 @@
             "name": { "$ref": "#/$defs/name" },
             "flip": { "$ref": "#/$defs/flip" },
             "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } },
+            "diameter": { "description": "Puts two pins of this diameter into the margin (R-CAM-017 C2), when `pins` is not given.", "$ref": "#/$defs/length" },
+            "margin": { "description": "Another margin for the blank in the same step, in mm.", "$ref": "#/$defs/length" },
+            "travel": { "description": "How far the machine moves, from its profile; a size that is missing is not known (R-CAM-002 C7). It is not kept.", "$ref": "#/$defs/reach" },
             "workholding": { "oneOf": [{ "$ref": "#/$defs/workholding" }, { "type": "null" }] },
             "confirmGrip": { "description": "A member has checked the grip as it is after this change (R-CAM-022 C4). It counts until the blank, the face or the workholding changes.", "type": "boolean" }
           }
@@ -8129,6 +8135,27 @@
         "job": { "type": "string" }
       }
     },
+    "query:setup_turn": {
+      "description": "The arguments of the view `setup_turn` of hc_query(): a job and one of its setups, or a new one behind them, with what somebody chooses for it. With `diameter` its pins are put in anew, each as far from its edge of the blank as `edges` says.",
+      "type": "object",
+      "required": ["job"],
+      "additionalProperties": false,
+      "properties": {
+        "job": { "$ref": "#/$defs/id" },
+        "setup": { "$ref": "#/$defs/id" },
+        "flip": { "$ref": "#/$defs/flip" },
+        "diameter": { "$ref": "#/$defs/length" },
+        "edges": { "description": "Two: of pin 1 and of pin 2.", "type": "array", "items": { "type": "number" } },
+        "margin": { "$ref": "#/$defs/length" }
+      }
+    },
+    "query:side_export": {
+      "description": "The arguments of the view `side_export` of hc_query(): a setup, and the kind of file.",
+      "type": "object",
+      "required": ["job", "setup", "format"],
+      "additionalProperties": false,
+      "properties": { "job": { "$ref": "#/$defs/id" }, "setup": { "$ref": "#/$defs/id" }, "format": { "enum": ["dxf", "svg"] } }
+    },
     "query:job_plan": {
       "description": "The arguments of the view `job_plan` of hc_query(): a job while somebody fills it in. Without `body` the first one is meant, without `blank` and `zero` what `add_job` takes.",
       "type": "object",
@@ -10667,7 +10694,7 @@
             "required": ["kind", "setup", "operation", "move", "moment", "at", "around", "size", "text"],
             "additionalProperties": false,
             "properties": {
-              "kind": { "enum": ["gouge", "uncut", "rapid", "too_short", "clamp", "travel"] },
+              "kind": { "description": "`clamp` is also a jaw or a registration pin; a `gouge` can be in the board under the blank.", "enum": ["gouge", "uncut", "rapid", "too_short", "clamp", "travel"] },
               "setup": { "$ref": "#/$defs/id" },
               "operation": { "$ref": "#/$defs/id" },
               "move": { "description": "Its number within the setup.", "type": "integer", "minimum": 1 },
@@ -13976,7 +14003,7 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["id", "name", "flip", "side", "pins", "operations", "notes", "workholding"],
+                  "required": ["id", "name", "flip", "side", "pins", "operations", "notes", "turn", "workholding"],
                   "additionalProperties": false,
                   "properties": {
                     "id": { "$ref": "#/$defs/id" },
@@ -14002,9 +14029,10 @@
                     },
                     "frame": { "$ref": "#/$defs/machine_frame" },
                     "box": { "description": "What the setups before leave of the blank, in the model (R-CAM-040 C6); missing while the blank does not hold the body.", "$ref": "#/$defs/box_xyz" },
+                    "notes": { "description": "What a member has to know before this setup: what has to be cut first, a zero that was cut away, tabs that do not hold any more (R-CAM-040 C7, C8).", "type": "array", "items": { "type": "string" } },
+                    "turn": { "$ref": "#/$defs/view:setup_turn" },
                     "workholding": { "$ref": "#/$defs/workholding" },
-                    "grip": { "description": "Missing while the blank does not hold the body.", "$ref": "#/$defs/setup_grip" },
-                    "notes": { "description": "What a member has to know before this setup: what has to be cut first, a zero that was cut away, tabs that do not hold any more (R-CAM-040 C7, C8).", "type": "array", "items": { "type": "string" } }
+                    "grip": { "description": "Missing while the blank does not hold the body.", "$ref": "#/$defs/setup_grip" }
                   }
                 }
               },
@@ -14118,6 +14146,57 @@
       "description": "Lines in the model, in mm: X, Y and Z of one point after the other, of two points or more.",
       "type": "array",
       "items": { "type": "array", "items": { "type": "number" } }
+    },
+    "turn_line": {
+      "description": "A line on the blank as it lies before the turn, where the model has the blank, in mm.",
+      "type": "object",
+      "required": ["from", "to"],
+      "additionalProperties": false,
+      "properties": { "edge": { "enum": ["front", "left"] }, "from": { "$ref": "#/$defs/point_xyz" }, "to": { "$ref": "#/$defs/point_xyz" } }
+    },
+    "view:setup_turn": {
+      "description": "What hc_query() gives for `setup_turn`, and `jobs` for every setup (R-CAM-017, R-CAM-018): how the blank is turned before a setup, as one `sentence`, and the `picture` of it: the blank, the `axis` of half a turn and the edges to watch, `marks`. `check` says whether the pins line up with their holes; `problem` is the same when they do not, and then the job cannot be posted. `refused` says why there is no room for the pins, and `margin` the margin that they need. The `edge` of a pin is how far it is from the edge of the blank next to it, `off` how far from its hole. `pinLength` says how long the pins may be, so that no cut meets them.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "name": { "type": "string" },
+        "kind": { "enum": ["stays", "over_x", "over_y", "half"] },
+        "sentence": { "type": "string" },
+        "check": { "type": "string" },
+        "pinLength": { "type": "string" },
+        "problem": { "type": "string" },
+        "refused": { "type": "string" },
+        "margin": { "type": "number" },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "pins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["x", "y", "diameter", "place", "edge", "at"],
+            "additionalProperties": false,
+            "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "diameter": { "$ref": "#/$defs/length" }, "place": { "type": "string" }, "edge": { "type": "number" }, "off": { "type": "number" }, "at": { "$ref": "#/$defs/point_xyz" } }
+          }
+        },
+        "picture": {
+          "type": "object",
+          "required": ["low", "high", "axis", "marks"],
+          "additionalProperties": false,
+          "properties": { "low": { "$ref": "#/$defs/point_xyz" }, "high": { "$ref": "#/$defs/point_xyz" }, "axis": { "$ref": "#/$defs/turn_line" }, "marks": { "type": "array", "items": { "$ref": "#/$defs/turn_line" } } }
+        }
+      }
+    },
+    "view:side_export": {
+      "description": "What hc_query() gives for `side_export` (R-CAM-019): the `text` of the file with the names of its `layers`, and `notes` on operations that are not in it; or `refused`, which says why there is none.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "refused": { "type": "string" },
+        "text": { "type": "string" },
+        "layers": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
     },
     "view:toolpaths": {
       "description": "What hc_query() gives for `toolpaths` (R-CAM-009 to R-CAM-012): for each operation of a job whether it has a path or why not, where the bit `cuts` and where it moves `above` the blank, the time, what is to be warned of, and the places that the bit does not reach. `otherSide` names the steps whose shapes a setup does not reach, `missing` how many operations `add_model_operations` would add. `refusal` says why the files of the job cannot be written; empty when no toolpath stands in the way. Only `stopped` when a read was stopped.",

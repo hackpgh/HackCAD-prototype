@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "core/cam/toolpath.h"
+#include "core/cam/turn.h"
 #include "core/cam/work_parts.h"
 #include "core/stock/library.h"
 
@@ -22,6 +23,8 @@ double part_below(const Workpiece &piece) { return piece.blank_top - piece.top; 
 
 // trace: R-CAM-040.C1
 std::optional<double> shown_depth(const Model &model, const Workpiece &piece, const Operation &operation, const Bit *bit) {
+    if (operation.type == "pin_holes")
+        return pin_hole_depth(piece);
     Need need{.type = operation.type, .line = number_in(operation.need, "line")};
     ask_of_body(need, model, piece, operation, bit);
     // How deep a mark or a tap goes is known with its bit only.
@@ -52,6 +55,8 @@ std::string settle_depth(const Model &model, const Workpiece &piece, Operation &
         operation.settings.erase("depth");
         return {};
     }
+    if (operation.type == "pin_holes")
+        return "Pin holes go through the blank and into the board under it, so that the pins stand firm.";
     if (operation.type == "countersink")
         return "How deep a countersink goes follows from the screw head and the angle of the bit. Change the countersink in the part instead.";
     if (operation.type == "engrave")

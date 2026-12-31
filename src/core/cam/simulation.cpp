@@ -31,6 +31,9 @@ constexpr double TOGETHER = 10;
 /** How steep a way may be in one piece for the distance to a clamp, in mm. */
 constexpr double PIECE = 0.2;
 
+/** What a cut that goes too deep below the blank goes into. */
+constexpr const char *BOARD = "board";
+
 struct Stopped : std::exception {};
 struct TooLarge : std::exception {};
 
@@ -69,6 +72,15 @@ double distance_of(Point from, Point to, const Box &box) {
     return nearest;
 }
 
+/** The distance of a straight way from what stands on the machine, in the plan. */
+double distance_of(Point from, Point to, const Obstacle &obstacle) {
+    if (obstacle.radius <= 0)
+        return distance_of(from, to, obstacle.box);
+    const Point middle{(obstacle.box.low.x + obstacle.box.high.x) / 2, (obstacle.box.low.y + obstacle.box.high.y) / 2};
+    const double away = cutting::apart(from, to) < 1e-9 ? cutting::apart(from, middle) : nearest_on(cutting::line(from, to), middle).distance;
+    return std::max(0.0, away - obstacle.radius);
+}
+
 /** The worst of one trouble on one move, with all of its places. */
 class Worst {
   public:
@@ -98,19 +110,20 @@ class Cutting {
         for (const auto &one : operation.path.wanted)
             if (one.kind == Wanted::Kind::lines)
                 lines_.emplace_back(one.rings, one);
-            else if (one.kind == Wanted::Kind::hole && operation.type == "tap")
-                threads_.push_back(one);
+            else if (one.kind == Wanted::Kind::hole && (operation.type == "tap" || operation.type == "pin_holes"))
+                holes_.push_back(one);
+        lowest = operation.lowest;
     }
 
     /**
      * How deep somebody asked to cut at a place although the body has no such cut: engraved lines get deeper than drawn when they are to be
-     * wider, which their operation says, and a thread is wider than the hole that the body shows.
+     * wider, which their operation says, a thread is wider than the hole that the body shows, and a member can put a pin into the part.
      */
     std::optional<double> allowed(Point plan) const {
-        if (lines_.empty() && threads_.empty())
+        if (lines_.empty() && holes_.empty())
             return {};
         const auto at = lying_.place(plan);
-        for (const auto &one : threads_)
+        for (const auto &one : holes_)
             if (cutting::apart(one.at, at) <= one.radius)
                 return lying_.height(one.z);
         for (const auto &[room, one] : lines_)
@@ -121,11 +134,12 @@ class Cutting {
 
     BitShape bit;
     std::vector<Cylinder> parts;
+    std::optional<double> lowest; ///< In the coordinates of the setup.
 
   private:
     Lying lying_;
     std::vector<std::pair<Space, Wanted>> lines_;
-    std::vector<Wanted> threads_;
+    std::vector<Wanted> holes_;
 };
 
 class Sweep {
@@ -178,7 +192,7 @@ class Sweep {
         obstacles_.clear();
         for (const auto &one : program_.setups[setup].obstacles) {
             const auto low = lying_->plan({one.box.low.x, one.box.low.y}), high = lying_->plan({one.box.high.x, one.box.high.y});
-            obstacles_.push_back({.box = {{std::min(low.x, high.x), std::min(low.y, high.y), lying_->height(one.box.low.z)}, {std::max(low.x, high.x), std::max(low.y, high.y), lying_->height(one.box.high.z)}}, .name = one.name});
+            obstacles_.push_back({.box = {{std::min(low.x, high.x), std::min(low.y, high.y), lying_->height(one.box.low.z)}, {std::max(low.x, high.x), std::max(low.y, high.y), lying_->height(one.box.high.z)}}, .name = one.name, .radius = one.radius, .keep = one.keep});
         }
     }
 
@@ -197,6 +211,7 @@ class Sweep {
 
     void move(const Step &step, const Cutting &cutting) {
         travel(step);
+        into_board(step, cutting);
         const auto strokes = strokes_of(*lying_, step.from, step.from_z, step.move);
         keep_off(step, cutting, strokes);
         auto &side = stock_.side(lying_->side());
@@ -291,21 +306,33 @@ class Sweep {
             add_place(result_.findings, into.finding(Trouble::gouge, step));
     }
 
+    // trace: R-CAM-020.C15, R-CAM-017.C4
+    /** The board under the blank is no part, but a bit that goes deeper into it than it is meant to may come out of it below. */
+    void into_board(const Step &step, const Cutting &cutting) {
+        const double low = std::min(step.from_z, step.move.z);
+        if (!cutting.lowest || low >= *cutting.lowest - DEEP)
+            return;
+        const auto from = place(lying_->plan(step.from), lying_->height(low)), to = place(lying_->plan(step.move.to), lying_->height(low));
+        Finding found{.kind = Trouble::gouge, .setup = step.setup, .operation = step.operation, .move = step.number, .moment = step.end, .at = to, .around = {to, to}, .size = *cutting.lowest - low, .what = BOARD};
+        widen(found.around, from);
+        add_place(result_.findings, std::move(found));
+    }
+
     // trace: R-CAM-020.C6
     void keep_off(const Step &step, const Cutting &cutting, const std::vector<Stroke> &strokes) {
         for (const auto &obstacle : obstacles_) {
-            Finding nearest{.kind = Trouble::clamp, .setup = step.setup, .operation = step.operation, .move = step.number, .moment = step.end, .size = KEEP_OFF, .what = obstacle.name};
+            Finding nearest{.kind = Trouble::clamp, .setup = step.setup, .operation = step.operation, .move = step.number, .moment = step.end, .size = obstacle.keep, .what = obstacle.name};
             for (const auto &whole : strokes) {
                 // Far away by its box alone: most of all moves.
-                const double wide = std::max(cutting.parts.back().radius, cutting.bit.shank()) + KEEP_OFF;
-                if (whole.lowest() > obstacle.box.high.z + KEEP_OFF || distance_of(whole.from, whole.to, obstacle.box) > wide)
+                const double wide = std::max(cutting.parts.back().radius, cutting.bit.shank()) + obstacle.keep;
+                if (whole.lowest() > obstacle.box.high.z + obstacle.keep || distance_of(whole.from, whole.to, obstacle) > wide)
                     continue;
                 const int pieces = std::max(1, static_cast<int>(std::ceil(std::abs(whole.to_z - whole.from_z) / PIECE)));
                 const auto along = [&](double part) { return whole.from + (whole.to - whole.from) * part; };
                 for (int i = 0; i < pieces; ++i) {
                     const double from = static_cast<double>(i) / pieces, to = static_cast<double>(i + 1) / pieces;
                     const double low = std::min(whole.from_z + (whole.to_z - whole.from_z) * from, whole.from_z + (whole.to_z - whole.from_z) * to);
-                    const double beside = distance_of(along(from), along(to), obstacle.box);
+                    const double beside = distance_of(along(from), along(to), obstacle);
                     for (const auto &part : cutting.parts) {
                         const double gap = std::hypot(std::max(0.0, beside - part.radius), std::max(0.0, low + part.from - obstacle.box.high.z));
                         if (gap < nearest.size - 1e-9) {
@@ -317,7 +344,7 @@ class Sweep {
                     }
                 }
             }
-            if (nearest.size < KEEP_OFF) {
+            if (nearest.size < obstacle.keep) {
                 nearest.around = {nearest.at, nearest.at};
                 add_place(result_.findings, nearest);
             }
@@ -365,7 +392,7 @@ std::string text_of(const Finding &one, Units units) {
     const auto size = stock::length_text(one.size, units);
     switch (one.kind) {
     case Trouble::gouge:
-        return size + " too deep";
+        return size + (one.what == BOARD ? " deeper into the board than intended" : " too deep");
     case Trouble::uncut:
         return size + " left";
     case Trouble::rapid:
@@ -386,6 +413,8 @@ void tell_unknown(Simulation &result, const Program &program) {
     for (const auto &setup : program.setups) {
         if (!setup.unheld.empty())
             say(setup.unheld, setup.id);
+        for (const auto &one : setup.unknown)
+            say(one, setup.id);
         for (const auto &note : setup.notes)
             result.notes.push_back({.setup = setup.id, .text = note});
         for (const auto &operation : setup.operations)

@@ -245,6 +245,7 @@ TEST(simulation, one_that_was_stopped_or_ran_out_of_memory_is_no_simulation) {
 /** The result against a blank that is cut by the tests' own code, which shares nothing with the simulation. */
 TEST(simulation, what_is_left_is_what_a_sweep_of_the_bit_leaves) {
     for (const std::string flip : {"none", "x", "y"}) {
+        SCOPED_TRACE(flip);
         Simulated mill(shaped(60, 40, 12, {{box(10, 10, 40, 30), -5}, {box(45, 5, 55, 35), -3}}), {.margin = 6, .above = 1, .under = 2, .flip = flip});
         if (flip == "none")
             mill.add("pocket", mill.floors(), flat(6));
@@ -252,31 +253,6 @@ TEST(simulation, what_is_left_is_what_a_sweep_of_the_bit_leaves) {
         const auto program = mill.program();
         const auto result = cam::simulate(program);
         ASSERT_NE(result.outcome, cam::Simulation::Outcome::not_simulated) << result.reason;
-        Sheet sheet(program.blank);
-        auto lying = sheet.lying(program.setups[0].frame);
-        for (const auto &operation : program.setups[0].operations)
-            sweep(lying, operation.path, end_of(operation.bit));
-        sheet.take(program.setups[0].frame, lying);
-        const auto last = result.playback->at(result.playback->length());
-        const auto &grid = last.stock.top.grid();
-        int compared = 0, off = 0;
-        for (int y = 2; y + 2 < sheet.high; ++y)
-            for (int x = 2; x + 2 < sheet.wide; ++x) {
-                const auto here = sheet.place(x, y);
-                // At a wall both are right to within a cell; only level places can be compared.
-                bool level = true;
-                for (int dy = -2; dy <= 2; ++dy)
-                    for (int dx = -2; dx <= 2; ++dx)
-                        level = level && std::abs(sheet.up[sheet.place(x + dx, y + dy)] - sheet.up[here]) < 1e-6 && std::abs(sheet.down[sheet.place(x + dx, y + dy)] - sheet.down[here]) < 1e-6;
-                if (!level)
-                    continue;
-                const Point at{sheet.box.low.x + (x + 0.5) * Sheet::CELL, sheet.box.low.y + (y + 0.5) * Sheet::CELL};
-                const int column = static_cast<int>((at.x - grid.low.x) / grid.cell), row = static_cast<int>((at.y - grid.low.y) / grid.cell);
-                ++compared;
-                const double left = std::max(0.0, last.stock.thickness(column, row)), wanted = sheet.is_gone(here) ? 0 : sheet.up[here] - sheet.down[here];
-                off += std::abs(left - wanted) > 0.02;
-            }
-        EXPECT_GT(compared, 5000);
-        EXPECT_EQ(off, 0) << flip;
+        expect_same_left(program, result);
     }
 }

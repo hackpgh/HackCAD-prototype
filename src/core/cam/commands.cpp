@@ -7,6 +7,7 @@
 #include "core/cam/proposals.h"
 #include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
+#include "core/cam/turn.h"
 #include "core/drawing/change_sheet.h"
 #include "core/json_fields.h"
 #include "core/naming/stored.h"
@@ -179,6 +180,15 @@ bool moves_blank(const json::Value &args) {
     return std::ranges::any_of(std::initializer_list<const char *>{"machine", "body", "blank", "zero"}, [&](const char *name) { return args.member(name) != nullptr; });
 }
 
+/** Keeps the pins at their places of the blank when it or the zero is another one. */
+void move_pins(const Model &model, const Job &was, Job &job) {
+    if (std::ranges::all_of(job.setups, [](const Setup &one) { return one.pins.empty(); }))
+        return;
+    const auto before = place(model, was.body, was.blank), after = place(model, job.body, job.blank);
+    if (before.blank && after.blank)
+        carry_pins(job, *before.blank, was.zero, *after.blank);
+}
+
 /** Whether what holds the blank names the face that sits in the jaws. */
 bool names_jaw_face(const json::Value &args) {
     const auto *holding = args.member("workholding");
@@ -189,6 +199,7 @@ bool moves_blank_or_jaws(const json::Value &args) { return moves_blank(args) || 
 
 Outcome change_job(const Model &before, const json::Value &args) {
     return with_job(before, args, [&](Job &job, Applied &result) -> Problem {
+        const auto was = job;
         take_job(job, args);
         result.name = job.name;
         if (const auto id = field_in<std::string>(args, "setup")) {
@@ -197,7 +208,12 @@ Outcome change_job(const Model &before, const json::Value &args) {
                 return Refusal{"This job has no such setup any more."};
             take_holding(job.setups[place], args);
         }
-        return moves_blank(args) ? check_blank(before, job, reach_in(args)) : Problem{};
+        if (!moves_blank(args))
+            return {};
+        if (auto refused = check_blank(before, job, reach_in(args)))
+            return refused;
+        move_pins(before, was, job);
+        return {};
     });
 }
 
@@ -238,28 +254,78 @@ Problem confirm_grip(const Model &model, Job &job, std::size_t place) {
     return {};
 }
 
+/** Whether a setup is given pins, or a way to work them out; that needs the body. */
+bool gives_pins(const json::Value &args) { return args.member("pins") || args.member("diameter") || args.member("margin"); }
+
+/** Whether a change of a setup asks for the shapes: its pins and what holds the blank do. */
+bool names_shapes(const json::Value &args) { return gives_pins(args) || judges_grip(args); }
+
+/** The drilling of the pin holes comes first, and nothing of it stays when the last pin is gone. */
+void settle_pins(Job &job, Applied &result) {
+    auto counted = result.model;
+    if (settle_pin_drilling(job, "operation-" + next_number(counted, "operation")))
+        result.model = std::move(counted);
+}
+
+// trace: R-CAM-017.C2, R-CAM-017.C3, R-CAM-017.C4, R-CAM-017.C7
+/** The pins of a setup: those that are given, or two of a diameter in the margin, which can be made wide enough for them in the same step. */
+Problem take_pins(const Model &model, Job &job, std::size_t place_in_job, const json::Value &args, Applied &result) {
+    if (!gives_pins(args))
+        return {};
+    if (const auto margin = field_in<double>(args, "margin")) {
+        if (job.blank.kind != "margin")
+            return Refusal{"This blank has no margin that can be changed. Take a larger one instead."};
+        const auto was = job;
+        job.blank.margin = *margin;
+        if (auto refused = check_blank(model, job, reach_in(args)))
+            return refused;
+        // Pins that are given are for the new margin already.
+        auto given = job.setups[place_in_job].pins;
+        move_pins(model, was, job);
+        if (args.member("pins"))
+            job.setups[place_in_job].pins = std::move(given);
+    }
+    if (const auto diameter = field_in<double>(args, "diameter"); diameter && !args.member("pins")) {
+        auto found = new_pins(model, job, place_in_job, *diameter);
+        if (!found.problem.empty())
+            return Refusal{std::move(found.problem)};
+        job.setups[place_in_job].pins = std::move(found.pins);
+    }
+    if (auto problem = typed_pins_problem(model, job, place_in_job, place(model, job.body, job.blank)); !problem.empty())
+        return Refusal{std::move(problem)};
+    settle_pins(job, result);
+    if (!job.setups[place_in_job].pins.empty())
+        outline_last(model, job);
+    return {};
+}
+
 Outcome add_setup(const Model &before, const json::Value &args) {
     return with_job(before, args, [&](Job &job, Applied &result) -> Problem {
         auto setup = new_setup(result.model, job);
         take_setup(setup, args);
         result.name = "Setup " + setup.name;
         job.setups.push_back(std::move(setup));
-        return {};
+        return take_pins(before, job, job.setups.size() - 1, args, result);
     });
 }
 
 Outcome change_setup(const Model &before, const json::Value &args) {
-    return with_setup(before, args, [&](Job &job, std::size_t place, Applied &) -> Problem {
+    return with_setup(before, args, [&](Job &job, std::size_t place, Applied &result) -> Problem {
         take_setup(job.setups[place], args);
+        if (auto refused = take_pins(before, job, place, args, result))
+            return refused;
         return confirms_grip(args) ? confirm_grip(before, job, place) : Problem{};
     });
 }
 
 Outcome delete_setup(const Model &before, const json::Value &args) {
-    return with_setup(before, args, [](Job &job, std::size_t place, Applied &) -> Problem {
+    return with_setup(before, args, [](Job &job, std::size_t place, Applied &result) -> Problem {
         if (job.setups.size() == 1)
             return Refusal{"A job needs at least one setup. Delete the job instead."};
+        const bool had_pins = !job.setups[place].pins.empty();
         job.setups.erase(job.setups.begin() + static_cast<std::ptrdiff_t>(place));
+        if (had_pins)
+            settle_pins(job, result);
         return {};
     });
 }
@@ -479,8 +545,8 @@ std::vector<Command> commands() {
     return {{"add_job", &add_job, &always_needs_bodies},
             {"change_job", &change_job, &moves_blank_or_jaws},
             {"delete_job", &delete_job},
-            {"add_setup", &add_setup, &names_jaw_face},
-            {"change_setup", &change_setup, &judges_grip},
+            {"add_setup", &add_setup, &names_shapes},
+            {"change_setup", &change_setup, &names_shapes},
             {"delete_setup", &delete_setup},
             {"add_operation", &add_operation, &names_geometry},
             {"add_model_operations", &add_model_operations, &always_needs_bodies},

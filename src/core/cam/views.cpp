@@ -7,7 +7,10 @@
 #include "core/cam/material.h"
 #include "core/cam/places_json.h"
 #include "core/cam/remaining.h"
+#include "core/cam/side_export.h"
 #include "core/cam/toolpath.h"
+#include "core/cam/turn.h"
+#include "core/cam/turn_view.h"
 #include "core/eval/plan.h"
 #include "core/json_fields.h"
 #include "core/session.h"
@@ -108,6 +111,7 @@ json::Value setup_json(const Model &model, const Job &job, std::size_t place, co
     for (auto &note : left ? notes_of(model, job, *placed.blank, setup, stop) : std::vector<std::string>{})
         notes.push_back(text(std::move(note)));
     result.emplace("notes", json::Value{std::move(notes)});
+    result.emplace("turn", turn_json(model, job, place_of(job, setup.id), placed, stop));
     return {std::move(result)};
 }
 
@@ -153,6 +157,10 @@ json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job,
     std::string no_post = no_simulation;
     for (const auto &one : no_post.empty() ? blocking : std::vector<Blocker>{})
         no_post += (no_post.empty() ? "not ready: " : ", ") + one.name + " " + one.reason;
+
+    // trace: R-CAM-017.C6
+    if (no_post.empty())
+        no_post = pin_problem(model, job, placed);
 
     const auto material = material_of(model, plan, job);
     const auto left = blanks_of(model, job, placed, stop);
@@ -274,12 +282,14 @@ bool never() { return false; }
 json::Value jobs_view(const Session &session, const json::Value &args) { return jobs_apart(*session.document().snapshot(), args, &never); }
 json::Value plan_view(const Session &session, const json::Value &args) { return plan_apart(*session.document().snapshot(), args, &never); }
 json::Value paths_view(const Session &session, const json::Value &args) { return toolpaths(*session.document().snapshot(), args, &never); }
+json::Value turn_view(const Session &session, const json::Value &args) { return setup_turn(*session.document().snapshot(), args, &never); }
+json::Value export_view(const Session &session, const json::Value &args) { return side_export(*session.document().snapshot(), args, &never); }
 json::Value choice_view(const Session &session, const json::Value &args) { return bit_choice(*session.document().snapshot(), args, &never); }
 
 } // namespace
 
-std::vector<NamedView> views() { return {{"jobs", &jobs_view, true}, {"job_plan", &plan_view}, {"bit_choice", &choice_view}, {"toolpaths", &paths_view}}; }
+std::vector<NamedView> views() { return {{"jobs", &jobs_view, true}, {"job_plan", &plan_view}, {"bit_choice", &choice_view}, {"toolpaths", &paths_view}, {"setup_turn", &turn_view}, {"side_export", &export_view}}; }
 
-std::vector<ApartView> apart_views() { return {{"jobs", &jobs_apart}, {"job_plan", &plan_apart}, {"bit_choice", &bit_choice}, {"toolpaths", &toolpaths}}; }
+std::vector<ApartView> apart_views() { return {{"jobs", &jobs_apart}, {"job_plan", &plan_apart}, {"bit_choice", &bit_choice}, {"toolpaths", &toolpaths}, {"setup_turn", &setup_turn}, {"side_export", &side_export}}; }
 
 } // namespace core::cam

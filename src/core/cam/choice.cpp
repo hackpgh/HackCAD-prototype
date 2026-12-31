@@ -61,7 +61,7 @@ bool cuts_corners(const Bit &bit) { return bit.type == "flat" || bit.type == "ba
 
 } // namespace
 
-bool is_drilling(const Need &need) { return need.type == "drill" || need.type == "peck_drill"; }
+bool is_drilling(const Need &need) { return need.type == "drill" || need.type == "peck_drill" || need.type == "pin_holes"; }
 
 namespace {
 

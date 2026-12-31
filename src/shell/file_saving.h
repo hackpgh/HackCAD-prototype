@@ -25,6 +25,9 @@ public:
     /** The same for a table that a spreadsheet opens. */
     static QString askSystemForTable(QWidget &over, const QString &suggested);
 
+    /** The same for a drawing that a laser cutter or another CAD program opens, as DXF or SVG by the ending of the suggestion. */
+    static QString askSystemForDrawing(QWidget &over, const QString &suggested);
+
     /** What became of it: the file, or why it could not be written; neither after Cancel. */
     struct Result {
         QString path, problem;

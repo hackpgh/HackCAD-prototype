@@ -38,6 +38,8 @@ int rank_of(const Operation &operation) {
     return found == RANKS.end() ? OTHERS : found->second;
 }
 
+bool is_outline(const Operation &operation) { return rank_of(operation) == OUTLINE; }
+
 std::size_t place_for(const std::vector<Operation> &operations, const Operation &one) {
     const int rank = rank_of(one);
     const auto before = std::find_if(operations.rbegin(), operations.rend(), [&](const Operation &other) { return rank_of(other) <= rank; });

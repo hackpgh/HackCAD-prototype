@@ -96,14 +96,44 @@ std::string id_of(const std::string &name) {
     return result;
 }
 
+/** A contour as lines, in the group that is open. */
+void outline(const Contour &contour, double height, std::string &out) {
+    if (circle(contour, height, out))
+        return;
+    PathData line(height);
+    line.contour(contour);
+    out += "    <path d=\"" + line.text() + "\"/>\n";
+}
+
+/** The groups of a file with layers of its own, around the origin of its lines (R-CAM-019 C1, C2). */
+std::string own_groups(const Laid &laid) {
+    std::string out;
+    for (std::size_t first = 0; first < laid.own.size(); ++first) {
+        const auto same = [&](const Layer &one) { return one.name == laid.own[first].name; };
+        if (std::find_if(laid.own.begin(), laid.own.end(), same) != laid.own.begin() + static_cast<std::ptrdiff_t>(first))
+            continue;
+        auto layer = laid.own[first];
+        layer.name = id_of(layer.name);
+        out += group_start(layer, false);
+        for (std::size_t i = first; i < laid.own.size(); ++i)
+            if (same(laid.own[i]))
+                outline(laid.contours[i], 0, out);
+        out += "  </g>\n";
+    }
+    return out;
+}
+
 } // namespace
 
 std::string svg_text(const Laid &laid, const CutProfile &profile) {
     const double width = std::max(laid.width, SMALLEST_SIZE), height = std::max(laid.height, SMALLEST_SIZE);
     std::string out = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
                       "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" width=\"" +
-                      decimal(width) + "mm\" height=\"" + decimal(height) + "mm\" viewBox=\"0 0 " + decimal(width) + " " + decimal(height) +
+                      decimal(width) + "mm\" height=\"" + decimal(height) + "mm\" viewBox=\"" +
+                      (laid.own.empty() ? "0 0" : decimal(laid.low.x) + " " + decimal(-laid.low.y - height)) + " " + decimal(width) + " " + decimal(height) +
                       "\">\n";
+    if (!laid.own.empty())
+        return out + own_groups(laid) + "</svg>\n";
     std::vector<std::string> written;
     for (const auto operation : {Operation::cut, Operation::score, Operation::engrave}) {
         auto layer = layer_of(profile, operation);
@@ -136,11 +166,7 @@ std::string svg_text(const Laid &laid, const CutProfile &profile) {
                        "\"/>\n";
                 continue;
             }
-            if (circle(contour, height, out))
-                continue;
-            PathData line(height);
-            line.contour(contour);
-            out += "    <path d=\"" + line.text() + "\"/>\n";
+            outline(contour, height, out);
         }
         if (!areas.text().empty()) {
             const auto &own = profile.engrave;

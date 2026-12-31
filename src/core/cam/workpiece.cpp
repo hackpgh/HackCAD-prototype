@@ -291,7 +291,8 @@ std::optional<Point> middle_of(const Workpiece &piece, std::uint32_t face) {
     return best;
 }
 
-/** Whether something of the part lies in a room between two heights. */
+} // namespace
+
 std::optional<bool> blocked(const Workpiece &piece, const Space &room, double from, double to) {
     const auto inner = room.inset(LEAN);
     if (!inner)
@@ -323,6 +324,8 @@ std::optional<bool> blocked(const Workpiece &piece, const Space &room, double fr
     }
     return false;
 }
+
+namespace {
 
 /** Whether something of the part stands over a room, from its floor to the top. */
 std::optional<bool> covered(const Workpiece &piece, const Space &room, double z) {

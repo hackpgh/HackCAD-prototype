@@ -27,6 +27,18 @@
     },
     "not_in_mockup": []
   },
+  "DLG-CAM-02": {
+    "title": "Add setup",
+    "clauses": {
+      "E1": "Flip | - | On X axis, On Y axis, or Same side up, each with the edge that goes over on hover",
+      "E2": "Flip animation | stock and axis | The blank turns over in the viewport in 1.5 s, with its front edge marked and named and for a turn on the Y axis its left edge as well; the two pins stand still, and the part is drawn faintly as the model has it and does not turn; Replay in the panel repeats it",
+      "E3": "Registration pins | job | Pin diameter (1/4 in), and two pins placed in the margin on the flip axis; for each its distance from the edge of the blank along the axis, which is typed",
+      "E4": "Pin check | both setups | \"Pin holes line up ✓\", or \"Pin 1 lands 1.0 in from its hole\" with Put pins on the axis; below it a pin that stands in the part and how long the pins may be, so that the bit passes over them",
+      "E5": "Flip wording | axis | \"Turn the blank over so that the front edge goes to the back.\" or \"Turn the blank over so that the left edge goes to the right.\", also on the setup sheet",
+      "E6": "Add setup button | - | Add setup, or Save when an existing setup is changed; creates the setup, adds the pin holes first in the first setup and the outline last in the last"
+    },
+    "not_in_mockup": []
+  },
   "DLG-DRAW-01": {
     "title": "New sheet",
     "clauses": {
@@ -482,14 +494,14 @@
   "SCR-CAM-01": {
     "title": "CAM workspace",
     "clauses": {
-      "E1": "CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief, Post G-code and Setup sheet are not built yet and say on hover that they come in a later version",
+      "E1": "CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief and Post G-code are not built yet and say on hover that they come in a later version",
       "E2": "Job line | job | Machine name, blank size and a fit mark, such as \"Shapeoko 3 XL · 21 × 15 in · fits\"",
       "E3": "Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Change cut…, Move up, Move down, Turn off or Turn on, and Delete",
       "E4": "Operation state mark | simulation and toolpath state | Ready (check mark) with its time, Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock)",
       "E5": "Zero marker | job zero | Three-colour axes with the word Zero at the chosen point on the stock; drag it to another corner, edge middle or centre",
       "E6": "Stock outline | job stock | Translucent blank around the part, with its size on hover",
       "E7": "Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; with an operation selected the others are faded and amber crosses mark where its bit does not get in; with a setup selected all of its paths are drawn at full strength",
-      "E8": "Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth",
+      "E8": "Export side | setup | In a setup's right-click menu: Change setup…, Export side as DXF…, Export side as SVG… and Delete; the drawing has the side as seen from above, with a layer per depth and the pins on one of their own",
       "E9": "Job buttons | job | Below the setup list Plan a cut, and Cuts from the model while shapes that this side reaches have no cut yet, with a line that counts them; Change, New job and Delete; the time, the notes and the problem of the selected cut in one line above them; with more than one job, a list of the jobs above the job line",
       "E10": "Tools of the job | job | Below the setup list, each bit that the cuts use with its number, such as T1 1/4 in flat upcut; with a gap in the numbers the line which are skipped and Renumber tools; when the job was posted before that, the line that the posted files no longer match and have to be posted again"
     },
@@ -522,6 +534,19 @@
       "E6": "Finished size | simulation and model | For fitted holes and finished faces, the size reached beside the size asked for",
       "E7": "What it does not know | simulation | Under \"What this simulation does not know\", with every result, also a clean one: what was not looked at and what was assumed",
       "E8": "Notes | simulation | Under \"Good to know\": what is no problem but worth reading, such as inside corners that stay round"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-CAM-04": {
+    "title": "Setup sheet",
+    "clauses": {
+      "E1": "Title | job | Project, job, setup, machine and date, and a line for the member; file names, and \"DRY RUN\" in large letters when the files are dry-run files, come with the files for the machine (#96)",
+      "E2": "Zero picture | job | The blank from above as it lies in the setup, with the zero marked, its edges named and the pins where they stand; the clear space needed from zero in X, Y and Z comes with #96",
+      "E3": "Steps | job | Numbered, for each setup on a page of its own: turn the blank and put it on the pins, fix it to the board, touch off, and each cut with its bit; running a file comes with #96",
+      "E4": "Flip step | setup | Three pictures, before, halfway and after, with the front edge marked, and the sentence of DLG-CAM-02 with the result of the pin check below it; as a step \"Turn the blank over so that the front edge goes to the back. Put it on the two pins.\"",
+      "E5": "Bits | job tools | Number, shop name and drawer; spindle speed and how much must stick out of the collet come with #96",
+      "E6": "Safety check | fixed text and profile | Eye and ear protection, clamps clear of the path, emergency stop within reach, someone else present for a first run, and spindle switched off by hand where the machine needs it; not built before #96, as nothing can be run yet",
+      "E7": "Print | - | Letter or A4, with the pages shown and their number; Print comes with #96, until then the window only has Close"
     },
     "not_in_mockup": []
   },

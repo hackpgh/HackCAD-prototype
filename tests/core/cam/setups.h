@@ -1,6 +1,7 @@
 /** @file A job with several setups, and the blank that goes through all of them: what a cut took away stays away when it is turned over. */
 #pragma once
 
+#include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
 #include "machined.h"
 #include "shaped_parts.h"
@@ -19,7 +20,7 @@ struct Several : Machined {
     explicit Several(const std::vector<std::string> &steps, Lies lies = {}) : Machined(steps) {
         const auto part = cam::place(*document().snapshot(), work.body, work.blank).part.value();
         const auto corner = [](double x, double y) { return core::cutting::Point{x, y}; };
-        const core::cutting::Point low = corner(part.low.x - lies.margin, part.low.y - lies.margin), high = corner(part.high.x + lies.margin, part.high.y + lies.margin);
+        const core::cutting::Point low = corner(part.low.x - lies.margin, part.low.y - lies.margin), high = corner(part.high.x + lies.margin + lies.right, part.high.y + lies.margin + lies.back);
         // The same steps as for a shape on the part, in a part of its own.
         params_fixtures::run(*this, commands::part("Blank"));
         const auto own = document().snapshot()->parts.back()->id;
@@ -125,5 +126,15 @@ struct Sheet {
                 see(place(x, y), place(frame.x.x < 0 ? wide - 1 - x : x, frame.y.y < 0 ? high - 1 - y : y));
     }
 };
+
+/** Whether everything within a circle is gone, or nothing of it, in a blank that lies as in a frame. */
+inline std::pair<bool, bool> gone_around(const milled::Blank &left, core::cutting::Point at, double radius) {
+    bool all = true, none = true;
+    for (int y = 0; y < left.high; ++y)
+        for (int x = 0; x < left.wide; ++x)
+            if (const auto p = left.middle(x, y); std::hypot(p.x - at.x, p.y - at.y) < radius)
+                (left.height(x, y) <= Sheet::GONE + 1 ? none : all) = false;
+    return {all, none};
+}
 
 } // namespace cam_work

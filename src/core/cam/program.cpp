@@ -5,6 +5,7 @@
 #include "core/cam/hole_place.h"
 #include "core/cam/material.h"
 #include "core/cam/remaining.h"
+#include "core/cam/turn.h"
 #include "core/cam/workpiece.h"
 #include "core/eval/plan.h"
 #include "core/exchange/facets.h"
@@ -63,6 +64,33 @@ std::vector<Measured> measured_in(const Workpiece &piece, const Setup &setup) {
 
 std::string doubt_text(const Setup &setup, const Doubt &doubt, Units units) {
     return "Measure the blank before setup " + setup.name + ". Nobody can say how thick it is there: between " + stock::length_text(doubt.least, units) + " and " + stock::length_text(doubt.most, units) + ". " + doubt.why;
+}
+
+// trace: R-CAM-020.C14, R-CAM-020.C16
+/** The pins under a setup, and what nobody can tell about them. */
+void add_pins(PlannedSetup &planned, const Model &model, const Job &job, std::size_t setup, const Placed &placed, const Workpiece &piece) {
+    const double thickness = placed.blank->size().z, top = piece.blank_bottom + pin_height(thickness);
+    const auto pins = standing_pins(job, setup);
+    for (const auto &pin : pins) {
+        const double radius = pin.diameter / 2;
+        // An arc is simulated as short lines, which lie a little beside it.
+        planned.obstacles.push_back({.box = {{pin.at.x - radius, pin.at.y - radius, piece.blank_bottom}, {pin.at.x + radius, pin.at.y + radius, top}}, .name = pin.name, .radius = radius, .keep = PIN_CLEAR - 0.005});
+    }
+    if (!pins.empty())
+        planned.unknown.push_back("The pins count as standing in the lower half of the blank. " + pin_length_text(thickness, model.units));
+    auto check = check_pins(model, job, setup, placed, &piece);
+    if (!check.problem.empty())
+        planned.unknown.push_back("The blank counts as lying exactly in its place, and nobody can tell whether it does. " + check.problem + (check.problem.ends_with('.') ? "" : "."));
+    std::ranges::move(check.notes, std::back_inserter(planned.notes));
+}
+
+// trace: R-CAM-020.C15
+/** As deep as an operation is meant to go below the blank. */
+double lowest_of(const Operation &operation, const Toolpath &path, const Workpiece &piece) {
+    if (operation.type == "pin_holes")
+        return piece.blank_bottom - PIN_BELOW;
+    const double through = piece.blank_bottom - BELOW;
+    return path.floors.empty() ? through : std::min(through, *std::ranges::min_element(path.floors));
 }
 
 } // namespace
@@ -129,6 +157,7 @@ Planning program_of(const Model &model, const Job &job, const Machine *machine, 
         auto grip = grip_of(model, job, number, left, stop);
         planned.obstacles = std::move(grip.obstacles);
         planned.unheld = std::move(grip.unheld);
+        add_pins(planned, model, job, number, placed, *piece);
         for (const auto &operation : setup.operations) {
             if (!operation.on)
                 continue;
@@ -137,7 +166,8 @@ Planning program_of(const Model &model, const Job &job, const Machine *machine, 
                 return {.program = {}, .problem = {}, .stopped = true};
             if (auto refusal = refusal_of(operation, path); !refusal.empty())
                 return fail(std::move(refusal));
-            planned.operations.push_back({.id = operation.id, .name = operation.name, .type = operation.type, .bit = *tool_in(job, operation.tool)->bit, .path = std::move(path)});
+            const double lowest = lowest_of(operation, path, *piece);
+            planned.operations.push_back({.id = operation.id, .name = operation.name, .type = operation.type, .bit = *tool_in(job, operation.tool)->bit, .path = std::move(path), .lowest = lowest});
         }
         planned.measured = measured_in(*piece, setup);
         program.setups.push_back(std::move(planned));

@@ -74,6 +74,9 @@ struct Room {
     std::vector<std::string> warnings = {};
 };
 
+/** Whether something of the part lies in a room between two heights; nothing when the kernel cannot tell. */
+std::optional<bool> blocked(const Workpiece &piece, const Space &room, double from, double to);
+
 /** Walls that go round the body, or round an opening that goes through it. Those that do not stand on its underside come one by one. */
 struct Round {
     bool outer = false; ///< Around the body.
