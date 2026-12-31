@@ -91,6 +91,7 @@ The shape has to begin at the top of the part with upright sides. An engraving m
 
 Facing takes off what the blank has above the part. The number of **Passes** follows from the bit, or is typed. More per pass than the bit is meant for is allowed and named.
 The bit goes down beside the blank and stays 0.5 mm off a wall beside the face. That strip stays and is named. Facing is not among the cuts from the model: a member adds it.
+The setups after it [count on the thinner blank](toolpaths.md#what-the-setups-before-leave).
 
 ## Known limits
 
@@ -128,3 +129,4 @@ The bit goes down beside the blank and stays 0.5 mm off a wall beside the face. 
 |---|---|---|
 | 1 | 2026-12-30 | The page: holes, countersinks, engraving, V-carve and facing (#93) |
 | 2 | 2026-12-30 | Typed depths count from the top of the blank, as the shown ones do (#423) |
+| 3 | 2026-12-30 | Facing makes the blank thinner for the setups after it (#425) |

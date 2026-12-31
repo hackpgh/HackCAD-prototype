@@ -87,7 +87,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `links` | `{}` | The [links between joints and the motors](assembly-links.md): joints, sizes and which the parts state, ratio, steps for the firmware, and what is missing on an incomplete one |
 | `link_preview` | `type` (`add_link` or `edit_link`) and `args` | What the link would be, or why it cannot be made |
 | `drive_preview` | `mate`, `value`; optional `freedom`, and `from`, the `values` of the answer before | Where the parts stand when a joint is brought to a value, and what stops it; also read apart |
-| `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated` and `posted`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, and why it cannot be simulated or posted. An operation names its faces as they are now, so `hc_query` answers `HC_BUSY` while a rebuild runs; the window reads it apart |
+| `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated` and `posted`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, what is left of the blank there (`box`) and what has to be known first (`notes`), and why it cannot be simulated or posted. An operation names its faces as they are now, so `hc_query` answers `HC_BUSY` while a rebuild runs; the window reads it apart |
 | `bit_choice` | `bits` as `hc_bits_text` gives them; optional `machine`, `job`, `operation`, `type`, `material`, `tool`, `need`, `settings`, `depthFromBlank` | Which bit is [recommended for a cut](tool-library.md) and why, which can stand in and what they change, and the numbers of the three presets |
 | `toolpaths` | optional `machines` as `hc_machines_text` gives them, `job` | [Where the bit goes](toolpaths.md) in each operation of a job, also for [holes and lines](hole-and-line-toolpaths.md), how far each is, what its bit does not reach, and what the model still has to cut; read apart |
 | `job_plan` | optional `machine`, `body`, `blank`, `zero` | What a job would be before it is made: the bodies it can cut, the blank, its size as text, whether it fits, and why not |
@@ -480,3 +480,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 | 3 | 2026-12-30 | The view `toolpaths` and the command `add_model_operations` (#92) |
 | 4 | 2026-12-30 | The views of the wiring list and the pin map (#120) |
 | 5 | 2026-12-30 | A typed depth in `bit_choice`, `add_operation` and `change_operation` (#423) |
+| 6 | 2026-12-30 | `box` and `notes` of a setup in `jobs`, `first` in the depth of `bit_choice` (#425) |

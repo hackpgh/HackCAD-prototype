@@ -3,13 +3,13 @@ id: SCR-CAM-01
 title: CAM workspace
 status: active
 version: pending
-rev: 6
+rev: 8
 maturity: draft
 area: CAM
 kind: Workspace
 serves: [F-CAM-1, F-CAM-2 (E3 E4 I4)]
 satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC6, F-CAM-2.AC1, F-CAM-2.AC5]
-hash: ba7b560f0ce6
+hash: be175e79ae15
 pins: [definition@0.12.4]
 refs: [DLG-CAM-01, DLG-CAM-02, DLG-CAM-03, SCR-CAM-02, SCR-CAM-03]
 ---
@@ -31,6 +31,7 @@ S4: state out of date: the model or job changed after simulation → an amber li
 S5: state problem: an operation cannot be made → red triangle, a one-line reason and a button that opens the operation
 S6: state machine missing: no library holds the job's machine → "This machine is not in your library. Choose another one in Job setup." below the job line
 S7: state no operations: a job without an operation → one line below the setup list: "No cuts yet. Plan a cut chooses what to cut, the bit and the speeds."; shapes that only the other side reaches are named, with Add setup as the way to them
+S8: state earlier cuts count: a setup before makes the blank thinner, cuts the zero away or takes tabs off → an amber line above that of the selected cut while the setup or one of its cuts is chosen, such as "Cut first what comes before: Face in setup A takes 3 mm off the blank. This setup counts on the 12 mm that are left."; the blank in the view has the thickness that is left
 I1: entry: the CAM tab (Ctrl/Cmd+4); a face selected in Model is already selected for a new operation; a new job gets the cuts of its model at once
 I2: A double-click on an operation, Enter, its menu, or Plan a cut opens SCR-CAM-02; Job setup opens DLG-CAM-01; Add setup opens DLG-CAM-02
 I3: Simulate opens SCR-CAM-03; Post G-code opens DLG-CAM-03

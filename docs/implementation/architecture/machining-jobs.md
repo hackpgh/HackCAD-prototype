@@ -56,6 +56,7 @@ A job keeps the ID and the name of its machine and nothing else of it. When no l
 Whether the blank fits is worked out each time and never stored, so it is right after the part changes. A job has one zero. It is read on the blank
 as it lies in each setup, so "top, front-left" of a flipped setup is the corner that is top, front and left after the flip; a picked point stays
 where it is on the blank. The zero does not change from where depths count: that is [the top of the blank](toolpaths.md#from-where-a-depth-counts) as it lies in the setup.
+A setup starts from [what the setups before leave of the blank](toolpaths.md#what-the-setups-before-leave). It says what has to be cut first, and the blank in the view is as thick as it is then.
 
 A job cuts a part as it stands in Model. What [Assembly](assembly.md) places is never offered as part or as blank, and moving a placed part changes
 nothing in the job.
@@ -102,6 +103,7 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 |---|---|---|
 | 1 | 2026-12-28 | The page: jobs, blank, zero, setups and the built-in machine (#90) |
 | 2 | 2026-12-28 | Jobs and Assembly in one project (#90) |
+| 3 | 2026-12-30 | A setup starts from what is left of the blank (#425) |
 | 3 | 2026-12-28 | A circuit board as the part of a job (#90) |
 | 4 | 2026-12-28 | Operations with bit and speeds, material of a job (#91) |
 | 5 | 2026-12-30 | The elements of the architecture that the page realizes (audit, #402) |

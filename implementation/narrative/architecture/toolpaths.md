@@ -85,13 +85,27 @@ Before #423 the panel showed the depth from the top of the blank, and a typed on
 - **Why the top of the blank.** It is there before anything is cut, so a member can measure it with a caliper and touch the bit off on it. The zero usually lies there, and how deep a bit reaches counts from there too. The top of the part is still inside the wood.
   With the zero at the underside of the blank, depths count from the top all the same.
 - **A part that is turned over.** The side that lies up in that setup is the top. The same pocket can therefore have another number when the blank is thicker on one side than on the other.
-- **After facing** the numbers stay as they are: they count from the blank as it was before anything was cut, not from the new surface. The depth of facing itself is what it takes off; a smaller number leaves some above the part.
+- **After facing in the same setup** the numbers stay as they are: they count from the blank as it was at the start of the setup, not from the new surface.
+- **In the next setup** they count from what is left, see [below](#what-the-setups-before-leave).
+- **The depth of facing** is what it takes off; a smaller number leaves some above the part.
 - **Cuts through the part.** The number includes the 0.5 mm that the bit goes out below the blank. A number between the underside of the part and that end is refused, because the bit would go deeper than it says. Typing exactly where the part or the blank ends means "through".
 - **Countersinks and engraved lines** show their depth and take none: it follows from the screw head or the width of the line, and from the bit.
 - **V-carve.** The number is the deepest that the bit may go. In a narrow shape it stays higher, and the list has the depth that is really reached.
 
 A project keeps a typed depth as the distance below the top of the **part**, as it always did. So an older project cuts as deep as before and only shows another number, and a blank that gets thicker does not change how deep a pocket is in the part.
 Commands give the depth from the top of the blank as `depthFromBlank`, and `settle_depth` works out what is kept. A number that equals the shown one within the rounding of the display (0.005 mm or 0.0005 in) keeps what is there.
+
+### What the setups before leave
+
+Before #425 every setup counted on the whole blank. Facing that took 3 mm off in Setup A was not known in Setup B: an outline from below, with its zero on the new top, went 3 mm deeper than planned, into the table.
+Now a setup starts from the blank as the setups before it leave it (R-CAM-040 C6). `remaining` works that out, and the depths, the paths, the moves above the blank, the length the bit has to have, the zero, the blank in the view and the messages all use it.
+
+- **What makes the blank thinner:** a facing or a pocket that is switched on and clears the whole face, with no wall beside it. A pocket inside the face, a hole or an outline changes nothing, because the blank still ends where it did.
+- **It is an assumption.** The program does not know what was really cut. So the setup says: "Cut first what comes before: Face in setup A takes 3 mm off the blank. This setup counts on the 12 mm that are left." The line under a depth says it too. Who leaves the facing out and cuts Setup B all the same gets cuts that do not fit the wood.
+- **The zero** is read on what is left. When a setup before cuts away the face it lay on, the setup says so and asks for another place or the underside.
+- **Tabs.** A facing from the other side can take the tabs off that hold a part. The setup says when it does, or how much of their height is left. The program does not forbid it.
+- **When something changes** in a setup before (its depth, on or off, deleted, another order), the later setups are worked out again. The key of the job changes, so a simulation or posted files count as out of date.
+- **Older projects.** Without a cut over the whole face in a setup before, every path stays as it was. With one, the paths of the later setups change: they were wrong before. The project tells it by the message above.
 
 ## How a path is worked out
 
@@ -150,6 +164,9 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 - **An outline stays in its setup.** When a second setup is added later, an outline that is already in the first one is not moved.
 - **Tabs cannot be dragged** along the outline, and their places are not shown one by one in the panel.
 - **No setup sheet.** The warning about missing tabs stands on the operation only.
+- **Two cuts that clear the face together** are not noticed as making the blank thinner, only one facing or pocket over all of it. The setup then counts on more wood than there is.
+- **Tabs and other cuts.** Only facing from the other side is checked against the tabs, not a pocket or a hole there.
+- **The order of setups** cannot be changed in the window.
 - **Clamps are unknown.** HackCAD does not know where they are, so a path can run through one.
 - **Creating a job** with the cuts of its model held the window for about half a second with the router table top.
 
@@ -164,7 +181,8 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 | `proposals_test.cpp`, `order_test.cpp` | The five operations of the router table top, the other side, the order and its refusals, a deleted shape |
 | `toolpath_test.cpp` | Along every path in the router table top the distance to the part, measured by the kernel; settings, tabs, what is worked out again, stopping |
 | `depth_test.cpp` | On random plates, blanks, setups and in all units the shown depth is typed back for every kind of cut and gives the same moves; another depth is cut as deep as it says; projects made before keep their depths |
-| `viewport_toolpath_test.cpp` | The CAM tab: lines, crosses, panel, two quick changes, a drag |
+| `setups_test.cpp` | Over all setups the bit is swept through a model of the blank, on random parts, blanks, zeros, flips and orders: no cut into the part, no quick move through material, nothing lower under the blank than allowed; what changes when a facing changes; zero and tabs that were cut away |
+| `viewport_toolpath_test.cpp` | The CAM tab: lines, crosses, panel, what is left of the blank in a second setup, two quick changes, a drag |
 
 ## Revision history
 
@@ -173,3 +191,4 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 | 1 | 2026-12-30 | The page: cuts from the model, pockets, contours, tabs (#92) |
 | 2 | 2026-12-30 | Holes, lines and facing have a page of their own (#93) |
 | 3 | 2026-12-30 | Depths count from the top of the blank, shown and typed (#423) |
+| 4 | 2026-12-30 | A setup starts from what the setups before leave of the blank (#425) |
