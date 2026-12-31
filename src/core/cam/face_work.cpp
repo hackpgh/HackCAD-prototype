@@ -45,6 +45,17 @@ std::vector<std::uint32_t> top_faces(const Workpiece &piece) {
     return result;
 }
 
+Room face_room(const Workpiece &piece, const std::vector<std::uint32_t> &faces, double radius, std::optional<double> depth) {
+    if (faces.empty())
+        return {.problem = "The top of this part is not flat. Choose the flat face to cut."};
+    if (std::ranges::any_of(faces, [&](std::uint32_t face) { return piece.facing(face) == 1 && piece.heights(face).first > piece.blank_top - 1e-3; }))
+        return {.problem = NOTHING};
+    const auto &block = piece.block;
+    const auto seen = around(piece, faces);
+    const double over = std::max({seen.low.x - block.low.x, seen.low.y - block.low.y, block.high.x - seen.high.x, block.high.y - seen.high.y, 0.0});
+    return pocket_room(piece, {.faces = faces, .edges = {}}, 2 * radius + over + 1, depth);
+}
+
 // trace: R-CAM-015.C1, R-CAM-015.C2, R-CAM-015.C3, R-CAM-015.C4
 void cut_face(const Shop &shop, const Operation &operation, const Workpiece &piece, const Chosen &chosen, const Bit &bit, Toolpath &result) {
     const auto length = [&](double mm) { return stock::length_text(mm, shop.model.units); };
@@ -57,13 +68,7 @@ void cut_face(const Shop &shop, const Operation &operation, const Workpiece &pie
 
     const double radius = bit.width() / 2;
     const auto &block = piece.block;
-    // So far beside the part that the bit goes down beside the blank, wherever the part lies in it.
-    const auto faces = chosen.faces.empty() ? top_faces(piece) : chosen.faces;
-    if (std::ranges::any_of(faces, [&](std::uint32_t face) { return piece.facing(face) == 1 && piece.heights(face).first > piece.blank_top - 1e-3; }))
-        return fail(NOTHING);
-    const auto seen = around(piece, faces);
-    const double over = std::max({seen.low.x - block.low.x, seen.low.y - block.low.y, block.high.x - seen.high.x, block.high.y - seen.high.y, 0.0});
-    auto room = faces.empty() ? Room{.problem = "The top of this part is not flat. Choose the flat face to cut."} : pocket_room(piece, {.faces = faces, .edges = {}}, 2 * radius + over + 1, number_in(operation.settings, "depth"));
+    auto room = face_room(piece, chosen.faces.empty() ? top_faces(piece) : chosen.faces, radius, number_in(operation.settings, "depth"));
     if (!room.problem.empty())
         return fail(std::move(room.problem));
     for (auto &text : room.warnings)

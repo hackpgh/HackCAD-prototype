@@ -89,7 +89,9 @@ CamJob CamJob::from(const QJsonObject &read) {
     const auto box = read["box"_L1].toObject();
     for (const auto &one : read["setups"_L1].toArray()) {
         CamSetup setup{.id = one["id"_L1].toString(), .name = one["name"_L1].toString(), .isBottom = one["side"_L1].toString() == "bottom"_L1,
-                       .flip = one["flip"_L1].toString(), .operations = {}, .place = BlankPlace::from(box, one["frame"_L1].toObject()), .otherSide = {}};
+                       .flip = one["flip"_L1].toString(), .operations = {}, .place = BlankPlace::from(one["box"_L1].toObject(box), one["frame"_L1].toObject()), .notes = {}, .otherSide = {}};
+        for (const auto &note : one["notes"_L1].toArray())
+            setup.notes << note.toString();
         for (const auto &operation : one["operations"_L1].toArray())
             setup.operations << readOperation(operation.toObject());
         job.setups << setup;

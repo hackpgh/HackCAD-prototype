@@ -76,7 +76,6 @@ struct Shop {
     const Job &job;
     Material material;
     Limits limits;
-    double thickness = 0; ///< Of the blank.
     bool tapping = false; ///< Whether the machine says that it can tap (R-CAM-013 C6).
     PathStore &store;
     const std::function<bool()> &stop;
@@ -108,9 +107,6 @@ TabWish tabs_in(const json::Object &settings, double thickness);
 
 /** Why the tabs that somebody typed for a contour cannot be there (R-CAM-011 C6); empty when they can, or when that is not known yet. */
 std::string tabs_problem(const Shop &shop, const Operation &operation, const Workpiece &piece);
-
-/** The body of a job as it lies in one of its setups; nothing while it cannot be built or the blank does not hold it. */
-std::optional<Workpiece> workpiece_in(const Model &model, const Job &job, const Setup &setup);
 
 /** The side of a contour that leaves the part whole; empty when the shape does not say. */
 std::string side_for(const Operation &operation, const Workpiece &piece);

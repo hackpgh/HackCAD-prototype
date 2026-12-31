@@ -33,6 +33,7 @@ private slots:
     void theOneThatIsChosenIsSolid();
     void theSizesComeFromTheModel();
     void theDepthCountsFromTheTopOfTheBlank();
+    void aSetupStartsFromWhatIsLeft();
     void aPocketForWhatIsSelected();
     void tabsHoldThePart();
     void aSmallerBitForTheNeck();
@@ -170,6 +171,50 @@ void ViewportToolpathTest::theDepthCountsFromTheTopOfTheBlank() {
     shop.button(u"cam-engrave"_s).click();
     QVERIFY(shop.ready());
     QVERIFY(depth().isReadOnly());
+}
+
+// trace: R-CAM-040.TC-13, C6, C7, SCR-CAM-01.S8, SCR-CAM-02.E2
+void ViewportToolpathTest::aSetupStartsFromWhatIsLeft() {
+    const Milling shop;
+    QVERIFY(run(shop.project, u"create_part"_s, {{u"name"_s, u"Rest"_s}})); // part-2, so that the next one has the number of its sketch
+    QVERIFY(joinery_table::board(shop.project, 3, u"Blank"_s, {-1, -1, 0}, {22, 16, 1}));
+    QVERIFY(run(shop.project, u"change_job"_s, {{u"job"_s, u"job-1"_s}, {u"blank"_s, QJsonObject{{u"kind"_s, u"body"_s}, {u"body"_s, u"extrude-3"_s}}}}));
+    QVERIFY(run(shop.project, u"add_setup"_s, {{u"job"_s, u"job-1"_s}, {u"flip"_s, u"x"_s}}));
+    QVERIFY(run(shop.project, u"add_operation"_s, {{u"setup"_s, u"setup-2"_s}, {u"type"_s, u"contour"_s}}));
+    QVERIFY(shop.ready());
+    const auto below = [&] { return shop.tree().topLevelItem(1); };
+    const auto notes = [&] {
+        shop.tree().setCurrentItem(below());
+        [&] { QVERIFY(shop.ready()); }();
+        return shop.words(shop.overview(), u"camSetupNotes"_s);
+    };
+    const auto thickness = [&] { return (shop.mode().layer().blank()->high.z - shop.mode().layer().blank()->low.z) / INCH; };
+    QCOMPARE(notes(), QString());
+    QVERIFY(std::abs(thickness() - 1) < 1e-6);
+
+    // Facing in the first setup takes the 1/4 in above the part away.
+    shop.tree().setCurrentItem(shop.tree().topLevelItem(0));
+    QVERIFY(shop.ready());
+    shop.button(u"cam-face"_s).click();
+    QVERIFY(shop.ready());
+    QVERIFY(shop.press(shop.cut(), u"cutUseBit"_s));
+    QVERIFY(shop.press(shop.cut(), u"cutOk"_s));
+    QVERIFY2(notes().startsWith("Cut first what comes before: Face in "_L1) && notes().contains("takes 1/4 in off the blank. This setup counts on the 3/4 in that are left."_L1), qPrintable(notes()));
+    QVERIFY(std::abs(thickness() - 0.75) < 1e-6);
+    shop.tree().setCurrentItem(below()->child(0));
+    QTest::keyClick(&shop.tree(), Qt::Key_Return);
+    QVERIFY(shop.ready());
+    QVERIFY2(shop.words(shop.cut(), u"cutDepthFrom"_s).contains("Cut first what comes before: Face in "_L1), qPrintable(shop.words(shop.cut(), u"cutDepthFrom"_s)));
+    QVERIFY(shop.press(shop.cut(), u"cutCancel"_s));
+
+    // The first setup starts from the whole blank, and so does the second one while the facing is off.
+    shop.choose(u"face"_s);
+    QCOMPARE(shop.words(shop.overview(), u"camSetupNotes"_s), QString());
+    QVERIFY(std::abs(thickness() - 1) < 1e-6);
+    QVERIFY(run(shop.project, u"change_operation"_s, {{u"operation"_s, shop.id(u"face"_s)}, {u"on"_s, false}}));
+    QVERIFY(shop.ready());
+    QCOMPARE(notes(), QString());
+    QVERIFY(std::abs(thickness() - 1) < 1e-6);
 }
 
 // trace: SCR-CAM-02.I1, SCR-CAM-01.I1, SCR-CAM-01.E1

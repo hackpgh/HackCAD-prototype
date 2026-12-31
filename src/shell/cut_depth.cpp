@@ -115,5 +115,7 @@ QString CutDepth::words(const QJsonObject &depth) const {
         lines << tr("Where the shape is narrow, the bit does not go so deep.");
     if (under)
         lines << tr("The bit goes %1 out below the blank.").arg(length(*under));
+    if (const auto first = depth["first"_L1].toString(); !first.isEmpty())
+        lines << first;
     return lines.join(u' ');
 }

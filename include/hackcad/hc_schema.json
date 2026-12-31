@@ -12921,7 +12921,7 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["id", "name", "flip", "side", "pins", "operations"],
+                  "required": ["id", "name", "flip", "side", "pins", "operations", "notes"],
                   "additionalProperties": false,
                   "properties": {
                     "id": { "$ref": "#/$defs/id" },
@@ -12945,7 +12945,9 @@
                         }
                       }
                     },
-                    "frame": { "$ref": "#/$defs/machine_frame" }
+                    "frame": { "$ref": "#/$defs/machine_frame" },
+                    "box": { "description": "What the setups before leave of the blank, in the model (R-CAM-040 C6); missing while the blank does not hold the body.", "$ref": "#/$defs/box_xyz" },
+                    "notes": { "description": "What a member has to know before this setup: what has to be cut first, a zero that was cut away, tabs that do not hold any more (R-CAM-040 C7, C8).", "type": "array", "items": { "type": "string" } }
                   }
                 }
               },
@@ -13024,7 +13026,7 @@
           "type": "object",
           "required": ["partBelow"],
           "additionalProperties": false,
-          "properties": { "shown": { "type": "number" }, "kept": { "type": "number" }, "partBelow": { "type": "number" }, "under": { "type": "number", "minimum": 0 } }
+          "properties": { "shown": { "type": "number" }, "kept": { "type": "number" }, "partBelow": { "type": "number" }, "under": { "type": "number", "minimum": 0 }, "first": { "description": "What has to be cut before this setup, because the depth counts on it (R-CAM-040 C7); missing when nothing makes the blank thinner.", "type": "string" } }
         },
         "recommended": { "type": "object", "required": ["bit", "reason"], "additionalProperties": false, "properties": { "bit": { "$ref": "#/$defs/library_bit" }, "reason": { "type": "string" } } },
         "suggested": { "$ref": "#/$defs/library_bit" },

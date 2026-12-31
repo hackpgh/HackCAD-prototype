@@ -55,6 +55,8 @@ bool is_hole_work(const std::string &type);
 
 /** The flat faces that are the top of the part. */
 std::vector<std::uint32_t> top_faces(const Workpiece &piece);
+/** Where a bit takes the blank off above some faces: so far beside the part that it goes down beside the blank, wherever the part lies in it. */
+Room face_room(const Workpiece &piece, const std::vector<std::uint32_t> &faces, double radius, std::optional<double> depth);
 /** Takes the top off: `face`. */
 void cut_face(const Shop &shop, const Operation &operation, const Workpiece &piece, const Chosen &chosen, const Bit &bit, Toolpath &result);
 

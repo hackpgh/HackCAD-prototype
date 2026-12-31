@@ -47,6 +47,7 @@ private:
     QWidget *m_empty, *m_job;
     QComboBox *m_jobs;
     QLabel *m_line, *m_note, *m_next, *m_tools, *m_gap, *m_posted;
+    QLabel *m_notes; ///< Of the setup: what has to be cut first, and what does not hold any more.
     QLabel *m_cut, *m_trouble; ///< Of the operation that is chosen: what it does, and what to look at.
     QPushButton *m_renumber, *m_fromModel;
     CamJob m_shown;

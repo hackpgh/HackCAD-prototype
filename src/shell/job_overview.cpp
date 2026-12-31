@@ -50,7 +50,7 @@ QVBoxLayout *columnIn(QWidget &widget) {
 JobOverview::JobOverview(QWidget *parent)
     : QWidget(parent), m_empty(new QWidget), m_job(new QWidget), m_jobs(new QComboBox), m_line(new QLabel), m_note(new QLabel), m_next(quietLabel({}, true)),
       m_tools(noteOf(u"camTools"_s, WordsFrom::data)), m_gap(noteOf(u"camToolGap"_s, WordsFrom::core)), m_posted(new QLabel),
-      m_cut(noteOf(u"camCut"_s, WordsFrom::core)), m_trouble(noteOf(u"camCutTrouble"_s, WordsFrom::core)), m_renumber(buttonOf(tr("Renumber tools"), u"camRenumber"_s)),
+      m_notes(noteOf(u"camSetupNotes"_s, WordsFrom::core)), m_cut(noteOf(u"camCut"_s, WordsFrom::core)), m_trouble(noteOf(u"camCutTrouble"_s, WordsFrom::core)), m_renumber(buttonOf(tr("Renumber tools"), u"camRenumber"_s)),
       m_fromModel(buttonOf(tr("Cuts from the model"), u"camFromModel"_s)), m_setups(new SetupTree) {
     auto *both = columnIn(*this);
     both->addWidget(m_empty);
@@ -82,6 +82,7 @@ JobOverview::JobOverview(QWidget *parent)
     column->addWidget(m_note);
     nameScreenPart(*m_setups, "SCR-CAM-01.E3"_L1, tr("Setups"));
     column->addWidget(m_setups);
+    column->addWidget(m_notes);
     column->addWidget(m_cut);
     column->addWidget(m_trouble);
     connect(m_setups, &SetupTree::setupChosen, this, &JobOverview::showChosen);
@@ -186,6 +187,11 @@ void JobOverview::showChosen() {
     m_trouble->setText(trouble.join(u' '));
     m_trouble->setVisible(!trouble.isEmpty());
     colourWords(*m_trouble, operation && operation->state == OperationState::Problem ? wrongColour(palette()) : checkColour(palette()));
+
+    // trace: R-CAM-040.C7, C8
+    m_notes->setText(hasSetup ? setup->notes.join(u'\n') : QString());
+    m_notes->setVisible(!m_notes->text().isEmpty());
+    colourWords(*m_notes, checkColour(palette()));
 
     QStringList next;
     const int missing = hasSetup ? setup->missing : 0;

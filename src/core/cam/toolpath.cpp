@@ -146,7 +146,7 @@ class Work {
         std::vector<Tabs> result(ways.size());
         if (!floor.through)
             return result;
-        const auto wish = tabs_in(operation_.settings, shop_.thickness);
+        const auto wish = tabs_in(operation_.settings, piece_.blank_top - piece_.blank_bottom);
         const auto core = floor.room.inset(bit_.width());
         for (std::size_t i = 0; i < ways.size(); ++i) {
             const auto sides = std::ranges::find_if(floor.along, [&](const auto &wanted) {
@@ -160,8 +160,8 @@ class Work {
                 warn(sides->second == Side::outside ? "Without tabs the part comes loose at the end of the cut. The bit can catch it and throw it." : "Without tabs the piece inside comes loose at the end of the cut. The bit can catch it and throw it.");
                 continue;
             }
-            if (wish.height >= shop_.thickness - 1e-6)
-                return fail("The tabs are as high as the blank, " + length(shop_.thickness) + ". Make them lower."), result;
+            if (wish.height >= piece_.blank_top - piece_.blank_bottom - 1e-6)
+                return fail("The tabs are as high as the blank, " + length(piece_.blank_top - piece_.blank_bottom) + ". Make them lower."), result;
             result[i].top = piece_.blank_bottom + wish.height;
             for (int count = wish.count; count > 0 && result[i].all.empty(); count = wish.typed ? 0 : count - 1)
                 result[i].all = lay_tabs(ways[i], count, wish.width, cutter_.radius);
@@ -345,12 +345,6 @@ std::string tabs_problem(const Shop &shop, const Operation &operation, const Wor
             return problem;
     }
     return {};
-}
-
-std::optional<Workpiece> workpiece_in(const Model &model, const Job &job, const Setup &setup) {
-    const auto placed = place(model, job.body, job.blank);
-    auto body = placed.problem.empty() ? attach::bodies_of(model)(job.body) : nullptr;
-    return body ? workpiece(std::move(body), *placed.blank, frame_of(*placed.blank, job.zero, setup.flip)) : std::nullopt;
 }
 
 // trace: R-CAM-006.C1

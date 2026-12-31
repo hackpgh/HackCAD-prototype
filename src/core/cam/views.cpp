@@ -3,6 +3,7 @@
 #include "core/cam/choice.h"
 #include "core/cam/machine.h"
 #include "core/cam/material.h"
+#include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
 #include "core/eval/plan.h"
 #include "core/json_fields.h"
@@ -10,6 +11,7 @@
 #include "core/stock/library.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <functional>
 #include <optional>
 #include <string>
@@ -39,7 +41,7 @@ std::string name_of_body(const Model &model, const eval::Plan &plan, const std::
 }
 
 /** The key of a job: another one as soon as anything differs that a toolpath or a simulation comes from (R-CAM-003 C6). Names and the numbers of bits are none of it. */
-std::string key_of(Job job, const Placed &placed, const Machine *machine, const Material &material) {
+std::string key_of(Job job, const Placed &placed, const std::vector<Remaining> &left, const Machine *machine, const Material &material) {
     job.name.clear();
     job.material = material.id;
     for (auto &tool : job.tools) {
@@ -60,6 +62,10 @@ std::string key_of(Job job, const Placed &placed, const Machine *machine, const 
     hash.add(json::write(to_json(job))).add(placed.part_key);
     if (placed.blank)
         hash.add(json::write(box_json(*placed.blank)));
+    // Only a job that counts on a thinner blank gets another key by it; what was made of the others before stays good.
+    for (const auto &one : left)
+        if (!one.taken.empty())
+            hash.add(json::write(box_json(one.blank)));
     hash.add(machine ? json::write(to_json(*machine)) : std::string());
     return eval::text_of(hash.key());
 }
@@ -112,8 +118,8 @@ json::Value operation_json(const Model &model, const Job &job, const Operation &
                          {"problem", text(problem.value_or(std::string()))}}};
 }
 
-json::Value setup_json(const Model &model, const Job &job, const Setup &setup, const Placed &placed, const Material &material) {
-    json::Array pins, operations;
+json::Value setup_json(const Model &model, const Job &job, const Setup &setup, const Placed &placed, const Remaining *left, const Material &material) {
+    json::Array pins, operations, notes;
     for (const auto &pin : setup.pins)
         pins.push_back(to_json(pin));
     for (const auto &operation : setup.operations)
@@ -124,8 +130,14 @@ json::Value setup_json(const Model &model, const Job &job, const Setup &setup, c
                         {"side", text(setup.flip == "none" ? "top" : "bottom")},
                         {"pins", {std::move(pins)}},
                         {"operations", {std::move(operations)}}};
-    if (placed.blank)
+    if (left) {
+        result.emplace("frame", frame_json(left->frame(setup)));
+        result.emplace("box", box_json(left->blank));
+    } else if (placed.blank)
         result.emplace("frame", frame_json(frame_of(*placed.blank, job.zero, setup.flip)));
+    for (auto &note : left ? notes_of(model, job, *placed.blank, setup) : std::vector<std::string>{})
+        notes.push_back(text(std::move(note)));
+    result.emplace("notes", json::Value{std::move(notes)});
     return {std::move(result)};
 }
 
@@ -173,12 +185,16 @@ json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job,
         no_post += (no_post.empty() ? "not ready: " : ", ") + one.name + " " + one.reason;
 
     const auto material = material_of(model, plan, job);
-    const auto key = key_of(job, placed, machine, material), post_key = post_key_of(job, key);
+    std::vector<Remaining> left;
+    for (const auto &setup : job.setups)
+        if (placed.problem.empty())
+            left.push_back(remaining(model, job, *placed.blank, setup));
+    const auto key = key_of(job, placed, left, machine, material), post_key = post_key_of(job, key);
     json::Array setups, tools;
     for (const auto &tool : job.tools)
         tools.push_back(tool_json(tool));
-    for (const auto &setup : job.setups)
-        setups.push_back(setup_json(model, job, setup, placed, material));
+    for (std::size_t i = 0; i < job.setups.size(); ++i)
+        setups.push_back(setup_json(model, job, job.setups[i], placed, left.empty() ? nullptr : &left[i], material));
     json::Object result{
         {"id", text(job.id)},
         {"name", text(job.name)},

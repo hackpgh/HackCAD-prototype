@@ -4,6 +4,7 @@
 #include "core/cam/feeds.h"
 #include "core/cam/order.h"
 #include "core/cam/proposals.h"
+#include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
 #include "core/drawing/change_sheet.h"
 #include "core/json_fields.h"
@@ -269,7 +270,7 @@ Problem fit_contour(const Model &model, const Job &job, const Setup &setup, Oper
         if (auto side = side_for(operation, *piece); !side.empty())
             operation.settings.insert_or_assign("side", json::Value{std::move(side)});
     const std::function<bool()> never = [] { return false; };
-    const Shop shop{.model = model, .job = job, .material = {}, .limits = {}, .thickness = piece->blank_top - piece->blank_bottom, .store = paths(), .stop = never};
+    const Shop shop{.model = model, .job = job, .material = {}, .limits = {}, .store = paths(), .stop = never};
     if (auto problem = tabs_problem(shop, operation, *piece); !problem.empty())
         return Refusal{std::move(problem)};
     return {};

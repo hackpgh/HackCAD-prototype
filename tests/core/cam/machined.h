@@ -32,6 +32,7 @@ struct Machined : Mill {
     cam::PathStore store;
     cam::Limits limits = {};
     bool tapping = false;
+    std::size_t at = 0; ///< The setup that add() is for.
 
     explicit Machined(const std::vector<std::string> &steps, Lies lies = {}) {
         params_fixtures::run(*this, commands::make("set_units", R"({"units":"mm"})"));
@@ -68,8 +69,8 @@ struct Machined : Mill {
     }
 
     cam::Operation &add(const std::string &type, json::Array geometry, const cam::Bit &bit, json::Object settings = cutting(), json::Object need = {}) {
-        auto &all = work.setups[0].operations;
-        const int number = static_cast<int>(all.size()) + 1;
+        auto &all = work.setups[at].operations;
+        const int number = static_cast<int>(work.tools.size()) + 1;
         auto own = bit;
         own.id = "bit-" + std::to_string(number);
         work.tools.push_back({.number = number, .id = own.id, .bit = own});
@@ -79,10 +80,10 @@ struct Machined : Mill {
 
     cam::Toolpath path(const cam::Operation &operation) {
         const std::function<bool()> never = [] { return false; };
-        const cam::Shop shop{.model = *document().snapshot(), .job = work, .material = {.id = work.material}, .limits = limits, .thickness = piece->blank_top - piece->blank_bottom, .tapping = tapping, .store = store, .stop = never};
+        const cam::Shop shop{.model = *document().snapshot(), .job = work, .material = {.id = work.material}, .limits = limits, .tapping = tapping, .store = store, .stop = never};
         return cam::toolpath(shop, operation, *piece);
     }
-    cam::Toolpath last() { return path(work.setups[0].operations.back()); }
+    cam::Toolpath last() { return path(work.setups[at].operations.back()); }
 };
 
 /** The end of a bit as it is ground. */
@@ -102,19 +103,23 @@ struct Harm {
     std::string where = {};
 };
 
-inline Harm harm_of(const cam::Workpiece &piece, const cam::Toolpath &result, const milled::End &end, double off = 0.05) {
-    const core::cutting::Point rim{3, 3};
-    Harm harm{.left = milled::Blank(piece.block.low - rim, piece.block.high + rim, piece.blank_top)};
-    harm.seen.lowest = 1e300;
+/** Sweeps a bit along all of a path. */
+inline milled::Seen sweep(milled::Blank &left, const cam::Toolpath &result, const milled::End &end) {
+    milled::Seen all;
     for (const auto &one : result.paths) {
-        const auto seen = milled::mill(harm.left, *one, end);
-        harm.seen.rapid = std::max(harm.seen.rapid, seen.rapid);
-        harm.seen.plunged = std::max(harm.seen.plunged, seen.plunged);
-        harm.seen.steepest = std::max(harm.seen.steepest, seen.steepest);
-        harm.seen.lowest = std::min(harm.seen.lowest, seen.lowest);
+        const auto seen = milled::mill(left, *one, end);
+        all.rapid = std::max(all.rapid, seen.rapid);
+        all.plunged = std::max(all.plunged, seen.plunged);
+        all.steepest = std::max(all.steepest, seen.steepest);
+        all.lowest = std::min(all.lowest, seen.lowest);
     }
+    return all;
+}
+
+/** Looks for places where the part itself is missing from what is left; returns how many, and names the first. */
+inline int missing_from(const cam::Workpiece &piece, const milled::Blank &left, std::string &where, double off = 0.05) {
+    int into = 0;
     std::vector<kernel::Vec3> points;
-    const auto &left = harm.left;
     /** In the middle of a level floor; there a look at every fourth place in each direction is enough. */
     const auto level = [&](int x, int y) {
         if (x % 4 == 0 && y % 4 == 0)
@@ -139,9 +144,17 @@ inline Harm harm_of(const cam::Workpiece &piece, const cam::Toolpath &result, co
     for (std::size_t i = 0; found && i + 4 < found->size(); i += 5)
         if (std::all_of(found->begin() + static_cast<std::ptrdiff_t>(i), found->begin() + static_cast<std::ptrdiff_t>(i) + 5, [](bool one) { return one; })) {
             const auto at = piece.frame.in_machine(points[i]);
-            if (!harm.into++)
-                harm.where = std::to_string(at.x) + ", " + std::to_string(at.y) + ", " + std::to_string(at.z);
+            if (!into++)
+                where = std::to_string(at.x) + ", " + std::to_string(at.y) + ", " + std::to_string(at.z);
         }
+    return into;
+}
+
+inline Harm harm_of(const cam::Workpiece &piece, const cam::Toolpath &result, const milled::End &end, double off = 0.05) {
+    const core::cutting::Point rim{3, 3};
+    Harm harm{.left = milled::Blank(piece.block.low - rim, piece.block.high + rim, piece.blank_top)};
+    harm.seen = sweep(harm.left, result, end);
+    harm.into = missing_from(piece, harm.left, harm.where, off);
     return harm;
 }
 

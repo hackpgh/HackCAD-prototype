@@ -58,6 +58,7 @@ struct CamSetup {
     QString flip; ///< `none`, `x` or `y`.
     QList<CamOperation> operations;
     std::optional<BlankPlace> place; ///< Nothing while the blank cannot be placed.
+    QStringList notes;     ///< What has to be known before this setup, such as what has to be cut first (R-CAM-040 C7).
     QStringList otherSide; ///< What can only be cut with the blank turned over (R-CAM-009 C4).
     int missing = 0;       ///< How many shapes of the model this side reaches that no operation cuts.
 };

@@ -9,6 +9,7 @@
 #include "core/cam/feeds.h"
 #include "core/cam/machine.h"
 #include "core/cam/material.h"
+#include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
 #include "core/cam/work_parts.h"
 #include "core/eval/plan.h"
@@ -273,7 +274,10 @@ json::Value bit_choice(const Model &model, const json::Value &args, const std::f
             forbidden.depth = need.depth = shown;
         if (measured && shown)
             measured->emplace("depth", json::Value{*shown});
-        result.emplace("depth", json::Value{depth_json(*piece, asked, shown)});
+        auto depth = depth_json(*piece, asked, shown);
+        if (auto first = cut_first(remaining(model, *job, *place(model, job->body, job->blank).blank, *setup), model.units); !first.empty())
+            depth.emplace("first", text(std::move(first)));
+        result.emplace("depth", json::Value{std::move(depth)});
     }
     if (measured)
         result.emplace("measured", json::Value{*std::move(measured)});
