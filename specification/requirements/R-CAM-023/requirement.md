@@ -2,16 +2,16 @@
 id: R-CAM-023
 title: Nothing unsafe can be posted
 status: active
-version: 0.3.0
-rev: 1
+version: pending
+rev: 3
 page: REQ.CAM
 slot: reqs
 order: 23
 source: [F-CAM-5.AC2, F-CAM-5.AC4, F-CAM-5.C2, F-CAM-4.AC5]
 constrained_by: [A-CAM-3, A-CAM-2, A-PROF-1, A-API-1]
-design: [DLG-CAM-03.E5, DLG-CAM-03.S1, DLG-CAM-03.S2, DLG-CAM-03.S6, DLG-CAM-03.I1, UXR-CAM-001.C2, UXR-CAM-001.C3]
+design: [DLG-CAM-03.E5, DLG-CAM-03.S1, DLG-CAM-03.S2, DLG-CAM-03.S6, DLG-CAM-03.S7, DLG-CAM-03.I1, UXR-CAM-001.C2, UXR-CAM-001.C3]
 requires: [R-CAM-020, R-CAM-022, R-CAM-017, R-CAM-004]
-hash: a9420f0b4fb2
+hash: 92c230803f12
 refs: [A-API-1, A-CAM-3, A-UI-1]
 pins: [specification@0.21.4]
 ---
@@ -31,4 +31,5 @@ C12: A-UI-1 MUST show every reason with a button that opens the place to fix it.
 C13: A-UI-1 MUST leave out Save files while any reason exists.
 C14: A-CAM-3 MUST remember the fingerprint of the posted job.
 C15: A-UI-1 MUST say that the files no longer match when the job changes.
+C16: A-UI-1 MUST name, before and after saving, the files of earlier posts of the job that are still there and that this post does not replace, with a warning not to run those that no longer match, and MUST NOT delete them.
 V1: For each reason there is a job that is refused for it, and the folder is unchanged afterwards.

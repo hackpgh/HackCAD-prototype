@@ -3,13 +3,13 @@ id: SCR-CAM-03
 title: Simulation
 status: active
 version: pending
-rev: 2
+rev: 3
 maturity: draft
 area: CAM
 kind: Panel
 serves: [F-CAM-4]
 satisfies: [F-CAM-4.AC1, F-CAM-4.AC2, F-CAM-4.AC3, F-CAM-4.AC5, F-CAM-4.AC6]
-hash: 9db3d0377f1f
+hash: e6e238aa48b3
 pins: [definition@0.12.4]
 refs: [DLG-CAM-03]
 ---
@@ -30,5 +30,6 @@ S5: state out of date: the job changed → the old picture is greyed with "Chang
 I1: entry: Simulate in the toolbar. The panel stands where the job stood, and Close shows the job again and keeps the result
 I2: Clicking a finding moves the scrubber to its move, turns the view to it, draws the place in red with hatching, and selects the operation
 I3: A cancelled or failed simulation counts as not run
+I4: Post G-code above Close opens DLG-CAM-03; when something is in the way, that dialog says what
 A1: The scrubber moves with the arrow keys by one second and with Page Up and Page Down by one operation; it reads out the operation and time; Home and End go to the start and the end, and Space plays and pauses
 A2: With reduced motion on, playback moves in steps instead of continuously

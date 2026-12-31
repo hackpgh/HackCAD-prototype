@@ -4,7 +4,7 @@ title: Not ready to run
 verifies: [C5, C6]
 ---
 
-**Runner.** GoogleTest (core)
+**Runner.** Qt Test (shell)
 
 **Given** a job with a gouge.
 

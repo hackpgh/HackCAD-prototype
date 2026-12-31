@@ -5,81 +5,91 @@ import "hackcad/cam"
 
 struct FileRow: View {
   var name: String
-  var setup: String
-  var bits: String
-  var time: String
+  var what: String
   var selected: Bool = false
   var body: some View {
-    HStack(spacing: 8) {
-      Text(name).bold().frame(width: 170, alignment: .leading)
-      Text(setup).frame(width: 64, alignment: .leading)
-      Text(bits).frame(maxWidth: .infinity, alignment: .leading)
-      Text(time)
-    }
-    .foregroundStyle(selected ? .white : .primary).padding(7).frame(maxWidth: .infinity).background(selected ? .blue : .surface)
+    VStack(alignment: .leading, spacing: 2) { Text(name); Text(what) }
+      .foregroundStyle(selected ? .white : .primary).padding(6).frame(maxWidth: .infinity, alignment: .leading).background(selected ? .blue : .surface)
   }
+}
+struct Line: View {
+  var text: String
+  var body: some View { Text(text).font(.system(size: 12, design: .monospaced)) }
 }
 struct ReasonRow: View {
   var text: String
   var button: String
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      RedLine(text: text)
-      PushButton(button)
-    }
-    .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+    HStack(spacing: 8) { Text(text).frame(maxWidth: .infinity, alignment: .leading); PushButton(button) }
   }
 }
 
 HStack(alignment: .top, spacing: 20) {
-  VStack(alignment: .leading, spacing: 12) {
-    HStack(spacing: 8) { Text("Shapeoko 3 XL · one file per setup, with a pause for each bit").bold().id("E1"); Callout(1) }
-    HStack(spacing: 6) { Text("Files"); Callout(2) }
-    VStack(spacing: 0) {
-      FileRow(name: "router-table-top_A.nc", setup: "Setup A", bits: "T3, T1, T5, T2", time: "31 min", selected: true)
-      FileRow(name: "router-table-top_B.nc", setup: "Setup B", bits: "T1", time: "18 min")
+  VStack(alignment: .leading, spacing: 10) {
+    HStack(spacing: 8) { Text("Shapeoko 3 XL · one file for each setup, with a pause for each bit").id("E1"); Callout(1) }
+    HStack(alignment: .top, spacing: 8) {
+      VStack(spacing: 0) {
+        FileRow(name: "1. router-table-top_A-DRYRUN.nc", what: "Setup A · T3 1/8 in flat, T1 1/4 in flat upcut · 31 min", selected: true)
+        FileRow(name: "2. router-table-top_B-DRYRUN.nc", what: "Setup B · T1 1/4 in flat upcut · 18 min")
+      }
+      .frame(maxWidth: .infinity).border(.separator).id("E2").ref("F-CAM-5.AC1")
+      Callout(2)
     }
-    .frame(maxWidth: .infinity).border(.separator).id("E2").ref("F-CAM-5.AC1")
-    HStack(spacing: 6) { Text("router-table-top_A.nc starts with"); Callout(3) }
-    VStack(alignment: .leading, spacing: 4) {
-      Text("( HackCAD · router-table-top · Setup A of 2 )").font(.system(size: 12, design: .monospaced))
-      Text("( Stock 21 x 15 x 0.75 in MDF )").font(.system(size: 12, design: .monospaced))
-      Text("( Zero top, front-left corner )").font(.system(size: 12, design: .monospaced))
-      Text("( Units inches )").font(.system(size: 12, design: .monospaced))
-      Text("( Tools T3 1/8 flat · T1 1/4 flat · T5 90 V-bit · T2 60 V-bit )").font(.system(size: 12, design: .monospaced))
-      Text("( Flip on X after this file, on two pins )").font(.system(size: 12, design: .monospaced))
+    HStack(spacing: 6) { Text("router-table-top_A-DRYRUN.nc starts with"); Callout(3) }
+    VStack(alignment: .leading, spacing: 3) {
+      Line(text: "( DRY RUN: nothing is cut. Every move is 35.05 mm higher than in the )")
+      Line(text: "( job, and the spindle stays off. Do not switch it on by hand. )")
+      Line(text: "( Project router-table-top, job Job 1 )")
+      Line(text: "( Setup A, file 1 of 2 )")
+      Line(text: "( Machine Shapeoko 3 XL )")
+      Line(text: "( Units millimeters )")
+      Line(text: "( Blank 21 x 15 x 0.75 in )")
+      Line(text: "( Zero top, front-left corner )")
+      Line(text: "( T3 1/8 in flat, drawer B1, 18000 rpm )")
     }
-    .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.separator).id("E3")
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.separator).id("E3")
     HStack(alignment: .top, spacing: 8) {
       VStack(alignment: .leading, spacing: 4) {
-        Toggle("Dry run", isOn: true)
+        CheckBox("Dry run", checked: true)
         Text("Runs the whole job in air, spindle off, 10 mm or more above the blank.")
-        Text("On because this is your first job on this machine").foregroundStyle(.secondary)
+        Text("On because nobody has confirmed a dry run of yours on this machine yet.")
       }
       .frame(maxWidth: .infinity, alignment: .leading).id("E4").ref("F-CAM-5.AC3")
       Callout(4)
     }
-    HStack(spacing: 8) { CheckBox("The dry run went well").id("E8"); Callout(8) }
-    HStack(spacing: 8) {
-      HStack(spacing: 8) { Text("Folder"); LineEdit("Space CNC folder").frame(maxWidth: .infinity); PushButton("Change") }.frame(maxWidth: .infinity).id("E6")
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("HackCAD cannot see the machine: check where the blank lies, that it is held, and that clamps and screws are clear of the path.")
+        Text("Stay at the machine for the whole run, with the stop within reach.")
+        Text("The file stops for every bit, and Z has to be set again at that stop. Not every program that sends files lets you do that. Try it in the dry run. If it does not work, do not cut with this file: the profile of the machine then has to say one file for each bit.")
+        Text("Not checked: a bit that bends, wobbles or is worn, a part or an offcut that comes loose, a blank of another size than entered, and a zero that is set wrong.")
+        HStack(spacing: 8) { Text("Folder"); Text("Space/cnc").frame(maxWidth: .infinity, alignment: .leading); PushButton("Change folder") }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).id("E6")
       Callout(6)
     }
-    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Save files", default: true).id("E7"); Callout(7) }
+    HStack(spacing: 8) { Spacer(); PushButton("Close"); PushButton("Save files", default: true).id("E7"); Callout(7) }
   }
-  .frame(width: 520)
+  .frame(width: 560)
   Divider()
-  VStack(alignment: .leading, spacing: 12) {
+  VStack(alignment: .leading, spacing: 14) {
     StateCaption(text: "When posting is blocked, this takes the place of the files:")
     HStack(spacing: 8) { Text("This job cannot be posted yet").bold(); Callout(5) }
-    VStack(alignment: .leading, spacing: 0) {
-      ReasonRow(text: "Gouge · 2 Pocket · Setup A · 1.0 mm too deep", button: "Go to the move")
-      Divider()
-      ReasonRow(text: "Uncut material · 7 Pocket · Setup B · 0.5 mm left", button: "Go to the move")
-      Divider()
-      ReasonRow(text: "Travel Z is missing", button: "Finish setup")
+    VStack(alignment: .leading, spacing: 8) {
+      ReasonRow(text: "Pocket (Extrude 2) needs a bit.", button: "Open the cut")
+      ReasonRow(text: "This job has not been simulated to its end. Simulate it first.", button: "Simulate")
+      ReasonRow(text: "Unmeasured is not set up: travel Z: must be over 0.", button: "Choose the machine")
     }
-    .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E5").ref("F-CAM-5.AC2")
+    .frame(maxWidth: .infinity).id("E5").ref("F-CAM-5.AC2")
+    HStack(spacing: 8) { Spacer(); PushButton("Close", default: true) }
+    Divider()
+    StateCaption(text: "After dry-run files were saved:")
+    Text("2 files saved").bold()
+    Text("From an earlier post, and no longer matching this job: router-table-top_C.nc. Do not run them. HackCAD does not delete them.").foregroundStyle(.red)
+    Text("Also there from an earlier post of the same job: router-table-top_A.nc, router-table-top_B.nc. Look at the name before you start a file.")
+    HStack(spacing: 8) { CheckBox("The dry run went well").id("E8"); Callout(8) }
+    HStack(spacing: 8) { Spacer(); PushButton("Open folder"); PushButton("Print setup sheet"); PushButton("Close", default: true) }
   }
-  .frame(width: 330)
+  .frame(width: 430)
 }
 .padding(16)

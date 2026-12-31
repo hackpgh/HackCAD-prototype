@@ -9,4 +9,6 @@
 
 **Rationale.** The sheet "carries the whole procedure to the machine on one page" (SRC-20#p28). The free space matters because software can check the size of a job but not its position. The text size and the limit of eight bits are assumed.
 
+**As built.** The sheet is drawn by the app window from the answer of the G-code post, and its preview is the page that is printed. The pictures become smaller before a second page is begun. The sheet names the files that were saved last; before that it says that they are not saved yet. That the pins need the most room below the zero is checked in the core.
+
 **Verification.** GoogleTest reads the generated PDF's text. A manual test has another member follow the sheet. Someone who has not seen the screen can run both sides from the sheet.

@@ -6,7 +6,7 @@ verifies: [C1, C2, C3, C4, C5]
 
 **Runner.** GoogleTest (core)
 
-**Given** a job with three bits, and a test template whose bit-change block is "(TEST CHANGE T{tool number})", with bitsetter and started by the controller.
+**Given** a job with three bits, and a test template whose bit-change block is "M0 (TEST CHANGE T{tool_number})", with bitsetter and started by the controller.
 
 **When** it is posted.
 

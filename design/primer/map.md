@@ -5,7 +5,7 @@ id | kind | status | version r# | page | title
 DLG-ASM-01 | screens | active | 0.17.4 r3 | - | Joint
 DLG-CAM-01 | screens | active | pending r3 | - | Job setup
 DLG-CAM-02 | screens | active | pending r2 | - | Add setup
-DLG-CAM-03 | screens | active | 0.4.0 r2 | - | Post G-code
+DLG-CAM-03 | screens | active | pending r4 | - | Post G-code
 DLG-CAM-04 | screens | active | 0.4.0 r1 | - | Machine setup
 DLG-CAM-05 | screens | active | 0.4.0 r1 | - | Relief
 DLG-CAM-06 | screens | active | 0.4.0 r1 | - | Height map
@@ -143,10 +143,10 @@ SCR-ASM-01 | screens | active | pending r8 | - | Assembly workspace
 SCR-ASM-02 | screens | active | pending r2 | - | Explode and interference
 SCR-ASM-03 | screens | active | pending r4 | - | Bill of materials
 SCR-ASM-04 | screens | active | pending r2 | - | Position panel
-SCR-CAM-01 | screens | active | pending r11 | - | CAM workspace
+SCR-CAM-01 | screens | active | pending r12 | - | CAM workspace
 SCR-CAM-02 | screens | active | pending r9 | - | Operation panel
-SCR-CAM-03 | screens | active | pending r2 | - | Simulation
-SCR-CAM-04 | screens | active | pending r2 | - | Setup sheet
+SCR-CAM-03 | screens | active | pending r3 | - | Simulation
+SCR-CAM-04 | screens | active | pending r3 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | pending r3 | - | Tool library
 SCR-DRAW-01 | screens | active | 0.17.4 r12 | - | Drawing workspace

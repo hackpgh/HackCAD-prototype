@@ -6,7 +6,7 @@ verifies: [C12, C13]
 
 **Runner.** Qt Test (shell)
 
-**Given** the job of TC-6.
+**Given** a job whose pocket has no bit, on a machine without its Z travel, that nobody simulated.
 
 **When** Post G-code is clicked.
 

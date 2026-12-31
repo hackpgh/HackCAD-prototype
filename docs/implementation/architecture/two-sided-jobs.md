@@ -81,7 +81,7 @@ flowchart TD
 ## Known limits
 
 - **Never tried on a machine**, and no blank was turned by hand with it.
-- **The setup sheet is a preview.** It is marked NOT READY TO RUN and is not printed. That comes with the files for the machine (#96).
+- **The setup sheet is printed** only for a job that [can be posted](g-code.md). Until then it is marked NOT READY TO RUN.
 - **The part does not turn in the animation.** Only the blank does; the part stays where it is, faint.
 - **Pins cannot be dragged** in the view. Their distance from the edge is typed.
 - **The setup sheet does not draw the clamps.** It asks to keep them away from the holes of the pins and from what is cut. The [simulation](toolpath-simulation.md#jobs-with-two-sides) checks the clamps that were entered.
@@ -109,3 +109,4 @@ The 1 mm between a bit and a pin and the longest length of a pin are our own cho
 |---|---|---|
 | 1 | 2026-12-31 | The page: turned setups, pins, the setup sheet as a preview and the drawing of a side (#94) |
 | 2 | 2026-12-31 | The simulation of both sides, clamps and pins (#94) |
+| 3 | 2026-12-31 | The setup sheet is printed (#96) |

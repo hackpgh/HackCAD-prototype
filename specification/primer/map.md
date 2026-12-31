@@ -133,15 +133,15 @@ R-CAM-016 | requirements | active | pending r1 | REQ.CAM | Operation names expla
 R-CAM-017 | requirements | active | pending r1 | REQ.CAM | Flipped setup on registration pins
 R-CAM-018 | requirements | active | pending r1 | REQ.CAM | Flip animation and flip wording
 R-CAM-019 | requirements | active | pending r1 | REQ.CAM | Export a side with layers by depth
-R-CAM-020 | requirements | active | pending r2 | REQ.CAM | Simulation finds what could go wrong
+R-CAM-020 | requirements | active | pending r3 | REQ.CAM | Simulation finds what could go wrong
 R-CAM-021 | requirements | active | pending r1 | REQ.CAM | Simulation playback and run time
-R-CAM-022 | requirements | active | pending r2 | REQ.CAM | Workholding and grip check
-R-CAM-023 | requirements | active | 0.3.0 r1 | REQ.CAM | Nothing unsafe can be posted
-R-CAM-024 | requirements | active | 0.2.0 r0 | REQ.CAM | Motion rules in every G-code file
-R-CAM-025 | requirements | active | 0.2.0 r0 | REQ.CAM | Dialect templates and the file's summary
-R-CAM-026 | requirements | active | 0.3.0 r1 | REQ.CAM | Bit changes follow the machine's profile
-R-CAM-027 | requirements | active | 0.2.0 r0 | REQ.CAM | Dry run on by default for a first job
-R-CAM-028 | requirements | active | 0.2.0 r0 | REQ.CAM | One-page setup sheet
+R-CAM-022 | requirements | active | pending r3 | REQ.CAM | Workholding and grip check
+R-CAM-023 | requirements | active | pending r3 | REQ.CAM | Nothing unsafe can be posted
+R-CAM-024 | requirements | active | pending r2 | REQ.CAM | Motion rules in every G-code file
+R-CAM-025 | requirements | active | pending r2 | REQ.CAM | Dialect templates and the file's summary
+R-CAM-026 | requirements | active | pending r2 | REQ.CAM | Bit changes follow the machine's profile
+R-CAM-027 | requirements | active | pending r2 | REQ.CAM | Dry run on by default for a first job
+R-CAM-028 | requirements | active | pending r1 | REQ.CAM | One-page setup sheet
 R-CAM-029 | requirements | active | 0.3.0 r1 | REQ.CAM | Guided setup of an unknown machine
 R-CAM-030 | requirements | active | 0.3.0 r1 | REQ.CAM | Air-cut test and corrections
 R-CAM-031 | requirements | active | 0.2.0 r0 | REQ.CAM | Grayscale image to relief body

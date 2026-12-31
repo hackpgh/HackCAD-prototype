@@ -7,10 +7,10 @@ title: Toolpaths for pockets and contours
 How HackCAD finds the cuts of a part and works out where the bit goes for pockets and contours, as the code is built (#92).
 It implements R-CAM-009 to R-CAM-012 on the screens SCR-CAM-01 and SCR-CAM-02 and is the toolpath part of A-CAM-1 (P1). It builds on the
 [machining jobs](machining-jobs.md) and takes bit, depth per pass and speeds from the [tool library](tool-library.md).
-[Holes, lines and facing](hole-and-line-toolpaths.md) have a page of their own. The [simulation](toolpath-simulation.md) cuts the blank along them on the screen. [Two-sided jobs](two-sided-jobs.md) turn the blank over between two setups. Reliefs (#98, #99) and G-code (#96) come later.
+[Holes, lines and facing](hole-and-line-toolpaths.md) have a page of their own. The [simulation](toolpath-simulation.md) cuts the blank along them on the screen. [Two-sided jobs](two-sided-jobs.md) turn the blank over between two setups. [G-code](g-code.md) is written from the same moves. Reliefs (#98, #99) come later.
 
 !!! warning "Nobody has cut along these paths"
-    The paths are checked by calculation against the shape of the part. No machine has run one, and HackCAD cannot write G-code yet.
+    The paths are checked by calculation against the shape of the part. No machine has run one yet.
 
 ## What a member can do
 

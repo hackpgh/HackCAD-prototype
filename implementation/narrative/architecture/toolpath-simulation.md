@@ -41,7 +41,7 @@ flowchart TD
 
 | File | What it does |
 |---|---|
-| `src/core/cam/program.h` | Everything that a simulation starts from. The files of a job (#96) can start from the same |
+| `src/core/cam/program.h` | Everything that a simulation starts from. The [files of a job](g-code.md) start from the same |
 | `src/core/cam/run_time.h` | The moves in their order with the ways between them, and their times |
 | `src/core/cam/stock_field.h` | A blank as heights over its plan, the shape of a bit with its holder, and what a move takes away |
 | `src/core/cam/part_heights.h` | How high the finished part is, seen from above and from below |
@@ -106,8 +106,10 @@ The three limits are assumptions, and so are the 50 mm that a jaw is thick.
 
 ## For G-code
 
-The view `jobs` takes the keys of complete simulations as `simulated` and says in `post` why a job cannot be posted. The window does not send the keys yet, because nothing can be posted; #96 has to. Posting also has to refuse a result that holds a finding.
-Moves that a file adds of its own, such as a way to a place for changing the bit, are not in the simulation.
+[Posting](g-code.md) needs a complete simulation of the job as it is now, without a finding. It compares the moves themselves with those of the simulation, and not only the key.
+The window sends the keys of complete simulations to the view `jobs` as `simulated`, which says in `post` why a job cannot be posted yet.
+
+The ways between the cuts are the ones that a file has: straight up to the safe height, across, and down again. They are simulated with the clamps and the travel of the machine like every other move. What a member does at a stop, and the way to zero before the first move, are not.
 
 ## Known limits
 
@@ -138,3 +140,4 @@ Moves that a file adds of its own, such as a way to a place for changing the bit
 |---|---|---|
 | 1 | 2026-12-30 | The page: checks, playback, run time and workholding (#95) |
 | 2 | 2026-12-31 | Jobs with two sides: the turned blank, registration pins, the board, a clamp on a pin (#94) |
+| 3 | 2026-12-31 | The ways between the cuts are those of the G-code; the keys go to the list of jobs (#96) |

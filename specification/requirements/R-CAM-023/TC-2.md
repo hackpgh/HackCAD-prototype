@@ -8,6 +8,6 @@ verifies: [C2]
 
 **Given** a two-setup job for each of the six kinds of finding, with the finding only in setup B.
 
-**When** setup A alone is posted.
+**When** it is posted; the files of a job are always made for all its setups.
 
 **Then** it is refused each time, and the finding and setup B are named.

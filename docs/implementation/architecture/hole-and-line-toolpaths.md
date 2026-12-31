@@ -9,7 +9,7 @@ It implements R-CAM-013 to R-CAM-016 on the screens SCR-CAM-01, SCR-CAM-02 and S
 [toolpaths for pockets and contours](toolpaths.md), and bit and speeds of the [tool library](tool-library.md).
 
 !!! warning "Nobody has cut along these paths"
-    The paths are checked by calculation, against known shapes and against random ones. No machine has run one, and HackCAD cannot write G-code yet.
+    The paths are checked by calculation, against known shapes and against random ones. No machine has run one yet.
 
 ## What a member can do
 
@@ -98,7 +98,7 @@ The setups after it [count on the thinner blank](toolpaths.md#what-the-setups-be
 - **Never run on a machine.**
 - **Clamps are unknown.** This matters most for facing, which runs over the whole top.
 - **The starter set has no drill, countersink or tap**, and no speeds for taps. A member adds their own.
-- **Tapping needs a machine whose feed is locked to the spindle.** Turning the spindle back for the way up belongs to G-code (#96).
+- **Tapping needs a machine whose feed is locked to the spindle.** [Posting](g-code.md) refuses a thread unless the G-code of the machine can turn the spindle back.
 - **Notes stand on the operation only**, not on the [setup sheet](two-sided-jobs.md).
 - **A V-bit without a tip width counts as sharp.** The cut says so. A blunt tip makes the lines wider than drawn.
 - **A mark or a countersink can end a little higher than its number.** A bit that is not marked as one that cuts straight down goes round and round and stays 0.05 mm beside the middle, so with a 90 degree

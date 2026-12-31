@@ -729,7 +729,11 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "The pins 
 
 **Kind:** Dialog · **Use cases:** [UC-CAM-03](#uc-cam-03), [UC-CAM-05](#uc-cam-05) · **Status:** draft
 
-**Purpose.** The last step before a machine. The dialog shows either what will be written or every reason why nothing can be.
+**Purpose.**
+
+The last step before a machine. The dialog shows either what will be written or every reason why nothing can be. It never calls a file safe: it says what was not checked.
+
+**As built (#96).** The dialog grows with its content and does not block the window behind it. The setup of a machine (DLG-CAM-04) is not built yet (#97), so a machine with missing values is changed for another one in Job setup.
 
 **Mockup.**
 
@@ -741,82 +745,92 @@ import "hackcad/cam"
 
 struct FileRow: View {
   var name: String
-  var setup: String
-  var bits: String
-  var time: String
+  var what: String
   var selected: Bool = false
   var body: some View {
-    HStack(spacing: 8) {
-      Text(name).bold().frame(width: 170, alignment: .leading)
-      Text(setup).frame(width: 64, alignment: .leading)
-      Text(bits).frame(maxWidth: .infinity, alignment: .leading)
-      Text(time)
-    }
-    .foregroundStyle(selected ? .white : .primary).padding(7).frame(maxWidth: .infinity).background(selected ? .blue : .surface)
+    VStack(alignment: .leading, spacing: 2) { Text(name); Text(what) }
+      .foregroundStyle(selected ? .white : .primary).padding(6).frame(maxWidth: .infinity, alignment: .leading).background(selected ? .blue : .surface)
   }
+}
+struct Line: View {
+  var text: String
+  var body: some View { Text(text).font(.system(size: 12, design: .monospaced)) }
 }
 struct ReasonRow: View {
   var text: String
   var button: String
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      RedLine(text: text)
-      PushButton(button)
-    }
-    .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+    HStack(spacing: 8) { Text(text).frame(maxWidth: .infinity, alignment: .leading); PushButton(button) }
   }
 }
 
 HStack(alignment: .top, spacing: 20) {
-  VStack(alignment: .leading, spacing: 12) {
-    HStack(spacing: 8) { Text("Shapeoko 3 XL · one file per setup, with a pause for each bit").bold().id("E1"); Callout(1) }
-    HStack(spacing: 6) { Text("Files"); Callout(2) }
-    VStack(spacing: 0) {
-      FileRow(name: "router-table-top_A.nc", setup: "Setup A", bits: "T3, T1, T5, T2", time: "31 min", selected: true)
-      FileRow(name: "router-table-top_B.nc", setup: "Setup B", bits: "T1", time: "18 min")
+  VStack(alignment: .leading, spacing: 10) {
+    HStack(spacing: 8) { Text("Shapeoko 3 XL · one file for each setup, with a pause for each bit").id("E1"); Callout(1) }
+    HStack(alignment: .top, spacing: 8) {
+      VStack(spacing: 0) {
+        FileRow(name: "1. router-table-top_A-DRYRUN.nc", what: "Setup A · T3 1/8 in flat, T1 1/4 in flat upcut · 31 min", selected: true)
+        FileRow(name: "2. router-table-top_B-DRYRUN.nc", what: "Setup B · T1 1/4 in flat upcut · 18 min")
+      }
+      .frame(maxWidth: .infinity).border(.separator).id("E2").ref("F-CAM-5.AC1")
+      Callout(2)
     }
-    .frame(maxWidth: .infinity).border(.separator).id("E2").ref("F-CAM-5.AC1")
-    HStack(spacing: 6) { Text("router-table-top_A.nc starts with"); Callout(3) }
-    VStack(alignment: .leading, spacing: 4) {
-      Text("( HackCAD · router-table-top · Setup A of 2 )").font(.system(size: 12, design: .monospaced))
-      Text("( Stock 21 x 15 x 0.75 in MDF )").font(.system(size: 12, design: .monospaced))
-      Text("( Zero top, front-left corner )").font(.system(size: 12, design: .monospaced))
-      Text("( Units inches )").font(.system(size: 12, design: .monospaced))
-      Text("( Tools T3 1/8 flat · T1 1/4 flat · T5 90 V-bit · T2 60 V-bit )").font(.system(size: 12, design: .monospaced))
-      Text("( Flip on X after this file, on two pins )").font(.system(size: 12, design: .monospaced))
+    HStack(spacing: 6) { Text("router-table-top_A-DRYRUN.nc starts with"); Callout(3) }
+    VStack(alignment: .leading, spacing: 3) {
+      Line(text: "( DRY RUN: nothing is cut. Every move is 35.05 mm higher than in the )")
+      Line(text: "( job, and the spindle stays off. Do not switch it on by hand. )")
+      Line(text: "( Project router-table-top, job Job 1 )")
+      Line(text: "( Setup A, file 1 of 2 )")
+      Line(text: "( Machine Shapeoko 3 XL )")
+      Line(text: "( Units millimeters )")
+      Line(text: "( Blank 21 x 15 x 0.75 in )")
+      Line(text: "( Zero top, front-left corner )")
+      Line(text: "( T3 1/8 in flat, drawer B1, 18000 rpm )")
     }
-    .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.separator).id("E3")
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.separator).id("E3")
     HStack(alignment: .top, spacing: 8) {
       VStack(alignment: .leading, spacing: 4) {
-        Toggle("Dry run", isOn: true)
+        CheckBox("Dry run", checked: true)
         Text("Runs the whole job in air, spindle off, 10 mm or more above the blank.")
-        Text("On because this is your first job on this machine").foregroundStyle(.secondary)
+        Text("On because nobody has confirmed a dry run of yours on this machine yet.")
       }
       .frame(maxWidth: .infinity, alignment: .leading).id("E4").ref("F-CAM-5.AC3")
       Callout(4)
     }
-    HStack(spacing: 8) { CheckBox("The dry run went well").id("E8"); Callout(8) }
-    HStack(spacing: 8) {
-      HStack(spacing: 8) { Text("Folder"); LineEdit("Space CNC folder").frame(maxWidth: .infinity); PushButton("Change") }.frame(maxWidth: .infinity).id("E6")
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("HackCAD cannot see the machine: check where the blank lies, that it is held, and that clamps and screws are clear of the path.")
+        Text("Stay at the machine for the whole run, with the stop within reach.")
+        Text("The file stops for every bit, and Z has to be set again at that stop. Not every program that sends files lets you do that. Try it in the dry run. If it does not work, do not cut with this file: the profile of the machine then has to say one file for each bit.")
+        Text("Not checked: a bit that bends, wobbles or is worn, a part or an offcut that comes loose, a blank of another size than entered, and a zero that is set wrong.")
+        HStack(spacing: 8) { Text("Folder"); Text("Space/cnc").frame(maxWidth: .infinity, alignment: .leading); PushButton("Change folder") }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).id("E6")
       Callout(6)
     }
-    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Save files", default: true).id("E7"); Callout(7) }
+    HStack(spacing: 8) { Spacer(); PushButton("Close"); PushButton("Save files", default: true).id("E7"); Callout(7) }
   }
-  .frame(width: 520)
+  .frame(width: 560)
   Divider()
-  VStack(alignment: .leading, spacing: 12) {
+  VStack(alignment: .leading, spacing: 14) {
     StateCaption(text: "When posting is blocked, this takes the place of the files:")
     HStack(spacing: 8) { Text("This job cannot be posted yet").bold(); Callout(5) }
-    VStack(alignment: .leading, spacing: 0) {
-      ReasonRow(text: "Gouge · 2 Pocket · Setup A · 1.0 mm too deep", button: "Go to the move")
-      Divider()
-      ReasonRow(text: "Uncut material · 7 Pocket · Setup B · 0.5 mm left", button: "Go to the move")
-      Divider()
-      ReasonRow(text: "Travel Z is missing", button: "Finish setup")
+    VStack(alignment: .leading, spacing: 8) {
+      ReasonRow(text: "Pocket (Extrude 2) needs a bit.", button: "Open the cut")
+      ReasonRow(text: "This job has not been simulated to its end. Simulate it first.", button: "Simulate")
+      ReasonRow(text: "Unmeasured is not set up: travel Z: must be over 0.", button: "Choose the machine")
     }
-    .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E5").ref("F-CAM-5.AC2")
+    .frame(maxWidth: .infinity).id("E5").ref("F-CAM-5.AC2")
+    HStack(spacing: 8) { Spacer(); PushButton("Close", default: true) }
+    Divider()
+    StateCaption(text: "After dry-run files were saved:")
+    Text("2 files saved").bold()
+    Text("From an earlier post, and no longer matching this job: router-table-top_C.nc. Do not run them. HackCAD does not delete them.").foregroundStyle(.red)
+    Text("Also there from an earlier post of the same job: router-table-top_A.nc, router-table-top_B.nc. Look at the name before you start a file.")
+    HStack(spacing: 8) { CheckBox("The dry run went well").id("E8"); Callout(8) }
+    HStack(spacing: 8) { Spacer(); PushButton("Open folder"); PushButton("Print setup sheet"); PushButton("Close", default: true) }
   }
-  .frame(width: 330)
+  .frame(width: 430)
 }
 .padding(16)
 ```
@@ -824,11 +838,12 @@ HStack(alignment: .top, spacing: 20) {
 **States.**
 
 - state blocked: at least one reason → "This job cannot be posted yet" with E5; Save files is absent, not just greyed
-- state machine not ready: values are missing → "This machine's bit-change commands have not been set up" or "Travel Z is missing", with Finish setup
+- state machine not ready: values are missing → every missing value by name, with Choose the machine; Finish setup comes with the machine setup of DLG-CAM-04
 - state ready: no reasons → files listed and Save files available
 - state saved: files written → names and folder, with Open folder and Print setup sheet
 - state write error: the folder cannot be written → "Nothing was saved" with the cause and Change folder
-- state older files: the job changed after posting → "The files from 14 Dec, 10:32 no longer match this job"
+- state older files: the job changed after posting → the date of the files, and "no longer match this job. Do not run them."
+- state files left: files of an earlier post are still there and this post does not replace them → their names: in the warning colour "no longer matching this job" with "Do not run them." for old ones, and "Also there from an earlier post of the same job" with "Look at the name before you start a file." for the others
 
 **Elements.**
 
@@ -836,21 +851,21 @@ HStack(alignment: .top, spacing: 20) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Machine and method | profile | "Shapeoko 3 XL · one file per setup, with a pause for each bit" |
-| File list | job and profile | Names in running order with the setup, bits and run time |
-| Summary preview | each file's header | Stock, zero, units, tools and flip for the selected file |
-| Dry run | member and machine | Switch with "Runs the whole job in air, spindle off, 10 mm or more above the blank." On for a first job, with "On because this is your first job on this machine" |
-| Reasons list | posting checks | Replaces E2 and E3 when posting is blocked; each line says what is wrong and has a button that opens the place to fix it |
-| Folder | space setting | The space's CNC folder by default, with Change |
+| Machine and method | profile | "Shapeoko 3 XL · one file for each setup, with a pause for each bit", or "one file for each bit" |
+| File list | job and profile | Names in the order they run, with the setup, bits and run time; it always holds the whole job, and a cut that is switched off is named in the notes above the folder |
+| Summary preview | each file's header | How the selected file starts, under "starts with" and its name: dry run, project, setup, machine, units, blank, zero, bits and turn |
+| Dry run | member and machine | Check box with "Runs the whole job in air, spindle off, 10 mm or more above the blank." On until the member has confirmed a dry run on this machine, with "On because nobody has confirmed a dry run of yours on this machine yet."; when off it says "The files cut for real: the spindle turns and the bit goes into the blank." |
+| Reasons list | posting checks | Replaces E2, E3 and E6 when posting is blocked; each line says what is wrong and has a button that opens the place to fix it: Simulate, Go to the move, Open the cut, Open the setup, Open Job setup or Choose the machine |
+| Folder | space setting | The folder cnc in the space's folder when there is one, otherwise the space's or the project's folder, with Change folder; above it what HackCAD cannot see or did not check, and that the member stays at the machine with the stop within reach |
 | Save files | - | Writes all the files, or none |
-| The dry run went well | member | Check box shown after dry-run files were saved for this machine |
+| The dry run went well | member | Check box shown after dry-run files were saved for this machine; a change of the machine's profile that changes what a file does takes the confirmation back |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Post G-code in the toolbar or in SCR-CAM-03; it can always be opened, so that the reasons can be read
-- Turning Dry run off before E8 is ticked asks "Cut for real on your first run?" with Keep dry run as the default and Cut for real as the other button
+- entry: Post G-code in the toolbar or in SCR-CAM-03; it can always be opened, so that the reasons can be read; the job is checked again each time and whenever a choice changes
+- Turning Dry run off before E8 is ticked asks "Cut for real on your first run?" with Keep dry run as the default and Cut for real as the other button; the answer counts for this dialog only
 - If a file of the same name exists, Replace, Save with a new name and Cancel are offered
 
 ### DLG-CAM-04 Machine setup { #dlg-cam-04 }
@@ -1260,7 +1275,7 @@ VStack(alignment: .leading, spacing: 16) {
 
 The place where a job is built. The setup list stands in the properties panel, so that the model and its parts stay in reach on the left. It is the story of the job from first cut to last. Clicking the blank picks nothing: the part inside it can be selected as in the Model tab.
 
-**As built (#91).** The tools of the job stand in one line below the setups (E10), so that a member can lay out the bits before starting. Whether a job was posted is not known before posting exists (#96).
+**As built (#91).** The tools of the job stand in one line below the setups (E10), so that a member can lay out the bits before starting. Since #96 the overview says when the posted files no longer match the job.
 
 **As built (#92).** A new job already lists what the model asks to be cut, in a safe order; each cut waits for its bit. The list is narrow: the whole line of a cut, with its bit and state, is on hover and in the line below when the cut is selected. The mark for "out of date" (S4) comes with the simulation (#95).
 
@@ -1355,7 +1370,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief and Post G-code are not built yet and say on hover that they come in a later version |
+| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief is not built yet and says on hover that it comes in a later version |
 | Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits" |
 | Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Change cut…, Move up, Move down, Turn off or Turn on, and Delete |
 | Operation state mark | simulation and toolpath state | Ready (check mark) with its time, Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock) |
@@ -1604,7 +1619,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "
   .padding(6)
 } right: {
   Label("Simulation")
-  VBoxLayout(alignment: .leading, spacing: 10) {
+  VBoxLayout(alignment: .leading, spacing: 6) {
     HStack(alignment: .top, spacing: 6) {
       VStack { RedLine(text: "3 problems. Posting is blocked.") }.frame(maxWidth: .infinity).id("E5").ref("F-CAM-4.AC2")
       Callout(5)
@@ -1644,6 +1659,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "
     HStack(spacing: 6) { Text("Good to know").bold(); Callout(8) }
     VStack(alignment: .leading, spacing: 4) { Text("2 Pocket · Setup A: inside corners stay round, as the bit is.") }.frame(maxWidth: .infinity).id("E8")
     Spacer()
+    PushButton("Post G-code")
     PushButton("Close")
   }
   .padding(6).frame(maxHeight: .infinity)
@@ -1683,6 +1699,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "
 - entry: Simulate in the toolbar. The panel stands where the job stood, and Close shows the job again and keeps the result
 - Clicking a finding moves the scrubber to its move, turns the view to it, draws the place in red with hatching, and selects the operation
 - A cancelled or failed simulation counts as not run
+- Post G-code above Close opens DLG-CAM-03; when something is in the way, that dialog says what
 
 ### SCR-CAM-04 Setup sheet { #scr-cam-04 }
 
@@ -1690,9 +1707,9 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "
 
 **Purpose.**
 
-Carries the whole procedure to the machine, one page for each setup.
+Carries the whole procedure to the machine, on one page when the job fits: two setups and eight bits do.
 
-**As built (#94).** The sheet shows how the blank lies in each setup, where the zero and the pins are and how the blank is turned. It cannot be printed yet, because a page beside the machine must not look ready while there are no files to run. A setup has a page of its own, so that the member turns the page when the blank is turned. Speeds, file names, clear space and the safety check follow with the files for the machine (#96); the mockup already has room for them.
+**As built (#96).** The sheet is made from the same answer as the files, so the two cannot disagree. After files were saved it names those files, also when the names were changed because older ones were there. Before that it says that the files are not saved yet. A dry run and a real run have different sheets.
 
 **Mockup.**
 
@@ -1703,91 +1720,109 @@ import "hackcad/cam"
 @Screen(title: "Setup sheet", id: "SCR-CAM-04", device: .fit)
 
 HStack(alignment: .top, spacing: 20) {
-  VStack(alignment: .leading, spacing: 20) {
+  VStack(alignment: .leading, spacing: 12) {
     HStack(alignment: .top, spacing: 8) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text("Setup sheet · router-table-top · Job 1 · B").font(.title2).bold()
-        Text("Shapeoko 3 XL · 14 Dec 2026 · Member: ____________________")
-        Text("NOT READY TO RUN").font(.largeTitle).bold()
-        Text("There are no files for the machine yet. This sheet shows how the blank lies, how it is turned and where the pins are.")
+      VStack(alignment: .leading, spacing: 3) {
+        Text("Setup sheet · router-table-top · Job 1").font(.title2).bold()
+        Text("Shapeoko 3 XL · 14 Dec 2026 · Blank 21 × 15 in · Member: ____________________")
+        Text("DRY RUN").font(.largeTitle).bold()
+        Text("These files run in air above the blank, with the spindle off. They cut nothing.")
+        Text("Files, in this order").bold()
+        Text("1. router-table-top_A-DRYRUN.nc · 31 min")
+        Text("2. router-table-top_B-DRYRUN.nc · 18 min")
       }
-      .frame(maxWidth: .infinity).id("E1")
+      .frame(maxWidth: .infinity, alignment: .leading).id("E1")
       Callout(1)
     }
-    Divider()
+    Text("Setup A").bold()
     HStack(alignment: .top, spacing: 18) {
-      VStack(alignment: .leading, spacing: 6) {
-        HStack(spacing: 6) { Text("Zero").bold(); Callout(2) }
+      HStack(alignment: .top, spacing: 6) {
         VStack(alignment: .leading, spacing: 4) {
-          Image("SCR-CAM-04/zero.svg").resizable().frame(width: 330, height: 240)
-          Text("Clear space needed from zero: X 21 in, Y 15 in, Z 2 in")
+          Image("SCR-CAM-04/zero.svg").resizable().frame(width: 250, height: 182)
+          Text("Free space needed from the zero: 21 in to the right (+X), 0 in to the left (-X), 15 in to the back (+Y), 0 in to the front (-Y), 1.774 in up (+Z), 3/4 in down (-Z).").frame(width: 250, alignment: .leading)
         }
         .id("E2").ref("F-CAM-5.AC6")
+        Callout(2)
+      }
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("1. Fix the blank to the board. Keep clamps and screws away from what is cut and from the pin holes.")
+          Text("2. With the spindle off, fit T3, 1/8 in flat, from drawer B1; touch off X and Y at the zero in the picture, then touch off Z on the top of the blank. Run router-table-top_A-DRYRUN.nc. It runs: Pocket slots.")
+          Text("3. When the file stops for the bit: with the spindle off, fit T1, 1/4 in flat upcut, from drawer B3; touch off Z on the top of the blank again, and leave X and Y. Then go on. It runs: Bit opening, Pin holes.")
+        }
+        .frame(width: 420, alignment: .leading).id("E3")
+        Callout(3)
+      }
+    }
+    Text("Setup B").bold()
+    HStack(alignment: .top, spacing: 18) {
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
+          Image("SCR-CAM-04/flip.svg").resizable().frame(width: 380, height: 129)
+          Text("Turn the blank over so that the front edge goes to the back.").bold()
+          Text("Pin holes line up")
+        }
+        .id("E4").ref("F-CAM-1.AC5")
+        Callout(4)
       }
       VStack(alignment: .leading, spacing: 6) {
-        HStack(spacing: 6) { Text("Steps").bold(); Callout(3) }
-        VStack(alignment: .leading, spacing: 9) {
-          Text("1. Take the blank off the board and put the pins into their holes in the board.")
-          Text("2. Turn the blank over so that the front edge goes to the back. Put it on the two pins.")
-          Text("3. Fix the blank to the board. Keep clamps and screws away from what is cut.")
-          Text("4. Touch off the bit at the zero that the picture shows.")
-          Text("5. Pocket · recess with T1, 1/4 in flat upcut")
-          Text("6. Outline with T1, 1/4 in flat upcut")
-        }
-        .id("E3")
+        Text("1. Take the blank off the board and put the pins into their holes in the board.")
+        Text("2. Turn the blank over so that the front edge goes to the back. Put it on the two pins.")
+        Text("3. Fix the blank to the board. Keep clamps and screws away from what is cut.")
+        Text("4. With the spindle off, fit T1, 1/4 in flat upcut, from drawer B3; touch off X and Y at the zero in the picture, then touch off Z on the top of the blank. Run router-table-top_B-DRYRUN.nc. It runs: Pocket recess, Outline.")
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
-    VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 6) { Text("How to turn the blank").bold(); Callout(4) }
-      VStack(alignment: .leading, spacing: 4) {
-        Image("SCR-CAM-04/flip.svg").resizable().frame(width: 472, height: 160)
-        Text("Turn the blank over so that the front edge goes to the back.").bold()
-        Text("Pin holes line up")
-      }
-      .id("E4").ref("F-CAM-1.AC5")
-    }
-    VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 6) { Text("Bits").bold(); Callout(5) }
-      VStack(alignment: .leading, spacing: 4) {
-        HStack { Text("Number").frame(width: 70, alignment: .leading); Text("Shop name").frame(width: 190, alignment: .leading); Text("Drawer").frame(width: 80, alignment: .leading); Text("Spindle speed").frame(width: 130, alignment: .leading); Text("Out of the collet").frame(width: 130, alignment: .leading) }.bold()
-        Divider()
-        ForEach([("T1", "1/4 in flat upcut", "B3", "18,000 rpm", "1 in"), ("T2", "60° V-bit", "A1", "18,000 rpm", "3/4 in"), ("T3", "1/8 in flat", "B1", "18,000 rpm", "7/8 in"), ("T5", "90° V-bit", "A2", "16,000 rpm", "3/4 in")]) { n, s, d, r, o in
-          HStack { Text(n).frame(width: 70, alignment: .leading); Text(s).frame(width: 190, alignment: .leading); Text(d).frame(width: 80, alignment: .leading); Text(r).frame(width: 130, alignment: .leading); Text(o).frame(width: 130, alignment: .leading) }
+    HStack(alignment: .top, spacing: 18) {
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
+          HStack { Text("Bit").frame(width: 34, alignment: .leading); Text("Name").frame(width: 118, alignment: .leading); Text("Drawer").frame(width: 52, alignment: .leading); Text("Speed").frame(width: 78, alignment: .leading); Text("Sticks out").frame(width: 66, alignment: .leading) }.bold()
+          ForEach([("T1", "1/4 in flat upcut", "B3", "18,000 rpm", "1 in"), ("T3", "1/8 in flat", "B1", "18,000 rpm", "7/8 in")]) { n, s, d, r, o in
+            HStack { Text(n).frame(width: 34, alignment: .leading); Text(s).frame(width: 118, alignment: .leading); Text(d).frame(width: 52, alignment: .leading); Text(r).frame(width: 78, alignment: .leading); Text(o).frame(width: 66, alignment: .leading) }
+          }
         }
+        .id("E5")
+        Callout(5)
       }
-      .id("E5")
-    }
-    HStack(alignment: .top, spacing: 8) {
-      VStack(alignment: .leading, spacing: 5) {
-        Text("Safety check").bold()
-        HStack(alignment: .top, spacing: 24) {
-          VStack(alignment: .leading, spacing: 5) { Text("☐ Eye and ear protection on"); Text("☐ Clamps clear of the path"); Text("☐ Emergency stop within reach") }
-          VStack(alignment: .leading, spacing: 5) { Text("☐ Someone else present for a first run"); Text("☐ Spindle switched off by hand") }
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text("Safety check").bold()
+          Text("☐ Eye and ear protection on")
+          Text("☐ Clamps and screws clear of the path")
+          Text("☐ Emergency stop within reach, and somebody at it for the whole run")
+          Text("☐ Another person present for a first run")
+          Text("☐ Spindle switched off, and left off for the whole dry run")
+          Text("☐ HackCAD cannot see where the blank lies on the machine, or the clamps: look before you start")
         }
+        .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.black, width: 2).id("E6")
+        Callout(6)
       }
-      .padding(10).frame(maxWidth: .infinity, alignment: .leading).border(.black, width: 2).id("E6")
-      Callout(6)
     }
   }
-  .padding(34).frame(width: 816, height: 1056, alignment: .top).foregroundStyle(.black).background(.white).border(.separator)
+  .padding(30).frame(width: 816, height: 1056, alignment: .top).foregroundStyle(.black).background(.white).border(.separator)
   VStack(alignment: .leading, spacing: 10) {
     HStack(spacing: 6) { Text("Setup sheet").bold(); Callout(7) }
     VStack(alignment: .leading, spacing: 10) {
-      FormLayout { FormRow("Paper:") { ComboBox(items: ["Letter", "A4"], currentText: "Letter") } }
-      Text("2 pages").foregroundStyle(.secondary)
+      FormLayout { FormRow("Paper") { ComboBox(items: ["Letter", "A4"], currentText: "Letter") } }
+      Text("1 page")
+      Text("The sheet belongs to the files that you saved last.")
       HStack(spacing: 8) { PushButton("Print"); PushButton("Close", default: true) }
     }
     .id("E7")
+    Divider()
+    StateCaption(text: "When the job cannot be posted, there is no Print and the sheet begins with:")
+    Text("NOT READY TO RUN").font(.title2).bold()
+    Text("This job has not been simulated to its end. Simulate it first.")
   }
-  .frame(width: 190)
+  .frame(width: 220)
 }
 .padding(20)
 ```
 
 **States.**
 
-- state too long: a setup does not fit one page → what does not fit goes on on the next page
-- state blocked: the job cannot be posted, which is every job before #96 → the sheet is shown with "NOT READY TO RUN" at the top of each page, and not printed
+- state too long: the job does not fit one page → it goes on on the next page, and every page has its number
+- state blocked: the job cannot be posted → "NOT READY TO RUN" at the top of the sheet, with what is in the way, and Print is absent
 
 **Elements.**
 
@@ -1795,13 +1830,13 @@ HStack(alignment: .top, spacing: 20) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Title | job | Project, job, setup, machine and date, and a line for the member; file names, and "DRY RUN" in large letters when the files are dry-run files, come with the files for the machine (#96) |
-| Zero picture | job | The blank from above as it lies in the setup, with the zero marked, its edges named and the pins where they stand; the clear space needed from zero in X, Y and Z comes with #96 |
-| Steps | job | Numbered, for each setup on a page of its own: turn the blank and put it on the pins, fix it to the board, touch off, and each cut with its bit; running a file comes with #96 |
+| Title | job and files | Project, job, machine, date and size of the blank, and a line for the member; the files in the order they run with their run times; "DRY RUN" in large letters when the files are dry-run files, with "These files run in air above the blank, with the spindle off. They cut nothing." |
+| Zero picture | job | For each setup the blank from above as it lies in the setup, with the zero marked, its edges named and the pins where they stand; below it "Free space needed from the zero" to the right, left, back and front, up and down |
+| Steps | job, machine and files | Numbered, for each setup: turn the blank and put it on the pins, fix it to the board, fit each bit from its drawer with the spindle off, touch off or let the machine measure, and which file runs which cuts; they follow the way the machine takes its files |
 | Flip step | setup | Three pictures, before, halfway and after, with the front edge marked, and the sentence of DLG-CAM-02 with the result of the pin check below it; as a step "Turn the blank over so that the front edge goes to the back. Put it on the two pins." |
-| Bits | job tools | Number, shop name and drawer; spindle speed and how much must stick out of the collet come with #96 |
-| Safety check | fixed text and profile | Eye and ear protection, clamps clear of the path, emergency stop within reach, someone else present for a first run, and spindle switched off by hand where the machine needs it; not built before #96, as nothing can be run yet |
-| Print | - | Letter or A4, with the pages shown and their number; Print comes with #96, until then the window only has Close |
+| Bits | job tools | Number, name, drawer, spindle speed and how far it sticks out |
+| Safety check | fixed text and profile | Eye and ear protection, clamps and screws clear of the path, emergency stop within reach with somebody at it for the whole run, another person present for a first run, when the spindle is switched by hand, and that HackCAD cannot see the blank on the machine or the clamps |
+| Print | - | Letter or A4, with the pages shown and their number, Print and Close; it says whether the sheet belongs to the files that were saved last |
 
 </div>
 

@@ -32,7 +32,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "
   .padding(6)
 } right: {
   Label("Simulation")
-  VBoxLayout(alignment: .leading, spacing: 10) {
+  VBoxLayout(alignment: .leading, spacing: 6) {
     HStack(alignment: .top, spacing: 6) {
       VStack { RedLine(text: "3 problems. Posting is blocked.") }.frame(maxWidth: .infinity).id("E5").ref("F-CAM-4.AC2")
       Callout(5)
@@ -72,6 +72,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "
     HStack(spacing: 6) { Text("Good to know").bold(); Callout(8) }
     VStack(alignment: .leading, spacing: 4) { Text("2 Pocket · Setup A: inside corners stay round, as the bit is.") }.frame(maxWidth: .infinity).id("E8")
     Spacer()
+    PushButton("Post G-code")
     PushButton("Close")
   }
   .padding(6).frame(maxHeight: .infinity)

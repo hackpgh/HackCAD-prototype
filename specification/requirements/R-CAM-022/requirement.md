@@ -3,7 +3,7 @@ id: R-CAM-022
 title: Workholding and grip check
 status: active
 version: pending
-rev: 2
+rev: 3
 page: REQ.CAM
 slot: reqs
 order: 22
@@ -11,7 +11,7 @@ source: [F-CAM-4.AC4, F-CAM-4.C5]
 constrained_by: [A-CAM-2, A-CAM-1, A-KERN-1]
 design: [DLG-CAM-01.E6, DLG-CAM-01.E7]
 requires: [R-CAM-002, R-CAM-020]
-hash: 07882c47cf40
+hash: cccd12efc39b
 pins: [specification@0.21.4]
 refs: [A-CAM-1, A-CAM-2]
 ---

@@ -1,3 +1,3 @@
-Carries the whole procedure to the machine, one page for each setup.
+Carries the whole procedure to the machine, on one page when the job fits: two setups and eight bits do.
 
-**As built (#94).** The sheet shows how the blank lies in each setup, where the zero and the pins are and how the blank is turned. It cannot be printed yet, because a page beside the machine must not look ready while there are no files to run. A setup has a page of its own, so that the member turns the page when the blank is turned. Speeds, file names, clear space and the safety check follow with the files for the machine (#96); the mockup already has room for them.
+**As built (#96).** The sheet is made from the same answer as the files, so the two cannot disagree. After files were saved it names those files, also when the names were changed because older ones were there. Before that it says that the files are not saved yet. A dry run and a real run have different sheets.

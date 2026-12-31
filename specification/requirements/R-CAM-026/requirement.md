@@ -2,8 +2,8 @@
 id: R-CAM-026
 title: Bit changes follow the machine's profile
 status: active
-version: 0.3.0
-rev: 1
+version: pending
+rev: 2
 page: REQ.CAM
 slot: reqs
 order: 26
@@ -11,8 +11,8 @@ source: [F-CAM-5.AC5, F-CAM-5.C5, F-CAM-5.C6, F-CAM-5.AC4]
 constrained_by: [A-CAM-3, A-PROF-1]
 design: [DLG-CAM-03.E1, DLG-CAM-03.E2, DLG-CAM-04.E5, DLG-CAM-04.E6, DLG-CAM-04.S4]
 requires: [R-CAM-024, R-CAM-025]
-hash: d39edfc2fe85
-refs: [A-CAM-3, A-PROF-1]
+hash: f57b4cc6491c
+refs: [A-CAM-3, A-PROF-1, A-UI-1]
 pins: [specification@0.21.4]
 ---
 
@@ -29,4 +29,7 @@ C10: A-CAM-3 MUST offer a zero at the bottom of the stock in that case.
 C11: A-CAM-3 MUST write, for a profile whose spindle is switched by hand, a program stop (M0) at the safe height with a comment at every point where the spindle has to start or stop, telling the member to switch it on at the stated speed or off, including at the start and the end of the file.
 C12: A-CAM-3 MUST write no bit change into a one-file-per-bit file.
 C13: A-CAM-3 MUST state in its summary which bit to fit and that Z must be touched off before it runs.
+C14: A-PROF-1 MUST keep a template in the mode "one file per setup" invalid when its bit-change block holds neither a program stop (M0) nor a tool change (M6) that the profile lists as known.
+C15: A-CAM-3 MUST refuse a job with a tapping operation unless the profile allows tapping, the G-code switches the spindle, and the template has a block that turns the spindle backwards.
+C16: A-UI-1 MUST say, where Z is touched off by hand at a stop, that not every sending program allows that, and what to do when it does not.
 V1: In every file with more than one bit, an independent reader finds each change made at the safe height, with the spindle stopped, and the spindle running again before the bit goes down.

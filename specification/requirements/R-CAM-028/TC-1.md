@@ -4,7 +4,7 @@ title: The router table's sheet
 verifies: [C1, C2, C3, C7, C8]
 ---
 
-**Runner.** GoogleTest (core)
+**Runner.** Qt Test (shell)
 
 **Given** the posted two-setup job with a 21 x 15 in blank zeroed at the top front-left corner, and cuts to -25.05 mm at the pins.
 

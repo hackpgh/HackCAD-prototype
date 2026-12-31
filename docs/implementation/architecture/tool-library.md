@@ -6,7 +6,7 @@ title: Tool library and speeds
 
 How the bits of a CNC machine are kept, how one is chosen for a cut, and how the speeds of the cut are worked out, as the code is built (#91).
 It implements R-CAM-005 to R-CAM-008 on the screens SCR-CAM-06 and SCR-CAM-02, keeps a bit as M-CAM-3, gives the recommendation and speeds of A-CAM-1 (P3) and extends the [machining jobs](machining-jobs.md).
-The [toolpaths](toolpaths.md) use the bit, the depth of a pass and the speeds from here, and so does the [simulation](toolpath-simulation.md); G-code will do the same.
+The [toolpaths](toolpaths.md) use the bit, the depth of a pass and the speeds from here, and so does the [simulation](toolpath-simulation.md); [G-code](g-code.md) does the same.
 
 !!! warning "Nobody has cut with these numbers"
     The chip loads, speeds and depths come from published data of the makers, the limits from the published data of the Shapeoko 3 XL. Neither was

@@ -4,7 +4,7 @@ title: File modes and dry run
 verifies: [C4, C5, C6]
 ---
 
-**Runner.** GoogleTest (core)
+**Runner.** Qt Test (shell)
 
 **Given** a three-bit dry run on a bitsetter machine and on a one-file-per-bit machine.
 

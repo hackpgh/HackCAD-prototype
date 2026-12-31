@@ -250,7 +250,7 @@ Two steps turn the model into a printed, dimensioned plan with a cut list, for t
 
 Eight steps set up the Shapeoko job, check every operation's bit, add the flipped setup for the bottom recess, simulate, and post two G-code files with a printed setup sheet.
 
-Of this part, the job, its cuts and bits, the flipped setup of step 20 with its registration pins and the simulation of both sides work so far. With 1/4 in pins and a 1/4 in bit for the outline, take a margin of 0.658 in or more; with less the outline gets no path and says so. G-code comes in a later version; the pictures show what it will be.
+Of this part, the job, its cuts and bits, the flipped setup of step 20 with its registration pins, the simulation of both sides, the G-code and the setup sheet work. No machine has run these files yet. With 1/4 in pins and a 1/4 in bit for the outline, take a margin of 0.658 in or more; with less the outline gets no path and says so. The pictures show the design; the app looks a little different.
 
 ### Step 16 · Create the CAM job
 
@@ -328,26 +328,29 @@ Of this part, the job, its cuts and bits, the flipped setup of step 20 with its 
 
 **Why:** the simulation is the preview for CAM: problems such as gouges or uncut material show here, not on the machine.
 
-**What happens:** the run time of each setup is shown. How long your machine really takes was not measured yet, and posting comes in a later version.
+**What happens:** the run time of each setup is shown. How long your machine really takes was not measured yet.
 
 ### Step 22 · Post the G-code
 
 ![Step 22: Post the G-code](img/router-table-top/step-22.jpg)
 
-1. Check there are two files, one per setup.
-2. Read the header: stock, zero, tools and the flip are listed. Dry run is on, because this is your first job on the Shapeoko.
-3. Click Save files.
+1. Click Post G-code. If something is in the way, use the button beside each reason, then come back.
+2. Check there are two files, one per setup.
+3. Read the header: stock, zero, tools and the flip are listed. Dry run is on, because this is your first job on the Shapeoko.
+4. Click Save files.
+5. Run the dry run at the machine, with the router off, and watch it to the end. Also try whether you can set Z where the file stops for the next bit.
+6. Come back, tick The dry run went well, and save the files that cut.
 
 **Why:** one file per setup matches what you do at the machine: run A, flip, run B.
 
-**What happens:** both files are saved to the CNC folder on the network drive, ready for the Shapeoko.
+**What happens:** both files are saved, in the CNC folder of the space if it has one. HackCAD has compared them with the simulation. It does not know how your blank lies and is held: stay at the machine for the whole run, with the stop within reach.
 
 ### Step 23 · Print the setup sheet
 
 ![Step 23: Print the setup sheet](img/router-table-top/step-23.jpg)
 
 1. Click Setup sheet.
-2. Read steps 4–6, which explain the flip.
+2. Read the steps that explain the flip.
 3. Click Print.
 
 **Why:** the sheet travels to the machine with the files, so the flip is done the same way every time.

@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (81)
+## Partly implemented (79)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -24,8 +24,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ASM-003 | Large assemblies stay quick | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
 | R-ASM-009 | Interference and tightest gap | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
 | R-CAM-011 | Outline cuts with holding tabs | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
-| R-CAM-012 | Toolpaths keep up with the model | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
-| R-CAM-018 | Flip animation and flip wording | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
 | R-DRW-001 | Sheets, projection and scale | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-30 | #419 |
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
@@ -90,7 +88,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (71)
+## Not started (63)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -98,14 +96,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-030 | Open the last autosave of a damaged file | — | 0.21.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
-| R-ASM-011 | Positioning constraints for parts | — | 0.2.0 |  |  |
-| R-ASM-012 | Placed, partly placed and free | — | 0.2.0 |  |  |
-| R-CAM-023 | Nothing unsafe can be posted | — | 0.3.0 |  |  |
-| R-CAM-024 | Motion rules in every G-code file | — | 0.2.0 |  |  |
-| R-CAM-025 | Dialect templates and the file's summary | — | 0.2.0 |  |  |
-| R-CAM-026 | Bit changes follow the machine's profile | — | 0.3.0 |  |  |
-| R-CAM-027 | Dry run on by default for a first job | — | 0.2.0 |  |  |
-| R-CAM-028 | One-page setup sheet | — | 0.2.0 |  |  |
 | R-CAM-029 | Guided setup of an unknown machine | — | 0.3.0 |  |  |
 | R-CAM-030 | Air-cut test and corrections | — | 0.3.0 |  |  |
 | R-CAM-031 | Grayscale image to relief body | — | 0.2.0 |  |  |
@@ -166,7 +156,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (257)
+## Implemented (267)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -207,6 +197,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ASM-007 | An inserted mount is its own step | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-ASM-008 | Exploded view and build order | 0.21.3 | 0.21.3 | 2026-12-30 | #104 |
 | R-ASM-010 | Bill of materials by process | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
+| R-ASM-011 | Positioning constraints for parts | 0.2.0 | 0.2.0 | 2026-12-31 | #105 |
+| R-ASM-012 | Placed, partly placed and free | 0.2.0 | 0.2.0 | 2026-12-31 | #105 |
 | R-CAM-001 | Job, setup and operation records | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-002 | The blank and the machine's travel | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-003 | Work zero, marker and explanations | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
@@ -217,15 +209,23 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-008 | Missing bit, its consequence and renumbering | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-009 | Operations made from the model's features | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
 | R-CAM-010 | Pocket toolpaths | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
+| R-CAM-012 | Toolpaths keep up with the model | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
 | R-CAM-013 | Hole operations from the hole's type | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
 | R-CAM-014 | Countersink, engrave and V-carve | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
 | R-CAM-015 | Facing | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
 | R-CAM-016 | Operation names explain themselves | 0.2.0 | 0.2.0 | 2026-12-30 | #93 |
 | R-CAM-017 | Flipped setup on registration pins | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
+| R-CAM-018 | Flip animation and flip wording | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
 | R-CAM-019 | Export a side with layers by depth | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
-| R-CAM-020 | Simulation finds what could go wrong | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
+| R-CAM-020 | Simulation finds what could go wrong | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
 | R-CAM-021 | Simulation playback and run time | 0.2.0 | 0.2.0 | 2026-12-30 | #95 |
-| R-CAM-022 | Workholding and grip check | 0.2.0 | 0.2.0 | 2026-12-31 | #94 |
+| R-CAM-022 | Workholding and grip check | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
+| R-CAM-023 | Nothing unsafe can be posted | 0.3.0 | 0.3.0 | 2026-12-31 | #96 |
+| R-CAM-024 | Motion rules in every G-code file | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
+| R-CAM-025 | Dialect templates and the file's summary | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
+| R-CAM-026 | Bit changes follow the machine's profile | 0.3.0 | 0.3.0 | 2026-12-31 | #96 |
+| R-CAM-027 | Dry run on by default for a first job | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
+| R-CAM-028 | One-page setup sheet | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
 | R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
