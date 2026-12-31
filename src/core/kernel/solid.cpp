@@ -20,6 +20,7 @@
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <NCollection_List.hxx>
+#include <OSD_Parallel.hxx>
 #include <Standard_Version.hxx>
 #include <TopLoc_Location.hxx>
 #include <TopExp.hxx>
@@ -46,6 +47,16 @@ std::atomic<kernel::Order> &order() {
 } // namespace
 
 void kernel::set_order(Order given) { order() = given; }
+
+void kernel::ready() {
+    // Other threads wait here until the first one is through. After an exception the next operation tries again.
+    static const bool done = [] {
+        BRepLib::Plane();                    // The plane of all edges that are made flat, such as the lines of a view.
+        OSD_Parallel::NbLogicalProcessors(); // How many threads the kernel's parallel work takes.
+        return true;
+    }();
+    static_cast<void>(done);
+}
 
 const char *kernel::name(Error error) {
     switch (error) {

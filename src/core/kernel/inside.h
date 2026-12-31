@@ -27,6 +27,13 @@ inline constexpr double LARGEST = 1e6;
 /** Whether a number can be a length or coordinate; false for infinity and for what is not a number. */
 inline bool usable(double number) { return number >= -LARGEST && number <= LARGEST; }
 
+/**
+ * Makes what Open CASCADE makes on its first use without a lock, once per process, so that no two threads make it together (K5, #419).
+ * `guarded` calls it, so every operation does. It runs at the first operation and not while the program loads, when the kernel's
+ * own values may not be there yet.
+ */
+void ready();
+
 /** Runs a function that returns a Result, and turns any exception into a Failure. */
 template <typename Function> auto guarded(Function function) -> decltype(function()) {
     // Standard_Failure, the base of the kernel's exceptions, is a std::exception too.
@@ -34,6 +41,7 @@ template <typename Function> auto guarded(Function function) -> decltype(functio
         return Failure{Error::out_of_memory, "There is not enough memory for this shape. Close other projects or programs."};
     };
     try {
+        ready();
         return function();
     } catch (const std::bad_alloc &) {
         return no_memory();

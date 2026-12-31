@@ -17,6 +17,7 @@
 #include <gp_Cylinder.hxx>
 
 #include <cmath>
+#include <mutex>
 #include <numbers>
 #include <utility>
 #include <vector>
@@ -112,6 +113,16 @@ TopoDS_Shape with_smooth_edges_marked(const TopoDS_Shape &shape) {
     return copy;
 }
 
+/**
+ * Finds the outlines of the faces, one view at a time: Open CASCADE keeps the limits of the face it samples in variables that all
+ * threads share (`Contap_HContTool`), so that two views made together can get lines that differ from those made alone (#419).
+ */
+void find_outlines(HLRBRep_Algo &algo) {
+    static std::mutex mutex;
+    const std::lock_guard lock(mutex);
+    algo.Update();
+}
+
 } // namespace
 
 kernel::Result<kernel::SeenShapes> kernel::hidden_lines(const std::vector<Shape> &shapes, const Look &look, bool smooth) {
@@ -129,7 +140,7 @@ kernel::Result<kernel::SeenShapes> kernel::hidden_lines(const std::vector<Shape>
             add_axes(shape.content().shape, look, frame, seen.axes);
         }
         algo->Projector(HLRAlgo_Projector(gp_Ax2(gp::Origin(), along.Reversed(), right)));
-        algo->Update();
+        find_outlines(*algo);
         algo->Hide();
         HLRBRep_HLRToShape lines(algo);
         add(lines.VCompound(), false, false, seen.edges);
