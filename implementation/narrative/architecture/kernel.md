@@ -47,7 +47,7 @@ flowchart TD
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
 | `kernel/project.cpp` | Which two faces meet in an edge, and what an edge becomes on a plane ([Projected edges](projected-edges.md)) |
 | `kernel/shadows.h` | Shared by the files of the adapter that lay edges flat (`project.cpp`, `hidden_lines.cpp`, `cut_face.cpp`): `shadow_of(edge, plane)`, what an edge becomes on a plane at right angles to it, a true line, circle, arc or ellipse where it is one. It includes Open CASCADE, so nothing outside the folder may include it (#67) |
-| `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types: `guarded()`, `checked()`, and `oriented_solid()`, which turns a solid the kernel made inside out (extrude, revolve, sweep and loft call it before `checked()`) |
+| `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types: `guarded()`, `ready()` ([Threads](#threads)), `checked()`, and `oriented_solid()`, which turns a solid the kernel made inside out (extrude, revolve, sweep and loft call it before `checked()`) |
 | `kernel/retry.h` | Trying an operation again with a wider tolerance |
 | `features/extrude.h` | The extrude feature: inputs and settings in, solid or reason out |
 | `features/shape_commands.h`, `eval/model_shapes.h` | The commands and the steps of Revolve, Sweep and Loft, which call the operations above ([Extrude, Revolve, Sweep and Loft](model-tools.md)) |
@@ -121,6 +121,39 @@ to `SHAPES` in `tests/core/kept_shape_test.cpp`. That test reads every shape wit
 Which thread calls the adapter is on [Rebuilding the model](rebuilding.md#who-owns-what). A `Shape` never changes, so several threads may use the same one. Two things in Open CASCADE would break that, and the
 adapter avoids both: it keeps a mesh inside the shape, so `tessellate()` works on a copy, and a boolean may widen the
 tolerances of its inputs, so `combine()` forbids it with `SetNonDestructive`.
+
+Open CASCADE also has variables that all threads share, without a lock (#419). Two kinds matter to HackCAD:
+
+- **Made on first use.** `BRepLib::Plane()` makes the plane of all flat edges when it is first asked for. Two threads that hid the
+  lines of a shape at that moment could each make one, and one of them then used a plane that was already gone: the app
+  crashed. `ready()` makes such values once. `guarded()` calls it, so it runs before the first operation, whichever that is,
+  and the other threads wait for it. It does not run while the program loads, when the kernel's libraries may not be ready.
+- **Written on every use.** `Contap_HContTool` keeps the limits of the face whose outline is searched for. Two views made together
+  could overwrite each other's limits, and a vase then lost the outline of its side or got a wrong one, without an error.
+  `find_outlines()` in `hidden_lines.cpp` lets one view at a time do that part. Finding what lies behind what still runs side
+  by side; for a plate with 225 holes it took 107 ms, and the outlines 19 ms.
+
+`first_use_test` starts a new process for every try, with 8 threads that begin together. On a Mac with 18 cores:
+
+| What the threads do | Without the change | With it |
+|---|---|---|
+| Hide the lines of a block, first use | 23 of 300 processes crashed | 0 of 300 |
+| Ask for the shared plane, first use | 298 of 300 made it more than once or crashed | 0 of 200 |
+| Hide the lines of vases of different sizes, 20 times each | 4 of 10 processes got wrong lines | 0 of 40 |
+
+The source of Open CASCADE 8.0.1 was searched for more such variables in the modules HackCAD links. These were read and left as they are:
+
+| Variable | Why it is left |
+|---|---|
+| `FEmTool_LinearTension`, `LinearJerk`, `LinearFlexion`: tables made again when the order changes | Only smoothing by weights uses them, which HackCAD does not ask for in lofts or curves. **Asking for it would need a lock** |
+| `AdvApp2Var_MathBase`: `mmcmher_` | Nothing in the kernel calls the two functions that fill it |
+| `ShapeExtend`, `ShapeAlgo`, `ShapeProcess_OperLibrary`: set up once | Only reading and writing STEP does it, and `step_lock()` lets one thread at a time do that |
+| `ShapeBuild::PlaneXOY()`: made on first use as the plane above | Nothing HackCAD uses calls it |
+| `TopOpeBRep`, `TopOpeBRepDS`, `TopOpeBRepBuild`: maps and lists of the old booleans | HackCAD's booleans are the newer `BOPAlgo`; the part that fillets still use does not reach them, as far as the source shows |
+| `BRepLib::Precision`, `BRepMesh_IncrementalMesh` in parallel, the handler of `GeomTools` | Only their setters change them, and HackCAD calls none |
+| Counters and switches for tracing | They are compiled out, or only counted and never read |
+
+This list comes from reading the source, not from a tool that watches threads. Look again when Open CASCADE is updated.
 
 ## Meshes
 

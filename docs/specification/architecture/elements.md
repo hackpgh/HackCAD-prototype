@@ -290,6 +290,8 @@ Kernel failures on fillets and booleans are a known high risk (SRC-15#p61), so e
 
 Catching exceptions is not enough for stored shapes: the kernel's reader of its own text format trusts every count, reference and number, and a damaged text ends the process with an invalid memory access (#306). `shape_read.*`, `shape_words.*` and `shape_sound.*` therefore read that format themselves: counts are bounded by the text that is left, a shape refers only to earlier shapes, nesting and numbers have limits, and edges, corners and faces must fit together before any other operation sees the shape. A second process for each shape was weighed and rejected, because the app would still have to read what that process sends back, and every rebuild would wait for it.
 
+Open CASCADE also keeps some values that all threads share, without a lock (#419). What it makes on its first use is made once, before the first operation in the process, in the one function that every operation passes; the part of the hidden-line projection that writes such values each time runs for one view at a time. The implementation site lists the others that were found, and why they are left.
+
 **Level.** component · **Realizes.** F-FEAT-1, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-7, F-FEAT-9, F-XCH-3, F-DRW-1
 
 | | Statement |
@@ -304,7 +306,7 @@ Catching exceptions is not enough for stored shapes: the kernel's reader of its 
 | K2 | Every operation MUST return a result or an error value; no kernel exception leaves the adapter |
 | K3 | A result that fails the kernel's validity check MUST be returned as an error, not as a shape |
 | K4 | OCCT MUST be linked dynamically on the desktop, and HackCAD MUST NOT use its viewer: it includes and links no viewer module itself, and loads no drawing backend; `TKService`, `TKV3d` and `TKVCAF` are loaded only because the kernel's STEP module links them |
-| K5 | Operations MUST be safe to call from several worker threads on separate shapes |
+| K5 | Operations MUST be safe to call from several worker threads on separate shapes, also as the first use of the kernel in the process, and MUST give each thread the result it would get alone |
 | K6 | A shape kept as text MUST be read by HackCAD's own checked reader, never by the kernel's, and a text that is not a consistent shape MUST be returned as an error, whatever it holds |
 
 ---

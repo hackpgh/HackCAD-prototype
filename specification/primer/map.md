@@ -15,7 +15,7 @@ A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and rout
 A-EVAL-1 | architecture | active | 0.21.3 r7 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
-A-KERN-1 | architecture | active | 0.20.8 r3 | ARCH.1 | Kernel adapter
+A-KERN-1 | architecture | active | pending r4 | ARCH.1 | Kernel adapter
 A-LIB-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming

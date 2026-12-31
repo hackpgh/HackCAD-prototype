@@ -2,14 +2,14 @@
 id: A-KERN-1
 title: Kernel adapter
 status: active
-version: 0.20.8
-rev: 3
+version: pending
+rev: 4
 page: ARCH.1
 slot: elements
 order: 4
 level: component
 realizes: [F-FEAT-1, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-7, F-FEAT-9, F-XCH-3, F-DRW-1]
-hash: 24418e9f0bab
+hash: f8b08298ff08
 ---
 
 P1: provides: solids — make, extrude, revolve, sweep, loft, boolean, fillet, chamfer, shell, draft, split, thread
@@ -22,5 +22,5 @@ K1: OCCT headers and types MUST NOT appear outside this element
 K2: Every operation MUST return a result or an error value; no kernel exception leaves the adapter
 K3: A result that fails the kernel's validity check MUST be returned as an error, not as a shape
 K4: OCCT MUST be linked dynamically on the desktop, and HackCAD MUST NOT use its viewer: it includes and links no viewer module itself, and loads no drawing backend; `TKService`, `TKV3d` and `TKVCAF` are loaded only because the kernel's STEP module links them
-K5: Operations MUST be safe to call from several worker threads on separate shapes
+K5: Operations MUST be safe to call from several worker threads on separate shapes, also as the first use of the kernel in the process, and MUST give each thread the result it would get alone
 K6: A shape kept as text MUST be read by HackCAD's own checked reader, never by the kernel's, and a text that is not a consistent shape MUST be returned as an error, whatever it holds

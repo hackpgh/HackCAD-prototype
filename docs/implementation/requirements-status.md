@@ -26,7 +26,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-011 | Outline cuts with holding tabs | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
 | R-CAM-012 | Toolpaths keep up with the model | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
 | R-DRW-001 | Sheets, projection and scale | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
-| R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
+| R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-30 | #419 |
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-005 | Import model dimensions | 0.2.0 | 0.2.0 | 2026-12-25 | #72 |
 | R-DRW-009 | Hole and thread callouts | 0.21.0 | 0.21.0 | 2026-12-25 | #72 |
