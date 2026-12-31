@@ -1378,6 +1378,8 @@ One operation at a time, with the recommended bit, its reason and its numbers to
 
 **As built (#93).** Every cut from the top takes its sizes from the model. A cut that cannot be made safely has no path, and the reason stands in the panel: a bit that cannot cut downwards where it would have to, a hole deeper than the bit cuts, a hole for a tap that nothing has drilled before. What can be made but not quite as drawn is made with an amber line, such as a V-carve with a spot narrower than the tip. A drill of another size can be saved, and has no path until the member accepts the difference.
 
+**As built (#423).** The depth has one starting place, the top of the blank as it lies on the machine, and the panel names it below the number. A member can put a caliper or the touch plate there before anything is cut. The line also tells how deep the cut is in the part, because that is the number on the drawing. Before, the panel showed the depth from the top of the blank and took a typed one from the top of the part, so typing the shown number gave a deeper cut when the blank was thicker.
+
 **Mockup.**
 
 ```mockitdown
@@ -1407,7 +1409,8 @@ HStack(alignment: .top, spacing: 16) {
         FormRow("") { PushButton("Use selection") }
         FormRow("Narrowest place") { LineEdit("3/4") }
         FormRow("Inside corner") { LineEdit("") }
-        FormRow("Depth") { LineEdit("3/8") }
+        FormRow("Depth") { LineEdit("5/8") }
+        FormRow("") { Text("Counted from the top of the blank as it lies on the machine. The part begins 1/4 in lower, so this is 3/8 in into the part.").foregroundStyle(.secondary) }
         FormRow("Stepover") { LineEdit("40 %") }
       }
       .frame(maxWidth: .infinity).id("E2")
@@ -1425,7 +1428,7 @@ HStack(alignment: .top, spacing: 16) {
       .frame(maxWidth: .infinity).id("E3").ref("F-CAM-3.AC1")
       Callout(3)
     }
-    HStack(alignment: .top, spacing: 6) { Text("It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out.").frame(maxWidth: .infinity, alignment: .leading).id("E4"); Callout(4) }
+    HStack(alignment: .top, spacing: 6) { Text("It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 5/8 in; upcut flutes lift the chips out.").frame(maxWidth: .infinity, alignment: .leading).id("E4"); Callout(4) }
     HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 10) { RadioButton("Gentle"); RadioButton("Normal", checked: true); RadioButton("Fast") }
@@ -1434,7 +1437,7 @@ HStack(alignment: .top, spacing: 16) {
           FormRow("Feed") { LineEdit("75.0 in/min") }
           FormRow("Plunge feed") { LineEdit("22.5 in/min") }
           FormRow("Depth per pass") { LineEdit("1/4") }
-          FormRow("") { Text("2 passes").foregroundStyle(.secondary) }
+          FormRow("") { Text("3 passes").foregroundStyle(.secondary) }
           FormRow("Chip load") { Text("0.0012 in") }
         }
         Text("Nobody has cut with these numbers here yet. They come from the makers of the bits, and the limits from the published data of the machine, not from measuring yours. Start with Gentle on a piece of scrap.").font(.caption).foregroundStyle(.secondary)
@@ -1473,6 +1476,7 @@ HStack(alignment: .top, spacing: 16) {
       FormLayout {
         FormRow("Hole") { LineEdit("0.236") }
         FormRow("Depth") { LineEdit("25/32") }
+        FormRow("") { Text("Counted from the top of the blank as it lies on the machine. The bit goes 1/32 in out below the blank.").foregroundStyle(.secondary) }
         FormRow("Below the blank") { LineEdit("1/32") }
       }
       AmberLine(text: "The hole is 0.236 in wide and this drill 1/4 in: 0.014 in too wide.")
@@ -1511,7 +1515,7 @@ HStack(alignment: .top, spacing: 16) {
 
 **States.**
 
-- state ready: a bit is chosen and the path is made → path drawn, and depth, number of layers and time for this operation shown
+- state ready: a bit is chosen and the path is made → path drawn, and depth from the top of the blank, number of layers and time for this operation shown
 - state needs a bit: nothing suitable → E6 replaces E3
 - state problem: no safe path → red reason, such as "The slot is 5 mm wide and this bit is 6.35 mm"
 - state no published number: the bit has no chip load for the material → no feed is shown and the panel asks for the chip load; without a published depth it asks for a depth and says to start shallow
@@ -1523,7 +1527,7 @@ HStack(alignment: .top, spacing: 16) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Name and kind of cut | operation | The first field chooses the kind and the second gives it a name, which is such as "Pocket" until one is typed; one line below explains the kind in plain words, such as clearing a closed shape down to a flat floor |
-| What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. Use selection takes the faces that are selected in the view, a line says how many shapes the cut has, and the sizes come from the model; a typed value replaces the model's for this operation, and Reset to model gives it back. A contour also has its side (Outside, Inside, On the line), a pocket and a facing their stepover, a facing also its number of passes, and a drilled, bored or tapped hole how far the bit goes on below the blank where the hole goes through. A drill of another size than the hole is named with the difference, such as "The hole is 0.236 in wide and this drill 1/4 in: 0.014 in too wide.", and makes no path until "Use this drill all the same" is ticked; another bit takes the tick away |
+| What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. Use selection takes the faces that are selected in the view, a line says how many shapes the cut has, and the sizes come from the model; a typed value replaces the model's for this operation, and Reset to model gives it back. The depth, shown and typed, counts from the top of the blank as it lies on the machine; a line below it says so and, where the part begins lower, by how much and how deep the cut is in the part, such as "Counted from the top of the blank as it lies on the machine. The part begins 1/4 in lower, so this is 3/8 in into the part."; it also says when the bit goes on below the blank, and that a V-carve goes less deep where the shape is narrow. The depth of a countersink and of engraved lines follows from their width and the angle of the bit and is only to be read. A contour also has its side (Outside, Inside, On the line), a pocket and a facing their stepover, a facing also its number of passes, and a drilled, bored or tapped hole how far the bit goes on below the blank where the hole goes through. A drill of another size than the hole is named with the difference, such as "The hole is 0.236 in wide and this drill 1/4 in: 0.014 in too wide.", and makes no path until "Use this drill all the same" is ticked; another bit takes the tick away |
 | Recommended bit | tool library | Picture, shop name such as "1/4 in flat upcut", and below it drawer and kind, such as "B3 · 1/4 in flat upcut", with "Use this tool" and "Choose another" |
 | Why line | recommendation | One sentence that names the limit that decided, such as "It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out." |
 | How fast | presets, bit, material and machine | "Gentle", "Normal" and "Fast", and below them always shown and editable: spindle speed, feed, plunge feed and depth per pass (for a tap the feed follows from its pitch and the spindle speed), with the number of passes and the chip load; "Normal" takes the chip load of the bit for the material, "Gentle" 0.7 times and "Fast" 1.25 times it; a feed above the published one says so below it, such as "Fast: 25 % above the published feed, which is 100.1 in/min at this spindle speed."; a value held back says "Limited by the machine" and which; a number that nobody published is asked for; below them where the numbers come from, and that nobody has cut with them yet |

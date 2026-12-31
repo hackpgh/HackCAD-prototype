@@ -17,7 +17,7 @@ It implements R-CAM-009 to R-CAM-012 on the screens SCR-CAM-01 and SCR-CAM-02 an
 - **Create job** finds the pockets, openings and holes that the bit reaches from above and makes an operation for each of them.
   **Cuts from the model** does the same later for whatever has no cut yet. The panel of the job says how many shapes that is, and which can only be cut from the other side.
 - The tools **Pocket** and **Contour** in the toolbar plan a cut for the faces that are selected in the view. The panel says how many shapes it cuts, how deep
-  they are and how wide the narrowest place is. All of that is read from the model.
+  they are and how wide the narrowest place is. All of that is read from the model. The depth [counts from the top of the blank](#from-where-a-depth-counts), and a line under it says so.
 - The bit is still the member's choice. The panel recommends one that fits the narrowest place.
 - The path is drawn on the part: solid where the bit cuts, dotted where it moves above the blank. With an operation selected the others are faded.
 - Where the bit does not get in, a cross stands in the view, and the panel says how wide the place is. **Use a smaller bit** picks one that fits.
@@ -52,10 +52,12 @@ flowchart TD
 | `src/core/cam/path.h` | `clear` for pockets, `follow` for contours, `unreached` for what a bit leaves |
 | `src/core/cam/tabs.h` | Where the tabs stand and over which stretch the bit is lifted |
 | `src/core/cam/toolpath.h` | The path of one operation with its problems, warnings and time, and the store of paths |
+| `src/core/cam/depth.h` | The depth of a cut from the top of the blank, and what a typed one means |
 | `src/core/cam/toolpaths_view.cpp` | The [view `toolpaths`](document.md#views) |
 | `src/shell/cam_paths.h` | Asks for the paths on another thread, and drops an answer that is out of date |
 | `src/shell/toolpath_layer.h` | The lines and crosses in the 3D view |
 | `src/shell/cut_shape.h` | The part of the panel that shows what is cut, the side and the tabs |
+| `src/shell/cut_depth.h` | The depth in the panel, with the lines that say from where it counts |
 
 A path is never saved. The project keeps the faces, the bit and the settings of an operation, and the path is worked out from them again.
 
@@ -71,6 +73,25 @@ It is also not proposed when the blank has no margin around the part.
 
 Operations hold their faces by the lasting names of the [model history](document.md). When the shape changes, the cut follows. When it is gone, the operation
 is marked as a problem and keeps its bit and settings.
+
+## From where a depth counts
+
+Every depth counts **from the top of the blank as it lies on the machine in that setup**: in the panel, when it is typed, in the list of operations and in messages (R-CAM-040).
+The line under the field says so. When the part begins lower, it also says how much lower, and how deep the cut goes into the part: with 2 mm of blank above
+the part, "8 mm" is 6 mm into the part.
+
+Before #423 the panel showed the depth from the top of the blank, and a typed one counted from the top of the part. Typing the number that was shown then cut deeper, by as much as the blank is higher than the part.
+
+- **Why the top of the blank.** It is there before anything is cut, so a member can measure it with a caliper and touch the bit off on it. The zero usually lies there, and how deep a bit reaches counts from there too. The top of the part is still inside the wood.
+  With the zero at the underside of the blank, depths count from the top all the same.
+- **A part that is turned over.** The side that lies up in that setup is the top. The same pocket can therefore have another number when the blank is thicker on one side than on the other.
+- **After facing** the numbers stay as they are: they count from the blank as it was before anything was cut, not from the new surface. The depth of facing itself is what it takes off; a smaller number leaves some above the part.
+- **Cuts through the part.** The number includes the 0.5 mm that the bit goes out below the blank. A number between the underside of the part and that end is refused, because the bit would go deeper than it says. Typing exactly where the part or the blank ends means "through".
+- **Countersinks and engraved lines** show their depth and take none: it follows from the screw head or the width of the line, and from the bit.
+- **V-carve.** The number is the deepest that the bit may go. In a narrow shape it stays higher, and the list has the depth that is really reached.
+
+A project keeps a typed depth as the distance below the top of the **part**, as it always did. So an older project cuts as deep as before and only shows another number, and a blank that gets thicker does not change how deep a pocket is in the part.
+Commands give the depth from the top of the blank as `depthFromBlank`, and `settle_depth` works out what is kept. A number that equals the shown one within the rounding of the display (0.005 mm or 0.0005 in) keeps what is there.
 
 ## How a path is worked out
 
@@ -142,6 +163,7 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 | `workpiece_test.cpp` | What is read from a body: open sides, ledges, overhangs, bevels, a turned part |
 | `proposals_test.cpp`, `order_test.cpp` | The five operations of the router table top, the other side, the order and its refusals, a deleted shape |
 | `toolpath_test.cpp` | Along every path in the router table top the distance to the part, measured by the kernel; settings, tabs, what is worked out again, stopping |
+| `depth_test.cpp` | On random plates, blanks, setups and in all units the shown depth is typed back for every kind of cut and gives the same moves; another depth is cut as deep as it says; projects made before keep their depths |
 | `viewport_toolpath_test.cpp` | The CAM tab: lines, crosses, panel, two quick changes, a drag |
 
 ## Revision history
@@ -150,3 +172,4 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 |---|---|---|
 | 1 | 2026-12-30 | The page: cuts from the model, pockets, contours, tabs (#92) |
 | 2 | 2026-12-30 | Holes, lines and facing have a page of their own (#93) |
+| 3 | 2026-12-30 | Depths count from the top of the blank, shown and typed (#423) |

@@ -55,7 +55,7 @@ flowchart TD
 A job keeps the ID and the name of its machine and nothing else of it. When no library holds the machine, the job says so and stays as it is.
 Whether the blank fits is worked out each time and never stored, so it is right after the part changes. A job has one zero. It is read on the blank
 as it lies in each setup, so "top, front-left" of a flipped setup is the corner that is top, front and left after the flip; a picked point stays
-where it is on the blank.
+where it is on the blank. The zero does not change from where depths count: that is [the top of the blank](toolpaths.md#from-where-a-depth-counts) as it lies in the setup.
 
 A job cuts a part as it stands in Model. What [Assembly](assembly.md) places is never offered as part or as blank, and moving a placed part changes
 nothing in the job.
@@ -107,3 +107,4 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 | 5 | 2026-12-30 | The elements of the architecture that the page realizes (audit, #402) |
 | 6 | 2026-12-30 | A new job has the cuts of its model; toolpaths have their own page (#92) |
 | 7 | 2026-12-30 | Holes, lines and facing have toolpaths too (#93) |
+| 8 | 2026-12-30 | From where depths count, whatever the zero is (#423) |

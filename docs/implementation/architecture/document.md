@@ -88,7 +88,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `link_preview` | `type` (`add_link` or `edit_link`) and `args` | What the link would be, or why it cannot be made |
 | `drive_preview` | `mate`, `value`; optional `freedom`, and `from`, the `values` of the answer before | Where the parts stand when a joint is brought to a value, and what stops it; also read apart |
 | `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated` and `posted`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, and why it cannot be simulated or posted. An operation names its faces as they are now, so `hc_query` answers `HC_BUSY` while a rebuild runs; the window reads it apart |
-| `bit_choice` | `bits` as `hc_bits_text` gives them; optional `machine`, `job`, `operation`, `type`, `material`, `tool`, `need`, `settings` | Which bit is [recommended for a cut](tool-library.md) and why, which can stand in and what they change, and the numbers of the three presets |
+| `bit_choice` | `bits` as `hc_bits_text` gives them; optional `machine`, `job`, `operation`, `type`, `material`, `tool`, `need`, `settings`, `depthFromBlank` | Which bit is [recommended for a cut](tool-library.md) and why, which can stand in and what they change, and the numbers of the three presets |
 | `toolpaths` | optional `machines` as `hc_machines_text` gives them, `job` | [Where the bit goes](toolpaths.md) in each operation of a job, also for [holes and lines](hole-and-line-toolpaths.md), how far each is, what its bit does not reach, and what the model still has to cut; read apart |
 | `job_plan` | optional `machine`, `body`, `blank`, `zero` | What a job would be before it is made: the bodies it can cut, the blank, its size as text, whether it fits, and why not |
 | `text_outlines` | `words`; optional `font`, `letters`, `align` | The outlines of [words while they are typed](decoration.md) |
@@ -270,7 +270,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `add_job`, `change_job` | `machine` with `id` and `name`, `body`; optional `blank`, `zero`, `name`, `material`, and `travel` of the machine for the check that the blank fits; to change it `job` and what changes ([Machining jobs](machining-jobs.md)); to make it optional `fromModel`, with the [cuts of the model](toolpaths.md#which-cuts-a-part-asks-for) | Undo, the name of the job |
 | `add_setup`, `change_setup`, `delete_setup` | `job`, or `setup` for one that exists; optional `flip` (`none`, `x`, `y`) and `pins`. The last setup of a job stays | Undo, the setup |
 | `add_model_operations` | `setup` | Undo, an [operation for each shape](toolpaths.md#which-cuts-a-part-asks-for) that has none yet |
-| `add_operation`, `change_operation`, `move_operation`, `delete_operation` | `setup` and `type`, or `operation`; optional `name`, `bit` or `tool`, `need`, `settings`, `limits` of the machine, `geometry`, `on`; to move it `to` and another `setup` | Undo, the operation |
+| `add_operation`, `change_operation`, `move_operation`, `delete_operation` | `setup` and `type`, or `operation`; optional `name`, `bit` or `tool`, `need`, `settings`, `depthFromBlank` ([a typed depth](toolpaths.md#from-where-a-depth-counts)), `limits` of the machine, `geometry`, `on`; to move it `to` and another `setup` | Undo, the operation |
 | `renumber_tools` | `job` | Undo; the bits of the job are T1, T2 and so on in the order of use |
 | `delete_job` | `job` | Undo, the name of the job |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
@@ -479,3 +479,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 | 2 | 2026-12-30 | The views of the bill of materials and of the check for interference (#104) |
 | 3 | 2026-12-30 | The view `toolpaths` and the command `add_model_operations` (#92) |
 | 4 | 2026-12-30 | The views of the wiring list and the pin map (#120) |
+| 5 | 2026-12-30 | A typed depth in `bit_choice`, `add_operation` and `change_operation` (#423) |

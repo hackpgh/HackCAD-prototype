@@ -24,7 +24,8 @@ HStack(alignment: .top, spacing: 16) {
         FormRow("") { PushButton("Use selection") }
         FormRow("Narrowest place") { LineEdit("3/4") }
         FormRow("Inside corner") { LineEdit("") }
-        FormRow("Depth") { LineEdit("3/8") }
+        FormRow("Depth") { LineEdit("5/8") }
+        FormRow("") { Text("Counted from the top of the blank as it lies on the machine. The part begins 1/4 in lower, so this is 3/8 in into the part.").foregroundStyle(.secondary) }
         FormRow("Stepover") { LineEdit("40 %") }
       }
       .frame(maxWidth: .infinity).id("E2")
@@ -42,7 +43,7 @@ HStack(alignment: .top, spacing: 16) {
       .frame(maxWidth: .infinity).id("E3").ref("F-CAM-3.AC1")
       Callout(3)
     }
-    HStack(alignment: .top, spacing: 6) { Text("It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out.").frame(maxWidth: .infinity, alignment: .leading).id("E4"); Callout(4) }
+    HStack(alignment: .top, spacing: 6) { Text("It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 5/8 in; upcut flutes lift the chips out.").frame(maxWidth: .infinity, alignment: .leading).id("E4"); Callout(4) }
     HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 10) { RadioButton("Gentle"); RadioButton("Normal", checked: true); RadioButton("Fast") }
@@ -51,7 +52,7 @@ HStack(alignment: .top, spacing: 16) {
           FormRow("Feed") { LineEdit("75.0 in/min") }
           FormRow("Plunge feed") { LineEdit("22.5 in/min") }
           FormRow("Depth per pass") { LineEdit("1/4") }
-          FormRow("") { Text("2 passes").foregroundStyle(.secondary) }
+          FormRow("") { Text("3 passes").foregroundStyle(.secondary) }
           FormRow("Chip load") { Text("0.0012 in") }
         }
         Text("Nobody has cut with these numbers here yet. They come from the makers of the bits, and the limits from the published data of the machine, not from measuring yours. Start with Gentle on a piece of scrap.").font(.caption).foregroundStyle(.secondary)
@@ -90,6 +91,7 @@ HStack(alignment: .top, spacing: 16) {
       FormLayout {
         FormRow("Hole") { LineEdit("0.236") }
         FormRow("Depth") { LineEdit("25/32") }
+        FormRow("") { Text("Counted from the top of the blank as it lies on the machine. The bit goes 1/32 in out below the blank.").foregroundStyle(.secondary) }
         FormRow("Below the blank") { LineEdit("1/32") }
       }
       AmberLine(text: "The hole is 0.236 in wide and this drill 1/4 in: 0.014 in too wide.")

@@ -17,6 +17,7 @@ It implements R-CAM-013 to R-CAM-016 on the screens SCR-CAM-01, SCR-CAM-02 and S
   Its tip and the line in the panel say in plain words what the cut does.
 - **Cuts from the model** already lists the holes, countersinks and engravings of a part. Each gets its path once it has a bit.
 - Depths, widths and angles come from the model. A typed value wins.
+  Every depth [counts from the top of the blank](toolpaths.md#from-where-a-depth-counts).
 - A **drill of another size** than the hole is named with the difference. It has no path until **Use this drill all the same** is ticked.
 - What cannot be made safely has no path, and the panel says why. What comes out a little different from the drawing has a path and an amber line.
 
@@ -100,7 +101,8 @@ The bit goes down beside the blank and stays 0.5 mm off a wall beside the face. 
 - **Tapping needs a machine whose feed is locked to the spindle.** Turning the spindle back for the way up belongs to G-code (#96).
 - **No setup sheet.** Notes stand on the operation only.
 - **A V-bit without a tip width counts as sharp.** The cut says so. A blunt tip makes the lines wider than drawn.
-- **Typed depths count from the top of the part**, the depth that is shown from the model from the top of the blank.
+- **A mark or a countersink can end a little higher than its number.** A bit that is not marked as one that cuts straight down goes round and round and stays 0.05 mm beside the middle, so with a 90 degree
+  bit the tip of the cone is 0.05 mm less deep. It is never deeper.
 
 ## Where the numbers come from
 
@@ -125,3 +127,4 @@ The bit goes down beside the blank and stays 0.5 mm off a wall beside the face. 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The page: holes, countersinks, engraving, V-carve and facing (#93) |
+| 2 | 2026-12-30 | Typed depths count from the top of the blank, as the shown ones do (#423) |
