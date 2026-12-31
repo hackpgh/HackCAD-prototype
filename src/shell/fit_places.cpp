@@ -81,7 +81,8 @@ void hatch(std::vector<std::vector<Vec3>> &lines, const std::vector<Vec3> &corne
 
 QImage labelPicture(const FitPlace &place, const QColor &tint, double ratio) {
     const auto font = smallFont(QGuiApplication::font());
-    const QFontMetricsF metrics(font);
+    const QImage measured(1, 1, QImage::Format_RGBA8888_Premultiplied); // as it is drawn: the screen may set the same font narrower
+    const QFontMetricsF metrics(font, &measured);
     const double pad = scaled(5.0), sign = metrics.height() * 0.85;
     const QSizeF size(metrics.horizontalAdvance(place.what()) + sign + 3 * pad, metrics.height() + pad);
     return paintedPicture(size, ratio, [&](QPainter &painter) {
@@ -117,6 +118,8 @@ void zoomTo(Viewport &viewport, const render::Bounds &box) {
 }
 
 QString FitPlace::what() const {
+    if (!label.isEmpty())
+        return label;
     return (overlaps ? QCoreApplication::translate("FitPlace", "Overlap %1") : QCoreApplication::translate("FitPlace", "Gap %1")).arg(size);
 }
 
@@ -138,7 +141,7 @@ bool FitPlace::isLike(const FitPlace &other) const {
 
 bool FitPlace::operator==(const FitPlace &other) const {
     return isLike(other) && firstName == other.firstName && secondName == other.secondName && size == other.size && exact == other.exact &&
-           block == other.block && surface == other.surface && canFix == other.canFix && reason == other.reason;
+           block == other.block && surface == other.surface && canFix == other.canFix && reason == other.reason && label == other.label;
 }
 
 QList<FitPlace> fitPlaces(const QJsonObject &answer) {

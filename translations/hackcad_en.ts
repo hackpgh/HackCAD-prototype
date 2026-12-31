@@ -3205,6 +3205,10 @@
         <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Cut the blank on the screen first: every move is checked, and the time is worked out.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CamMode</name>
@@ -3217,7 +3221,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Click a face: an edge or a whole part cannot sit in the jaws.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a face of the blank: the jaws hold it as it was cast or sawn, and not another part.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This face has no name that a job can keep. Click another one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Click the point on the blank where you touch off the bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face that sits in the jaws</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3233,6 +3253,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Drag the scrubber to any move · Space plays and pauses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The simulation cuts the blank on the screen, before a real bit does</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Drag the zero to another corner of the blank, or change the job with Job setup</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3242,6 +3270,13 @@
     </message>
     <message>
         <source>Machining</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CamSimulation</name>
+    <message>
+        <source>It could not be worked out.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8873,11 +8908,19 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Changed since the last simulation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Renumber tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Cuts from the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simulate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8925,7 +8968,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>You can plan and simulate on this machine, but not post: %1.</source>
+        <source>You can plan and simulate this job, but not post it yet: %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8984,6 +9027,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Size of the blank and travel of the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workholding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grip check</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9092,6 +9143,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Job setup · Setup %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -18135,6 +18190,249 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
 </context>
 <context>
+    <name>Simulation</name>
+    <message>
+        <source>Gouge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uncut material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rapid move through stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit too short</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Too close to a clamp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Beyond the travel of the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Problem</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SimulationBar</name>
+    <message>
+        <source>Step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time line of the job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag to any move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Goes to the end of this move of the bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1×</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As fast as the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>10×</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ten times as fast as the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>50×</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fifty times as fast as the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit to 30 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The whole job in 30 seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SimulationDesk</name>
+    <message>
+        <source>Simulation</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SimulationPanel</name>
+    <message>
+        <source>Shows the move and the place in the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much is simulated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the job again. The result is kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Findings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finished size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What this simulation does not know</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Good to know</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simulating every move …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not simulated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It cannot be simulated yet: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The simulation cuts the blank on the screen and checks every move, before a real bit does.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changed since this simulation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What is below no longer counts, and the job cannot be simulated yet: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What is below no longer counts. Simulate again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 problem. Posting is blocked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n problems. Posting is blocked.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>0 warnings, but not ready to post</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Still to do: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>0 warnings. Ready to post.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simulate again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simulate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checks every move of the job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Total</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reached</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Asked</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SimulationScrubber</name>
+    <message>
+        <source>Operation %1, %2, %3</source>
+        <comment>a number, a name and a time</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SketchBar</name>
     <message>
         <source>Copies edges of parts into the sketch, where they follow the part. Click an edge, or a face for all its edges.</source>
@@ -23791,6 +24089,133 @@ Click to choose how the model is drawn</source>
     </message>
     <message>
         <source>%1 to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WorkholdingField</name>
+    <message>
+        <source>Clamps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take this clamp away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick another face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next face that you click in the view is the one in the jaws.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>I have checked the grip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spoilboard and clamps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The blank lies on the board of the machine and clamps press it down.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vise with soft jaws</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two jaws press the blank from the sides.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double-sided tape between the blank and the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull at the blank and look at it from the side. HackCAD cannot measure how hard it is held, and asks again when the blank or what holds it changes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a clamp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts a clamp on the edge of the blank. Move it with its numbers to where your real one is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the left edge of the blank to the left edge of the clamp. Less than 0 is beside the blank.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the front edge of the blank to the front edge of the clamp. Less than 0 is in front of the blank.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide the clamp is from left to right.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How long the clamp is from front to back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the underside of the blank to the highest point of the clamp, with its screw.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jaw width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How long the soft jaws are along the blank.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jaw height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much of the height of the blank the soft jaws touch.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>✓ 1 face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face that sits in the jaws</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clamp %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

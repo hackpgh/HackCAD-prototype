@@ -3,6 +3,7 @@
   "name": "Shapeoko 3 XL",
   "travel": { "x": 812, "y": 406, "z": 76 },
   "maxFeed": { "xy": 5000, "z": 5000 },
+  "acceleration": 400,
   "spindle": { "lowest": 12000, "highest": 30000, "control": "hand" },
   "units": "mm",
   "fileMode": "setup",
@@ -34,6 +35,12 @@
       "source": "Shapeoko wiki, settings of the controller $110 to $112, listed for a Shapeoko 3 with a belt on Z; the Z axis with a screw may be slower",
       "link": "https://web.archive.org/web/20201111215629/https://wiki.shapeoko.com/index.php/Shapeoko_3",
       "date": "2026-12-28"
+    },
+    "acceleration": {
+      "origin": "published",
+      "source": "Shapeoko wiki, settings of the controller $120 to $122, listed for a Shapeoko 3; the larger XL may be set slower",
+      "link": "https://web.archive.org/web/20201111215629/https://wiki.shapeoko.com/index.php/Shapeoko_3",
+      "date": "2026-12-30"
     },
     "spindle": {
       "origin": "published",

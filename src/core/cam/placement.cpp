@@ -216,4 +216,9 @@ Frame frame_of(const Box &blank, const Zero &zero, std::string_view flip) {
     return frame;
 }
 
+Box box_in_model(const Box &box, const Frame &frame) {
+    const auto a = frame.in_model(box.low), b = frame.in_model(box.high);
+    return {.low = {std::min(a.x, b.x), std::min(a.y, b.y), std::min(a.z, b.z)}, .high = {std::max(a.x, b.x), std::max(a.y, b.y), std::max(a.z, b.z)}};
+}
+
 } // namespace core::cam

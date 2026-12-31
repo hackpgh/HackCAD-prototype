@@ -1,8 +1,11 @@
 #include "core/bodies.h"
 #include "core/cam/cam.h"
 #include "core/cam/choice.h"
+#include "core/cam/grip.h"
+#include "core/cam/job_key.h"
 #include "core/cam/machine.h"
 #include "core/cam/material.h"
+#include "core/cam/places_json.h"
 #include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
 #include "core/eval/plan.h"
@@ -23,14 +26,6 @@ namespace {
 
 json::Value text(std::string value) { return {std::move(value)}; }
 
-json::Value vector_json(const kernel::Vec3 &one) { return {json::Object{{"x", {one.x}}, {"y", {one.y}}, {"z", {one.z}}}}; }
-
-json::Value box_json(const Box &box) { return {json::Object{{"low", vector_json(box.low)}, {"high", vector_json(box.high)}}}; }
-
-json::Value frame_json(const Frame &frame) {
-    return {json::Object{{"origin", vector_json(frame.origin)}, {"x", vector_json(frame.x)}, {"y", vector_json(frame.y)}, {"z", vector_json(frame.z)}}};
-}
-
 const char *name_of(Fit::State state) { return state == Fit::State::fits ? "fits" : state == Fit::State::large ? "large" : "unknown"; }
 
 Reach reach_of(const Machine *machine) { return machine ? Reach{.x = machine->travel[0], .y = machine->travel[1]} : Reach{}; }
@@ -38,45 +33,6 @@ Reach reach_of(const Machine *machine) { return machine ? Reach{.x = machine->tr
 std::string name_of_body(const Model &model, const eval::Plan &plan, const std::string &id) {
     const auto *body = eval::body_in(plan, id);
     return body ? body_name(model, id, body->name, body->part) : id;
-}
-
-/** The key of a job: another one as soon as anything differs that a toolpath or a simulation comes from (R-CAM-003 C6). Names and the numbers of bits are none of it. */
-std::string key_of(Job job, const Placed &placed, const std::vector<Remaining> &left, const Machine *machine, const Material &material) {
-    job.name.clear();
-    job.material = material.id;
-    for (auto &tool : job.tools) {
-        tool.number = 0;
-        if (tool.bit) {
-            tool.bit->name.clear();
-            tool.bit->drawer.clear();
-            tool.bit->unknown.clear();
-        }
-    }
-    std::ranges::sort(job.tools, {}, &Tool::id);
-    for (auto &setup : job.setups) {
-        setup.name.clear();
-        for (auto &operation : setup.operations)
-            operation.name.clear();
-    }
-    eval::Hasher hash;
-    hash.add(json::write(to_json(job))).add(placed.part_key);
-    if (placed.blank)
-        hash.add(json::write(box_json(*placed.blank)));
-    // Only a job that counts on a thinner blank gets another key by it; what was made of the others before stays good.
-    for (const auto &one : left)
-        if (!one.taken.empty() || one.doubt)
-            hash.add(json::write(box_json(one.blank)));
-    hash.add(machine ? json::write(to_json(*machine)) : std::string());
-    return eval::text_of(hash.key());
-}
-
-/** The key of the files of a job: also another one when a bit gets another number or name, which its files say (R-CAM-008 C9). */
-std::string post_key_of(const Job &job, const std::string &key) {
-    eval::Hasher hash;
-    hash.add(key);
-    for (const auto &tool : job.tools)
-        hash.add(std::to_string(tool.number)).add(tool.id).add(tool.bit ? tool.bit->name : std::string());
-    return eval::text_of(hash.key());
 }
 
 /** Whether something that was made with a key is one of the job as it is now. */
@@ -118,7 +74,19 @@ json::Value operation_json(const Model &model, const Job &job, const Operation &
                          {"problem", text(problem.value_or(std::string()))}}};
 }
 
-json::Value setup_json(const Model &model, const Job &job, const Setup &setup, const Placed &placed, const Remaining *left, const Material &material, const Stop &stop) {
+const char *name_of(Grip::State state) { return state == Grip::State::enough ? "enough" : state == Grip::State::warned ? "warned" : "open"; }
+
+json::Value grip_json(const Grip &grip, const Frame &frame) {
+    json::Array reasons, holds;
+    for (const auto &one : grip.reasons)
+        reasons.push_back(text(one));
+    for (const auto &one : grip.obstacles)
+        holds.push_back(box_json(box_in_model(one.box, frame)));
+    return {json::Object{{"state", text(name_of(grip.state))}, {"text", text(grip.text)}, {"reasons", {std::move(reasons)}}, {"key", text(grip.key)}, {"confirmed", {grip.confirmed}}, {"holds", {std::move(holds)}}}};
+}
+
+json::Value setup_json(const Model &model, const Job &job, std::size_t place, const Placed &placed, const Remaining *left, const Material &material, const Stop &stop) {
+    const auto &setup = job.setups[place];
     json::Array pins, operations, notes;
     for (const auto &pin : setup.pins)
         pins.push_back(to_json(pin));
@@ -129,8 +97,10 @@ json::Value setup_json(const Model &model, const Job &job, const Setup &setup, c
                         {"flip", text(setup.flip)},
                         {"side", text(setup.flip == "none" ? "top" : "bottom")},
                         {"pins", {std::move(pins)}},
-                        {"operations", {std::move(operations)}}};
+                        {"operations", {std::move(operations)}},
+                        {"workholding", to_json(setup.holding)}};
     if (left) {
+        result.emplace("grip", grip_json(grip_of(model, job, place, *left, stop), left->frame(setup)));
         result.emplace("frame", frame_json(left->frame(setup)));
         result.emplace("box", box_json(left->blank));
     } else if (placed.blank)
@@ -185,16 +155,20 @@ json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job,
         no_post += (no_post.empty() ? "not ready: " : ", ") + one.name + " " + one.reason;
 
     const auto material = material_of(model, plan, job);
-    std::vector<Remaining> left;
-    for (const auto &setup : job.setups)
-        if (placed.problem.empty())
-            left.push_back(remaining(model, job, *placed.blank, setup, stop));
+    const auto left = blanks_of(model, job, placed, stop);
     const auto key = key_of(job, placed, left, machine, material), post_key = post_key_of(job, key);
+    // trace: R-CAM-022.C4, R-CAM-022.C6
+    for (std::size_t i = 0; no_post.empty() && i < left.size(); ++i)
+        if (const auto grip = grip_of(model, job, i, left[i], stop); !grip.may_post()) {
+            no_post = "check what holds the blank in setup " + job.setups[i].name + ": " + grip.text;
+            if (no_post.ends_with('.')) // the sentence around it has its own
+                no_post.pop_back();
+        }
     json::Array setups, tools;
     for (const auto &tool : job.tools)
         tools.push_back(tool_json(tool));
     for (std::size_t i = 0; i < job.setups.size(); ++i)
-        setups.push_back(setup_json(model, job, job.setups[i], placed, left.empty() ? nullptr : &left[i], material, stop));
+        setups.push_back(setup_json(model, job, i, placed, left.empty() ? nullptr : &left[i], material, stop));
     json::Object result{
         {"id", text(job.id)},
         {"name", text(job.name)},
@@ -236,8 +210,27 @@ json::Value jobs_apart(const Model &model, const json::Value &args, const std::f
     return {json::Object{{"jobs", {std::move(jobs)}}}};
 }
 
+/** Whether what the panel says holds enough of the blank, in the setup that is asked for or the first one of a new job. */
+json::Value planned_grip(const Model &model, const json::Value &args, const std::string &body, const Blank &blank, const Zero &zero, const Box &whole, const Stop &stop) {
+    Job job;
+    const auto known = std::ranges::find(model.jobs, json_fields::text_of(args, "job"), [](const auto &one) { return one->id; });
+    if (known != model.jobs.end())
+        job = **known;
+    if (job.setups.empty())
+        job.setups.push_back({.id = {}, .name = "A"});
+    job.body = body;
+    job.blank = blank;
+    job.zero = zero;
+    const auto wanted = std::ranges::find(job.setups, json_fields::text_of(args, "setup"), &Setup::id);
+    const auto place = wanted == job.setups.end() ? std::size_t{0} : static_cast<std::size_t>(wanted - job.setups.begin());
+    if (const auto *holding = args.member("workholding"))
+        job.setups[place].holding = workholding_of(*holding);
+    const auto left = remaining(model, job, whole, job.setups[place], stop);
+    return grip_json(grip_of(model, job, place, left, stop), left.frame(job.setups[place]));
+}
+
 /** What the panel of a job shows while somebody fills it in: nothing of it is in the project yet. */
-json::Value plan_apart(const Model &model, const json::Value &args, const std::function<bool()> &) {
+json::Value plan_apart(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
     const auto plan = eval::plan_of(model);
     json::Array bodies;
     for (const auto &body : plan.bodies)
@@ -271,6 +264,7 @@ json::Value plan_apart(const Model &model, const json::Value &args, const std::f
     if (placed.blank) {
         result.emplace("box", box_json(*placed.blank));
         result.emplace("frame", frame_json(frame_of(*placed.blank, where, "none")));
+        result.emplace("grip", planned_grip(model, args, body, wanted, where, *placed.blank, stop));
     }
     return {std::move(result)};
 }

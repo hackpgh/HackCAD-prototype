@@ -113,6 +113,7 @@ void cut_face(const Shop &shop, const Operation &operation, const Workpiece &pie
             if (matters(floor, one))
                 result.unreached.push_back(one);
         result.numbers.depth = per_pass;
+        result.wanted.push_back({.kind = Wanted::Kind::room, .z = floor.z, .rings = rings.rings()});
         result.floors.push_back(floor.z);
         result.depth = std::max(result.depth, piece.blank_top - floor.z);
         if (!take_path(result, shop, path))

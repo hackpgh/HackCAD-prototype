@@ -107,6 +107,7 @@ void cut_lines(const Shop &shop, const Operation &operation, const Workpiece &pi
             result.unreached.push_back(one);
         }
         result.floors.push_back(deepest);
+        result.wanted.push_back({.kind = Wanted::Kind::lines, .z = deepest, .rings = shape.rings(), .surface = piece.top});
         result.depth = std::max(result.depth, piece.blank_top - deepest);
     }
 }

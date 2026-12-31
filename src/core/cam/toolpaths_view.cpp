@@ -4,6 +4,7 @@
  */
 #include "core/cam/cam.h"
 #include "core/cam/machine.h"
+#include "core/cam/places_json.h"
 #include "core/cam/proposals.h"
 #include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
@@ -14,7 +15,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdio>
 #include <functional>
 #include <optional>
 #include <string>
@@ -43,16 +43,6 @@ const char *word_of(Progress progress) {
         break;
     }
     return "not_built";
-}
-
-/** A time as people read it: `45 s`, `3 min 20 s`, `1 h 5 min`. */
-std::string time_text(double seconds) {
-    const auto all = static_cast<long>(std::ceil(seconds));
-    if (all < 60)
-        return std::to_string(all) + " s";
-    if (all < 3600)
-        return std::to_string(all / 60) + " min" + (all % 60 ? " " + std::to_string(all % 60) + " s" : "");
-    return std::to_string(all / 3600) + " h" + (all / 60 % 60 ? " " + std::to_string(all / 60 % 60) + " min" : "");
 }
 
 /** Collects the lines of the paths: one goes on for as long as the bit cuts, or does not (R-CAM-009 C10). */
@@ -126,7 +116,7 @@ void put_unreached(json::Object &result, const Toolpath &path, const Frame &fram
             narrowest = std::min(narrowest.value_or(one.width), one.width);
         const auto width = stock::length_text(one.width, units);
         const auto at = frame.in_model({one.at.x, one.at.y, z});
-        places.push_back({json::Object{{"at", {json::Object{{"x", {at.x}}, {"y", {at.y}}, {"z", {at.z}}}}},
+        places.push_back({json::Object{{"at", vector_json(at)},
                                        {"width", {one.width}},
                                        {"corner", {one.corner}},
                                        {"text", text(!one.corner        ? "This place is only " + width + " wide."
@@ -168,24 +158,6 @@ json::Value operation_json(const Operation &operation, const Toolpath &path, con
     }
     put_unreached(result, path, frame, path.floors.empty() ? 0 : path.floors.back(), units);
     return {std::move(result)};
-}
-
-// trace: R-CAM-012.C6, R-CAM-012.C7
-/** Why the files of a job cannot be written because of an operation; empty when it does not stand in the way. */
-std::string refusal_of(const Operation &operation, const Toolpath &path) {
-    switch (path.progress) {
-    case Progress::off:
-        return {};
-    case Progress::problem:
-        return operation.name + ": " + path.problem;
-    case Progress::needs_bit:
-        return operation.name + " needs a bit.";
-    case Progress::not_built:
-        return operation.name + " has no toolpath yet.";
-    case Progress::ready:
-        break;
-    }
-    return path.seconds ? std::string() : operation.name + " has no feed. Enter the chip load of its bit in the tool library.";
 }
 
 /** One job with the paths of its operations; nothing when it was stopped. */

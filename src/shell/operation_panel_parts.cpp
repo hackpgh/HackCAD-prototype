@@ -5,6 +5,7 @@
 #include "screen_part.h"
 #include "theme.h"
 
+#include <QButtonGroup>
 #include <QAbstractItemView>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -99,6 +100,13 @@ void fitRows(QListWidget &list) {
         return;
     list.doItemsLayout();
     list.setFixedHeight(2 * list.frameWidth() + list.visualItemRect(list.item(rows - 1)).bottom() - list.visualItemRect(list.item(0)).top() + 1);
+}
+
+void clearChoice(QButtonGroup &group) {
+    group.setExclusive(false);
+    for (auto *button : group.buttons())
+        button->setChecked(false);
+    group.setExclusive(true);
 }
 
 QLabel *headingOf(const QString &text) {

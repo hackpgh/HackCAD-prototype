@@ -54,6 +54,23 @@ enum class Progress {
     off
 };
 
+/** What an operation is to clear away, for the simulation, which looks whether it is gone (R-CAM-020 C2). In the coordinates of the setup. */
+struct Wanted {
+    enum class Kind {
+        room,    ///< Everything over a floor.
+        contour, ///< What the bit covers along its ways, but not the tabs.
+        hole,    ///< A round hole that ends as the bit does.
+        lines    ///< A shape whose floor gets deeper with the distance from its edges.
+    };
+    Kind kind = Kind::room;
+    double z = 0;                   ///< Its floor; of a hole the tip of the bit; of lines the lowest that the bit gets.
+    std::vector<Ring> rings = {};   ///< The edges of a room or of lines, or the ways of a contour.
+    std::vector<Tabs> tabs = {};    ///< Of each way.
+    cutting::Point at = {};         ///< Of a hole,
+    double radius = 0;              ///< and how wide it is there.
+    double surface = 0;             ///< Of lines: where they begin.
+};
+
 /** What came out for an operation. */
 struct Toolpath {
     Progress progress = Progress::not_built;
@@ -64,6 +81,7 @@ struct Toolpath {
     std::vector<double> floors = {};             ///< How deep each of them goes.
     Numbers numbers = {};
     std::optional<double> seconds = {};          ///< About how long it takes; nothing without a feed.
+    std::vector<Wanted> wanted = {};
     int layers = 0;
     int tabs = 0;
     double depth = 0;                            ///< How far the bit goes below the top of the blank, as the panel shows it (R-CAM-040).
@@ -113,5 +131,10 @@ std::string side_for(const Operation &operation, const Workpiece &piece);
 
 /** Works out the path of an operation. */
 Toolpath toolpath(const Shop &shop, const Operation &operation, const Workpiece &piece);
+
+/** A time as people read it: `45 s`, `3 min 20 s`, `1 h 5 min`. */
+std::string time_text(double seconds);
+/** Why the files of a job cannot be written because of an operation; empty when it does not stand in the way (R-CAM-012 C6, C7). */
+std::string refusal_of(const Operation &operation, const Toolpath &path);
 
 } // namespace core::cam

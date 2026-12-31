@@ -37,6 +37,7 @@ struct FitPlace {
     bool canFix = false;
     QString reason;                ///< Why it cannot be repaired here.
     std::vector<render::Vec3> surface; ///< The corners of the triangles around what is shared, when more than its box is known.
+    QString label = {};            ///< What its label says instead, for a mark that is no gap or overlap of two parts.
 
     /** "Gap 1/16 in", as the label in the view has it. */
     QString what() const;

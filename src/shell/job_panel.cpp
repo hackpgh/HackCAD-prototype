@@ -9,6 +9,7 @@
 #include "stock_facts.h"
 #include "theme.h"
 #include "translations.h"
+#include "workholding_field.h"
 #include "zero_field.h"
 
 #include <QButtonGroup>
@@ -49,13 +50,23 @@ void fill(QComboBox &list, const QJsonArray &bodies, const QString &without = {}
             list.addItem(body["name"_L1].toString(), id);
 }
 
+/** A row as wide as the form, below its name: the words of the choices are long, and the scroll bar takes room. */
+void addBelowItsName(QFormLayout &form, const QString &label, QWidget *field, QLatin1StringView clause) {
+    auto *name = new QLabel(label);
+    name->setBuddy(field);
+    form.addRow(name);
+    auto *row = rowOf(field);
+    nameScreenPart(*row, clause, label);
+    form.addRow(row);
+}
+
 } // namespace
 
 JobPanel::JobPanel(Project &project, QWidget *parent)
     : ToolPanel(parent), m_project(project), m_heading(headingOf(tr("Job setup"))), m_ready(new QLabel), m_size(new QLabel), m_problem(new QLabel),
       m_name(new QLineEdit), m_bodies(new QComboBox), m_machine(new QComboBox), m_items(new QComboBox), m_blankBody(new QComboBox),
       m_kinds(new QButtonGroup(this)), m_margin(new LengthField(project)), m_alongX(new LengthField(project)), m_alongY(new LengthField(project)),
-      m_zero(new ZeroField) {
+      m_zero(new ZeroField), m_holding(new WorkholdingField(project)) {
     auto *layout = panelLayout(*this);
     layout->addWidget(m_heading);
     auto *fields = new QWidget;
@@ -86,6 +97,9 @@ JobPanel::JobPanel(Project &project, QWidget *parent)
     m_size->setObjectName(u"DLG-CAM-01.E3"_s);
     m_size->setAccessibleName(tr("Size of the blank and travel of the machine"));
     m_form->addRow(m_size);
+    addBelowItsName(*m_form, tr("Workholding"), m_holding, "DLG-CAM-01.E6"_L1);
+    nameScreenPart(m_holding->check(), "DLG-CAM-01.E7"_L1, tr("Grip check"));
+    m_form->addRow(&m_holding->check());
     addNamedRow(*m_form, tr("Zero"), m_zero, rowOf(m_zero), "DLG-CAM-01.E4"_L1);
     m_problem->setObjectName(u"jobProblem"_s);
     m_problem->setWordWrap(true);
@@ -134,6 +148,7 @@ JobPanel::JobPanel(Project &project, QWidget *parent)
             change();
         });
     connect(m_zero, &ZeroField::changed, this, &JobPanel::change);
+    connect(m_holding, &WorkholdingField::changed, this, &JobPanel::change);
     connect(m_zero, &ZeroField::pickingChanged, this, &JobPanel::pickingChanged);
     begin();
 }
@@ -155,7 +170,7 @@ void JobPanel::addBlankRows(QFormLayout &form) {
     m_kinds->button(Item)->setToolTip(tr("A piece of a sheet, a board, a flat bar or a plate."));
     m_kinds->button(Body)->setToolTip(tr("Another body of the project, such as a casting."));
     ways->setFocusProxy(m_kinds->button(Margin));
-    addNamedRow(form, tr("Stock"), ways, rowOf(ways), "DLG-CAM-01.E2"_L1);
+    addBelowItsName(form, tr("Stock"), ways, "DLG-CAM-01.E2"_L1);
 
     // trace: R-CAM-003.C5
     const auto explained = tr("Extra material around the part. It holds the tabs and the pins.");
@@ -267,6 +282,7 @@ void JobPanel::start(const QString &job, const QString &name) {
     m_item = {};
     m_hasMargin = m_hasPiece = false;
     m_name->setText(name);
+    m_heading->setText(tr("Job setup"));
     m_ok->setText(job.isEmpty() ? tr("Create job") : tr("Save"));
     m_zero->setPicking(false);
     m_margin->clear();
@@ -278,6 +294,8 @@ void JobPanel::start(const QString &job, const QString &name) {
 void JobPanel::begin(const QString &name, const QString &body) {
     const QScopedValueRollback filling(m_isFilling, true);
     start({}, name);
+    m_setup.clear();
+    m_holding->setHolding({});
     m_body = body;
     m_machine->setCurrentIndex(-1);
     setMachines(m_machines);
@@ -288,10 +306,18 @@ void JobPanel::begin(const QString &name, const QString &body) {
     m_opened = arguments();
 }
 
-void JobPanel::edit(const CamJob &job) {
+void JobPanel::edit(const CamJob &job, const QString &setup) {
     const QScopedValueRollback filling(m_isFilling, true);
     start(job.id, job.name);
     m_body = job.body;
+    if (!job.setups.isEmpty()) {
+        const auto chosen = std::ranges::find(job.setups, setup, &CamSetup::id);
+        const auto &shown = chosen == job.setups.end() ? job.setups.first() : *chosen;
+        m_setup = shown.id;
+        m_holding->setHolding(shown.workholding);
+        if (job.setups.size() > 1)
+            m_heading->setText(tr("Job setup · Setup %1").arg(shown.name));
+    }
     if (std::ranges::find(m_machines, job.machine, &CamMachine::id) == m_machines.end()) {
         m_missingMachine = job.machine;
         m_missingName = job.machineName;
@@ -341,13 +367,17 @@ QJsonObject JobPanel::blank() const {
 }
 
 QJsonObject JobPanel::question() const {
-    QJsonObject question{{u"zero"_s, m_zero->zero()}};
+    QJsonObject question{{u"zero"_s, m_zero->zero()}, {u"workholding"_s, m_holding->holding()}};
     if (const auto *chosen = machine())
         question[u"machine"_s] = chosen->read;
     if (!m_body.isEmpty())
         question[u"body"_s] = m_body;
     if (const auto wanted = blank(); !wanted.isEmpty())
         question[u"blank"_s] = wanted;
+    if (!m_job.isEmpty())
+        question[u"job"_s] = m_job;
+    if (!m_setup.isEmpty())
+        question[u"setup"_s] = m_setup;
     return question;
 }
 
@@ -362,8 +392,6 @@ QJsonObject JobPanel::arguments() const {
     }
     if (const auto name = m_name->text().trimmed(); !name.isEmpty())
         args[u"name"_s] = name;
-    if (!m_job.isEmpty())
-        args[u"job"_s] = m_job;
     return args;
 }
 
@@ -412,6 +440,9 @@ void JobPanel::showPlan(const QJsonObject &plan) {
                                        : tr("Blank %1, %2 thick\nTravel %3").arg(size, thickness, travel));
     m_form->setRowVisible(m_size, isSized);
     colourWords(*m_size, fit == "large"_L1 ? wrongColour(palette()) : fit == "fits"_L1 && !travel.isEmpty() ? rightColour(palette()) : palette().color(QPalette::WindowText));
+    if (const auto low = plan["box"_L1]["low"_L1], high = plan["box"_L1]["high"_L1]; high.isObject())
+        m_holding->setBlank(high["x"_L1].toDouble() - low["x"_L1].toDouble(), high["y"_L1].toDouble() - low["y"_L1].toDouble(), high["z"_L1].toDouble() - low["z"_L1].toDouble());
+    m_holding->showGrip(CamGrip::from(plan["grip"_L1].toObject()));
     refuse(problem);
     setAcceptable(problem.isEmpty());
     if (isAskedAgain)
@@ -425,3 +456,5 @@ void JobPanel::setZero(const QJsonObject &zero) {
 }
 
 bool JobPanel::isPicking() const { return m_zero->isPicking(); }
+
+QString JobPanel::heldBody() const { return m_kinds->checkedId() == Body ? m_blankBody->currentData().toString() : m_body; }

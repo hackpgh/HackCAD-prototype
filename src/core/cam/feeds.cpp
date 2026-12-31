@@ -16,9 +16,6 @@ namespace {
 
 constexpr double INCH = 25.4;
 
-/** A limit of a profile that is a number over 0; a machine that says something else limits nothing here and is not ready. */
-std::optional<double> usable(const std::optional<double> &value) { return value && std::isfinite(*value) && *value > 0 ? value : std::nullopt; }
-
 std::optional<double> number_in(const json::Object &object, std::string_view name) {
     const auto found = object.find(std::string(name));
     const auto *number = found == object.end() ? nullptr : found->second.as<double>();
@@ -34,6 +31,8 @@ bool hold(double &value, const std::optional<double> &highest) {
 }
 
 } // namespace
+
+std::optional<double> usable(const std::optional<double> &value) { return value && std::isfinite(*value) && *value > 0 ? value : std::nullopt; }
 
 Limits limits_of(const Machine &machine) {
     return {.feed_xy = usable(machine.feed_xy), .feed_z = usable(machine.feed_z), .lowest = usable(machine.lowest), .highest = usable(machine.highest)};

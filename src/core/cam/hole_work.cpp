@@ -137,7 +137,7 @@ class HoleWork {
         places = in_turn(std::move(places));
         auto hash = key("drill", places);
         hash.add(rounded(peck));
-        take(places, shop_.store.get(hash.key(), [&] { return drill(places, piece_.blank_top, peck, shop_.stop); }));
+        take(places, shop_.store.get(hash.key(), [&] { return drill(places, piece_.blank_top, peck, shop_.stop); }), [&](const Down &) { return radius; });
     }
 
     /** What is wrong with the size of a drill for a hole; empty when it is right, or when somebody said that it is good enough. */
@@ -186,7 +186,7 @@ class HoleWork {
             const auto path = shop_.store.get(hash.key(), [&] { return bore(places, to_wall, cutter, piece_.blank_top, per_pass, stepover, shop_.stop); });
             if (!path->problem.empty())
                 return fail("No safe path. There is no room in this hole for the bit to go down in a slope. Use a smaller bit, or one that cuts straight down and is marked so in the tool library.");
-            take(places, path);
+            take(places, path, [&](const Down &) { return to_wall; });
         }
     }
 
@@ -277,7 +277,9 @@ class HoleWork {
             hash.add(rounded(one.radius)).add(rounded(one.surface));
         for (const double value : {end.angle, end.tip, end.radius, end.centre_cutting ? 1.0 : 0.0})
             hash.add(rounded(value));
-        take(downs, shop_.store.get(hash.key(), [&] { return sink(turn, end, piece_.blank_top, shop_.stop); }));
+        take(downs, shop_.store.get(hash.key(), [&] { return sink(turn, end, piece_.blank_top, shop_.stop); }), [&](const Down &next) {
+            return std::ranges::find_if(places, [&](const Sink &one) { return one.at.x == next.at.x && one.at.y == next.at.y; })->radius;
+        });
     }
 
     // trace: R-CAM-013.C5, R-CAM-013.C6
@@ -319,7 +321,7 @@ class HoleWork {
             return fail("At the slowest speed of this machine, " + stock::decimals(*shop_.limits.lowest) + " rpm, the tap goes in faster than the machine can move down.");
         numbers.depth = piece_.blank_top - lowest_of(places);
         places = in_turn(std::move(places));
-        take(places, shop_.store.get(key("tap", places).key(), [&] { return tap(places, piece_.blank_top, shop_.stop); }));
+        take(places, shop_.store.get(key("tap", places).key(), [&] { return tap(places, piece_.blank_top, shop_.stop); }), [&](const Down &) { return bit_.width() / 2; });
     }
 
     /** The walls that an operation before this one takes the middle away of, in any setup. */
@@ -378,13 +380,15 @@ class HoleWork {
 
     static double lowest_of(const std::vector<Down> &places) { return std::ranges::min_element(places, {}, &Down::tip)->tip; }
 
-    void take(const std::vector<Down> &places, const std::shared_ptr<const Path> &path) {
+    void take(const std::vector<Down> &places, const std::shared_ptr<const Path> &path, const std::function<double(const Down &)> &radius_at) {
         if (!path->problem.empty())
             return fail("No safe path. " + path->problem);
         if (!take_path(result_, shop_, path))
             return;
         result_.floors.push_back(lowest_of(places));
         result_.depth = std::max(result_.depth, piece_.blank_top - lowest_of(places));
+        for (const auto &one : places)
+            result_.wanted.push_back({.kind = Wanted::Kind::hole, .z = one.tip, .at = one.at, .radius = radius_at(one)});
     }
 
     void fail(std::string problem) { result_.problem = std::move(problem); }

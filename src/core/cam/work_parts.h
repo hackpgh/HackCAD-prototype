@@ -30,6 +30,9 @@ Space sorted(const Space &room);
 void add(eval::Hasher &hash, const std::vector<Ring> &rings);
 void add(eval::Hasher &hash, const Cutter &cutter, const Depths &depths);
 
+/** How fast a move that cuts goes in mm/min; the numbers have a feed. */
+double feed_of(const Move &move, double from_z, const Numbers &numbers);
+
 /** How long a path takes, in seconds. A move through the air counts as fast as the machine may feed, for nobody said how fast it is there. */
 std::optional<double> time_of(const Path &path, const Numbers &numbers, const Limits &limits);
 

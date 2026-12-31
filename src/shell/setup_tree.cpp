@@ -9,6 +9,7 @@
 #include <QKeyEvent>
 #include <QMenu>
 #include <QSignalBlocker>
+#include <QTreeWidgetItemIterator>
 
 #include <algorithm>
 #include <optional>
@@ -116,6 +117,12 @@ QString SetupTree::setup() const {
 }
 
 QString SetupTree::operation() const { return currentItem() && currentItem()->parent() ? idOf(currentItem()) : QString(); }
+
+void SetupTree::choose(const QString &id) {
+    for (QTreeWidgetItemIterator item(this); *item; ++item)
+        if (idOf(*item) == id)
+            return setCurrentItem(*item);
+}
 
 /** As high as its rows, up to a few; it scrolls then. */
 QSize SetupTree::sizeHint() const {

@@ -25,6 +25,8 @@ public:
     QString setup() const;
     /** The operation that is chosen; empty while a setup is. */
     QString operation() const;
+    /** Chooses an operation or a setup by its ID, if it is there. */
+    void choose(const QString &id);
 
     QSize sizeHint() const override;
 

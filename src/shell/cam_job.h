@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "hold_shapes.h"
 #include "vec.h"
 
 #include <QJsonArray>
@@ -52,6 +53,17 @@ struct CamOperation {
     double tightestCorner = 0, narrowestPlace = 0; ///< How wide a bit may be to get into all of them, in mm; 0 when it does.
 };
 
+/** Whether what holds a setup holds enough of the blank (R-CAM-022). */
+struct CamGrip {
+    bool isEnough = false, isConfirmed = false;
+    QString text, key; ///< What it is in words, and what the workholding keeps once a member has checked it.
+    QStringList reasons;
+    QList<SimulatedBox> holds; ///< The clamps, or the jaws of the vise.
+
+    /** From the field `grip` of the core; nothing when it is missing. */
+    static std::optional<CamGrip> from(const QJsonObject &read);
+};
+
 struct CamSetup {
     QString id, name;
     bool isBottom = false;
@@ -61,6 +73,8 @@ struct CamSetup {
     QStringList notes;     ///< What has to be known before this setup, such as what has to be cut first (R-CAM-040 C7).
     QStringList otherSide; ///< What can only be cut with the blank turned over (R-CAM-009 C4).
     int missing = 0;       ///< How many shapes of the model this side reaches that no operation cuts.
+    QJsonObject workholding = {};         ///< What holds the blank, as the commands take it.
+    std::optional<CamGrip> grip = {}; ///< Nothing while the blank does not hold the body.
 };
 
 /** A bit of a job with its T-number (R-CAM-008 C7). */
@@ -78,6 +92,7 @@ struct CamJob {
     QJsonObject material;  ///< Its `id` as chosen, empty for that of the stock.
     QList<CamTool> tools;  ///< In the order of their numbers.
     QString gap;           ///< What is wrong with the numbers of the tools; empty when they run from T1 on.
+    QString key;           ///< Of what a simulation looks at; it is different after anything of it changed (R-CAM-020 C11).
     QString postKey;       ///< Of what a posted file would hold now; it is different after anything of it changed.
     bool isPostOld = false; ///< The files that were posted no longer match the job.
     QString noSimulation, noPost; ///< Why it cannot be simulated or posted; empty when nothing of the job is in the way.

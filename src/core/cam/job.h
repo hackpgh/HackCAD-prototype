@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/cam/bit.h"
+#include "core/cam/workholding.h"
 #include "core/json.h"
 #include "core/kernel/kernel.h"
 #include "core/model.h"
@@ -70,6 +71,7 @@ struct Setup {
     std::string flip = "none"; ///< How the blank is turned over from how the model lies: `none`, or around `x` or `y`.
     std::vector<Pin> pins = {};
     std::vector<Operation> operations = {}; ///< In the order they are cut.
+    Workholding holding = {};
     json::Object unknown = {};
 };
 

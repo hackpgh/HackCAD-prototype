@@ -618,6 +618,45 @@ void hc_free_cutting(hc_cutting *taken);
  */
 hc_status hc_export_circuit(hc_context *context, const char *path);
 
+/** The simulation of a job (R-CAM-020, R-CAM-021): every move of its operations cuts a blank of small cells. Nothing of it is in the project. */
+typedef struct hc_simulation hc_simulation;
+
+/** Told how much is simulated, from 0 to 1. Not 0 stops it. */
+typedef int (*hc_simulation_progress)(void *user, double done);
+
+/**
+ * Takes what the simulation of a job needs of the document as it is now. The other functions need no context, which may go on or be
+ * destroyed meanwhile, and work on any thread, one at a time for one hc_simulation. HC_NOT_FOUND when there is no such job.
+ * @param request JSON as `simulation_request`
+ * @param taken receives the simulation, not yet run, or null when the call fails; free it with hc_free_simulation()
+ */
+hc_status hc_take_simulation(hc_context *context, const char *request, hc_simulation **taken);
+
+/**
+ * Works out all toolpaths and simulates every move. One that was stopped, failed or ran out of memory is HC_OK as well, with the outcome
+ * `not_simulated` and the reason: it must never count as one without problems.
+ * @param progress may be null
+ * @param report receives JSON as `simulation_report`. It belongs to the simulation
+ */
+hc_status hc_run_simulation(hc_simulation *taken, hc_simulation_progress progress, void *user, const char **report);
+
+/**
+ * Goes to a moment of the job, in seconds from its start; HC_NOT_FOUND when it was not simulated.
+ * @param moment receives JSON as `simulation_moment`, with the tiles of the blank that look different since the last call; the first time
+ * all of them. It belongs to the simulation until the next call
+ */
+hc_status hc_seek_simulation(hc_simulation *taken, double seconds, const char **moment);
+
+/**
+ * The triangles of a tile of the blank at that moment, in the coordinates of the model; none where nothing is left. Face 1 is as the
+ * blank came, face 2 was cut.
+ * @param mesh receives the mesh; free it with hc_free_mesh()
+ */
+hc_status hc_simulation_tile(hc_simulation *taken, uint32_t tile, hc_mesh **mesh);
+
+/** Frees a simulation; null does nothing. */
+void hc_free_simulation(hc_simulation *taken);
+
 /** What was read from a STEP, STL, OBJ or 3MF file (R-XCH-006, R-XCH-008), before it is brought into a project. */
 typedef struct hc_import hc_import;
 

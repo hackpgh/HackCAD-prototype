@@ -32,6 +32,7 @@ signals:
     void setupWanted(const QString &flip);
     /** A cut of this type is to be planned, by its ID in the schema such as `pocket`. */
     void cutWanted(const QString &type);
+    void simulateWanted();
 
 private:
     QAction *m_job, *m_setup;

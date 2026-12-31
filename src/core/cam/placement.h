@@ -82,4 +82,7 @@ struct Frame {
 /** That of a setup. A corner is read on the blank as it lies in the setup; a picked point stays where it is on the blank. */
 Frame frame_of(const Box &blank, const Zero &zero, std::string_view flip);
 
+/** A box of a setup in the model: a setup turns by whole quarters, so it is a box there too. */
+Box box_in_model(const Box &box, const Frame &frame);
+
 } // namespace core::cam

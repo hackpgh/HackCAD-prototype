@@ -48,7 +48,11 @@ CamBar::CamBar(QWidget *parent)
     auto *relief = later(tr("Relief"), u"cam-relief"_s);
     m_cuts << relief;
     m_ends = {later(tr("Simulate"), u"cam-simulate"_s), later(tr("Post G-code"), u"cam-post"_s), later(tr("Setup sheet"), u"cam-setup-sheet"_s)};
-    m_later = QList<QAction *>{relief} + m_ends;
+    m_later = {relief, m_ends[1], m_ends[2]};
+    connect(m_ends.first(), &QAction::triggered, this, [this] {
+        if (m_hasJob)
+            emit simulateWanted();
+    });
     // A click says the same as the pointer; there is nothing to do yet.
     for (auto *action : QList<QAction *>{m_setup} + m_cuts + m_ends)
         connect(action, &QAction::triggered, this, [this, action] {
@@ -87,6 +91,8 @@ void CamBar::showJob(bool hasJob) {
         const auto why = reason(action->objectName());
         action->setToolTip(!hasJob ? tr("%1: %2").arg(action->text(), why) : why.isEmpty() && kind ? tr("%1\n%2").arg(action->text(), kind->line) : why);
     }
+    if (hasJob)
+        m_ends.first()->setToolTip(tr("%1\n%2").arg(m_ends.first()->text(), tr("Cut the blank on the screen first: every move is checked, and the time is worked out.")));
     const auto marked = hasJob ? m_later : QList<QAction *>{m_setup} + m_cuts + m_ends;
     m_strip->setTools({{.title = {}, .actions = {m_job, m_setup}}, {.title = {}, .actions = m_cuts}, {.title = {}, .actions = m_ends}}, m_job, marked);
 }

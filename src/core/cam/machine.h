@@ -59,6 +59,7 @@ struct Machine {
     std::string name;
     std::array<Value, 3> travel = {}; ///< Along X, Y and Z in mm.
     Value feed_xy = {}, feed_z = {};  ///< The highest, in mm/min.
+    Value acceleration = {};          ///< How fast it gets faster along each axis, in mm/s²; nothing when nobody said (R-CAM-021 C3).
     Value lowest = {}, highest = {};  ///< The speeds of the spindle in rpm.
     std::string control = "hand";     ///< Who starts the spindle: `gcode` or `hand`.
     std::string units = "mm";         ///< Of its G-code.

@@ -278,6 +278,8 @@ public:
     std::shared_ptr<hc_cutting> takeCutting(const QByteArray &request, QString *reason = nullptr) const;
     /** Likewise with hc_take_process_export(), for an export into a folder for each process (R-FAB-003). */
     std::shared_ptr<hc_process_export> takeProcessExport(const QByteArray &request, QString *reason = nullptr) const;
+    /** Likewise with hc_take_simulation(), for a job of the CAM tab (R-CAM-020); `request` is a `simulation_request`. */
+    std::shared_ptr<hc_simulation> takeSimulation(const QByteArray &request, QString *reason = nullptr) const;
     /**
      * Writes the circuit as a file for HackBench with hc_export_circuit() (R-ELEC-002). It changes nothing.
      * @return false when the core refused, as for a circuit without parts, or the file could not be written; then `reason` says why

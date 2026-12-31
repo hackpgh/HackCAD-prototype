@@ -65,6 +65,7 @@ class Work {
         add(hash, cutter_, deep);
         hash.add(rounded(stepover));
         take(floor, shop_.store.get(hash.key(), [&] { return clear(room, cutter_, deep, stepover, shop_.stop); }));
+        result_.wanted.push_back({.kind = Wanted::Kind::room, .z = floor.z, .rings = floor.room.rings()});
     }
 
     // trace: R-CAM-010.C8
@@ -111,6 +112,7 @@ class Work {
                 hash.add(rounded(tab.from)).add(rounded(tab.to));
         }
         take(floor, shop_.store.get(hash.key(), [&] { return follow(wanted, tabs, cutter_, deep); }));
+        result_.wanted.push_back({.kind = Wanted::Kind::contour, .z = floor.z, .rings = wanted, .tabs = tabs});
     }
 
     bool failed() const { return !result_.problem.empty() || result_.stopped; }

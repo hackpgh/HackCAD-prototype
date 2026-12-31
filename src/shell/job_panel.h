@@ -16,6 +16,7 @@
 
 class LengthField;
 class Project;
+class WorkholdingField;
 class ZeroField;
 
 /** A stock that a blank can be cut from. */
@@ -42,8 +43,8 @@ public:
 
     /** Starts a new job with a name for a body; when they are empty, the core names it and chooses the body. */
     void begin(const QString &name = {}, const QString &body = {});
-    /** Shows the settings of a job that is there, which Save changes. */
-    void edit(const CamJob &job);
+    /** Shows the settings of a job that is there, which Save changes, with what holds the blank in one of its setups. */
+    void edit(const CamJob &job, const QString &setup);
     /** The ID of the job that is edited; empty for a new one. */
     const QString &job() const { return m_job; }
 
@@ -60,6 +61,11 @@ public:
     void setZero(const QJsonObject &zero);
     /** Whether the next click on the blank may be anywhere on it. */
     bool isPicking() const;
+
+    /** What holds the blank. */
+    WorkholdingField &holding() const { return *m_holding; }
+    /** The body whose faces the jaws can hold: the blank when it is one, else the part. */
+    QString heldBody() const;
 
 signals:
     /** isPicking() is different. */
@@ -80,7 +86,7 @@ private:
     Project &m_project;
     QList<CamMachine> m_machines;
     QList<BlankStock> m_stocks;
-    QString m_job, m_body;
+    QString m_job, m_setup, m_body;
     QString m_missingMachine, m_missingName; ///< Of the job that is edited, when the libraries have no such machine.
     QJsonObject m_item, m_opened;            ///< The stock that is chosen, also when the libraries lack it, and the settings at the start.
     bool m_isFilling = false;                ///< The panel shows something itself; nobody typed.
@@ -93,6 +99,7 @@ private:
     QButtonGroup *m_kinds;
     LengthField *m_margin, *m_alongX, *m_alongY;
     ZeroField *m_zero;
+    WorkholdingField *m_holding;
     QFormLayout *m_form = nullptr;
     QPushButton *m_ok = nullptr;
 };

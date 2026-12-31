@@ -4071,6 +4071,7 @@
             "blank": { "$ref": "#/$defs/blank" },
             "zero": { "$ref": "#/$defs/work_zero" },
             "material": { "$ref": "#/$defs/cam_material" },
+            "workholding": { "oneOf": [{ "$ref": "#/$defs/workholding" }, { "type": "null" }] },
             "fromModel": { "description": "Whether the setup gets the operations that the shapes of the body ask for, as `add_model_operations` adds them.", "type": "boolean" }
           }
         }
@@ -4092,7 +4093,9 @@
             "body": { "description": "What is cut.", "$ref": "#/$defs/id" },
             "blank": { "$ref": "#/$defs/blank" },
             "zero": { "$ref": "#/$defs/work_zero" },
-            "material": { "$ref": "#/$defs/cam_material" }
+            "material": { "$ref": "#/$defs/cam_material" },
+            "setup": { "description": "The setup that `workholding` is for.", "$ref": "#/$defs/id" },
+            "workholding": { "oneOf": [{ "$ref": "#/$defs/workholding" }, { "type": "null" }] }
           }
         }
       }
@@ -4123,7 +4126,8 @@
             "job": { "$ref": "#/$defs/id" },
             "name": { "$ref": "#/$defs/name" },
             "flip": { "$ref": "#/$defs/flip" },
-            "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } }
+            "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } },
+            "workholding": { "oneOf": [{ "$ref": "#/$defs/workholding" }, { "type": "null" }] }
           }
         }
       }
@@ -4140,7 +4144,9 @@
             "setup": { "$ref": "#/$defs/id" },
             "name": { "$ref": "#/$defs/name" },
             "flip": { "$ref": "#/$defs/flip" },
-            "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } }
+            "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } },
+            "workholding": { "oneOf": [{ "$ref": "#/$defs/workholding" }, { "type": "null" }] },
+            "confirmGrip": { "description": "A member has checked the grip as it is after this change (R-CAM-022 C4). It counts until the blank, the face or the workholding changes.", "type": "boolean" }
           }
         }
       }
@@ -4505,7 +4511,52 @@
         "name": { "$ref": "#/$defs/name" },
         "flip": { "$ref": "#/$defs/flip" },
         "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } },
-        "operations": { "type": "array", "items": { "$ref": "#/$defs/cam_operation" } }
+        "operations": { "type": "array", "items": { "$ref": "#/$defs/cam_operation" } },
+        "workholding": { "$ref": "#/$defs/workholding" }
+      }
+    },
+    "setup_grip": {
+      "description": "Whether what holds the blank of a setup holds enough of it (R-CAM-022): `warned` and `open`, which nobody could check, have to be confirmed before the job is posted. `key` is what `confirmed` of the workholding takes for that. `holds` are the clamps, or the jaws of the vise, as boxes in the model.",
+      "type": "object",
+      "required": ["state", "text", "reasons", "key", "confirmed", "holds"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["enough", "warned", "open"] },
+        "text": { "type": "string" },
+        "reasons": { "type": "array", "items": { "type": "string" } },
+        "key": { "type": "string" },
+        "confirmed": { "type": "boolean" },
+        "holds": { "type": "array", "items": { "$ref": "#/$defs/box_xyz" } }
+      }
+    },
+    "workholding": {
+      "description": "What holds the blank in a setup (R-CAM-022 C1), in mm. A clamp is placed by its left front corner, from the left front corner of the blank as it lies in the setup; its height counts from the underside of the blank. `face` is the one that sits in the jaws of the vise. `confirmed` names the grip that a member has checked. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["none", "clamps", "vise", "tape"] },
+        "clamps": { "type": "array", "items": { "$ref": "#/$defs/clamp" } },
+        "jaw": {
+          "type": "object",
+          "required": ["width", "height"],
+          "properties": {
+            "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+            "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }
+          }
+        },
+        "face": { "$ref": "#/$defs/face_name" },
+        "confirmed": { "type": "string" }
+      }
+    },
+    "clamp": {
+      "type": "object",
+      "required": ["x", "y", "width", "depth", "height"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "depth": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
       }
     },
     "cam_job": {
@@ -8086,7 +8137,10 @@
         "machine": { "$ref": "#/$defs/machine_file" },
         "body": { "$ref": "#/$defs/id" },
         "blank": { "$ref": "#/$defs/blank" },
-        "zero": { "$ref": "#/$defs/work_zero" }
+        "zero": { "$ref": "#/$defs/work_zero" },
+        "workholding": { "description": "What holds the blank in the setup; with it comes `grip`.", "$ref": "#/$defs/workholding" },
+        "job": { "description": "The job that is changed, whose cuts before the setup count; without it a new one is meant.", "type": "string" },
+        "setup": { "description": "The setup of that job; without it the first.", "type": "string" }
       }
     },
     "query:cut_list": {
@@ -10530,6 +10584,141 @@
         }
       }
     },
+    "simulation_request": {
+      "description": "What hc_take_simulation() takes: a job, and the machine profiles that there are.",
+      "type": "object",
+      "required": ["job"],
+      "additionalProperties": false,
+      "properties": {
+        "job": { "$ref": "#/$defs/id" },
+        "machines": { "type": "array", "items": { "$ref": "#/$defs/machine_file" } }
+      }
+    },
+    "simulation_box": { "type": "object", "required": ["low", "high"], "additionalProperties": false, "properties": { "low": { "$ref": "#/$defs/point_xyz" }, "high": { "$ref": "#/$defs/point_xyz" } } },
+    "simulation_remarks": {
+      "description": "Things to know, each of a setup, an operation, or all of the job when neither is there.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "additionalProperties": false,
+        "properties": { "setup": { "$ref": "#/$defs/id" }, "operation": { "$ref": "#/$defs/id" }, "text": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "simulation_report": {
+      "description": "What hc_run_simulation() gives (R-CAM-020, R-CAM-021). Only `passed` says that every move was checked and nothing was found; `not_simulated` has the `reason` and nothing else, and is no result. `key` is the key of the job in the view `jobs`: when it differs there, the job was changed since. `fingerprint` also holds every move. `findings` come in the order of the cuts, `size` in mm, `moment` when their move ends, in seconds from the start of the job. `notes` are no problems, `unknown` is what nobody checked. The files of a job may only be written for `passed` with the same fingerprint (R-CAM-023).",
+      "type": "object",
+      "required": ["outcome", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": { "enum": ["passed", "findings", "not_simulated"] },
+        "reason": { "type": "string" },
+        "key": { "type": "string" },
+        "fingerprint": { "type": "string" },
+        "machine": { "type": "string" },
+        "length": { "description": "Of all of the job, in seconds.", "type": "number", "minimum": 0 },
+        "time": { "type": "string" },
+        "setups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "begin", "end", "time", "up", "holds", "operations"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "begin": { "type": "number", "minimum": 0 },
+              "end": { "type": "number", "minimum": 0 },
+              "time": { "type": "string" },
+              "up": { "description": "The direction from the tip of the bit to the spindle, in the model.", "$ref": "#/$defs/point_xyz" },
+              "holds": { "description": "The clamps, or the jaws of the vise, in the model.", "type": "array", "items": { "$ref": "#/$defs/simulation_box" } },
+              "operations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "name", "begin", "end", "time", "bit"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "$ref": "#/$defs/id" },
+                    "name": { "type": "string" },
+                    "begin": { "type": "number", "minimum": 0 },
+                    "end": { "type": "number", "minimum": 0 },
+                    "time": { "type": "string" },
+                    "bit": {
+                      "description": "What of the bit and its holder takes up room: each from a height over the tip on, as wide as `radius` on every side, in mm.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["from", "radius", "section"],
+                        "additionalProperties": false,
+                        "properties": { "from": { "type": "number", "minimum": 0 }, "radius": { "type": "number", "minimum": 0 }, "section": { "enum": ["bit", "shank", "holder"] } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "setup", "operation", "move", "moment", "at", "around", "size", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["gouge", "uncut", "rapid", "too_short", "clamp", "travel"] },
+              "setup": { "$ref": "#/$defs/id" },
+              "operation": { "$ref": "#/$defs/id" },
+              "move": { "description": "Its number within the setup.", "type": "integer", "minimum": 1 },
+              "moment": { "type": "number", "minimum": 0 },
+              "at": { "description": "Where it is worst, in the model.", "$ref": "#/$defs/point_xyz" },
+              "around": { "description": "All of the place, in the model.", "$ref": "#/$defs/simulation_box" },
+              "size": { "type": "number", "minimum": 0 },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "notes": { "$ref": "#/$defs/simulation_remarks" },
+        "unknown": { "$ref": "#/$defs/simulation_remarks" },
+        "finished": {
+          "description": "Holes and floors as they were cut, beside what was asked for, in mm; `off` when they differ by more than 0.1 mm.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["setup", "name", "reached", "asked", "reachedText", "askedText", "off"],
+            "additionalProperties": false,
+            "properties": {
+              "setup": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "reached": { "type": "number" },
+              "asked": { "type": "number" },
+              "reachedText": { "type": "string" },
+              "askedText": { "type": "string" },
+              "off": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "simulation_moment": {
+      "description": "What hc_seek_simulation() gives: the move that is under way with its `begin` and `end` in seconds and the end of the one after it (`next`, missing at the last one), where the tip of the bit is in the model, whether the machine stands still for another bit, and the tiles of the blank that look different since the last call.",
+      "type": "object",
+      "required": ["seconds", "setup", "operation", "move", "begin", "end", "tip", "changing", "tiles"],
+      "additionalProperties": false,
+      "properties": {
+        "seconds": { "type": "number", "minimum": 0 },
+        "setup": { "$ref": "#/$defs/id" },
+        "operation": { "$ref": "#/$defs/id" },
+        "move": { "type": "integer", "minimum": 1 },
+        "begin": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "minimum": 0 },
+        "next": { "type": "number", "minimum": 0 },
+        "tip": { "$ref": "#/$defs/point_xyz" },
+        "changing": { "type": "boolean" },
+        "tiles": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+      }
+    },
     "import_file": {
       "description": "The text of hc_pack_import(): the parts and shapes as the command `import` takes them, and the triangles of a STEP file to draw.",
       "type": "object",
@@ -10677,6 +10866,7 @@
         "name": { "$ref": "#/$defs/name" },
         "travel": { "description": "`x`, `y` and `z` in mm.", "type": "object" },
         "maxFeed": { "description": "`xy` and `z` in mm/min.", "type": "object" },
+        "acceleration": { "description": "Along each axis, in mm/s^2. Only the run time of a simulation uses it, which names what it takes when this is missing (R-CAM-021 C3)." },
         "spindle": {
           "description": "`lowest` and `highest` in rpm, and who starts it: the G-code or a hand.",
           "type": "object",
@@ -10695,7 +10885,7 @@
           "properties": { "name": { "type": "string" }, "extension": { "type": "string" }, "blocks": { "type": "object", "additionalProperties": { "type": "string" } } }
         },
         "origins": {
-          "description": "Where values come from, by `travel`, `maxFeed` and `spindle`.",
+          "description": "Where values come from, by `travel`, `maxFeed`, `spindle` and `acceleration`.",
           "type": "object",
           "additionalProperties": {
             "type": "object",
@@ -10716,6 +10906,7 @@
         "name": { "$ref": "#/$defs/name" },
         "travel": { "description": "`x`, `y` and `z` in mm.", "type": "object" },
         "maxFeed": { "description": "`xy` and `z` in mm/min.", "type": "object" },
+        "acceleration": { "description": "Along each axis, in mm/s^2. Only the run time of a simulation uses it, which names what it takes when this is missing (R-CAM-021 C3)." },
         "spindle": {
           "description": "`lowest` and `highest` in rpm, and who starts it: the G-code or a hand.",
           "type": "object",
@@ -10734,7 +10925,7 @@
           "properties": { "name": { "type": "string" }, "extension": { "type": "string" }, "blocks": { "type": "object", "additionalProperties": { "type": "string" } } }
         },
         "origins": {
-          "description": "Where values come from, by `travel`, `maxFeed` and `spindle`.",
+          "description": "Where values come from, by `travel`, `maxFeed`, `spindle` and `acceleration`.",
           "type": "object",
           "additionalProperties": {
             "type": "object",
@@ -13785,7 +13976,7 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["id", "name", "flip", "side", "pins", "operations", "notes"],
+                  "required": ["id", "name", "flip", "side", "pins", "operations", "notes", "workholding"],
                   "additionalProperties": false,
                   "properties": {
                     "id": { "$ref": "#/$defs/id" },
@@ -13811,6 +14002,8 @@
                     },
                     "frame": { "$ref": "#/$defs/machine_frame" },
                     "box": { "description": "What the setups before leave of the blank, in the model (R-CAM-040 C6); missing while the blank does not hold the body.", "$ref": "#/$defs/box_xyz" },
+                    "workholding": { "$ref": "#/$defs/workholding" },
+                    "grip": { "description": "Missing while the blank does not hold the body.", "$ref": "#/$defs/setup_grip" },
                     "notes": { "description": "What a member has to know before this setup: what has to be cut first, a zero that was cut away, tabs that do not hold any more (R-CAM-040 C7, C8).", "type": "array", "items": { "type": "string" } }
                   }
                 }
@@ -14014,7 +14207,8 @@
         "travel": { "description": "How far the machine moves in X and Y; empty when its profile does not say.", "type": "string" },
         "part": { "$ref": "#/$defs/box_xyz" },
         "box": { "description": "The blank in the model.", "$ref": "#/$defs/box_xyz" },
-        "frame": { "$ref": "#/$defs/machine_frame" }
+        "frame": { "$ref": "#/$defs/machine_frame" },
+        "grip": { "description": "Whether the workholding that was asked about holds enough of the blank.", "$ref": "#/$defs/setup_grip" }
       }
     },
     "view:cut_list": {

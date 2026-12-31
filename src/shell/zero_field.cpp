@@ -2,6 +2,7 @@
 
 #include "focus_tip.h"
 #include "interface_scale.h"
+#include "operation_panel_parts.h"
 
 #include <QButtonGroup>
 #include <QGridLayout>
@@ -34,14 +35,6 @@ constexpr std::array PLACES{Place{"back_left", QT_TRANSLATE_NOOP("ZeroField", "B
                             Place{"front_right", QT_TRANSLATE_NOOP("ZeroField", "Front right corner")}};
 constexpr int TOP = 0, BOTTOM = 1;
 constexpr int COLUMNS = 3;
-
-/** Takes the mark from all buttons of a group, which an exclusive one does not allow. */
-void clear(QButtonGroup &group) {
-    group.setExclusive(false);
-    for (auto *button : group.buttons())
-        button->setChecked(false);
-    group.setExclusive(true);
-}
 
 } // namespace
 
@@ -110,8 +103,8 @@ void ZeroField::read() {
 
 void ZeroField::setZero(const QJsonObject &zero) {
     m_zero = zero.isEmpty() ? QJsonObject{{u"height"_s, u"top"_s}, {u"place"_s, u"front_left"_s}} : zero;
-    clear(*m_heights);
-    clear(*m_places);
+    operation_panel::clearChoice(*m_heights);
+    operation_panel::clearChoice(*m_places);
     if (m_zero.contains("at"_L1))
         return;
     m_heights->button(m_zero["height"_L1].toString() == "bottom"_L1 ? BOTTOM : TOP)->setChecked(true);

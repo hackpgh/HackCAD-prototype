@@ -93,7 +93,7 @@ void ViewportCamTest::beforeAndAfterAJob() {
     QCOMPARE(shop.words(shop.overview(), u"SCR-CAM-01.E2"_s), u"Shapeoko 3 XL · 21 × 15 in · fits"_s);
     QVERIFY(shop.bar().reason(u"cam-setup"_s).isEmpty());
     QVERIFY(shop.button(u"cam-setup"_s).isEnabled());
-    QCOMPARE(shop.bar().reason(u"cam-simulate"_s), u"Simulate comes in a later version"_s);
+    QCOMPARE(shop.bar().reason(u"cam-simulate"_s), QString()); // the panel says what the job still needs
     QCOMPARE(shop.overview().setups().topLevelItemCount(), 1);
 }
 

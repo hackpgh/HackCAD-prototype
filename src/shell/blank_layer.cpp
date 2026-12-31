@@ -75,6 +75,11 @@ void BlankLayer::showBlank(const std::optional<BlankPlace> &place, bool isTooLar
     m_viewport.update();
 }
 
+void BlankLayer::showHolds(const QList<SimulatedBox> &holds) {
+    m_holds.set(holds);
+    m_viewport.update();
+}
+
 bool BlankLayer::isDrawn() const { return m_place && m_workspaces.workspace() == WorkspaceSwitch::Cam; }
 
 render::Vec3 BlankLayer::pointAt(int x, int y, int z) const {
@@ -212,6 +217,7 @@ void BlankLayer::draw(render::View &view, const ViewColours &colours) {
     const auto &tint = m_isTooLarge ? colours.ghostFailed : colours.reference;
     view.layers.push_back({.body = m_box.sides, .fill = colour(tint, 0.18F), .line = {}, .width = 1, .over = false});
     view.layers.push_back({.body = m_box.edges, .fill = {}, .line = colour(tint, 1), .width = 1.5, .over = true});
+    m_holds.draw(view, colours);
     drawZero(view, colours);
 }
 

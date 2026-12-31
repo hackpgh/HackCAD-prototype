@@ -311,6 +311,11 @@ std::shared_ptr<hc_process_export> Project::takeProcessExport(const QByteArray &
     return takeWith(&hc_take_process_export, &hc_free_process_export, m_context, request, reason);
 }
 
+std::shared_ptr<hc_simulation> Project::takeSimulation(const QByteArray &request, QString *reason) const {
+    Q_ASSERT(onWindowThread());
+    return takeWith(&hc_take_simulation, &hc_free_simulation, m_context, request, reason);
+}
+
 bool Project::exportCircuit(const QString &path, QString *reason) const {
     Q_ASSERT(onWindowThread());
     if (hc_export_circuit(m_context, path.toUtf8().constData()) == HC_OK)

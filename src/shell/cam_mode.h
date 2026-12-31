@@ -26,12 +26,13 @@ class CamPaths;
 class CutPanel;
 class JobOverview;
 class JobPanel;
+class SimulationDesk;
 class ToolLibraryDialog;
 class ToolpathLayer;
 
 /**
  * Makes the tool Job setup work and fills the CAM tab: its bar, the job with its setups in the properties panel, the blank with its
- * zero and the paths of the bit in the view. A cut has its own panel, with the bit and the speeds. The core works out in the background what the jobs are and what a job that is being set up would be.
+ * zero and the paths of the bit in the view. A cut has its own panel, with the bit and the speeds, and so has the simulation. The core works out in the background what the jobs are and what a job that is being set up would be.
  */
 class CamMode : public QObject, public WorkspaceMode {
     Q_OBJECT
@@ -51,6 +52,7 @@ public:
     MachineLibrary &machines() const { return *m_machines; }
     BitLibrary &bits() const { return *m_bits; }
     CutPanel &cut() const;
+    SimulationDesk &simulation() const { return *m_desk; }
 
     /** The files of this job were just posted as it is now; it says so when they no longer match (R-CAM-008 C9). */
     void setPosted(const QString &job);
@@ -73,6 +75,9 @@ private:
     void openCut(const QString &operation);
     void planCut(const QString &type);
     void openPanel();
+    void simulate();
+    void setClick();
+    void takeJawFace();
     QJsonArray selected();
     void acceptCut();
     void openLibrary(const std::function<void(ToolLibraryDialog &)> &start);
@@ -82,6 +87,10 @@ private:
     void read();
     void readPaths();
     bool isRebuilding() const;
+    /** Whether the view shows the simulated blank instead of the blank and the paths. */
+    bool isPlaying() const;
+    /** Whether a panel stands in the place of the list of the job. */
+    bool isPanelOpen() const { return m_isSettingUp || m_isCutting || m_isSimulating; }
     QJsonArray machineList() const;
     void take(const QJsonObject &answer);
     void show();
@@ -103,6 +112,7 @@ private:
     CamPaths *m_paths;
     MachineLibrary *m_machines;
     BitLibrary *m_bits;
+    SimulationDesk *m_desk;
     QList<CamJob> m_jobs;
     QString m_job;             ///< The ID of the job that is shown.
     QHash<QString, QString> m_posted; ///< By job, the key of what was posted.
@@ -111,6 +121,7 @@ private:
     bool m_isNew = false;      ///< The job that was just made is the one to show.
     bool m_isSettingUp = false;
     bool m_isCutting = false;  ///< The panel of a cut is open.
+    bool m_isSimulating = false; ///< The simulation is shown.
     bool m_isRailOpened = false; ///< The panel opened the properties over the view, and closes them again.
     QTimer m_soon;             ///< Several changes in a row are read once.
     ApartReader m_reader, m_planner, m_chooser; ///< Last, as they deliver to what is above.

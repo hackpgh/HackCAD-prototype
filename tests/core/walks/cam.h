@@ -77,7 +77,7 @@ inline Walk cam() {
         case 3:
             if (!needs(0))
                 break;
-            return made("change_setup", R"({"setup":")" + setups[1].id + R"(","name":"Underside"})");
+            return made("change_setup", R"({"setup":")" + setups[1].id + R"(","name":"Underside","workholding":{"kind":"clamps","clamps":[{"x":0,"y":20,"width":20,"depth":20,"height":30}]}})");
         case 4:
         case 5:
             if (!needs(static_cast<std::size_t>(*done) - 4))

@@ -39,12 +39,14 @@ template <typename One> std::vector<One> list_of(const json::Value &value, std::
 }
 
 Setup setup_of(const json::Value &value) {
+    const auto *holding = value.member("workholding");
     return {.id = text_of(value, "id"),
             .name = text_of(value, "name"),
             .flip = text_of(value, "flip"),
             .pins = list_of(value, "pins", &pin_of),
             .operations = list_of(value, "operations", &operation_of),
-            .unknown = others(value, {"id", "name", "flip", "pins", "operations"})};
+            .holding = holding ? workholding_of(*holding) : Workholding{},
+            .unknown = others(value, {"id", "name", "flip", "pins", "operations", "workholding"})};
 }
 
 /** The IDs of the bits that the operations use, each once, in the order they come first. */
@@ -150,7 +152,10 @@ Tool tool_of(const json::Value &value) {
 }
 
 json::Value to_json(const Setup &setup) {
-    return joined(setup.unknown, {{"id", text(setup.id)}, {"name", text(setup.name)}, {"flip", text(setup.flip)}, {"pins", list_json(setup.pins)}, {"operations", list_json(setup.operations)}});
+    json::Object object{{"id", text(setup.id)}, {"name", text(setup.name)}, {"flip", text(setup.flip)}, {"pins", list_json(setup.pins)}, {"operations", list_json(setup.operations)}};
+    if (setup.holding.is_set())
+        object.emplace("workholding", to_json(setup.holding));
+    return joined(setup.unknown, std::move(object));
 }
 
 json::Value to_json(const Job &job) {

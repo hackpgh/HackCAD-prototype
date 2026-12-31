@@ -50,8 +50,9 @@ QVBoxLayout *columnIn(QWidget &widget) {
 JobOverview::JobOverview(QWidget *parent)
     : QWidget(parent), m_empty(new QWidget), m_job(new QWidget), m_jobs(new QComboBox), m_line(new QLabel), m_note(new QLabel), m_next(quietLabel({}, true)),
       m_tools(noteOf(u"camTools"_s, WordsFrom::data)), m_gap(noteOf(u"camToolGap"_s, WordsFrom::core)), m_posted(new QLabel),
-      m_notes(noteOf(u"camSetupNotes"_s, WordsFrom::core)), m_cut(noteOf(u"camCut"_s, WordsFrom::core)), m_trouble(noteOf(u"camCutTrouble"_s, WordsFrom::core)), m_renumber(buttonOf(tr("Renumber tools"), u"camRenumber"_s)),
-      m_fromModel(buttonOf(tr("Cuts from the model"), u"camFromModel"_s)), m_setups(new SetupTree) {
+      m_notes(noteOf(u"camSetupNotes"_s, WordsFrom::core)), m_cut(noteOf(u"camCut"_s, WordsFrom::core)), m_trouble(noteOf(u"camCutTrouble"_s, WordsFrom::core)), m_changed(new QLabel(tr("Changed since the last simulation"))),
+      m_renumber(buttonOf(tr("Renumber tools"), u"camRenumber"_s)),
+      m_fromModel(buttonOf(tr("Cuts from the model"), u"camFromModel"_s)), m_simulate(buttonOf(tr("Simulate"), u"camSimulateAgain"_s)), m_setups(new SetupTree) {
     auto *both = columnIn(*this);
     both->addWidget(m_empty);
     both->addWidget(m_job);
@@ -103,6 +104,12 @@ JobOverview::JobOverview(QWidget *parent)
     for (auto *label : {m_tools, m_gap, m_posted})
         column->addWidget(label);
     column->addWidget(m_renumber);
+    m_changed->setObjectName(u"camSimulationOld"_s);
+    m_changed->setWordWrap(true);
+    column->addWidget(m_changed);
+    column->addWidget(m_simulate, 0, Qt::AlignLeft);
+    connect(m_simulate, &QPushButton::clicked, this, &JobOverview::simulateWanted);
+    showSimulationOld(false);
     connect(m_renumber, &QPushButton::clicked, this, &JobOverview::renumberWanted);
     auto *buttons = new QWidget;
     nameScreenPart(*buttons, "SCR-CAM-01.E9"_L1, tr("Buttons of the job"));
@@ -145,7 +152,7 @@ void JobOverview::showJobs(const QList<CamJob> &jobs, const QString &shown) {
     const bool isWrong = !job->problem.isEmpty() || !job->isFound;
     m_note->setText(!job->problem.isEmpty()  ? job->problem
                     : !job->isFound          ? tr("This machine is not in your library. Choose another one in Job setup.")
-                    : !job->noPost.isEmpty() ? tr("You can plan and simulate on this machine, but not post: %1.").arg(job->noPost)
+                    : !job->noPost.isEmpty() ? tr("You can plan and simulate this job, but not post it yet: %1.").arg(job->noPost)
                                              : QString());
     m_note->setVisible(!m_note->text().isEmpty());
     colourWords(*m_note, isWrong ? wrongColour(palette()) : checkColour(palette()));
@@ -162,6 +169,13 @@ void JobOverview::showJobs(const QList<CamJob> &jobs, const QString &shown) {
     m_posted->setVisible(job->isPostOld);
     m_gap->setVisible(!job->gap.isEmpty());
     m_renumber->setVisible(!job->gap.isEmpty());
+}
+
+// trace: SCR-CAM-01.S4
+void JobOverview::showSimulationOld(bool isOld) {
+    colourWords(*m_changed, checkColour(palette()));
+    m_changed->setVisible(isOld);
+    m_simulate->setVisible(isOld);
 }
 
 /** What the chosen operation does and what is to be looked at, and what of the model its setup does not cut. */

@@ -23,6 +23,9 @@ struct Limits {
     std::optional<double> lowest = {}, highest = {}; ///< The speeds of the spindle in rpm.
 };
 
+/** A value of a profile that is a number over 0; a machine that says something else limits nothing by it and is not ready. */
+std::optional<double> usable(const std::optional<double> &value);
+
 /** The limits of a machine profile. */
 Limits limits_of(const Machine &machine);
 /** The same from `limits` of a command, which is written as `cam_limits` in the schema. */

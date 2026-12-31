@@ -258,6 +258,7 @@ Machine machine_of(const json::Value &value) {
         result.travel[i] = value_of(value.member("travel"), AXES[i]);
     result.feed_xy = value_of(value.member("maxFeed"), "xy");
     result.feed_z = value_of(value.member("maxFeed"), "z");
+    result.acceleration = value_of(&value, "acceleration");
     const auto take = [](std::string &into, const json::Value &from, const char *name) {
         if (auto given = text_of(from, name); !given.empty())
             into = std::move(given);
@@ -320,6 +321,7 @@ json::Value to_json(const Machine &machine) {
                         {"ready", {blocking.empty()}},
                         {"blocking", blocking_json(blocking)},
                         {"short", text(short_text(blocking))}};
+    put(result, "acceleration", machine.acceleration);
     if (!machine.air_cut.empty())
         result.emplace("airCut", text(machine.air_cut));
     return {std::move(result)};

@@ -6,6 +6,7 @@
 
 #include "box_shape.h"
 #include "cam_job.h"
+#include "hold_shapes.h"
 #include "view_layer.h"
 
 #include <QColor>
@@ -36,6 +37,8 @@ public:
     /** Shows a blank with its size in words, or none; `isTooLarge` gives it the colour of what is wrong. */
     void showBlank(const std::optional<BlankPlace> &place, bool isTooLarge = false, const QString &size = {});
     const std::optional<BlankPlace> &blank() const { return m_place; }
+    /** Shows the clamps, or the jaws of the vise, with the blank. */
+    void showHolds(const QList<SimulatedBox> &holds);
 
     /** What a click on the blank does while a job is set up (DLG-CAM-01 I2). */
     enum class Click { Nothing, Corners, AnyPoint };
@@ -76,6 +79,7 @@ private:
     WorkspaceSwitch &m_workspaces;
     std::optional<BlankPlace> m_place;
     BoxShape m_box;
+    HoldShapes m_holds;
     bool m_isTooLarge = false, m_isPointedAt = false;
     QString m_size;
     Click m_click = Click::Nothing;

@@ -12,6 +12,7 @@ class QFormLayout;
 class QFrame;
 class QLabel;
 class QLineEdit;
+class QListWidget;
 class QPushButton;
 class QSpinBox;
 class QToolButton;

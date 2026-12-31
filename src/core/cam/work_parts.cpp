@@ -49,6 +49,11 @@ void add(eval::Hasher &hash, const Cutter &cutter, const Depths &depths) {
         hash.add(rounded(value));
 }
 
+double feed_of(const Move &move, double from_z, const Numbers &numbers) {
+    const bool down = move.motion == Motion::plunge || (move.motion == Motion::ramp && move.z < from_z);
+    return down ? std::min(*numbers.plunge, *numbers.feed) : *numbers.feed;
+}
+
 std::optional<double> time_of(const Path &path, const Numbers &numbers, const Limits &limits) {
     if (!numbers.feed || !numbers.plunge)
         return {};
@@ -59,8 +64,7 @@ std::optional<double> time_of(const Path &path, const Numbers &numbers, const Li
         const Point off = move.to - at;
         const double across = move.sweep != 0 ? std::abs(move.sweep) * std::hypot(at.x - move.centre.x, at.y - move.centre.y) : std::hypot(off.x, off.y);
         const double length = std::hypot(across, move.z - z);
-        const bool down = move.motion == Motion::plunge || (move.motion == Motion::ramp && move.z < z);
-        minutes += length / (move.motion == Motion::rapid ? std::max(limits.feed_xy.value_or(0), *numbers.feed) : down ? std::min(*numbers.plunge, *numbers.feed) : *numbers.feed);
+        minutes += length / (move.motion == Motion::rapid ? std::max(limits.feed_xy.value_or(0), *numbers.feed) : feed_of(move, z, numbers));
         at = move.to;
         z = move.z;
     }

@@ -60,6 +60,16 @@ std::optional<BlankPlace> BlankPlace::from(const QJsonObject &box, const QJsonOb
                       .x = vectorOf(frame["x"_L1]), .y = vectorOf(frame["y"_L1]), .z = vectorOf(frame["z"_L1])};
 }
 
+std::optional<CamGrip> CamGrip::from(const QJsonObject &read) {
+    if (read.isEmpty())
+        return {};
+    CamGrip grip{.isEnough = read["state"_L1].toString() == "enough"_L1, .isConfirmed = read["confirmed"_L1].toBool(), .text = read["text"_L1].toString(),
+                 .key = read["key"_L1].toString(), .reasons = {}, .holds = SimulatedBox::listFrom(read["holds"_L1])};
+    for (const auto &reason : read["reasons"_L1].toArray())
+        grip.reasons << reason.toString();
+    return grip;
+}
+
 CamJob CamJob::from(const QJsonObject &read) {
     CamJob job;
     job.id = read["id"_L1].toString();
@@ -81,6 +91,7 @@ CamJob CamJob::from(const QJsonObject &read) {
         job.tools << CamTool{.number = tool["number"_L1].toInt(), .id = tool["id"_L1].toString(), .name = tool["name"_L1].toString(),
                              .kind = tool["kind"_L1].toString(), .drawer = tool["drawer"_L1].toString()};
     job.gap = read["gap"_L1].toString();
+    job.key = read["key"_L1].toString();
     job.postKey = read["postKey"_L1].toString();
     job.isPostOld = read["posted"_L1].toString() == "out_of_date"_L1;
     const auto refusals = read["refusals"_L1].toObject();
@@ -92,6 +103,8 @@ CamJob CamJob::from(const QJsonObject &read) {
                        .flip = one["flip"_L1].toString(), .operations = {}, .place = BlankPlace::from(one["box"_L1].toObject(box), one["frame"_L1].toObject()), .notes = {}, .otherSide = {}};
         for (const auto &note : one["notes"_L1].toArray())
             setup.notes << note.toString();
+        setup.workholding = one["workholding"_L1].toObject();
+        setup.grip = CamGrip::from(one["grip"_L1].toObject());
         for (const auto &operation : one["operations"_L1].toArray())
             setup.operations << readOperation(operation.toObject());
         job.setups << setup;

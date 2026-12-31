@@ -2,6 +2,7 @@
 #include "core/cam/cam.h"
 #include "core/cam/depth.h"
 #include "core/cam/feeds.h"
+#include "core/cam/grip.h"
 #include "core/cam/order.h"
 #include "core/cam/proposals.h"
 #include "core/cam/remaining.h"
@@ -126,6 +127,12 @@ void take_job(Job &job, const json::Value &args) {
         job.material = *std::move(material);
 }
 
+/** What holds the blank; null when nobody has chosen it any more. */
+void take_holding(Setup &setup, const json::Value &args) {
+    if (const auto *holding = args.member("workholding"))
+        setup.holding = holding->as<std::monostate>() ? Workholding{} : workholding_of(*holding);
+}
+
 Setup new_setup(Model &model, const Job &job) { return {.id = "setup-" + next_number(model, "setup"), .name = setup_name(job.setups.size())}; }
 
 /** Puts an operation where it belongs in the order of the cuts. */
@@ -159,6 +166,7 @@ Outcome add_job(const Model &before, const json::Value &args) {
     if (auto refused = check_blank(before, job, reach_in(args)))
         return *refused;
     job.setups.push_back(new_setup(result.model, job));
+    take_holding(job.setups.front(), args);
     if (field_in<bool>(args, "fromModel").value_or(false))
         take_from_model(before, result.model, job, 0);
     result.name = job.name;
@@ -171,10 +179,24 @@ bool moves_blank(const json::Value &args) {
     return std::ranges::any_of(std::initializer_list<const char *>{"machine", "body", "blank", "zero"}, [&](const char *name) { return args.member(name) != nullptr; });
 }
 
+/** Whether what holds the blank names the face that sits in the jaws. */
+bool names_jaw_face(const json::Value &args) {
+    const auto *holding = args.member("workholding");
+    return holding && holding->member("face");
+}
+
+bool moves_blank_or_jaws(const json::Value &args) { return moves_blank(args) || names_jaw_face(args); }
+
 Outcome change_job(const Model &before, const json::Value &args) {
     return with_job(before, args, [&](Job &job, Applied &result) -> Problem {
         take_job(job, args);
         result.name = job.name;
+        if (const auto id = field_in<std::string>(args, "setup")) {
+            const auto place = setup_place(job, *id);
+            if (place == job.setups.size())
+                return Refusal{"This job has no such setup any more."};
+            take_holding(job.setups[place], args);
+        }
         return moves_blank(args) ? check_blank(before, job, reach_in(args)) : Problem{};
     });
 }
@@ -199,6 +221,21 @@ void take_setup(Setup &setup, const json::Value &args) {
         for (const auto &pin : *pins->as<json::Array>())
             setup.pins.push_back(pin_of(pin));
     }
+    take_holding(setup, args);
+}
+
+bool confirms_grip(const json::Value &args) { return field_in<bool>(args, "confirmGrip").value_or(false); }
+
+bool judges_grip(const json::Value &args) { return confirms_grip(args) || names_jaw_face(args); }
+
+// trace: R-CAM-022.C4, R-CAM-022.C5
+/** Keeps that a member has checked the grip as it is now: by its key, so that it counts no longer when the blank, the face or what holds it changes. */
+Problem confirm_grip(const Model &model, Job &job, std::size_t place) {
+    const auto placed = cam::place(model, job.body, job.blank);
+    if (!placed.problem.empty())
+        return Refusal{placed.problem};
+    job.setups[place].holding.confirmed = grip_of(model, job, place, remaining(model, job, *placed.blank, job.setups[place])).key;
+    return {};
 }
 
 Outcome add_setup(const Model &before, const json::Value &args) {
@@ -214,7 +251,7 @@ Outcome add_setup(const Model &before, const json::Value &args) {
 Outcome change_setup(const Model &before, const json::Value &args) {
     return with_setup(before, args, [&](Job &job, std::size_t place, Applied &) -> Problem {
         take_setup(job.setups[place], args);
-        return {};
+        return confirms_grip(args) ? confirm_grip(before, job, place) : Problem{};
     });
 }
 
@@ -440,10 +477,10 @@ std::optional<std::string> renew_geometry(const Model &model, const std::string 
 
 std::vector<Command> commands() {
     return {{"add_job", &add_job, &always_needs_bodies},
-            {"change_job", &change_job, &moves_blank},
+            {"change_job", &change_job, &moves_blank_or_jaws},
             {"delete_job", &delete_job},
-            {"add_setup", &add_setup},
-            {"change_setup", &change_setup},
+            {"add_setup", &add_setup, &names_jaw_face},
+            {"change_setup", &change_setup, &judges_grip},
             {"delete_setup", &delete_setup},
             {"add_operation", &add_operation, &names_geometry},
             {"add_model_operations", &add_model_operations, &always_needs_bodies},

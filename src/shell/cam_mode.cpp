@@ -12,15 +12,20 @@
 #include "library_rail.h"
 #include "project.h"
 #include "read_soon.h"
+#include "region_pick.h"
 #include "screen_part.h"
 #include "selection.h"
 #include "setup_tree.h"
+#include "simulation_bar.h"
+#include "simulation_desk.h"
+#include "simulation_panel.h"
 #include "sketch_command.h"
 #include "stock_facts.h"
 #include "stock_library.h"
 #include "tool_library_dialog.h"
 #include "tool_register.h"
 #include "toolpath_layer.h"
+#include "workholding_field.h"
 #include "workspace_tabs.h"
 
 #include <QBoxLayout>
@@ -47,7 +52,7 @@ CamMode::CamMode(const ModeHost &host)
     : m_host(host), m_bar(new CamBar), m_overview(new JobOverview), m_panel(new JobPanel(host.project)), m_cut(new CutPanel(host.project)),
       m_layer(new BlankLayer(host.viewport, host.workspaces, this)), m_lines(new ToolpathLayer(host.viewport, host.workspaces, this)), m_paths(new CamPaths(host.project, this)),
       m_machines(new MachineLibrary(host.settings, this)),
-      m_bits(new BitLibrary(host.settings, this)),
+      m_bits(new BitLibrary(host.settings, this)), m_desk(new SimulationDesk(m_host, [this] { return machineList(); }, this)),
       m_reader(host.project, u"jobs"_s, [this](const QJsonObject &answer) { take(answer); }),
       m_planner(host.project, u"job_plan"_s, [this](const QJsonObject &plan) {
           if (!m_isSettingUp)
@@ -68,7 +73,7 @@ CamMode::CamMode(const ModeHost &host)
     m_overview->setObjectName(u"camOverview"_s);
     for (QWidget *widget : {static_cast<QWidget *>(m_overview.data()), static_cast<QWidget *>(m_panel.data()), static_cast<QWidget *>(m_cut.data())}) {
         widget->hide();
-        host.properties.insertWidget(host.properties.count() - 1, widget, widget == m_cut ? 1 : 0); // above the free space; the cut is long
+        host.properties.insertWidget(host.properties.count() - 1, widget, widget == m_overview ? 0 : 1); // above the free space; the forms are long
     }
     m_soon.setSingleShot(true);
     m_soon.setInterval(SOON);
@@ -91,6 +96,13 @@ CamMode::CamMode(const ModeHost &host)
     connect(m_overview, &JobOverview::newWanted, this, [this] { open(true); });
     connect(m_overview, &JobOverview::deleteWanted, this, [this] { run(u"delete_job"_s, {{u"job"_s, m_job}}); });
     connect(m_bar, &CamBar::cutWanted, this, &CamMode::planCut);
+    connect(m_bar, &CamBar::simulateWanted, this, &CamMode::simulate);
+    connect(m_desk, &SimulationDesk::closeWanted, this, &CamMode::close);
+    connect(m_desk, &SimulationDesk::changed, this, [this] {
+        showChosen();
+        announce();
+    });
+    connect(m_overview, &JobOverview::simulateWanted, this, &CamMode::simulate);
     connect(m_overview, &JobOverview::cutWanted, this, [this] { planCut(u"pocket"_s); });
     connect(m_overview, &JobOverview::modelWanted, this, [this] { run(u"add_model_operations"_s, {{u"setup"_s, m_overview->setups().setup()}}); });
     connect(m_overview, &JobOverview::renumberWanted, this, &CamMode::renumber);
@@ -101,6 +113,7 @@ CamMode::CamMode(const ModeHost &host)
     });
     auto &setups = m_overview->setups();
     connect(&setups, &SetupTree::setupChosen, this, &CamMode::showChosen);
+    connect(m_desk, &SimulationDesk::operationWanted, &setups, &SetupTree::choose);
     connect(&setups, &SetupTree::openWanted, this, &CamMode::openCut);
     connect(&setups, &SetupTree::moveWanted, this, [this](const QString &operation, int to) { run(u"move_operation"_s, {{u"operation"_s, operation}, {u"to"_s, to}}); });
     connect(&setups, &SetupTree::onWanted, this, [this](const QString &operation, bool on) { run(u"change_operation"_s, {{u"operation"_s, operation}, {u"on"_s, on}}); });
@@ -110,9 +123,10 @@ CamMode::CamMode(const ModeHost &host)
     connect(m_panel, &JobPanel::edited, this, &CamMode::ask);
     connect(m_panel, &JobPanel::accepted, this, &CamMode::accept);
     connect(m_panel, &JobPanel::cancelled, this, &CamMode::close);
-    connect(m_panel, &JobPanel::pickingChanged, this, [this] {
-        m_layer->setClick(m_panel->isPicking() ? BlankLayer::Click::AnyPoint : BlankLayer::Click::Corners);
-        announce();
+    connect(m_panel, &JobPanel::pickingChanged, this, &CamMode::setClick);
+    connect(&m_panel->holding(), &WorkholdingField::pickingChanged, this, [this] {
+        setClick();
+        takeJawFace(); // one may be selected already
     });
     connect(m_cut, &CutPanel::edited, this, &CamMode::ask);
     connect(m_cut, &CutPanel::accepted, this, &CamMode::acceptCut);
@@ -144,9 +158,12 @@ CamMode::CamMode(const ModeHost &host)
         read();
         show();
     });
-    connect(&host.selection, &Selection::changed, this, [this] { announce(); });
+    connect(&host.selection, &Selection::changed, this, [this] {
+        takeJawFace();
+        announce();
+    });
     readSoonAfterChanges(host.project, *this, m_soon);
-    host.onNarrowChanged([this] { m_isRailOpened = (m_isSettingUp || m_isCutting) && m_host.openProperties(true); });
+    host.onNarrowChanged([this] { m_isRailOpened = isPanelOpen() && m_host.openProperties(true); });
     m_panel->setMachines(m_machines->machines());
     join(host.modes);
 }
@@ -170,7 +187,9 @@ JobOverview &CamMode::overview() const { return *m_overview; }
 
 QWidget *CamMode::bar() const { return m_bar; }
 
-bool CamMode::wantsEscape() const { return isShown() && (m_isSettingUp || m_isCutting); }
+bool CamMode::wantsEscape() const { return isShown() && isPanelOpen(); }
+
+bool CamMode::isPlaying() const { return m_isSimulating && m_desk->canPlay(); }
 
 const CamJob *CamMode::job() const {
     const auto found = std::ranges::find(m_jobs, m_job, &CamJob::id);
@@ -182,6 +201,7 @@ void CamMode::projectStarted() {
     m_jobs.clear();
     m_job.clear();
     m_posted.clear();
+    m_desk->clear();
     close();
     show();
 }
@@ -262,9 +282,11 @@ void CamMode::show() {
     }
     m_bar->showJob(job() != nullptr);
     m_overview->showJobs(m_jobs, m_job);
-    m_overview->setVisible(isOn && !m_isSettingUp && !m_isCutting);
+    m_overview->setVisible(isOn && !isPanelOpen());
     m_cut->setVisible(isOn && m_isCutting);
     m_panel->setVisible(isOn && m_isSettingUp);
+    m_desk->show(job(), isOn && m_isSimulating);
+    m_overview->showSimulationOld(m_desk->isOutOfDate());
     showChosen();
     announce();
 }
@@ -273,7 +295,7 @@ void CamMode::show() {
 void CamMode::showChosen() {
     showBlank();
     QSet<QString> operations;
-    if (const auto *shown = job(); shown && !m_isSettingUp)
+    if (const auto *shown = job(); shown && !m_isSettingUp && !isPlaying())
         for (const auto &setup : shown->setups)
             if (setup.id == m_overview->setups().setup())
                 for (const auto &operation : setup.operations)
@@ -286,16 +308,19 @@ void CamMode::showBlank() {
     if (m_isSettingUp) {
         m_layer->showBlank(BlankPlace::from(m_plan["box"_L1].toObject(), m_plan["frame"_L1].toObject()), m_plan["fit"_L1].toString() == "large"_L1,
                            m_plan["size"_L1].toString());
+        m_layer->showHolds(SimulatedBox::listFrom(m_plan["grip"_L1]["holds"_L1]));
         return;
     }
     const auto *shown = job();
-    if (!shown || shown->setups.isEmpty()) {
+    if (!shown || shown->setups.isEmpty() || isPlaying()) { // the simulation shows what is left of it
         m_layer->showBlank({});
+        m_layer->showHolds({});
         return;
     }
     const auto chosen = std::ranges::find(shown->setups, m_overview->setups().setup(), &CamSetup::id);
     const auto &setup = chosen == shown->setups.end() ? shown->setups.first() : *chosen;
     m_layer->showBlank(setup.place, shown->isTooLarge, shown->size);
+    m_layer->showHolds(setup.grip ? setup.grip->holds : QList<SimulatedBox>());
 }
 
 /** Those of the project first, then the library, each metal in its alloys. */
@@ -335,7 +360,7 @@ void CamMode::open(bool isNew) {
     offerStocks();
     m_panel->setMachines(m_machines->machines());
     if (const auto *shown = isNew ? nullptr : job())
-        m_panel->edit(*shown);
+        m_panel->edit(*shown, m_overview->setups().setup());
     else
         m_panel->begin(m_jobs.isEmpty() ? m_host.project.name() : QString(), // a further job would have the same name
                        m_host.selection.items().empty() ? QString() : QString::fromStdString(m_host.selection.items().front().body));
@@ -347,9 +372,9 @@ void CamMode::open(bool isNew) {
 
 void CamMode::close() {
     m_refused.clear();
-    const bool wasCutting = std::exchange(m_isCutting, false);
-    if (!std::exchange(m_isSettingUp, false) && !wasCutting)
+    if (!isPanelOpen())
         return;
+    m_isCutting = m_isSettingUp = m_isSimulating = false;
     if (m_library)
         m_library->reject();
     m_planner.cancel();
@@ -376,6 +401,31 @@ void CamMode::accept() {
     }
     m_isNew = isNew;
     close();
+}
+
+/** What the next click in the view means while a job is set up: a point for the zero, a face for the jaws, or a corner for the zero. */
+void CamMode::setClick() {
+    if (m_isSettingUp)
+        m_layer->setClick(m_panel->isPicking() ? BlankLayer::Click::AnyPoint : m_panel->holding().isPicking() ? BlankLayer::Click::Nothing : BlankLayer::Click::Corners);
+    announce();
+}
+
+// trace: R-CAM-022.C1, R-CAM-022.C2
+/** Takes the face that is selected as the one in the jaws, when the panel asks for it. */
+void CamMode::takeJawFace() {
+    auto &holding = m_panel->holding();
+    if (!m_isSettingUp || !holding.isPicking() || m_host.selection.items().empty())
+        return;
+    const auto &item = m_host.selection.items().back();
+    if (item.kind != render::Kind::face)
+        return holding.refuse(tr("Click a face: an edge or a whole part cannot sit in the jaws."));
+    if (QString::fromStdString(item.body) != m_panel->heldBody())
+        return holding.refuse(tr("Click a face of the blank: the jaws hold it as it was cast or sawn, and not another part."));
+    QString why;
+    const auto named = nameOfFace(m_host.project, item, &why);
+    if (!named["face"_L1].isObject())
+        return holding.refuse(why.isEmpty() ? tr("This face has no name that a job can keep. Click another one.") : why);
+    holding.setFace(named["face"_L1].toObject());
 }
 
 /** What is selected in the view, as an operation takes it; empty when it cannot, and the panel says why. */
@@ -450,6 +500,19 @@ void CamMode::openLibrary(const std::function<void(ToolLibraryDialog &)> &start)
     m_library->open();
 }
 
+// trace: SCR-CAM-03.I1
+void CamMode::simulate() {
+    if (!isShown() || !job())
+        return;
+    if (!m_isSimulating) {
+        close();
+        m_isSimulating = true;
+        m_isRailOpened = m_host.openProperties(true) || m_isRailOpened;
+    }
+    show();
+    m_desk->simulate();
+}
+
 void CamMode::showMachine() {
     const auto *shown = job();
     const auto *machine = shown ? m_machines->find(shown->machine) : nullptr;
@@ -487,21 +550,25 @@ void CamMode::setZero(const QJsonObject &zero) {
 std::optional<QString> CamMode::hint() const {
     if (!isShown())
         return {};
-    if (!m_refused.isEmpty() && !m_isSettingUp && !m_isCutting)
+    if (!m_refused.isEmpty() && !isPanelOpen())
         return m_refused;
     if (m_isSettingUp)
-        return m_panel->isPicking() ? tr("Click the point on the blank where you touch off the bit") : tr("Click a corner of the blank to put the zero there, or drag the zero");
+        return m_panel->isPicking()              ? tr("Click the point on the blank where you touch off the bit")
+               : m_panel->holding().isPicking() ? tr("Click the face that sits in the jaws")
+                                                : tr("Click a corner of the blank to put the zero there, or drag the zero");
     if (m_isCutting)
         return m_cut->shape().isShapeMissing()
                    ? tr("Click %1 in the view, then Use selection").arg(cutKind(m_cut->type())->pick)
                    : tr("Choose the bit and how fast it cuts");
+    if (m_isSimulating)
+        return m_desk->canPlay() ? tr("Drag the scrubber to any move · Space plays and pauses") : tr("The simulation cuts the blank on the screen, before a real bit does");
     return job() ? tr("Drag the zero to another corner of the blank, or change the job with Job setup") : tr("Click Job setup to choose the machine and the blank");
 }
 
 std::optional<QString> CamMode::name() const {
-    if (!isShown() || (!m_isSettingUp && !m_isCutting && !m_host.selection.items().empty()))
+    if (!isShown() || (!isPanelOpen() && !m_host.selection.items().empty()))
         return {};
-    return m_isSettingUp || m_isCutting ? QString() : job() ? job()->name : tr("Machining");
+    return isPanelOpen() ? QString() : job() ? job()->name : tr("Machining");
 }
 
 std::optional<QString> CamMode::properties() const { return name() ? std::optional(QString()) : std::nullopt; }

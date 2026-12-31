@@ -10,6 +10,7 @@
 
 #include <utility>
 
+class QButtonGroup;
 class QComboBox;
 class QEvent;
 class QFormLayout;
@@ -38,6 +39,9 @@ void fitRows(QListWidget &list);
 
 /** The name of a group of fields, in bold. */
 QLabel *headingOf(const QString &text);
+
+/** Takes the mark from all buttons of a group, which an exclusive one does not allow. */
+void clearChoice(QButtonGroup &group);
 
 /** A row of a field and what stands beside it. */
 QWidget *rowOf(QWidget *field, QWidget *beside = nullptr);

@@ -1684,6 +1684,22 @@
       }
     },
     "E4": {},
+    "E6": {
+      "state": "two clamps",
+      "except": {
+        "Click the face that sits in the jaws": "for a vise; the picture in a vise shows it, viewport_workholding_test checks it",
+        "✓ 1 face": "for a vise; the picture in a vise shows it, viewport_workholding_test checks it",
+        "Pick another face": "for a vise; the picture in a vise shows it, viewport_workholding_test checks it",
+        "Jaw width": "for a vise; the picture in a vise shows it, viewport_workholding_test checks it",
+        "Jaw height": "for a vise; the picture in a vise shows it, viewport_workholding_test checks it"
+      }
+    },
+    "E7": {
+      "state": "in a vise",
+      "except": {
+        "The jaws have enough contact": "only with enough contact; viewport_workholding_test checks it"
+      }
+    },
     "E8": {
       "words": [
         "Create job"
@@ -1717,6 +1733,30 @@
     "E8": {
       "state": "cannot reach"
     }
+  },
+  "SCR-CAM-03": {
+    "E1": {},
+    "E2": {},
+    "E3": {
+      "except": {
+        "31 min + 18 min": "an example; viewport_simulation_test checks the time of a setup"
+      }
+    },
+    "E4": {
+      "except": {
+        "Gouge · 2 Pocket · Setup A · 1.0 mm too deep": "an example; fromAFindingToItsMove in viewport_simulation_test checks the findings"
+      }
+    },
+    "E5": {
+      "except": {
+        "0 warnings. Ready to post.": "only for a clean job whose grip is settled; the picture clean shows it",
+        "3 problems. Posting is blocked.": "with the number of this job; fromAFindingToItsMove in viewport_simulation_test checks it",
+        "0 warnings, but not ready to post": "only while something is still to do; viewport_simulation_test checks it"
+      }
+    },
+    "E6": {},
+    "E7": {},
+    "E8": {}
   },
   "SCR-CAM-06": {
     "E1": {},
