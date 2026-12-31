@@ -46,7 +46,7 @@ flowchart TD
     CABI --> Core["C++20 core<br/>document model, commands, features,<br/>parameters, CAM, exporters"]
     Core --> Kernel["Geometry kernel<br/>Open CASCADE (B-rep)"]
     Core --> Solver["Sketch solver<br/>PlaneGCS + Eigen"]
-    Core --> Offsets["2D offsets and 3MF<br/>Clipper2, lib3mf"]
+    Core --> Offsets["3MF export<br/>lib3mf"]
     Core -->|meshes and edge lines| Renderer["WebGPU renderer<br/>Dawn: Direct3D 12, Metal, Vulkan"]
     Renderer --> Shells
 ```

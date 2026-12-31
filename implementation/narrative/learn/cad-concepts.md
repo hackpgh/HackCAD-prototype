@@ -101,8 +101,8 @@ common complaints (Design document, p53).
 - **Operations.** Pocket (recesses), profile or contour (cut parts out, with holding tabs), drill,
   engrave, facing and others. Intent already on the model, such as pockets and holes, becomes operations
   automatically; operations are features evaluated like any other.
-- **2.5D.** The tool moves in X and Y at a series of fixed depths, so each pass is a flat 2D path. Clipper2
-  computes the 2D offsets (Design document, p43). **Background.** Fully 3D "relief" carving instead
+- **2.5D.** The tool moves in X and Y at a series of fixed depths, so each pass is a flat 2D path. HackCAD
+  computes the 2D offsets [itself](../architecture/toolpaths.md#the-offset). **Background.** Fully 3D "relief" carving instead
   follows a depth map; HackCAD does this in two stages, roughing with a flat end mill then finishing with a
   ball nose (Design document, p55).
 - **Simulation.** Toolpath lines and a stock-removal simulation play back, with warnings for gouges,

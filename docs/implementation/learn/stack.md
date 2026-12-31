@@ -26,7 +26,7 @@ The review ranks six needs, in order (Feasibility review, p2):
 | Core language | C++20, with a C ABI for shells | Same language as the kernel and solver, so one toolchain; compiles to every target including WASM |
 | Geometry kernel | Open CASCADE 8 (OCCT) | The only open B-rep kernel with fillets, shelling, STEP and booleans at production quality; builds for all targets |
 | Sketch solver | PlaneGCS (from FreeCAD), with Eigen | C++, LGPL; SolveSpace's solver is GPL, so it is out |
-| 2D offsets for CAM | Clipper2 | Pocket and contour offsets (BSL-1.0) |
+| 2D offsets for CAM | HackCAD's own code | Arcs stay arcs and nothing is rounded twice; the review had planned Clipper2 ([Toolpaths](../architecture/toolpaths.md#the-offset)) |
 | 3MF export | lib3mf | Colours and plates (BSD-2) |
 | Renderer | WebGPU through Dawn natively; the browser's WebGPU on the web | One renderer for Direct3D 12, Metal, Vulkan and browsers |
 | Desktop shell | Qt 6 | Trees, tables, docking, dialogs, touch; no npm; LGPL works for an MIT app |
@@ -93,7 +93,7 @@ HackCAD's own code is MIT (Design document, p58). The review's position (Feasibi
 | HackCAD code | MIT | Fine, including paid apps |
 | Open CASCADE, PlaneGCS | LGPL-2.1 (OCCT with an exception) | Acceptable because the source is public so users can relink; link dynamically on desktop |
 | Qt (desktop only) | LGPL-3 | Not used in the slices, so no iOS question arises |
-| Dawn, Eigen, Clipper2, lib3mf | BSD, MPL, BSL | Fine |
+| Dawn, Eigen, lib3mf | BSD, MPL | Fine |
 | Anything GPL | GPL | Avoid: GPL terms conflict with App Store terms |
 
 The review states this is a technical reading, not legal advice, and recommends a licence review before the

@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (81)
+## Partly implemented (83)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -23,6 +23,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ASM-002 | Sub-assemblies | 0.2.0 | 0.2.0 | 2026-12-28 | #103 |
 | R-ASM-003 | Large assemblies stay quick | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
 | R-ASM-009 | Interference and tightest gap | 0.2.0 | 0.2.0 | 2026-12-30 | #104 |
+| R-CAM-011 | Outline cuts with holding tabs | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
+| R-CAM-012 | Toolpaths keep up with the model | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
 | R-DRW-001 | Sheets, projection and scale | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
 | R-DRW-002 | Projected views with hidden lines | 0.2.0 | 0.2.0 | 2026-12-22 | #67 |
 | R-DRW-003 | Title block and sheets that follow the model | 0.21.0 | 0.21.0 | 2026-12-25 | #67 |
@@ -90,7 +92,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (104)
+## Not started (100)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -102,10 +104,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
 | R-ASM-011 | Positioning constraints for parts | — | 0.2.0 |  |  |
 | R-ASM-012 | Placed, partly placed and free | — | 0.2.0 |  |  |
-| R-CAM-009 | Operations made from the model's features | — | 0.2.0 |  |  |
-| R-CAM-010 | Pocket toolpaths | — | 0.2.0 |  |  |
-| R-CAM-011 | Outline cuts with holding tabs | — | 0.2.0 |  |  |
-| R-CAM-012 | Toolpaths keep up with the model | — | 0.2.0 |  |  |
 | R-CAM-013 | Hole operations from the hole's type | — | 0.2.0 |  |  |
 | R-CAM-014 | Countersink, engrave and V-carve | — | 0.2.0 |  |  |
 | R-CAM-015 | Facing | — | 0.2.0 |  |  |
@@ -199,7 +197,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (224)
+## Implemented (226)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -246,6 +244,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-006 | Recommended bit with a reason | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-007 | Feeds and speeds presets within the machine's limits | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-008 | Missing bit, its consequence and renumbering | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-CAM-009 | Operations made from the model's features | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
+| R-CAM-010 | Pocket toolpaths | 0.2.0 | 0.2.0 | 2026-12-30 | #92 |
 | R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |

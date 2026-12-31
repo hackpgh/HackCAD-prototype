@@ -2,18 +2,18 @@
 id: A-CAM-1
 title: Toolpath engine
 status: active
-version: 0.21.4
-rev: 1
+version: pending
+rev: 2
 page: ARCH.1
 slot: elements
 order: 17
 level: component
 realizes: [F-CAM-1, F-CAM-2, F-CAM-3, F-CAM-7, F-CAM-8]
-hash: 425ac700f647
+hash: d0236fe556a1
 refs: [A-DOC-1, A-ELEC-1, A-EVAL-1, A-KERN-1, A-PROF-1, A-XCH-1]
 ---
 
-P1: provides: `toolpath(job, setup, operation)` — moves with feed and spindle speed, as a cancellable job; not built
+P1: provides: the view `toolpaths` — for each operation its moves, layers, time, warnings and the places that the bit does not reach, or the reason why there is no path; cancellable, and only what changed is worked out again; built for pockets and contours
 P2: provides: operations from model features, and the explanation of each
 P3: provides: tool recommendation with its reason, and feeds and speeds in Gentle, Normal and Fast
 P4: provides: two-sided setups — flip axis, registration pins and pin alignment check

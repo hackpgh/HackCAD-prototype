@@ -20,9 +20,12 @@ HStack(alignment: .top, spacing: 16) {
     }
     HStack(alignment: .top, spacing: 6) {
       FormLayout {
+        FormRow("") { Text("Cuts 1 shape(s) of the model.") }
+        FormRow("") { PushButton("Use selection") }
         FormRow("Narrowest place") { LineEdit("3/4") }
         FormRow("Inside corner") { LineEdit("") }
         FormRow("Depth") { LineEdit("3/8") }
+        FormRow("Stepover") { LineEdit("40 %") }
       }
       .frame(maxWidth: .infinity).id("E2")
       Callout(2)
@@ -80,15 +83,16 @@ HStack(alignment: .top, spacing: 16) {
       }
     }
     .padding(8).frame(width: 290).border(.separator)
-    StateCaption(text: "With the toolpaths (#92):")
+    StateCaption(text: "For a contour, and for a bit that does not get in everywhere:")
     VStack(alignment: .leading, spacing: 10) {
       HStack(alignment: .top, spacing: 6) {
         VStack(alignment: .leading, spacing: 6) {
+          FormLayout { FormRow("Side") { ComboBox(items: ["Outside", "Inside", "On the line"], currentText: "Outside") } }
           CheckBox("Tabs", checked: true)
           FormLayout {
-            FormRow("Number:") { SpinBox(value: 6) }
-            FormRow("Width:") { LineEdit("1/2 in") }
-            FormRow("Height:") { LineEdit("1/8 in") }
+            FormRow("Number of tabs") { SpinBox(value: 4) }
+            FormRow("Tab width") { LineEdit("1/4") }
+            FormRow("Tab height") { LineEdit("3/32") }
           }
         }
         .frame(maxWidth: .infinity).id("E7")

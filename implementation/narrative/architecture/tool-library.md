@@ -6,7 +6,7 @@ title: Tool library and speeds
 
 How the bits of a CNC machine are kept, how one is chosen for a cut, and how the speeds of the cut are worked out, as the code is built (#91).
 It implements R-CAM-005 to R-CAM-008 on the screens SCR-CAM-06 and SCR-CAM-02, keeps a bit as M-CAM-3, gives the recommendation and speeds of A-CAM-1 (P3) and extends the [machining jobs](machining-jobs.md).
-Toolpaths, the simulation and G-code are not made yet; they will read what is recorded here.
+The [toolpaths](toolpaths.md) use the bit, the depth of a pass and the speeds from here; the simulation and G-code will do the same.
 
 !!! warning "Nobody has cut with these numbers"
     The chip loads, speeds and depths come from published data of the makers, the limits from the published data of the Shapeoko 3 XL. Neither was
@@ -18,8 +18,8 @@ Toolpaths, the simulation and G-code are not made yet; they will read what is re
   The bits of the space and the member's own come first, with shop name and drawer; bits of the starter set are marked as not owned.
 - A bit can be added, changed and removed, in the library of the space or in the member's own. Sizes stay as they are typed, in inches or millimetres.
   Impossible sizes are refused at their field.
-- **Plan a cut** under the job in the properties opens a panel. It asks for the kind of cut and what it needs, such as its depth and the narrowest place. The buttons Face,
-  Pocket and so on in the toolbar stay grey until toolpaths are made.
+- **Plan a cut** under the job in the properties opens a panel. It asks for the kind of cut and what it needs, such as its depth and the narrowest place.
+  For a pocket or a contour of the model both are [read from the shape](toolpaths.md); the tools **Pocket** and **Contour** in the toolbar open the same panel.
 - One bit is **recommended**, with a sentence that says why. **Choose another** opens the library.
 - **Gentle**, **Normal** and **Fast** show the spindle speed, feed, plunge, depth of a pass and number of passes. Each can be typed over. A number
   above the limit of the machine is refused, and one that the machine holds down is marked.
@@ -144,7 +144,7 @@ saves it to the library.
 - **No reach** is published for the Carbide 3D bits. Their cutting length counts as reach, which is the careful side.
 - **No steel**, and no numbers for hardboard or circuit boards. The app asks for the chip load.
 - **No drills, taps, countersinks** or bits with a 1/2 in shank are in the starter set. They can be added by hand.
-- **The need of a cut is typed**, not taken from the shapes of the model. Reading them comes with the toolpaths.
+- **The need of a cut is typed** for everything but pockets and contours of the model.
 - **A bit that is not owned** has to be saved to a library before the panel takes it.
 - **Unsaved changes** of a bit are lost when another bit is chosen in the list.
 - Sizes are shown as precisely as the project shows lengths; the file keeps what was typed.
@@ -165,3 +165,4 @@ saves it to the library.
 | 1 | 2026-12-28 | The page: bits, recommendation, speeds and substitutes (#91) |
 | 2 | 2026-12-28 | Circuit boards as a material, drills by their names (#91) |
 | 3 | 2026-12-30 | The elements of the architecture that the page realizes (audit, #402) |
+| 4 | 2026-12-30 | Depth and narrowest place of pockets and contours come from the model (#92) |

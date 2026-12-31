@@ -52,7 +52,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
     .id("E10")
     Spacer(); Callout(10)
   }
-  HBoxLayout(spacing: 4) { PushButton("Plan a cut"); PushButton("Change"); PushButton("New job"); PushButton("Delete"); Spacer(); Callout(9) }.id("E9")
+  HBoxLayout(spacing: 4) { PushButton("Plan a cut"); PushButton("Cuts from the model"); PushButton("Change"); PushButton("New job"); PushButton("Delete"); Spacer(); Callout(9) }.id("E9")
 } history: {
   Step(label: "Stock: 3/4 in MDF"); Step(label: "Table top"); Step(label: "Pocket: slots"); Step(label: "Bit opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Pocket: recess")
   RollbackBar()

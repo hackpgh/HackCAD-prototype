@@ -182,14 +182,16 @@ A profile of the space or of the member takes the place of the shipped one with 
 **Requirement.** Pockets, holes, text and the outline already on the model become operations when the job is created. They stay linked to the model, and run in a safe order.
 
 - The toolpath engine must create one operation for each machining feature that can be reached from the setup's side, taking the shape, the depth and the side from the feature.
-- The toolpath engine must order new operations as pin holes, facing, pockets, holes, countersinks, engraving and the outline, with the outline always last in the job.
+- The toolpath engine must order new operations as pin holes, facing, pockets, openings, holes, countersinks, engraving and the outline, with the outline always last in the job; while the only setup leaves shapes for the other side, the outline waits for that side.
 - The toolpath engine must refuse a manual order that puts the outline before another operation of the same side, or anything before the pin holes.
 - The toolpath engine must list the features that can only be reached from the other side, and must not create an operation that cuts through the part to reach them.
 - The toolpath engine must follow a changed feature, and must mark an operation as a problem, keeping its settings, when its feature has been deleted.
 - The toolpath engine must limit the depth to the stock's thickness, and must end a through cut 0.5 mm below the stock.
-- The viewport must draw cutting moves as solid lines and moves above the stock as dotted lines, with only the selected operation at full strength.
+- The viewport must draw cutting moves as solid lines and moves above the stock as dotted lines, with only the selected operation at full strength, or all of them while no operation is selected.
 
 **Rationale.** This is the step that "removes the hardest CAM setup work" (SRC-20#p28). An outline cut too early releases the part while it is still being cut. The 0.5 mm overcut is assumed.
+
+**As built (#92).** One step of the history gives one operation, so a pattern of slots is one pocket. Holes, countersinks and engraving get their operation and wait for their toolpath (#93). No facing is proposed: the model does not say that a blank is uneven.
 
 **Verification.** GoogleTest uses the router table model and edits it. The router table top gives five operations for setup A without any entry by the member.
 
@@ -203,12 +205,12 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 - The toolpath engine must keep the tool inside the pocket's boundary, with no more than 0.02 mm of cut outside it.
 - The toolpath engine must clear the pocket's area with a stepover of 40% of the tool's diameter by default, accepting 5% to 90%.
-- The toolpath engine must cut in layers no deeper than the depth per pass, which defaults to half of the tool's diameter and can never exceed the tool's cutting length.
+- The toolpath engine must cut in layers no deeper than the depth per pass, which is the published one of the tool for the material or the one that the member typed (R-CAM-007), and which can never exceed the tool's cutting length; without either it asks for one and makes no path.
 - The toolpath engine must enter each layer by a ramp or a helix of at most 3 degrees, and must only plunge straight down with a tool marked as centre-cutting and only where a ramp does not fit.
 - The toolpath engine must leave islands standing and end on the pocket's exact depth and wall, within 0.02 mm.
 - The toolpath engine must report material that the tool cannot reach, with the place and the narrowest width, and must report "no safe path" when the tool does not fit at all.
 
-**Rationale.** Clipper2 provides the offsets (SRC-15#p43). A straight plunge with a bit that cannot cut at its centre burns or breaks it. **Assumed:** 40%, half a diameter, 3 degrees, and the 0.02 mm tolerance.
+**Rationale.** The offsets are worked out in the program itself, from the lines and arcs of the pocket's edge: every way round is measured from the edge and not from the way before it, so that small errors do not add up, and arcs stay arcs. Clipper2, which was planned for this (SRC-15#p43), works on polygons, so that arcs would have become short straight pieces, and would have been one more library to carry. A depth per pass of half a diameter was assumed first; it would have stood beside the published numbers of R-CAM-007 as a second answer. A straight plunge with a bit that cannot cut at its centre burns or breaks it. **Assumed:** 40%, 3 degrees, and the 0.02 mm tolerance.
 
 **Verification.** GoogleTest sweeps the tool along the path and compares the cut with the pocket, on rectangles, islands and slots that are too narrow. A measured pocket has the right depth and walls, and the bit's path never leaves it.
 
@@ -221,13 +223,15 @@ A profile of the space or of the member takes the place of the shipped one with 
 **Requirement.** An outline cut releases the part, so tabs keep it attached to the blank until the member cuts them by hand.
 
 - The toolpath engine must cut outside the line for an outer outline and inside for an opening, offset by the tool's radius, with no more than 0.02 mm cut into the part.
-- The toolpath engine must add tabs by default to every through cut that would release a piece: four tabs, 6 mm wide and 2 mm high, spaced evenly and kept out of corners.
+- The toolpath engine must add tabs by default to every through cut that would release a piece: four tabs, 6 mm wide and 2 mm high, spaced evenly and kept out of corners; at most half of the stock's thickness high, and fewer where four do not find room.
 - The toolpath engine must lift the tool over each tab so that its full width and height remain, measured after the tool's radius has been taken into account.
 - The toolpath engine must warn when tabs are turned off on a cut that releases a piece, and must keep the warning on the operation and on the setup sheet.
 - The toolpath engine must refuse tabs higher than the stock or so wide that they touch each other.
 - The toolpath engine must lead in and out of the cut along a ramp of at most 3 degrees that stays outside the part.
 
 **Rationale.** A part that comes loose can be thrown by the bit. The four 6 x 2 mm tabs are assumed for sheet goods up to 19 mm.
+
+**As built (#92).** The warning about missing tabs stands on the operation. The setup sheet is not built yet; it takes the warning from the same data.
 
 **Verification.** GoogleTest measures the remaining stock after the cut. After the outline the part is joined to the blank by four tabs of the stated size.
 

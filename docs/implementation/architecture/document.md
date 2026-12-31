@@ -87,8 +87,9 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `links` | `{}` | The [links between joints and the motors](assembly-links.md): joints, sizes and which the parts state, ratio, steps for the firmware, and what is missing on an incomplete one |
 | `link_preview` | `type` (`add_link` or `edit_link`) and `args` | What the link would be, or why it cannot be made |
 | `drive_preview` | `mate`, `value`; optional `freedom`, and `from`, the `values` of the answer before | Where the parts stand when a joint is brought to a value, and what stops it; also read apart |
-| `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated` and `posted`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, and why it cannot be simulated or posted |
+| `jobs` | `machines` as `hc_machines_text` gives them; optional `simulated` and `posted`, a key by job | The [machining jobs](machining-jobs.md) with their setups and operations, the blank and whether it fits, where each setup has its zero and axes, and why it cannot be simulated or posted. An operation names its faces as they are now, so `hc_query` answers `HC_BUSY` while a rebuild runs; the window reads it apart |
 | `bit_choice` | `bits` as `hc_bits_text` gives them; optional `machine`, `job`, `operation`, `type`, `material`, `tool`, `need`, `settings` | Which bit is [recommended for a cut](tool-library.md) and why, which can stand in and what they change, and the numbers of the three presets |
+| `toolpaths` | optional `machines` as `hc_machines_text` gives them, `job` | [Where the bit goes](toolpaths.md) in each operation of a job, how far each is, what its bit does not reach, and what the model still has to cut; read apart |
 | `job_plan` | optional `machine`, `body`, `blank`, `zero` | What a job would be before it is made: the bodies it can cut, the blank, its size as text, whether it fits, and why not |
 | `text_outlines` | `words`; optional `font`, `letters`, `align` | The outlines of [words while they are typed](decoration.md) |
 | `artwork` | `feature` | What a step that raises or engraves something is made of ([Decoration and inlay](decoration.md)) |
@@ -265,8 +266,9 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `add_link`, `edit_link`, `delete_links` | `kind`, `drivers`, `driven`; optional `name`, `sizes`, `reverse`, `steps`, `microsteps`: a [link between joints](assembly-links.md); to change it `link` and what changes, with `follow` for sizes that are read from the part again; `links` | Undo |
 | `add_drive`, `edit_drive`, `delete_drives` | `mate` and optional `speed` in rpm or mm/s; `drive` with `speed`, or `follow` for the speed of the part; `drives` | Undo |
 | `drive_joint` | `mate`, `value`, optional `freedom`: brings a joint there with all that goes with it, or as far as a limit lets it, which a notice says | Undo, one step for a whole run |
-| `add_job`, `change_job` | `machine` with `id` and `name`, `body`; optional `blank`, `zero`, `name`, `material`, and `travel` of the machine for the check that the blank fits; to change it `job` and what changes ([Machining jobs](machining-jobs.md)) | Undo, the name of the job |
+| `add_job`, `change_job` | `machine` with `id` and `name`, `body`; optional `blank`, `zero`, `name`, `material`, and `travel` of the machine for the check that the blank fits; to change it `job` and what changes ([Machining jobs](machining-jobs.md)); to make it optional `fromModel`, with the [cuts of the model](toolpaths.md#which-cuts-a-part-asks-for) | Undo, the name of the job |
 | `add_setup`, `change_setup`, `delete_setup` | `job`, or `setup` for one that exists; optional `flip` (`none`, `x`, `y`) and `pins`. The last setup of a job stays | Undo, the setup |
+| `add_model_operations` | `setup` | Undo, an [operation for each shape](toolpaths.md#which-cuts-a-part-asks-for) that has none yet |
 | `add_operation`, `change_operation`, `move_operation`, `delete_operation` | `setup` and `type`, or `operation`; optional `name`, `bit` or `tool`, `need`, `settings`, `limits` of the machine, `geometry`, `on`; to move it `to` and another `setup` | Undo, the operation |
 | `renumber_tools` | `job` | Undo; the bits of the job are T1, T2 and so on in the order of use |
 | `delete_job` | `job` | Undo, the name of the job |
@@ -348,7 +350,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `cabinets` | `cabinets/commands.cpp`: `add_`/`edit_` `cabinet`, `drawers`, and `edit_panel` ([Cabinets, drawers and panels from boards](cabinets.md)) | `cabinets/views.cpp`: `cabinets`, `cabinet_preview` | `tests/core/examples/cabinets.h` |
 | `assembly` | `assembly/fix_fit.cpp`: `fix_fit`; `assembly/build_order.cpp`: `set_build_order` ([Test fit and build order](test-fit.md)); `assembly/instance_commands.cpp` ([Assembly](assembly.md)); `assembly/mate_commands.cpp`, `offers.cpp` ([Joints](assembly-joints.md)); `assembly/link_commands.cpp` ([Links and motors](assembly-links.md)) | `assembly/views.cpp`: `test_fit`, `build_order` (both also read apart); `instance_views.cpp`: `assembly`; `mate_views.cpp`: the `mate_` views; `link_views.cpp`: `links`, `link_preview`, `drive_preview` (also read apart) | `tests/core/examples/assembly.h` |
 | `plans` | `plans/choice.cpp`: `set_plan_set` ([Printed plans](plans.md)) | `plans/views.cpp`: `plan_set` (also read apart) | `tests/core/examples/plans.h` |
-| `cam` | `cam/commands.cpp`: `add_`/`change_`/`delete_` `job`, `setup`, `operation`, `move_operation` and `renumber_tools` ([Machining jobs](machining-jobs.md)) | `cam/views.cpp`: `jobs`, `job_plan`; `cam/choice_view.cpp`: `bit_choice` | `tests/core/examples/cam.h` |
+| `cam` | `cam/commands.cpp`: `add_`/`change_`/`delete_` `job`, `setup`, `operation`, `move_operation`, `add_model_operations` and `renumber_tools` ([Machining jobs](machining-jobs.md)) | `cam/views.cpp`: `jobs`, `job_plan`; `cam/choice_view.cpp`: `bit_choice`; `cam/toolpaths_view.cpp`: `toolpaths` | `tests/core/examples/cam.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;
@@ -474,3 +476,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 |---|---|---|
 | 1 | 2026-12-30 | The views of artwork, turning and the boards, and the modules `artwork`, `inlay` and `turning` (audit, #402) |
 | 2 | 2026-12-30 | The views of the bill of materials and of the check for interference (#104) |
+| 3 | 2026-12-30 | The view `toolpaths` and the command `add_model_operations` (#92) |

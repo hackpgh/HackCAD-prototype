@@ -5,7 +5,7 @@ id | kind | status | version r# | page | title
 A-API-1 | architecture | active | 0.21.3 r24 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | pending r3 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
-A-CAM-1 | architecture | active | 0.21.4 r1 | ARCH.1 | Toolpath engine
+A-CAM-1 | architecture | active | pending r2 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
 A-DOC-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Document store and command log
@@ -122,9 +122,9 @@ R-CAM-005 | requirements | active | 0.21.4 r1 | REQ.CAM | Tool library and the s
 R-CAM-006 | requirements | active | 0.21.4 r1 | REQ.CAM | Recommended bit with a reason
 R-CAM-007 | requirements | active | 0.21.4 r3 | REQ.CAM | Feeds and speeds presets within the machine's limits
 R-CAM-008 | requirements | active | 0.21.4 r1 | REQ.CAM | Missing bit, its consequence and renumbering
-R-CAM-009 | requirements | active | 0.2.0 r0 | REQ.CAM | Operations made from the model's features
-R-CAM-010 | requirements | active | 0.2.0 r0 | REQ.CAM | Pocket toolpaths
-R-CAM-011 | requirements | active | 0.2.0 r0 | REQ.CAM | Outline cuts with holding tabs
+R-CAM-009 | requirements | active | pending r1 | REQ.CAM | Operations made from the model's features
+R-CAM-010 | requirements | active | pending r1 | REQ.CAM | Pocket toolpaths
+R-CAM-011 | requirements | active | pending r1 | REQ.CAM | Outline cuts with holding tabs
 R-CAM-012 | requirements | active | 0.2.0 r0 | REQ.CAM | Toolpaths keep up with the model
 R-CAM-013 | requirements | active | 0.2.0 r0 | REQ.CAM | Hole operations from the hole's type
 R-CAM-014 | requirements | active | 0.2.0 r0 | REQ.CAM | Countersink, engrave and V-carve

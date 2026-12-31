@@ -1259,6 +1259,8 @@ The place where a job is built. The setup list stands in the properties panel, s
 
 **As built (#91).** The tools of the job stand in one line below the setups (E10), so that a member can lay out the bits before starting. Whether a job was posted is not known before posting exists (#96).
 
+**As built (#92).** A new job already lists what the model asks to be cut, in a safe order; each cut waits for its bit. Pockets and contours have toolpaths, the other kinds follow with #93. The list is narrow: the whole line of a cut, with its bit and state, is on hover and in the line below when the cut is selected. The mark for "out of date" (S4) comes with the simulation (#95).
+
 **Mockup.**
 
 ```mockitdown
@@ -1316,7 +1318,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
     .id("E10")
     Spacer(); Callout(10)
   }
-  HBoxLayout(spacing: 4) { PushButton("Plan a cut"); PushButton("Change"); PushButton("New job"); PushButton("Delete"); Spacer(); Callout(9) }.id("E9")
+  HBoxLayout(spacing: 4) { PushButton("Plan a cut"); PushButton("Cuts from the model"); PushButton("Change"); PushButton("New job"); PushButton("Delete"); Spacer(); Callout(9) }.id("E9")
 } history: {
   Step(label: "Stock: 3/4 in MDF"); Step(label: "Table top"); Step(label: "Pocket: slots"); Step(label: "Bit opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Pocket: recess")
   RollbackBar()
@@ -1331,7 +1333,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 - state out of date: the model or job changed after simulation → an amber line "Changed since the last simulation" with Simulate
 - state problem: an operation cannot be made → red triangle, a one-line reason and a button that opens the operation
 - state machine missing: no library holds the job's machine → "This machine is not in your library. Choose another one in Job setup." below the job line
-- state no operations: a job without an operation → one line below the setup list: Plan a cut picks its bit and speeds, and the shapes to cut and the toolpaths come in a later version
+- state no operations: a job without an operation → one line below the setup list: "No cuts yet. Plan a cut chooses what to cut, the bit and the speeds."; shapes that only the other side reaches are named, with Add setup as the way to them
 
 **Elements.**
 
@@ -1339,25 +1341,25 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover |
+| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Pocket and Contour take what is selected in the view; the tools that are not built yet say on hover that they come in a later version |
 | Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits" |
-| Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Bit and speeds…, Move up, Move down, Turn off or Turn on, and Delete |
-| Operation state mark | simulation and toolpath state | Ready (check mark), Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock) |
+| Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Change cut…, Move up, Move down, Turn off or Turn on, and Delete |
+| Operation state mark | simulation and toolpath state | Ready (check mark) with its time, Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock) |
 | Zero marker | job zero | Three-colour axes with the word Zero at the chosen point on the stock; drag it to another corner, edge middle or centre |
 | Stock outline | job stock | Translucent blank around the part, with its size on hover |
-| Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; only the selected operation is drawn at full strength |
+| Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; with an operation selected the others are faded and amber crosses mark where its bit does not get in; with a setup selected all of its paths are drawn at full strength |
 | Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth |
-| Job buttons | job | Plan a cut, Change, New job and Delete below the setup list; with more than one job, a list of the jobs above the job line |
+| Job buttons | job | Below the setup list Plan a cut, and Cuts from the model while shapes that this side reaches have no cut yet, with a line that counts them; Change, New job and Delete; the time, the notes and the problem of the selected cut in one line above them; with more than one job, a list of the jobs above the job line |
 | Tools of the job | job | Below the setup list, each bit that the cuts use with its number, such as T1 1/4 in flat upcut; with a gap in the numbers the line which are skipped and Renumber tools; when the job was posted before that, the line that the posted files no longer match and have to be posted again |
 
 </div>
 
 **Entry and exit.**
 
-- entry: the CAM tab (Ctrl/Cmd+4); a face selected in Model is already selected for a new operation
+- entry: the CAM tab (Ctrl/Cmd+4); a face selected in Model is already selected for a new operation; a new job gets the cuts of its model at once
 - A double-click on an operation, Enter, its menu, or Plan a cut opens SCR-CAM-02; Job setup opens DLG-CAM-01; Add setup opens DLG-CAM-02
 - Simulate opens SCR-CAM-03; Post G-code opens DLG-CAM-03
-- Moving an operation that must come first (pin holes) or last (the outline) is refused with the reason in the hint bar
+- Moving an operation that must come first (pin holes) or last (the outline) is refused with the reason, such as "The outline is cut last, while the blank still holds the part."
 - A setup that is the only one of its job cannot be deleted; the reason is on hover
 
 ### SCR-CAM-02 Operation panel { #scr-cam-02 }
@@ -1368,7 +1370,9 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 
 One operation at a time, with the recommended bit, its reason and its numbers together.
 
-**As built (#91).** A cut is planned before the app can make a toolpath: a member chooses the kind of cut, types what the bit has to do and gets a bit with a reason, or is told what a different bit changes. The numbers stand below the presets all the time, because a bit breaks through a number that nobody looked at. They come from the makers' published data; the app says so, and that nobody has cut with them here and nobody has measured the machine. What the shapes of the model give later (E2), the tabs, the check whether the bit reaches every corner and the drawn path come with #92 and #93.
+**As built (#91).** A cut is planned before the app can make a toolpath: a member chooses the kind of cut, types what the bit has to do and gets a bit with a reason, or is told what a different bit changes. The numbers stand below the presets all the time, because a bit breaks through a number that nobody looked at. They come from the makers' published data; the app says so, and that nobody has cut with them here and nobody has measured the machine.
+
+**As built (#92).** A pocket and a contour take their sizes from the shape of the part, so that nobody types a depth that the model knows. The path is drawn once the cut is added, and is worked out beside the window; the panel says how deep, in how many layers and how long, and where the bit does not get in. Only flat bits make a path. Sizes that come from a parameter are not marked in purple.
 
 **Mockup.**
 
@@ -1395,9 +1399,12 @@ HStack(alignment: .top, spacing: 16) {
     }
     HStack(alignment: .top, spacing: 6) {
       FormLayout {
+        FormRow("") { Text("Cuts 1 shape(s) of the model.") }
+        FormRow("") { PushButton("Use selection") }
         FormRow("Narrowest place") { LineEdit("3/4") }
         FormRow("Inside corner") { LineEdit("") }
         FormRow("Depth") { LineEdit("3/8") }
+        FormRow("Stepover") { LineEdit("40 %") }
       }
       .frame(maxWidth: .infinity).id("E2")
       Callout(2)
@@ -1455,15 +1462,16 @@ HStack(alignment: .top, spacing: 16) {
       }
     }
     .padding(8).frame(width: 290).border(.separator)
-    StateCaption(text: "With the toolpaths (#92):")
+    StateCaption(text: "For a contour, and for a bit that does not get in everywhere:")
     VStack(alignment: .leading, spacing: 10) {
       HStack(alignment: .top, spacing: 6) {
         VStack(alignment: .leading, spacing: 6) {
+          FormLayout { FormRow("Side") { ComboBox(items: ["Outside", "Inside", "On the line"], currentText: "Outside") } }
           CheckBox("Tabs", checked: true)
           FormLayout {
-            FormRow("Number:") { SpinBox(value: 6) }
-            FormRow("Width:") { LineEdit("1/2 in") }
-            FormRow("Height:") { LineEdit("1/8 in") }
+            FormRow("Number of tabs") { SpinBox(value: 4) }
+            FormRow("Tab width") { LineEdit("1/4") }
+            FormRow("Tab height") { LineEdit("3/32") }
           }
         }
         .frame(maxWidth: .infinity).id("E7")
@@ -1486,7 +1494,7 @@ HStack(alignment: .top, spacing: 16) {
 
 **States.**
 
-- state ready: a bit is chosen and the path is made → path drawn and time for this operation shown; the path comes with #92
+- state ready: a bit is chosen and the path is made → path drawn, and depth, number of layers and time for this operation shown
 - state needs a bit: nothing suitable → E6 replaces E3
 - state problem: no safe path → red reason, such as "The slot is 5 mm wide and this bit is 6.35 mm"
 - state no published number: the bit has no chip load for the material → no feed is shown and the panel asks for the chip load; without a published depth it asks for a depth and says to start shallow
@@ -1498,13 +1506,13 @@ HStack(alignment: .top, spacing: 16) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Name and kind of cut | operation | The first field chooses the kind and the second gives it a name, which is such as "Pocket" until one is typed; one line below explains the kind in plain words, such as clearing a closed shape down to a flat floor |
-| What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. They are typed; from the issues of the toolpaths on they come from the model, shown in purple if from a parameter, a typed value replacing the model's for this operation with Reset to model |
+| What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. For a pocket and a contour Use selection takes the faces that are selected in the view, a line says how many shapes the cut has, and the sizes come from the model; a typed value replaces the model's for this operation, and Reset to model gives it back. A contour also has its side (Outside, Inside, On the line), a pocket its stepover. For the other kinds the sizes are typed until they have toolpaths (#93) |
 | Recommended bit | tool library | Picture, shop name such as "1/4 in flat upcut", and below it drawer and kind, such as "B3 · 1/4 in flat upcut", with "Use this tool" and "Choose another" |
 | Why line | recommendation | One sentence that names the limit that decided, such as "It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out." |
 | How fast | presets, bit, material and machine | "Gentle", "Normal" and "Fast", and below them always shown and editable: spindle speed, feed, plunge feed and depth per pass, with the number of passes and the chip load; "Normal" takes the chip load of the bit for the material, "Gentle" 0.7 times and "Fast" 1.25 times it; a feed above the published one says so below it, such as "Fast: 25 % above the published feed, which is 100.1 in/min at this spindle speed."; a value held back says "Limited by the machine" and which; a number that nobody published is asked for; below them where the numbers come from, and that nobody has cut with them yet |
 | Missing bit card | recommendation | "No 82° countersink at least 0.385 in wide in the space library.", for each bit that could stand in its effect, such as "A 90° V-bit leaves the screw head about 0.01 in proud.", with "Use 90° V-bit · Safe choice", and "Add bit" |
-| Tabs | contour only | On, number, width and height; tabs can be dragged along the outline. Not built yet (#92) |
-| Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with Use a smaller bit. Not built yet (#92) |
+| Tabs | contour only | On, number, width and height; the app spaces them evenly and out of the corners. Without tabs a line says that the part comes loose. Dragging them along the outline is not built |
+| Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with the narrowest width, and Use a smaller bit, which looks for one that gets in |
 | Material | job | What the bit cuts, for all cuts of the job: as the stock, or one of the materials that the bits have numbers for; without one there is no feed |
 | OK and Cancel | operation | Add cut for a new one, Save for one that exists, and Cancel; an operation can be kept without a bit and then needs one |
 
@@ -1512,7 +1520,7 @@ HStack(alignment: .top, spacing: 16) {
 
 **Entry and exit.**
 
-- entry: Plan a cut, or an operation of the setup list opened by double-click, Enter or its menu; from #92 on also a tool of the toolbar with geometry selected
+- entry: Plan a cut, or an operation of the setup list opened by double-click, Enter or its menu; Pocket or Contour of the toolbar, with what is selected in the view
 - Enter applies; Escape restores the values from before the panel was opened
 - After a substitution, "Tool numbers skip from T4 to T6" offers Renumber tools in the job list
 - Another preset takes the typed numbers away; an emptied number is worked out again; one that the machine cannot do is refused with its limit, and the last one stays
