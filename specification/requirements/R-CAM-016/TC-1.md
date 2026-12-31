@@ -4,7 +4,7 @@ title: No type without a sentence
 verifies: [C1, C3, C4]
 ---
 
-**Runner.** GoogleTest (core)
+**Runner.** Qt Test (shell)
 
 **Given** the list of operation types.
 

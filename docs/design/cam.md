@@ -1259,7 +1259,9 @@ The place where a job is built. The setup list stands in the properties panel, s
 
 **As built (#91).** The tools of the job stand in one line below the setups (E10), so that a member can lay out the bits before starting. Whether a job was posted is not known before posting exists (#96).
 
-**As built (#92).** A new job already lists what the model asks to be cut, in a safe order; each cut waits for its bit. Pockets and contours have toolpaths, the other kinds follow with #93. The list is narrow: the whole line of a cut, with its bit and state, is on hover and in the line below when the cut is selected. The mark for "out of date" (S4) comes with the simulation (#95).
+**As built (#92).** A new job already lists what the model asks to be cut, in a safe order; each cut waits for its bit. The list is narrow: the whole line of a cut, with its bit and state, is on hover and in the line below when the cut is selected. The mark for "out of date" (S4) comes with the simulation (#95).
+
+**As built (#93).** Every cut from the top has a toolpath and a tool of its own, now also spot drilling, tapping and countersinking. There is no tool for peck drilling, because Drill lifts a deep hole's chips out by itself. Pin holes have no toolpath yet: how deep they go into the board under the blank is not settled. Reliefs follow with #94.
 
 **Mockup.**
 
@@ -1341,7 +1343,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots se
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Pocket and Contour take what is selected in the view; the tools that are not built yet say on hover that they come in a later version |
+| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief, Simulate, Post G-code and Setup sheet are not built yet and say on hover that they come in a later version |
 | Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits" |
 | Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Change cut…, Move up, Move down, Turn off or Turn on, and Delete |
 | Operation state mark | simulation and toolpath state | Ready (check mark) with its time, Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock) |
@@ -1372,7 +1374,9 @@ One operation at a time, with the recommended bit, its reason and its numbers to
 
 **As built (#91).** A cut is planned before the app can make a toolpath: a member chooses the kind of cut, types what the bit has to do and gets a bit with a reason, or is told what a different bit changes. The numbers stand below the presets all the time, because a bit breaks through a number that nobody looked at. They come from the makers' published data; the app says so, and that nobody has cut with them here and nobody has measured the machine.
 
-**As built (#92).** A pocket and a contour take their sizes from the shape of the part, so that nobody types a depth that the model knows. The path is drawn once the cut is added, and is worked out beside the window; the panel says how deep, in how many layers and how long, and where the bit does not get in. Only flat bits make a path. Sizes that come from a parameter are not marked in purple.
+**As built (#92).** A pocket and a contour take their sizes from the shape of the part, so that nobody types a depth that the model knows. The path is drawn once the cut is added, and is worked out beside the window; the panel says how deep, in how many layers and how long, and where the bit does not get in. Sizes that come from a parameter are not marked in purple.
+
+**As built (#93).** Every cut from the top takes its sizes from the model. A cut that cannot be made safely has no path, and the reason stands in the panel: a bit that cannot cut downwards where it would have to, a hole deeper than the bit cuts, a hole for a tap that nothing has drilled before. What can be made but not quite as drawn is made with an amber line, such as a V-carve with a spot narrower than the tip. A drill of another size can be saved, and has no path until the member accepts the difference.
 
 **Mockup.**
 
@@ -1455,11 +1459,24 @@ HStack(alignment: .top, spacing: 16) {
           Text("No 82° countersink at least 0.385 in wide in the space library.").foregroundStyle(.orange)
           Text("A 90° V-bit leaves the screw head about 0.01 in proud.")
           PushButton("Use 90° V-bit · Safe choice")
+          PushButton("Choose from the library")
           PushButton("Add bit")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E6").ref("F-CAM-3.AC3")
         Callout(6)
       }
+    }
+    .padding(8).frame(width: 290).border(.separator)
+    StateCaption(text: "When the drill has another size than the hole:")
+    VStack(alignment: .leading, spacing: 10) {
+      Text("Drill").bold()
+      FormLayout {
+        FormRow("Hole") { LineEdit("0.236") }
+        FormRow("Depth") { LineEdit("25/32") }
+        FormRow("Below the blank") { LineEdit("1/32") }
+      }
+      AmberLine(text: "The hole is 0.236 in wide and this drill 1/4 in: 0.014 in too wide.")
+      CheckBox("Use this drill all the same")
     }
     .padding(8).frame(width: 290).border(.separator)
     StateCaption(text: "For a contour, and for a bit that does not get in everywhere:")
@@ -1506,11 +1523,11 @@ HStack(alignment: .top, spacing: 16) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Name and kind of cut | operation | The first field chooses the kind and the second gives it a name, which is such as "Pocket" until one is typed; one line below explains the kind in plain words, such as clearing a closed shape down to a flat floor |
-| What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. For a pocket and a contour Use selection takes the faces that are selected in the view, a line says how many shapes the cut has, and the sizes come from the model; a typed value replaces the model's for this operation, and Reset to model gives it back. A contour also has its side (Outside, Inside, On the line), a pocket its stepover. For the other kinds the sizes are typed until they have toolpaths (#93) |
+| What the cut asks and its depth | operation | The depth, and for each kind what its bit has to do: narrowest place, inside corner, hole, screw head, angle or line width. Use selection takes the faces that are selected in the view, a line says how many shapes the cut has, and the sizes come from the model; a typed value replaces the model's for this operation, and Reset to model gives it back. A contour also has its side (Outside, Inside, On the line), a pocket and a facing their stepover, a facing also its number of passes, and a drilled, bored or tapped hole how far the bit goes on below the blank where the hole goes through. A drill of another size than the hole is named with the difference, such as "The hole is 0.236 in wide and this drill 1/4 in: 0.014 in too wide.", and makes no path until "Use this drill all the same" is ticked; another bit takes the tick away |
 | Recommended bit | tool library | Picture, shop name such as "1/4 in flat upcut", and below it drawer and kind, such as "B3 · 1/4 in flat upcut", with "Use this tool" and "Choose another" |
 | Why line | recommendation | One sentence that names the limit that decided, such as "It is the largest bit that fits the narrowest place, 3/4 in wide, and it reaches the depth of 3/8 in; upcut flutes lift the chips out." |
-| How fast | presets, bit, material and machine | "Gentle", "Normal" and "Fast", and below them always shown and editable: spindle speed, feed, plunge feed and depth per pass, with the number of passes and the chip load; "Normal" takes the chip load of the bit for the material, "Gentle" 0.7 times and "Fast" 1.25 times it; a feed above the published one says so below it, such as "Fast: 25 % above the published feed, which is 100.1 in/min at this spindle speed."; a value held back says "Limited by the machine" and which; a number that nobody published is asked for; below them where the numbers come from, and that nobody has cut with them yet |
-| Missing bit card | recommendation | "No 82° countersink at least 0.385 in wide in the space library.", for each bit that could stand in its effect, such as "A 90° V-bit leaves the screw head about 0.01 in proud.", with "Use 90° V-bit · Safe choice", and "Add bit" |
+| How fast | presets, bit, material and machine | "Gentle", "Normal" and "Fast", and below them always shown and editable: spindle speed, feed, plunge feed and depth per pass (for a tap the feed follows from its pitch and the spindle speed), with the number of passes and the chip load; "Normal" takes the chip load of the bit for the material, "Gentle" 0.7 times and "Fast" 1.25 times it; a feed above the published one says so below it, such as "Fast: 25 % above the published feed, which is 100.1 in/min at this spindle speed."; a value held back says "Limited by the machine" and which; a number that nobody published is asked for; below them where the numbers come from, and that nobody has cut with them yet |
+| Missing bit card | recommendation | "No 82° countersink at least 0.385 in wide in the space library.", for each bit that could stand in its effect, such as "A 90° V-bit leaves the screw head about 0.01 in proud.", with "Use 90° V-bit · Safe choice", "Choose from the library", where any bit can be taken, and "Add bit" |
 | Tabs | contour only | On, number, width and height; the app spaces them evenly and out of the corners. Without tabs a line says that the part comes loose. Dragging them along the outline is not built |
 | Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with the narrowest width, and Use a smaller bit, which looks for one that gets in |
 | Material | job | What the bit cuts, for all cuts of the job: as the stock, or one of the materials that the bits have numbers for; without one there is no feed |
@@ -1520,7 +1537,7 @@ HStack(alignment: .top, spacing: 16) {
 
 **Entry and exit.**
 
-- entry: Plan a cut, or an operation of the setup list opened by double-click, Enter or its menu; Pocket or Contour of the toolbar, with what is selected in the view
+- entry: Plan a cut, or an operation of the setup list opened by double-click, Enter or its menu; a cut of the toolbar, with what is selected in the view
 - Enter applies; Escape restores the values from before the panel was opened
 - After a substitution, "Tool numbers skip from T4 to T6" offers Renumber tools in the job list
 - Another preset takes the typed numbers away; an emptied number is worked out again; one that the machine cannot do is refused with its limit, and the last one stays
@@ -1884,6 +1901,8 @@ Lists what is in the drawers, so that a member can match the screen to the bit i
 
 **As built (#91).** HackCAD does not know which bits a space has. The starter set below the drawers holds bits whose makers publish their sizes and speeds, and it is never shown as owned; a bit moves up when somebody has found it in a drawer and added it. The tools of the job and the buttons stay in view below the lists, because in a long editor nobody would find them. What is typed for a bit and not saved is gone when another one is chosen.
 
+**As built (#93).** A V-bit has the width of its tip and a tap its pitch, because the depth of a fine line and the feed of a tap follow from them. A V-bit without a tip width counts as sharp, and the cut says so. The starter set has no drill, countersink or tap yet, and no speeds for taps: a member adds their own.
+
 **Mockup.**
 
 ```mockitdown
@@ -2023,7 +2042,7 @@ Callout(5)
 |---|---|---|
 | Space bits | space library and the member's own | Shop name, drawer, type, diameter and flutes, with a picture; filter by type and size above the table |
 | All bits | starter set | The same list for bits that nobody has added, marked "Not in the space"; above it the line that this is the starter set of HackCAD, from the data of the makers, and does not say what the space has |
-| Bit editor | bit | "Shop name", "Drawer", "The bit is there", "Type", "Cut", the unit of the sizes, "Diameter", angle or corner radius where the type has one, "Cutting length", "Reach", "Shank", "Flutes", and for each material "Chip load", "Depth per pass" and "Spindle speed"; below them where the sizes and speeds come from and when that was read |
+| Bit editor | bit | "Shop name", "Drawer", "The bit is there", "Type", "Cut", the unit of the sizes, "Diameter", angle, corner radius, width of the tip (a V-bit) or pitch (a tap) where the type has one, "Cutting length", "Reach", "Shank", "Flutes", and for each material "Chip load", "Depth per pass" and "Spindle speed"; below them where the sizes and speeds come from and when that was read |
 | Job tools | job | The numbers of this job, such as T1 1/4 in flat upcut, with "Renumber tools" and, when they have a gap, a line such as "Tool numbers skip from T3 to T5" |
 | Buttons | bit | Add bit, Remove, Keep in with My library or Space library, Save (Add to library for a bit of the starter set), Close, and Use this bit when the library was opened for a cut; always in view, only E3 scrolls |
 

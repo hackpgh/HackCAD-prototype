@@ -6,7 +6,7 @@ title: Machining jobs
 
 How a job for a CNC machine is set up on the CAM tab, as the code is built (#90). It implements R-CAM-001 to R-CAM-004 on the screens
 SCR-CAM-01 and DLG-CAM-01, keeps the machine as M-CAM-1 and the job as M-CAM-2, and is the job part of A-CAM-1. This is the base of the CAM tab. Bits and speeds are on their own page, [Tool library and speeds](tool-library.md);
-so are the [toolpaths for pockets and contours](toolpaths.md). The simulation and G-code come with later issues.
+so are the toolpaths for [pockets and contours](toolpaths.md) and for [holes, lines and the top](hole-and-line-toolpaths.md). The simulation and G-code come with later issues.
 
 ## What a member can do
 
@@ -106,3 +106,4 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 | 4 | 2026-12-28 | Operations with bit and speeds, material of a job (#91) |
 | 5 | 2026-12-30 | The elements of the architecture that the page realizes (audit, #402) |
 | 6 | 2026-12-30 | A new job has the cuts of its model; toolpaths have their own page (#92) |
+| 7 | 2026-12-30 | Holes, lines and facing have toolpaths too (#93) |

@@ -6,7 +6,7 @@ verifies: [C8]
 
 **Runner.** GoogleTest (core)
 
-**Given** a line 0.1 mm wide and a bit with a 0.2 mm tip.
+**Given** an engraved line 0.1 mm wide and a bit with a 0.2 mm tip.
 
 **When** the path is made.
 

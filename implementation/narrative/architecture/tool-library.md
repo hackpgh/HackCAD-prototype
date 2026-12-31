@@ -19,7 +19,7 @@ The [toolpaths](toolpaths.md) use the bit, the depth of a pass and the speeds fr
 - A bit can be added, changed and removed, in the library of the space or in the member's own. Sizes stay as they are typed, in inches or millimetres.
   Impossible sizes are refused at their field.
 - **Plan a cut** under the job in the properties opens a panel. It asks for the kind of cut and what it needs, such as its depth and the narrowest place.
-  For a pocket or a contour of the model both are [read from the shape](toolpaths.md); the tools **Pocket** and **Contour** in the toolbar open the same panel.
+  Both are [read from the shape](toolpaths.md) of the model; the tools for the cuts in the toolbar open the same panel.
 - One bit is **recommended**, with a sentence that says why. **Choose another** opens the library.
 - **Gentle**, **Normal** and **Fast** show the spindle speed, feed, plunge, depth of a pass and number of passes. Each can be typed over. A number
   above the limit of the machine is refused, and one that the machine holds down is marked.
@@ -79,6 +79,9 @@ A job stores the whole bit in its list of tools, so that a project keeps its num
    sheet goods, a 60° V-bit for lines up to 0.6 mm wide.
 3. Among those the largest is taken, then one that the job uses already, then one with numbers for the material, then the lowest drawer name.
 
+For a drill the size of the hole counts first. One of another size is named with the difference and has to be [accepted](hole-and-line-toolpaths.md#holes). A V-bit can have the width of its
+tip and a tap has its pitch; a V-bit without a tip width counts as sharp.
+
 If no owned bit suits, the operation needs a bit. Offered as a substitute is only a bit that takes away nothing that must stay. The one with the smallest
 effect on the part comes first and is the safe choice.
 
@@ -90,6 +93,8 @@ effect on the part comes first and is the safe choice.
 | Feed | Spindle speed × cutting edges × chip load, times 0.7 for Gentle, 1 for Normal and 1.25 for Fast. Then held to the highest feed of the machine |
 | Plunge | 30 % of the feed, held to the highest feed in Z |
 | Depth of a pass | The published depth, times 0.7 for Gentle. Fast moves faster, never deeper |
+| Drill | Goes straight down with the feed, in steps of three times its width. A typed plunge wins |
+| Tap | Feed and plunge are the pitch times the spindle speed, so that the thread is not torn. No bit has a published speed for tapping, so it is asked for |
 
 Example: the 1/4 in upcut #201 in plywood has 3 edges, 0.00176 in of chip load and 18,950 rpm. That is 100 in/min (2541 mm/min) at Normal and 70 in/min at Gentle.
 
@@ -166,3 +171,4 @@ saves it to the library.
 | 2 | 2026-12-28 | Circuit boards as a material, drills by their names (#91) |
 | 3 | 2026-12-30 | The elements of the architecture that the page realizes (audit, #402) |
 | 4 | 2026-12-30 | Depth and narrowest place of pockets and contours come from the model (#92) |
+| 5 | 2026-12-30 | Drills of another size, the tip of a V-bit, the pitch of a tap; sizes of every cut come from the model (#93) |

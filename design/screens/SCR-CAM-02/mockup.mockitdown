@@ -76,11 +76,24 @@ HStack(alignment: .top, spacing: 16) {
           Text("No 82° countersink at least 0.385 in wide in the space library.").foregroundStyle(.orange)
           Text("A 90° V-bit leaves the screw head about 0.01 in proud.")
           PushButton("Use 90° V-bit · Safe choice")
+          PushButton("Choose from the library")
           PushButton("Add bit")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E6").ref("F-CAM-3.AC3")
         Callout(6)
       }
+    }
+    .padding(8).frame(width: 290).border(.separator)
+    StateCaption(text: "When the drill has another size than the hole:")
+    VStack(alignment: .leading, spacing: 10) {
+      Text("Drill").bold()
+      FormLayout {
+        FormRow("Hole") { LineEdit("0.236") }
+        FormRow("Depth") { LineEdit("25/32") }
+        FormRow("Below the blank") { LineEdit("1/32") }
+      }
+      AmberLine(text: "The hole is 0.236 in wide and this drill 1/4 in: 0.014 in too wide.")
+      CheckBox("Use this drill all the same")
     }
     .padding(8).frame(width: 290).border(.separator)
     StateCaption(text: "For a contour, and for a bit that does not get in everywhere:")

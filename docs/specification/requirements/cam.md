@@ -261,17 +261,19 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Requirement.** A hole carries its thread, fit or countersink. Those decide which operations it gets, and their sizes come from the model.
 
-- The toolpath engine must create these sequences: plain hole, spot and drill; tapped hole, spot, tap drill and tap; countersunk hole, drill and countersink; counterbored hole, drill and counterbore pocket; hole with a fit, drill undersize and helical bore.
+- The toolpath engine must create these sequences: plain hole, spot and drill; tapped hole, spot, tap drill and tap; countersunk hole, drill and countersink; counterbored hole, drill and counterbore pocket; hole with a fit or with a tolerance narrower than 0.1 mm, drill undersize and helical bore.
 - The toolpath engine must group holes of the same type and size into one operation per step.
 - The toolpath engine must withdraw the drill to 2 mm above the stock after every peck of at most three diameters when the hole is deeper than three diameters.
 - The toolpath engine must aim a fitted bore at the middle of its limits and finish with a spring pass of 0.1 mm.
 - The toolpath engine must tap at a feed equal to the pitch x spindle speed, and must refuse to tap on a machine whose profile does not declare tapping support.
-- The toolpath engine must refuse a drill whose diameter differs from the hole by more than 0.05 mm unless the member accepts it, and must state the difference in size.
+- The toolpath engine must refuse a drill whose diameter differs from the hole by more than 0.05 mm unless the member accepts it, and must state the difference in size; until then the operation has no path.
 - The toolpath engine must cut a hole with a flat bit along a helix when no drill of its size is owned and the flat bit is smaller than the hole.
+- The toolpath engine must end a hole that goes through 0.5 mm below the blank unless the member types another amount, must say how far the bit goes below the work, and must not take a bit deeper than its cutting length, measured from the top of the blank.
+- The toolpath engine must refuse to tap when no operation before it opens the hole, when the pitch of the tap is not the pitch of the thread, or when nobody published or typed a spindle speed for it.
 
-**Rationale.** "You choose tools and passes; the sizes come from the model" (SRC-22#p15). Tapping with the wrong feed, or on a spindle that cannot keep time, breaks the tap in the work. **Assumed:** the peck depth, the 2 mm withdrawal, the 0.05 mm tolerance, and tapping support as a profile field that is off in both shipped profiles.
+**Rationale.** "You choose tools and passes; the sizes come from the model" (SRC-22#p15). Tapping with the wrong feed, or on a spindle that cannot keep time, breaks the tap in the work. A hole deeper than about three diameters is commonly drilled in pecks, each of no more than five diameters (Wikipedia, "Drilling", checked 2026-12-30); three is the more careful number. **Assumed:** the 2 mm withdrawal, the 0.05 mm tolerance, the spring pass, the 0.5 mm below the blank, and tapping support as a profile field that is off in both shipped profiles.
 
-**Verification.** GoogleTest with the side plate's holes and with machines that cannot tap. The side plate's hole group turns into spot, drill and Tap M5, and its bore measures within Ø22 H7.
+**Verification.** GoogleTest with the side plate's holes, with machines that cannot tap, and with random holes, bits and depths. The side plate's hole group turns into spot, drill and Tap M5, and its bore measures within Ø22 H7.
 
 ---
 
@@ -281,15 +283,16 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Requirement.** Pointed bits cut wider as they go deeper, so the depth is worked out from the width that the model asks for.
 
-- The toolpath engine must set a countersink's depth so that its diameter at the surface matches the hole's countersink diameter within 0.05 mm, for the angle of the bit that is used.
+- The toolpath engine must set a countersink's depth so that its diameter at the surface matches the hole's countersink diameter within 0.05 mm, for the angle of the bit that is used, and must say by how much a screw head stands out when that angle is not the one of the countersink.
 - The toolpath engine must engrave a line along its centre at the depth that gives the line's width, taking the bit's angle and tip width into account.
-- The toolpath engine must V-carve closed shapes by varying the depth so that the bit touches both edges, and must not cut outside the shape by more than 0.02 mm.
+- The toolpath engine must V-carve closed shapes by varying the depth so that the bit touches both edges, down to the floor that the model gives the shape or to a shallower depth that the member typed, and must not cut outside the shape by more than 0.02 mm, except along an engraved line that is reported as wider.
 - The toolpath engine must limit every V-cut to the bit's cutting length and to the stock's thickness less 1 mm, must flatten the floor at that depth, and must report where a floor was flattened.
-- The toolpath engine must report lines narrower than the bit's tip as "will be wider than drawn", with both widths.
+- The toolpath engine must report engraved lines narrower than the bit's tip as "will be wider than drawn", with both widths; in a V-carve it must leave such a place uncut and report it with its width.
+- The toolpath engine must refuse a shape that does not begin at the top of the part with upright sides or that runs out over the side of the part, and a bit whose angle nobody typed.
 
-**Rationale.** Fine lines need a pointed bit; a flat one would leave blunt grooves (SRC-20#p20). Without a depth limit, a wide letter could be cut straight through the board.
+**Rationale.** Fine lines need a pointed bit; a flat one would leave blunt grooves (SRC-20#p20). Without a depth limit, a wide letter could be cut straight through the board. A shape that is open at the side has no second edge there, so a pointed bit would cut wider than drawn.
 
-**Verification.** GoogleTest with trigonometric reference values. A 60 degree bit engraves the fence scale's 0.02 in lines at 0.44 mm deep.
+**Verification.** GoogleTest with trigonometric reference values and with random shapes and bits. A 60 degree bit engraves the fence scale's 0.02 in lines at 0.44 mm deep.
 
 ---
 
@@ -299,14 +302,14 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Requirement.** Facing flattens a blank or removes the allowance from a casting. Passes follow the blank's real shape.
 
-- The toolpath engine must cover the whole chosen face with passes that overlap by at least 10% of the tool's diameter and run past its edges by half of the diameter, unless a neighbouring wall or a clamp is in the way.
-- The toolpath engine must remove exactly the allowance, in the number of passes or the depth per pass that the member chose.
-- The toolpath engine must keep the tool out of neighbouring walls and report the strip that it could not face.
-- The toolpath engine must approach the first cut from outside the stock.
+- The toolpath engine must cover the whole chosen face with passes that overlap by at least 10% of the tool's diameter and run past its edges by half of the diameter, unless a neighbouring wall is in the way.
+- The toolpath engine must remove exactly the allowance, in the number of passes or the depth per pass that the member chose, must not take a bit deeper than its cutting length and must warn when a pass is deeper than the bit is known to take.
+- The toolpath engine must keep the tool out of neighbouring walls and report the strip that it could not face; the tool stays 0.5 mm off a wall.
+- The toolpath engine must approach the first cut from outside the stock, and must make no path when the tool cannot get to all of the face from there.
 
-**Rationale.** The casting tutorial faces 2 mm in two passes (SRC-22#p14, SRC-22#p15). Running past the edge avoids a ridge. The overlap is assumed.
+**Rationale.** The casting tutorial faces 2 mm in two passes (SRC-22#p14, SRC-22#p15). Running past the edge avoids a ridge. The overlap and the 0.5 mm are assumed. The app does not know where clamps are, so a path can run through one until they can be described. A face is not proposed from the model: only the member knows whether the top of the blank is rough.
 
-**Verification.** GoogleTest with a flat blank and with a face that is beside a wall. The casting's 2 mm allowance is gone after two passes of 1 mm, and no strip is left.
+**Verification.** GoogleTest with a flat blank, with a face that is beside a wall and with random faces, walls and bits. The casting's 2 mm allowance is gone after two passes of 1 mm, and no strip is left.
 
 ---
 
@@ -316,13 +319,13 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Requirement.** Every operation has a plain name and one sentence that says what it does.
 
-- The help engine must hold one sentence of at most 90 characters for each of: Face, Pocket, Contour, Drill, Peck drill, Spot, Bore, Tap, Countersink, Engrave, V-carve, Relief rough, Relief finish, Isolation and Outline.
-- The app window must show that sentence under the name in the operation panel and, on hover or keyboard focus, in the toolbar.
-- The help engine must keep the sentences in the translatable strings, and must have one for every operation type.
+- The app window must hold one sentence of at most 90 characters for each of: Face, Pocket, Contour, Drill, Peck drill, Spot, Bore, Tap, Countersink, Engrave, V-carve, Relief rough, Relief finish, Pin holes, Isolation and Outline.
+- The app window must show that sentence under the name in the operation panel and, on hover or keyboard focus, in the toolbar for every type that has a tool there.
+- The app window must keep the sentences in the translatable strings, and must have one for every operation type.
 
-**Rationale.** Bore, tap and helical are machining terms (UF-45, SRC-22#p22). The length limit is assumed, to fit one line.
+**Rationale.** Bore, tap and helical are machining terms (UF-45, SRC-22#p22). The length limit is assumed, to fit one line. The sentences stand beside the names of the operations, so that both change together. Peck drill has no tool in the toolbar, because Drill comes up by itself where a hole is deep.
 
-**Verification.** GoogleTest goes through the operation types; Qt Test reads the panel and the toolbar. A member can read what Bore means without leaving the panel.
+**Verification.** Qt Test goes through the operation types of the interface description and reads the panel and the toolbar. A member can read what Bore means without leaving the panel.
 
 ---
 

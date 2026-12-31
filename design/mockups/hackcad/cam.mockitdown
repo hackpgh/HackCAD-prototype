@@ -5,7 +5,7 @@ import QtWidgets
 struct CamTools: View {
   var on: String = ""
   var body: some View {
-    ForEach(["Job setup", "Add setup", "Face", "Pocket", "Contour", "Drill", "Bore", "Engrave", "V-carve", "Relief", "Simulate", "Post G-code", "Setup sheet"]) { t in
+    ForEach(["Job setup", "Add setup", "Face", "Pocket", "Contour", "Spot", "Drill", "Bore", "Tap", "Countersink", "Engrave", "V-carve", "Relief", "Simulate", "Post G-code", "Setup sheet"]) { t in
       ToolButton(t, checked: t == on)
     }
   }

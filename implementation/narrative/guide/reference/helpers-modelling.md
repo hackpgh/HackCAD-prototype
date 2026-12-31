@@ -70,7 +70,7 @@ These helpers came from walking the tutorials as a new member. Each one saves a 
 | Flip check | Two-sided setups | Animates the flip, checks that pin holes line up and prints the flip direction (UF-27) |
 | Tool library | Settings ▸ Tool library; Choose another in Plan a cut | The bits of the space with shop name and drawer, your own, and a starter set to pick from. A starter bit counts as yours after you save it; look in the drawer first |
 | Recommended bit | CAM tab ▸ Plan a cut | Names one bit for the cut and says why. For a pocket or a contour the depth and the narrowest place come from the model; for other cuts you type them |
-| Cuts from the model | CAM tab ▸ the job | Finds the pockets, openings, holes and the outline that can be cut from this side, in a safe order. Holes, countersinks and engraving have no path yet |
+| Cuts from the model | CAM tab ▸ the job | Finds the pockets, openings, holes and the outline that can be cut from this side, in a safe order. Each cut gets its path once it has a bit |
 | Places the bit misses | The view and Plan a cut | A cross marks a corner or slot that is too narrow, with its width. Use a smaller bit picks one that fits |
 | Tabs | Plan a cut, for a contour | Four small bridges hold the part in the blank until you cut them by hand. You are warned when there are none |
 | Feed presets | The same panel | Gentle, Normal or Fast, with the numbers shown (UF-32). They come from the makers of the bits and nobody has cut with them here yet: start with Gentle on a piece of scrap |

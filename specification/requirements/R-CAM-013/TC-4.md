@@ -10,4 +10,4 @@ verifies: [C5, C6]
 
 **When** operations are made.
 
-**Then** spot and drill are made, and the tap step is refused with "tap these by hand" in its note and on the setup sheet.
+**Then** spot and drill are made, and the tap step is refused with "tap these by hand" in its note. The setup sheet (R-CAM-028) takes the note over when it is built.

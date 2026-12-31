@@ -156,7 +156,7 @@ Each project type shows its own tools first. Every tool is still reachable from 
 | 3D print | Printer, Orient, Colour (per body or face), Text, Supports, Bed check, Pack, Pack variants, Test fit, Export 3MF, Open in slicer |
 | Electronics | Board, Place part, Route, Design check; on the page of a board also Via (V), Keep-out area, Add hole and Board to 3D; on a breadboard or other proto board Wire (W), Bridge, Cut strip, Underside, Fit and Back to 3D; later Cutout, Boss; with the Electronics tool set above |
 | Machining | Metal bar (from the shelf Metal stock); Tolerance (with ISO 286 fits), Mark as machined; casting: Make pattern, Shrink, Draft check, Core check, Machining allowance, and the Show switch (Finished, Pattern, As-cast) |
-| CAM tab | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet; so far Job setup, Add setup, Pocket and Contour work, Cuts from the model finds the cuts of a part, and Plan a cut under the job picks bit and speeds; the others come in later versions |
+| CAM tab | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet. Each cut takes the faces that are selected in the view. Cuts from the model finds the cuts of a part, and Plan a cut under the job picks bit and speeds. Relief, Simulate, Post G-code and Setup sheet come in later versions |
 | Drawing tab | New sheet, Add view, Section, Dimension, Import model dims, Finish symbol, Tolerance, Note, Cut list, Export PDF |
 
 ## Project-wide tools

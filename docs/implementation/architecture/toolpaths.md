@@ -7,7 +7,7 @@ title: Toolpaths for pockets and contours
 How HackCAD finds the cuts of a part and works out where the bit goes for pockets and contours, as the code is built (#92).
 It implements R-CAM-009 to R-CAM-012 on the screens SCR-CAM-01 and SCR-CAM-02 and is the toolpath part of A-CAM-1 (P1). It builds on the
 [machining jobs](machining-jobs.md) and takes bit, depth per pass and speeds from the [tool library](tool-library.md).
-Drilling, engraving, V-carve and facing (#93), two-sided setups (#94), the simulation (#95) and G-code (#96) come later.
+[Holes, lines and facing](hole-and-line-toolpaths.md) have a page of their own. Reliefs and two-sided work (#94), the simulation (#95) and G-code (#96) come later.
 
 !!! warning "Nobody has cut along these paths"
     The paths are checked by calculation against the shape of the part. No machine has run one, and HackCAD cannot write G-code yet.
@@ -62,7 +62,7 @@ A path is never saved. The project keeps the faces, the bit and the settings of 
 ## Which cuts a part asks for
 
 One step of the history gives one operation, so a pattern of slots is one pocket. A step counts when the setup reaches its shape from above.
-What looks down is listed for the other side and gets no operation. Holes, countersinks and engraving get an operation too, with the state "no toolpath yet".
+What looks down is listed for the other side and gets no operation. Holes, countersinks and engraving [get an operation too](hole-and-line-toolpaths.md); only pin holes have no path yet.
 A new operation has no bit until the member picks one.
 
 The order is pin holes, facing, pockets, openings, holes, countersinks, engraving, outline. A move that would put the outline before another cut, or anything before the
@@ -120,7 +120,7 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 ## Known limits
 
 - **Never run on a machine.**
-- **Only flat bits** have a path. Ball noses and V bits are refused with the reason.
+- **Only flat bits** cut a pocket or a contour. Ball noses and V bits are refused with the reason.
 - **Time is rough.** It counts feed and distance, and the moves above the blank at the highest feed of the machine. It does not count speeding up and slowing down or changing bits.
   A bit without a published chip load has a path but no time.
 - **A piece of 3/4 in** needs 19.55 mm of cutting length to be cut through, 0.5 mm more than its thickness. A bit with a cutting length of 3/4 in does not do it.
@@ -149,3 +149,4 @@ Measured on one recent Mac with the router table top: 0.44 s until the paths are
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The page: cuts from the model, pockets, contours, tabs (#92) |
+| 2 | 2026-12-30 | Holes, lines and facing have a page of their own (#93) |

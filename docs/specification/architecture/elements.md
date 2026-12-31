@@ -685,7 +685,7 @@ A study reads the assembly and never changes it. Results are recomputed after a 
 
 Works out how to cut a part. A job names a machine, its stock and one or more setups; a setup has a side, a zero and an ordered list of operations. Machining intent already on the model (a pocket, a hole, engraved text) becomes operations by itself (SRC-15#p53-54).
 
-Toolpaths for pockets and outlines come from offsets that the engine works out itself from the lines and arcs of the shape; every offset is measured from the edge of the part, so errors do not add up, and no library is needed. V-carving is not built yet. Relief and 3D finishing use a drop-cutter over a height field, planned on OpenCAMLib after it has been evaluated (SRC-15#p43). Circuit boards go through the same engine: copper, drill and outline layers become isolation, drill and outline operations (SRC-15#p7).
+Toolpaths for pockets and outlines come from offsets that the engine works out itself from the lines and arcs of the shape; every offset is measured from the edge of the part, so errors do not add up, and no library is needed. A V-carve follows the middles of the largest circles that fit between the edges of the shape, and the size of each circle says how deep the bit goes there. Holes are drilled, bored round and round, tapped or sunk from their axis and width in the model. Relief and 3D finishing use a drop-cutter over a height field, planned on OpenCAMLib after it has been evaluated (SRC-15#p43). Circuit boards go through the same engine: copper, drill and outline layers become isolation, drill and outline operations (SRC-15#p7).
 
 For every operation the component recommends a tool from the space's library with a one-line reason, and fills in feeds and speeds for the tool, material and machine. Every toolpath is a list of moves in the setup's coordinates; nothing about a particular controller is known here. The 0.01 mm gouge limit is assumed; the time budgets come from SRC-15#p56.
 
@@ -693,7 +693,7 @@ For every operation the component recommends a tool from the space's library wit
 
 | | Statement |
 |---|---|
-| P1 | provides: the view `toolpaths` — for each operation its moves, layers, time, warnings and the places that the bit does not reach, or the reason why there is no path; cancellable, and only what changed is worked out again; built for pockets and contours |
+| P1 | provides: the view `toolpaths` — for each operation its moves, layers, time, warnings and the places that the bit does not reach, or the reason why there is no path; cancellable, and only what changed is worked out again; built for every cut from above with a flat, a pointed or a drilling bit; not for pin holes, reliefs and circuit boards |
 | P2 | provides: operations from model features, and the explanation of each |
 | P3 | provides: tool recommendation with its reason, and feeds and speeds in Gentle, Normal and Fast |
 | P4 | provides: two-sided setups — flip axis, registration pins and pin alignment check |

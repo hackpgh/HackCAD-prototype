@@ -3,18 +3,18 @@ id: SCR-CAM-01
 title: CAM workspace
 status: active
 version: pending
-rev: 5
+rev: 6
 maturity: draft
 area: CAM
 kind: Workspace
 serves: [F-CAM-1, F-CAM-2 (E3 E4 I4)]
 satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC6, F-CAM-2.AC1, F-CAM-2.AC5]
-hash: d4de6068cffe
+hash: ba7b560f0ce6
 pins: [definition@0.12.4]
 refs: [DLG-CAM-01, DLG-CAM-02, DLG-CAM-03, SCR-CAM-02, SCR-CAM-03]
 ---
 
-E1: CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Pocket and Contour take what is selected in the view; the tools that are not built yet say on hover that they come in a later version
+E1: CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Spot, Drill, Bore, Tap, Countersink, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover. Each cut takes what is selected in the view; Relief, Simulate, Post G-code and Setup sheet are not built yet and say on hover that they come in a later version
 E2: Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits"
 E3: Setup list | job's setups and operations | Setup A, Setup B, each with the side that is up and its flip; operations in running order with number, name, bit and state; drag to reorder where the order is safe; right-click for Change cut…, Move up, Move down, Turn off or Turn on, and Delete
 E4: Operation state mark | simulation and toolpath state | Ready (check mark) with its time, Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock)

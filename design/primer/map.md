@@ -143,12 +143,12 @@ SCR-ASM-01 | screens | active | pending r7 | - | Assembly workspace
 SCR-ASM-02 | screens | active | pending r2 | - | Explode and interference
 SCR-ASM-03 | screens | active | pending r2 | - | Bill of materials
 SCR-ASM-04 | screens | active | 0.4.0 r1 | - | Position panel
-SCR-CAM-01 | screens | active | pending r5 | - | CAM workspace
-SCR-CAM-02 | screens | active | pending r5 | - | Operation panel
+SCR-CAM-01 | screens | active | pending r6 | - | CAM workspace
+SCR-CAM-02 | screens | active | pending r6 | - | Operation panel
 SCR-CAM-03 | screens | active | 0.4.0 r1 | - | Simulation
 SCR-CAM-04 | screens | active | 0.4.0 r1 | - | Setup sheet
 SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
-SCR-CAM-06 | screens | active | 0.17.4 r2 | - | Tool library
+SCR-CAM-06 | screens | active | pending r3 | - | Tool library
 SCR-DRAW-01 | screens | active | 0.17.4 r12 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | pending r7 | - | Breadboard view
 SCR-ELEC-02 | screens | active | 0.17.4 r3 | - | Board view
