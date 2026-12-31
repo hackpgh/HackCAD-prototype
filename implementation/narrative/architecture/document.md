@@ -147,6 +147,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sheet` | `sheet` | A sheet as it is drawn: frame, title block and the lines of every view in mm on paper; read apart (#67) |
 | `netlist` | `{}` | The project's parts, nets with the name shown, connections and layouts; empty until a layout or part makes one ([the netlist](electronics.md), #115) |
 | `wiring_list`, `pin_map`, `presets`, `pin_list_preview`, `pin_header` | see the page | The [wiring list and the pin map](wiring.md) (#120) |
+| `schematic` | `{}` | The circuit drawn with symbols, lines and names ([the schematic](circuit-views.md)); also read apart (#128) |
 | `print_feature_sizes` | `{}` | The printer's name and the nozzle, slip and hinge sizes that snap fits, hinges and springs take when none is given, each with whether the printer gave it ([print features](print-features.md), #136) |
 | `variants` | `{}` | The parameters that can be varied, the columns, and the rows of the Variants tab with each value as typed and as shown ([Variants](variants.md)) |
 | `variant_shapes` | optional `variants` | Each variant built with its values, or the first reason it cannot be; read apart |
@@ -484,3 +485,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 | 5 | 2026-12-30 | A typed depth in `bit_choice`, `add_operation` and `change_operation` (#423) |
 | 6 | 2026-12-30 | `box` and `notes` of a setup in `jobs`, `first` in the depth of `bit_choice` (#425) |
 | 7 | 2026-12-30 | The views and commands of printed gears (#109) |
+| 8 | 2026-12-30 | The view `schematic` (#128) |

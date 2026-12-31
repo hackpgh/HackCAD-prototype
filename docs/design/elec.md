@@ -1678,6 +1678,9 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 - state rail without a name: a rail has no net → the rail shows "+ (no net)", and Power rails in the panel offers the nets of the circuit
 - state not for milling: Design check is started while a board with holes is shown → "The design check is for boards that are milled. The holes of this board join its parts.", with a button that opens the milled board when the project has one
 - state new in the circuit: a wire, solder or a mended strip joined pins that the circuit did not connect → the message under the board reads, for example, "The circuit now joins U1.D2 and U1.D3, which it did not before." with the button "Undo"
+- state no breadboard: Breadboard is chosen and the project has none → "There is no breadboard or proto board yet." with the button "Add board"
+- state two boards: a board stands beside this one → the tools change one of them, and "Edit here" over the other makes that one the board to change
+- state selected in another view: a part, net or connection was clicked in any view → it lights up in every open view and in the tree, and the panel Circuit lists its connections and its places; a part that this board does not have reads, for example, "Breadboard: D1 is not on this board"
 
 **Elements.**
 
@@ -1685,7 +1688,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side. Not built yet (#128) |
+| View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled, and a click shows that view alone, with the board of its kind that was open last; "Split" shows a second view beside it; over each view stand its name and a line that says what it is for |
 | Proto board | the layout's type and size | the board from above with column 1 at the left, its holes at their real 0.1 in pitch, with column numbers and row letters; a breadboard and a bus-pattern board have row j at the top and row a at the bottom, as on the bench, and rails marked + and − with their net; perfboard and stripboard have row a at the top |
 | Hole glow | the holes under the part being dragged | green ring and a tick for a good hole, red ring and a cross for a bad one |
 | Part ghost | the part being dragged | a dashed outline over its holes; turns red with one line at the pointer when the drop is not allowed, for example "Both leads of R1 are in column 18, so it does nothing." |
@@ -1700,7 +1703,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 | Underside | a toggle beside these tools | shown for perfboard, stripboard and bus-pattern boards; shows the board turned over, labelled "Underside (flipped on X)", with column 1 at the right, readable words and the parts of the top as ghosts |
 | Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete |
 | Export circuit | — | in the menu of the view (right-click), in the File menu and in the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with "The circuit has no parts yet.", while the netlist has no parts |
-| Back to 3D | — | in the strip of the view; closes the board and shows the model again; the board stays in the model tree |
+| Back to 3D | — | at the right of the view switcher; closes the views of the circuit and shows the model again; the board stays in the model tree |
 | Power rails | the nets of the circuit | heading "Power rails" with a list of nets for each rail, "no net" first; shown for a breadboard with rails and for a bus-pattern board, also while no part is selected |
 | Delete this board | — | takes the layout away; its parts stay in the circuit |
 
@@ -1869,6 +1872,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 - state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown. Not built yet (#117)
 - state part without height: after Board to 3D → "2 parts have no height: C3, J2. Type a height."
 - state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board.". Not built yet (#125)
+- state extra copper: a trace or a via joins pins that the netlist keeps apart → it has a red outline and the marker "Extra connection"; nothing is removed
 
 **Elements.**
 
@@ -1876,7 +1880,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01. Not built yet (#128) |
+| View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01; without a milled board the view reads "There is no circuit board to mill yet." with the button "Add board" |
 | Outline fields | outline (a rectangle, or a sketch of the project), width, height, corner radius and thickness; "Add hole" and "Keep-out area" | typed while the outline is dragged, and a typed value stays while the drag goes on; Tab moves to the next field; a new board starts with 100 × 60 mm and 3 mm corners |
 | Layers | 1 or 2 copper layers | "1 (single-sided)" or "2 (double-sided)" |
 | Layers | "Top copper", "Bottom copper", "Other side", "Silkscreen", "Drill" | the pressed copper layer is the one that is drawn on: it is on top and cannot be hidden, and X swaps the two; Other side shows or hides the copper of the other side; a board with one copper layer has it on the bottom, and Top copper then offers a second layer; Fit beside them shows the whole board |
@@ -1891,7 +1895,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 | Drive chip | parts positioned from or driving the case | "Case → Part" or "Part → Case"; clicking the arrow swaps the direction. Not built yet (#122) |
 | Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129) |
 | Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor". Not built yet (#129) |
-| Board to 3D | on the strip above the board | shows the board as a solid with component bodies, and lists parts without a known height |
+| Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height |
 | Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125) |
 | Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit. Not built yet (#125) |
 | Connections made | connections made of the total | "9 / 10" in the panel of the board |
@@ -1916,7 +1920,11 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 
 **Kind:** — · **Use cases:** [UC-ELEC-05](#uc-elec-05) · **Status:** draft
 
-**Purpose.** The schematic shows the circuit with standard symbols, for checking against a datasheet or showing to someone. It is drawn from the netlist and is read-only in version 1; symbols can be moved to tidy it.
+**Purpose.**
+
+The schematic shows the circuit with standard symbols, for checking against a datasheet or showing to someone. It is drawn from the netlist each time the circuit changes and is read-only in version 1. Moving symbols to tidy it comes with the better layout.
+
+The picture above shows Symbol style and Tidy layout, which are not built yet. A supply and a ground are never drawn as long lines: every pin on them has its own mark with the name of the net, so that no line has to cross the page for them.
 
 **Mockup.**
 
@@ -1926,7 +1934,7 @@ import "hackcad/shell"
 import "hackcad/elec"
 @Screen(title: "night-light — HackCAD", id: "SCR-ELEC-03", device: .wide)
 
-AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Drag a symbol to tidy the drawing") tools: {
+AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Click a part or a line to light it up in every view. Drag the paper to move it, turn the wheel to zoom") tools: {
   ToolSets()
   Separator()
   ToolButton("Board"); ToolButton("Place part"); ToolButton("Wire"); ToolButton("Promote ▾"); ToolButton("Design check"); ToolButton("Build sheet")
@@ -1951,7 +1959,9 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   VBoxLayout(spacing: 0) {
     ViewStrip {
       ViewSwitcher(view: "Schematic").id("E1"); Callout(1)
+      ToolButton("Split ▾")
       Spacer()
+      PushButton("Back to 3D")
       Label("Symbol style:"); ComboBox(items: ["ANSI", "IEC"], currentText: "ANSI").frame(width: 80).id("E4"); Callout(4)
       ToolButton("Tidy layout").border(.separator).id("E5"); Callout(5)
       ToolButton("☰", checked: true)
@@ -1965,13 +1975,11 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   }
   .frame(width: 904, height: 682)
 } right: {
+  Label("Circuit")
   Label("R1 · 220 Ω").bold()
-  FormLayout {
-    FormRow("Net A:") { Label("D9") }
-    FormRow("Net B:") { Label("LED anode") }
-    FormRow("Breadboard:") { Label("b18 – b22") }
-  }
-  .padding(6)
+  Label("Pin 1: net D9")
+  Label("Pin 2: net LED_A")
+  Label("Breadboard: b18, b22")
   Spacer()
 } history: {
   Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires")
@@ -1983,7 +1991,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 
 - state empty: the netlist has no parts → "Nothing to draw yet. Add a part on a breadboard or board."
 - state part without a symbol: the library part has none → a box with its pin names
-- state selected: the part or net is highlighted here, in the other views and in the tree
+- state selected: the part or net is highlighted here, in the other views and in the tree, and the panel Circuit lists each pin with its net and the holes of the part
+- state too large: the circuit has more pins than can be drawn → a sentence says so in place of the drawing
 
 **Elements.**
 
@@ -1992,19 +2001,19 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 | Element | Content source | Behaviour |
 |---|---|---|
 | View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01 |
-| Symbols | one per part in the netlist | ANSI symbols by default, with designator and value; IEC when the project asks for it |
-| Nets | the netlist | lines with a dot where three or more connections meet; long runs are replaced by net labels; power is at the top and ground at the bottom |
-| Symbol style | "ANSI", "IEC" | in the view's menu; kept with the project |
-| Tidy layout | — | lays out every symbol again after "This moves symbols you placed." is confirmed |
+| Symbols | one per part in the netlist | ANSI symbols, with designator and value and the names of the pins that need one; IEC symbols when the project asks for it are not built yet (#133) |
+| Nets | the netlist | lines with a dot where three or more ends meet, and none where lines only cross; a supply, a ground and a long run have the name of the net at every pin instead of lines |
+| Symbol style | "ANSI", "IEC" | in the view's menu; kept with the project. Not built yet (#133) |
+| Tidy layout | — | lays out every symbol again after "This moves symbols you placed." is confirmed. Not built yet (#133) |
 | Read-only note | — | "Read-only in this version. Change connections on the breadboard or board." |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Schematic in the switcher, or Netlist in the tree
-- drag a symbol to tidy the drawing; its lines follow; undo works
-- clicking a symbol or net selects it in every view; Split shows the schematic beside the board or breadboard
+- entry: Schematic in the switcher, or Netlist in the tree, by a double-click, Enter or "Open schematic" in its menu
+- drag a symbol to tidy the drawing; its lines follow; undo works. Not built yet (#133); dragging moves the paper, and the wheel zooms
+- clicking a symbol or net selects it in every view, and Esc selects nothing; Split shows the schematic beside the board or breadboard
 - trying to draw, delete or reconnect a line shows E6 in the hint bar
 
 ### SCR-ELEC-04 Linked board panel { #scr-elec-04 }

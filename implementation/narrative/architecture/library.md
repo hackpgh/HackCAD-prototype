@@ -30,7 +30,7 @@ catalogue's shelves, such as `hardware` or `motion`), `exposed` (the open settin
 them, `sizes` (rows of formulas by setting), `connectors` (`axis` or `seat`, a point and a direction), `footprint` (cylinders, cones
 and slots, which with a `corner` are rounded recesses, in formulas of the settings) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `process`,
 and the `screw` of a router base). A part that comes in one size has no `sizes`.
-`electronic` makes it a part for [circuit boards](circuit-boards.md): pins, pads, holes, outline, height and ports (#116).
+`electronic` makes it a part for [circuit boards](circuit-boards.md): pins, pads, holes, outline, height and ports (#116), and its `symbol` in [the schematic](circuit-views.md) (#128).
 The part's frame: the seat on z = 0, the axis along z, what goes into the host below.
 
 Three things let a part follow a length that people set (#66):
@@ -270,3 +270,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 14 | 2026-12-28 | Electronic parts with pads and pins (#116) |
 | 15 | 2026-12-30 | Two ESP32 boards, an ADC, two motor drivers, a relay and an LED strip; what the pins of controllers can do, with sources on [the wiring page](wiring.md) (#120) |
 | 16 | 2026-12-30 | The flat on the shafts of the motors (#109) |
+| 17 | 2026-12-30 | The symbol of an electronic part (#128) |

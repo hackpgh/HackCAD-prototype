@@ -3,7 +3,7 @@ import "hackcad/shell"
 import "hackcad/elec"
 @Screen(title: "night-light — HackCAD", id: "SCR-ELEC-03", device: .wide)
 
-AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Drag a symbol to tidy the drawing") tools: {
+AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Click a part or a line to light it up in every view. Drag the paper to move it, turn the wheel to zoom") tools: {
   ToolSets()
   Separator()
   ToolButton("Board"); ToolButton("Place part"); ToolButton("Wire"); ToolButton("Promote ▾"); ToolButton("Design check"); ToolButton("Build sheet")
@@ -28,7 +28,9 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   VBoxLayout(spacing: 0) {
     ViewStrip {
       ViewSwitcher(view: "Schematic").id("E1"); Callout(1)
+      ToolButton("Split ▾")
       Spacer()
+      PushButton("Back to 3D")
       Label("Symbol style:"); ComboBox(items: ["ANSI", "IEC"], currentText: "ANSI").frame(width: 80).id("E4"); Callout(4)
       ToolButton("Tidy layout").border(.separator).id("E5"); Callout(5)
       ToolButton("☰", checked: true)
@@ -42,13 +44,11 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   }
   .frame(width: 904, height: 682)
 } right: {
+  Label("Circuit")
   Label("R1 · 220 Ω").bold()
-  FormLayout {
-    FormRow("Net A:") { Label("D9") }
-    FormRow("Net B:") { Label("LED anode") }
-    FormRow("Breadboard:") { Label("b18 – b22") }
-  }
-  .padding(6)
+  Label("Pin 1: net D9")
+  Label("Pin 2: net LED_A")
+  Label("Breadboard: b18, b22")
   Spacer()
 } history: {
   Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires")

@@ -20,6 +20,8 @@ kept by [the project netlist](electronics.md).
 - **Route** draws a trace by clicks from pad to pad, with the bends on half millimetres; V changes the side with a via. A trace can only
   end on copper of its own net. Ended on a pin of no net, it is not drawn before "Connect and finish" is clicked.
 - Dashed blue lines show what is still to be connected, and the panel counts it: "Connections made 3 / 12".
+- Copper that joins what the circuit keeps apart has a red outline and "⚠ Extra connection", such as a trace whose connection was removed on the breadboard. The trace stays until
+  somebody deletes it. The [switcher](circuit-views.md) at the top left shows the same circuit as a breadboard or a schematic.
 - **Rules** says how wide traces and gaps must be. "Change bit" asks for the kind of bit and its depth, and the smallest values are worked out from it.
 - **Design check** lists every fault in one sentence with the measured and the needed value. A click on it zooms to the place.
 - **Board to 3D** goes back to the model, where the board is a part named Board with its holes and a plain body for each component.
@@ -177,3 +179,4 @@ These values are HackCAD's own, and no paper backs them:
 |---|---|---|
 | 1 | 2026-12-28 | The page: boards drawn here, their rules, check and body, and 13 electronic parts (#116) |
 | 2 | 2026-12-28 | Proto board can be picked in the dialog and has its own page (#119) |
+| 3 | 2026-12-30 | Extra connections of copper; the switcher over the board (#128) |

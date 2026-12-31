@@ -51,7 +51,8 @@ title: "Helpers: assembly and electronics"
 | Next connection | Wire on a proto board | Lights the two strips to join next in blue, with a dashed line between them. Tab skips to the one after; the list Wires ticks what is made |
 | Extra connection | Proto board | Marks a wire, bridge or strip that joins what the circuit keeps apart, and says what it joins |
 | Solder bridge, strip cut | Perfboard, stripboard | Click between two pads to bridge them; click a hole to cut the strip. Edited from the underside view (UF-94) |
-| Board · Breadboard · Schematic | Top-left of the viewport | Three views of the same connections. Show as breadboard draws a breadboard picture of any board (UF-96, UF-98, UF-99) |
+| Board · Breadboard · Schematic | Top-left of the viewport | Three views of the same circuit, each with its name and what it is for. Select a part or a net in one and it is marked in all of them and in the model tree. Dashed lines are connections still to be made; "⚠ Extra connection" is copper or wire that joins what the circuit keeps apart. The schematic is read-only. Show as breadboard, later, draws a breadboard picture of any board (UF-96, UF-98, UF-99) |
+| Split | Beside the view switcher | Two of the views side by side; Edit here moves the tools to the other board |
 | Promote | Breadboard view | Turns a tested breadboard into a milled board or perfboard; trace width and clearance come from your milling bit (UF-100, UF-101) |
 | Auto layout | Board | Places free parts and routes single-sided traces, adding jumpers where traces must cross; moves only free parts (UF-102, UF-106) |
 | Live traces | Moving a part | Traces stretch and re-route when you pause; locked traces stay. Overlapping traces of different nets turn red and hatched (UF-103) |

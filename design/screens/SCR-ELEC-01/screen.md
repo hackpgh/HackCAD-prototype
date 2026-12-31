@@ -3,18 +3,18 @@ id: SCR-ELEC-01
 title: Breadboard view
 status: active
 version: pending
-rev: 7
+rev: 8
 area: ELEC
 source: [SRC-21#p3, SRC-21#p4, SRC-21#p5, SRC-21#p6, SRC-21#p7, SRC-28#p10, SRC-28#p11, SRC-28#p12, SRC-16#p30]
 serves: [F-ELEC-3, F-ELEC-4 (E10)]
 satisfies: [F-ELEC-3.AC2, F-ELEC-3.AC3, F-ELEC-3.AC4, F-ELEC-3.AC5, F-ELEC-3.AC7, F-ELEC-3.AC9, F-ELEC-3.AC13]
 maturity: draft
-hash: abd6f26786f2
+hash: 2c87ea6bb530
 pins: [definition@0.12.4]
 refs: [DLG-ELEC-02]
 ---
 
-E1: View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side. Not built yet (#128)
+E1: View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled, and a click shows that view alone, with the board of its kind that was open last; "Split" shows a second view beside it; over each view stand its name and a line that says what it is for
 E2: Proto board | the layout's type and size | the board from above with column 1 at the left, its holes at their real 0.1 in pitch, with column numbers and row letters; a breadboard and a bus-pattern board have row j at the top and row a at the bottom, as on the bench, and rails marked + and − with their net; perfboard and stripboard have row a at the top
 E3: Hole glow | the holes under the part being dragged | green ring and a tick for a good hole, red ring and a cross for a bad one
 E4: Part ghost | the part being dragged | a dashed outline over its holes; turns red with one line at the pointer when the drop is not allowed, for example "Both leads of R1 are in column 18, so it does nothing."
@@ -29,7 +29,7 @@ E12: Wire, Bridge, Cut strip tools | — | small buttons in the strip of the vie
 E13: Underside | a toggle beside these tools | shown for perfboard, stripboard and bus-pattern boards; shows the board turned over, labelled "Underside (flipped on X)", with column 1 at the right, readable words and the parts of the top as ghosts
 E14: Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete
 E15: Export circuit | — | in the menu of the view (right-click), in the File menu and in the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with "The circuit has no parts yet.", while the netlist has no parts
-E16: Back to 3D | — | in the strip of the view; closes the board and shows the model again; the board stays in the model tree
+E16: Back to 3D | — | at the right of the view switcher; closes the views of the circuit and shows the model again; the board stays in the model tree
 E17: Power rails | the nets of the circuit | heading "Power rails" with a list of nets for each rail, "no net" first; shown for a breadboard with rails and for a bus-pattern board, also while no part is selected
 E18: Delete this board | — | takes the layout away; its parts stay in the circuit
 S1: state empty: no parts on the layout → "Drag a part from the Parts shelf onto the holes."
@@ -40,6 +40,9 @@ S5: state two named nets: a wire would join 5V and GND → the wire is not added
 S6: state rail without a name: a rail has no net → the rail shows "+ (no net)", and Power rails in the panel offers the nets of the circuit
 S7: state not for milling: Design check is started while a board with holes is shown → "The design check is for boards that are milled. The holes of this board join its parts.", with a button that opens the milled board when the project has one
 S8: state new in the circuit: a wire, solder or a mended strip joined pins that the circuit did not connect → the message under the board reads, for example, "The circuit now joins U1.D2 and U1.D3, which it did not before." with the button "Undo"
+S9: state no breadboard: Breadboard is chosen and the project has none → "There is no breadboard or proto board yet." with the button "Add board"
+S10: state two boards: a board stands beside this one → the tools change one of them, and "Edit here" over the other makes that one the board to change
+S11: state selected in another view: a part, net or connection was clicked in any view → it lights up in every open view and in the tree, and the panel Circuit lists its connections and its places; a part that this board does not have reads, for example, "Breadboard: D1 is not on this board"
 I1: entry: adding a proto board, double-clicking "Breadboard layout" in the tree or pressing Enter on it, Place part, or Breadboard in the switcher; with more than one board the list in the strip of the view changes between them
 I2: drag a part from the library or pick it in Parts to place; release or click to drop it; R turns it by 90°; a part that sits is dragged to other holes, and Delete takes it off the board
 I3: drag a lead of a two-lead part to another hole within its reach to stretch it

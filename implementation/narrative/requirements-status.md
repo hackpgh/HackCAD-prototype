@@ -89,7 +89,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (88)
+## Not started (86)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -127,8 +127,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-014 | Pictures of the sheets in the sheet list | — | 0.21.0 |  |  |
 | R-ELEC-012 | Route assist | — | 0.2.0 |  |  |
 | R-ELEC-013 | Controller template and the KiCad suggestion | — | 0.2.0 |  |  |
-| R-ELEC-014 | Three views of one netlist | — | 0.2.0 |  |  |
-| R-ELEC-015 | First schematic from the netlist | — | 0.2.0 |  |  |
 | R-ELEC-016 | Mill this board | — | 0.3.0 |  |  |
 | R-ELEC-017 | Promote a breadboard | — | 0.2.0 |  |  |
 | R-ELEC-018 | Jumpers | — | 0.2.0 |  |  |
@@ -182,7 +180,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (241)
+## Implemented (243)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -254,6 +252,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-009 | Trace rules from the milling bit | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-010 | Hand-drawn traces and the board design check | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-011 | Board to 3D | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-014 | Three views of one netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
+| R-ELEC-015 | First schematic from the netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
 | R-ELEC-031 | Wiring list with lengths | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
 | R-ELEC-032 | Pin map, presets and the automatic ADC | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
 | R-ELEC-033 | Paste a pin list and export an Arduino header | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |

@@ -119,7 +119,7 @@ A breadboard lets you try the circuit before you cut any copper. HackCAD draws t
 
 **Why:** Breadboard, board and schematic are three views of one netlist, so nothing is converted or copied. The schematic is the easiest view to check a circuit against a datasheet or show to someone else.
 
-**What happens:** The schematic is drawn automatically with ANSI symbols, and you can drag symbols to tidy it. In V1 the schematic is read-only; printing and exporting arrive in V1.1.
+**What happens:** The schematic is drawn automatically with ANSI symbols. In V1 it is read-only; dragging symbols to tidy it, printing and exporting come later.
 
 ## Part 2 · Promote to a milled board
 

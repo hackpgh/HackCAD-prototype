@@ -167,3 +167,4 @@ With 30 parts and 60 connections on a board, working out the view after a wire t
 |---|---|---|
 | 1 | 2026-12-28 | The page: four kinds of proto board, parts on their holes and joined holes (#119) |
 | 2 | 2026-12-30 | Wires, solder bridges, strip cuts, the underside, open and extra connections, and the next connection (#127) |
+| 3 | 2026-12-30 | The switcher over the board (#128) |

@@ -181,8 +181,8 @@ R-ELEC-010 | requirements | active | 0.21.4 r1 | REQ.ELEC | Hand-drawn traces an
 R-ELEC-011 | requirements | active | 0.21.4 r1 | REQ.ELEC | Board to 3D
 R-ELEC-012 | requirements | active | 0.2.0 r0 | REQ.ELEC | Route assist
 R-ELEC-013 | requirements | active | 0.2.0 r0 | REQ.ELEC | Controller template and the KiCad suggestion
-R-ELEC-014 | requirements | active | 0.2.0 r0 | REQ.ELEC | Three views of one netlist
-R-ELEC-015 | requirements | active | 0.2.0 r0 | REQ.ELEC | First schematic from the netlist
+R-ELEC-014 | requirements | active | pending r1 | REQ.ELEC | Three views of one netlist
+R-ELEC-015 | requirements | active | pending r1 | REQ.ELEC | First schematic from the netlist
 R-ELEC-016 | requirements | active | 0.3.0 r1 | REQ.ELEC | Mill this board
 R-ELEC-017 | requirements | active | 0.2.0 r0 | REQ.ELEC | Promote a breadboard
 R-ELEC-018 | requirements | active | 0.2.0 r0 | REQ.ELEC | Jumpers

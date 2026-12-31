@@ -2,19 +2,19 @@
 id: SCR-ELEC-02
 title: Board view
 status: active
-version: 0.17.4
-rev: 3
+version: pending
+rev: 4
 area: ELEC
 source: [SRC-19#p6, SRC-19#p7, SRC-19#p8, SRC-19#p10, SRC-19#p11, SRC-19#p25, SRC-21#p10, SRC-21#p12, SRC-28#p14, SRC-28#p19, SRC-16#p26]
 serves: [F-ELEC-2, F-ELEC-4 (E9 E10 E11 I7 S5 S6), F-ELEC-5 (E12 E13 I9)]
 satisfies: [F-ELEC-2.AC1, F-ELEC-2.AC2, F-ELEC-2.AC3, F-ELEC-2.AC4, F-ELEC-2.AC5, F-ELEC-2.AC6, F-ELEC-2.AC7, F-ELEC-2.AC8, F-ELEC-2.AC9, F-ELEC-2.AC10, F-ELEC-2.AC11, F-ELEC-2.AC12, F-ELEC-4.AC7, F-ELEC-4.AC9, F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9]
 maturity: draft
-hash: e1c45120f67a
+hash: d30cd1113573
 pins: [definition@0.12.4]
 refs: [SCR-ELEC-01, SCR-ELEC-04, SCR-ELEC-05]
 ---
 
-E1: View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01. Not built yet (#128)
+E1: View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01; without a milled board the view reads "There is no circuit board to mill yet." with the button "Add board"
 E2: Outline fields | outline (a rectangle, or a sketch of the project), width, height, corner radius and thickness; "Add hole" and "Keep-out area" | typed while the outline is dragged, and a typed value stays while the drag goes on; Tab moves to the next field; a new board starts with 100 × 60 mm and 3 mm corners
 E3: Layers | 1 or 2 copper layers | "1 (single-sided)" or "2 (double-sided)"
 E4: Layers | "Top copper", "Bottom copper", "Other side", "Silkscreen", "Drill" | the pressed copper layer is the one that is drawn on: it is on top and cannot be hidden, and X swaps the two; Other side shows or hides the copper of the other side; a board with one copper layer has it on the bottom, and Top copper then offers a second layer; Fit beside them shows the whole board
@@ -29,7 +29,7 @@ E12: Case outline ghost | the case, or the template's case if there is none yet 
 E13: Drive chip | parts positioned from or driving the case | "Case → Part" or "Part → Case"; clicking the arrow swaps the direction. Not built yet (#122)
 E14: Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129)
 E15: Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor". Not built yet (#129)
-E16: Board to 3D | on the strip above the board | shows the board as a solid with component bodies, and lists parts without a known height
+E16: Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height
 E17: Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125)
 E18: Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit. Not built yet (#125)
 E19: Connections made | connections made of the total | "9 / 10" in the panel of the board
@@ -43,6 +43,7 @@ S6: state overlap open: Mill this board is disabled, with "Clear 1 overlap first
 S7: state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown. Not built yet (#117)
 S8: state part without height: after Board to 3D → "2 parts have no height: C3, J2. Type a height."
 S9: state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board.". Not built yet (#125)
+S10: state extra copper: a trace or a via joins pins that the netlist keeps apart → it has a red outline and the marker "Extra connection"; nothing is removed
 I1: entry: Board in the switcher, a board in the tree or its step, promotion, or Board, Place part, Route and Design check in the toolbar; a tool that is not of the board shows the model again
 I2: drag parts from the library, or click one that is not on the board yet; dashed guides appear when centres line up with another part within 0.5 mm; a connector within 3 mm of the outline turns outward and snaps to it
 I3: F puts the selected part on the other side; R turns it by 90°, also before it is put down

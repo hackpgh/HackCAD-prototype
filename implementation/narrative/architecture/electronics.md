@@ -112,3 +112,4 @@ a proto board it is in the menu of the right mouse button too.
 |---|---|---|
 | 1 | 2026-12-30 | The entity that the netlist keeps (audit, #402) |
 | 2 | 2026-12-30 | Loose wires, names in code and the body of a part (#120) |
+| 3 | 2026-12-30 | A trace stays when its net goes (#128) |
