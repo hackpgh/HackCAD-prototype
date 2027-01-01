@@ -45,6 +45,13 @@ const Net *net_with(const Netlist &netlist, const std::string &id) {
     return found == netlist.nets.end() ? nullptr : &*found;
 }
 
+std::string free_net_name(const Netlist &netlist, const std::string &wish) {
+    auto name = wish;
+    for (int number = 2; std::ranges::find(netlist.nets, name, &Net::name) != netlist.nets.end(); ++number)
+        name = wish + " " + std::to_string(number);
+    return name;
+}
+
 std::optional<std::pair<std::string, std::string>> two_names(const Netlist &netlist, const Side &a, const Side &b) {
     const auto *one = net_with(netlist, a.net), *other = net_with(netlist, b.net);
     if (!one || !other || one == other || one->name.empty() || other->name.empty())

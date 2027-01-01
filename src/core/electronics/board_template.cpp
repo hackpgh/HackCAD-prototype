@@ -5,6 +5,7 @@
  */
 #include "core/electronics/board.h"
 #include "core/electronics/boards.h"
+#include "core/electronics/join_nets.h"
 #include "core/electronics/layout.h"
 #include "core/electronics/netlist.h"
 #include "core/json_fields.h"
@@ -55,14 +56,6 @@ const std::map<std::string, json::Value, std::less<>> &templates() {
 
 const json::Array &list(const json::Value &value, std::string_view name) { return *value.member(name)->as<json::Array>(); }
 
-/** A name that no net has yet: `SDA`, then `SDA 2`. */
-std::string free_name(const Netlist &netlist, const std::string &wish) {
-    auto name = wish;
-    for (int number = 2; std::ranges::find(netlist.nets, name, &Net::name) != netlist.nets.end(); ++number)
-        name = wish + " " + std::to_string(number);
-    return name;
-}
-
 /** Puts the parts of a template on the board that was just added, and says which designator each key got. */
 std::variant<Names, Refusal> place_parts(Applied &result, const json::Value &file, const std::string &layout) {
     Names names;
@@ -91,7 +84,7 @@ std::variant<Names, Refusal> connect_parts(Model &model, const json::Value &file
         if (net == netlist.nets.end()) {
             if (netlist.nets.size() >= MOST_NETS)
                 return Refusal{"A netlist has " + std::to_string(MOST_NETS) + " nets at most."};
-            Net made{.id = "net-" + project_commands::next_number(model, "net"), .name = free_name(netlist, name), .role = role, .pins = {}, .unknown = {}};
+            Net made{.id = "net-" + project_commands::next_number(model, "net"), .name = free_net_name(netlist, name), .role = role, .pins = {}, .unknown = {}};
             net = netlist.nets.insert(netlist.nets.end(), std::move(made));
         }
         for (const auto &pin : texts(wish.member("pins")))

@@ -127,9 +127,17 @@ TEST(machine_setup, a_changed_value_needs_a_new_test_also_when_it_is_changed_bac
     EXPECT_EQ(set(machine, "travel.x", "300 mm"), ""); // as it is shown: nobody changed it
     EXPECT_EQ(set(machine, "feed.xy", "900"), "");
     EXPECT_TRUE(cam::open_values(machine).empty());
+    const auto key = cam::trial_key_of(machine);
     EXPECT_EQ(set(machine, "circuitBoards", "yes"), ""); // trace: R-CAM-038.C2
     EXPECT_TRUE(machine.circuit_boards);
     EXPECT_FALSE(cam::copy_of(machine).circuit_boards); // two marked ones would have to be asked about
+    EXPECT_EQ(set(machine, "jumperHole", "1.1"), ""); // trace: R-ELEC-018.C1
+    EXPECT_EQ(set(machine, "jumperPad", "2.4 mm"), "");
+    EXPECT_EQ(set(machine, "jumperPad", "9"), "The holes and pads of a jumper are from 0.3 to 6 mm (0.012 to 0.236 in).");
+    const auto saved = cam::machine_of(cam::to_json(machine));
+    EXPECT_EQ(saved.jumper_hole, 1.1);
+    EXPECT_EQ(saved.jumper_pad, 2.4);
+    EXPECT_EQ(cam::trial_key_of(machine), key); // no file shows it
     EXPECT_TRUE(cam::open_values(machine).empty());
     EXPECT_EQ(set(machine, "travel.x", "310"), "");
     EXPECT_EQ(cam::open_values(machine).front().field, "airCut");

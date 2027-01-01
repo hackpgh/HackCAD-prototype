@@ -112,7 +112,7 @@ namespace {
 
 constexpr int STRAIGHT = 10, SLANTED = 14; ///< The cost of a step of 0.1 mm, and of one across.
 constexpr int VIA = 100;                   ///< As much as 1 mm of trace.
-constexpr std::uint32_t FAR = std::numeric_limits<std::uint32_t>::max();
+constexpr std::uint32_t FAR = NO_WAY;
 constexpr std::uint8_t START = 9, THROUGH = 8;
 constexpr std::size_t LISTS = 8192; ///< More than any one step can cost.
 constexpr int ASK_EVERY = 4096;     ///< How many points are looked at before `stop` is asked again.
@@ -140,8 +140,19 @@ public:
                 m_low = std::min(m_low, y);
                 m_top = std::max(m_top, y);
             }
-        if (m_right < 0)
-            return std::nullopt;
+        return m_right < 0 ? std::nullopt : search(starts);
+    }
+
+    std::vector<std::uint32_t> all_from(const std::vector<RouteSpot> &starts) {
+        m_left = m_low = 0;
+        m_right = m_wide - 1;
+        m_top = m_high - 1;
+        search(starts);
+        return std::move(m_cost);
+    }
+
+private:
+    std::optional<RouteWay> search(const std::vector<RouteSpot> &starts) {
         std::uint32_t now = FAR;
         for (const auto &start : starts)
             if (open(start) && m_cost[place(start)] == FAR) {
@@ -170,7 +181,6 @@ public:
         return std::nullopt;
     }
 
-private:
     [[nodiscard]] const std::optional<RouteCosts> &layer(std::size_t place) const { return m_map.layers[place / m_cells]; }
     [[nodiscard]] std::size_t place(const RouteSpot &spot) const { return spot.cell + (spot.top ? m_cells : 0); }
     [[nodiscard]] bool open(const RouteSpot &spot) const { return m_map.layers[spot.top] && !m_map.layers[spot.top]->blocked(spot.cell); }
@@ -318,6 +328,10 @@ private:
 std::optional<RouteWay> find_way(const RouteMap &map, const std::vector<RouteSpot> &starts, const std::vector<RouteSpot> &ends, const RouteLimits &limits,
                                  const std::function<bool()> &stop) {
     return Search(map, limits, stop).run(starts, ends);
+}
+
+std::vector<std::uint32_t> costs_from(const RouteMap &map, const std::vector<RouteSpot> &starts, const std::function<bool()> &stop) {
+    return Search(map, {}, stop).all_from(starts);
 }
 
 } // namespace core::electronics

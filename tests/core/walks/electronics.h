@@ -111,6 +111,40 @@ inline Walk electronics() {
             return *args == '{' ? commands::make(type, args) : of_board(args);
         return commands::make(type, R"({"net":")" + step.model.netlist->nets.back().id + R"(","pin":"S1.2"})");
     });
+    // Among the last steps a jumper on a board of its own, and a breadboard made into a milled board (R-ELEC-017, R-ELEC-018). What is
+    // next follows from the model, as a step can be given to another change.
+    walk.waiting.emplace_back([](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
+        if (step.types.count("promote_board") || step.number <= 500 || !step.model.netlist || step.model.netlist->nets.empty() || !step.types.count(replaced) || waits(replaced))
+            return std::nullopt;
+        const core::electronics::Layout *board = nullptr, *breadboard = nullptr;
+        for (const auto &layout : step.model.layouts) {
+            if (layout->type == "milled" && layout->width == 61)
+                board = layout.get();
+            if (layout->type == "breadboard-half")
+                breadboard = layout.get();
+        }
+        const auto on = [](const core::electronics::Layout &layout, const char *type, const std::string &rest) {
+            return commands::make(type, R"({"layout":")" + layout.id + "\"," + rest + "}");
+        };
+        const auto net = R"("net":")" + step.model.netlist->nets.back().id + "\"";
+        const std::string nothing = R"("change":{"remove":[],"traces":[],"vias":[],"moved":[]})";
+        if (!board)
+            return commands::make("add_layout", R"({"type":"milled","width":61,"height":40})");
+        if (!step.types.count("add_jumper"))
+            return on(*board, "add_jumper", R"("x":0,"y":0,)" + net);
+        if (!step.types.count("make_trace"))
+            return on(*board, "make_trace", R"("jumper":")" + board->board.jumpers.back().id + "\"," + nothing);
+        if (!step.types.count("make_jumper"))
+            return on(*board, "make_jumper", R"("jumper":{"points":[[0,0],[5.08,0]],"drill":0.9,"size":2,)" + net + "}," + nothing);
+        if (!step.types.count("change_jumper"))
+            return on(*board, "change_jumper", R"("part":"resistor","jumper":")" + board->board.jumpers.back().id + "\"");
+        if (!breadboard)
+            return commands::make("add_layout", R"({"type":"breadboard-half"})");
+        if (breadboard->placements.empty())
+            return on(*breadboard, "place_in_holes", R"("library":"resistor","value":"1 kΩ","hole":"b2","to_hole":"b6")");
+        return on(*breadboard, "promote_board", R"("type":"milled","copper":1,"side":"top","bit":{"kind":"v","angle":30,"tip":0.1,"depth":0.1},"priority":"jumpers")");
+    });
     // A controller with its pins, wires that are on no board, a preset and a pasted list (R-ELEC-031 to R-ELEC-033). They take the
     // place of changes that nothing later needs, so that they may come early.
     const auto wired = std::make_shared<std::size_t>(0);

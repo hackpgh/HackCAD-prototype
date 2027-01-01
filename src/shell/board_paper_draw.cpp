@@ -153,6 +153,8 @@ void BoardPaper::drawCopper(QPainter &painter, bool top) const {
         painter.setPen(via["id"_L1].toString() == m_selected || (!m_mark.net.isEmpty() && via["net"_L1].toString() == m_mark.net) ? lineOf(AIRWIRE, 2 * pixel()) : QPen(Qt::NoPen));
         painter.drawEllipse(QPointF(via["x"_L1].toDouble(), via["y"_L1].toDouble()), radius, radius);
     }
+    painter.setPen(Qt::NoPen);
+    drawJumperPads(painter, u"size");
 }
 
 void BoardPaper::drawHoles(QPainter &painter) const {
@@ -175,6 +177,7 @@ void BoardPaper::drawHoles(QPainter &painter) const {
         const double radius = via["drill"_L1].toDouble() / 2;
         painter.drawEllipse(QPointF(via["x"_L1].toDouble(), via["y"_L1].toDouble()), radius, radius);
     }
+    drawJumperPads(painter, u"drill");
     const auto holes = m_board[u"holes"].toArray();
     for (const auto &hole : holes) {
         const bool isChosen = hole["id"_L1].toString() == m_selected;
@@ -215,6 +218,7 @@ void BoardPaper::drawOver(QPainter &painter) const {
     for (const auto &wire : wires)
         if (wire["start"_L1].isArray() && wire["end"_L1].isArray())
             painter.drawLine(pointOf(wire["start"_L1]), pointOf(wire["end"_L1]));
+    drawJumperArcs(painter);
 
     if (isRouting()) {
         auto points = m_route;
@@ -288,4 +292,5 @@ void BoardPaper::drawLabels(QPainter &painter) const {
         painter.setPen(isLit(part["part"_L1].toString()) ? AIRWIRE.darker(130) : INK);
         painter.drawText(QRectF(toWidget(box.center()) - QPointF(60, 12), QSizeF(120, 24)), Qt::AlignCenter, part["part"_L1].toString());
     }
+    drawJumperNames(painter);
 }

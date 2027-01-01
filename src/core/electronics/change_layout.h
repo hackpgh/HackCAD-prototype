@@ -5,6 +5,7 @@
 #pragma once
 
 #include "core/commands.h"
+#include "core/electronics/jumper.h"
 #include "core/electronics/layout.h"
 #include "core/json_fields.h"
 #include "core/model.h"
@@ -41,6 +42,7 @@ template <typename Change> std::variant<Applied, Refusal> change_layout(const Mo
     Layout layout = *before.layouts[place];
     if (std::optional<Refusal> refused = change(result, layout))
         return *refused;
+    follow_jumpers(result.model, *before.layouts[place], layout);
     result.model.layouts[place] = std::make_shared<const Layout>(std::move(layout));
     return result;
 }

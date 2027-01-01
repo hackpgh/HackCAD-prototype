@@ -133,12 +133,17 @@ void ViewportLinkedBoardTest::aLinkedBoardIsMarkedAndNotEdited() {
     QVERIFY(bench.window.tools().whyNot(u"design_check"_s).isEmpty());
     QVERIFY(bench.mode().linkedPanel().isVisible());
     QVERIFY(!bench.panel().isVisible());
+    for (const auto &name : {u"SCR-ELEC-02.E14"_s, u"SCR-ELEC-01.E10"_s}) // no jumpers on it, and nothing is promoted from or into it
+        QVERIFY2(!bench.mode().page().findChild<QWidget *>(name)->isVisible(), qPrintable(name));
     const auto leftOut = bench.mode().linkedPanel().findChild<QLabel *>(u"linkedLeftOut"_s)->text();
     QCOMPARE(leftOut.split(QChar(QChar::LineSeparator)), (QStringList{u"Not taken from the file:"_s, u"One via is not cut into the 3D board."_s}));
 
     QVERIFY(bench.said().isEmpty());
     const auto before = bench.paper().board()[u"parts"];
     const auto at = bench.placeOf(u"U1"_s);
+    QTest::keyClick(&bench.paper(), Qt::Key_J);
+    QCOMPARE(bench.said(), u"This board comes from KiCad. Change it there, or click Make a copy."_s);
+    QCOMPARE(bench.paper().board()[u"jumpers"].toArray().size(), 0);
     bench.drag(at, at + QPointF(12, 8));
     QCOMPARE(bench.said(), u"This board comes from KiCad. Change it there, or click Make a copy."_s);
     QVERIFY(bench.fix(u"Make a copy"_s));

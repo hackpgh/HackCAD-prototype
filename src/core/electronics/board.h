@@ -49,6 +49,16 @@ struct Via {
     json::Object unknown = {};
 };
 
+/** A wire on the side of the parts that joins two pads of its own (R-ELEC-018); or a 0 Ω resistor in its place. */
+struct Jumper {
+    std::string id;  ///< Its designator, such as `J1`; of a resistor `R3`.
+    std::string net;
+    kernel::Point2 from, to;    ///< The middles of its two holes.
+    double drill = 0, size = 0; ///< Of each hole and of its ring of copper.
+    bool resistor = false;      ///< A 0 Ω resistor is soldered in instead of a wire.
+    json::Object unknown = {};
+};
+
 /** A mounting hole, without copper. */
 struct BoardHole {
     std::string id;
@@ -82,6 +92,7 @@ struct Board {
     double thickness = BOARD_THICKNESS;
     std::vector<Trace> traces;
     std::vector<Via> vias;
+    std::vector<Jumper> jumpers;
     std::vector<BoardHole> holes;
     std::vector<KeepOut> keep_outs;
     std::optional<Bit> bit;                 ///< Nothing until one is chosen (R-ELEC-009 C6).
@@ -96,6 +107,9 @@ json::Value to_json(const Board &board);
 
 /** Reads what to_json() gave, which the schema has checked already; everything missing as a new board has it. */
 std::variant<Board, Refusal> board_of(const json::Value *value);
+
+/** How many traces, vias, jumpers, holes and areas a board has. */
+std::size_t count_on(const Board &board);
 
 /** A point as two numbers, and points as a list of them. */
 json::Value point_json(kernel::Point2 point);

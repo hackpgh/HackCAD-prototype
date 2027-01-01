@@ -59,6 +59,8 @@ BoardPaper::Hit BoardPaper::hitAt(const QPointF &at) const {
     for (const auto &via : vias)
         if (distance({via["x"_L1].toDouble(), via["y"_L1].toDouble()}, at) <= via["size"_L1].toDouble() / 2)
             return {.id = via["id"_L1].toString()};
+    if (const auto jumper = jumperPadAt(at); !jumper.isEmpty())
+        return {.id = jumper};
     const auto holes = m_board[u"holes"].toArray();
     for (const auto &hole : holes)
         if (distance({hole["x"_L1].toDouble(), hole["y"_L1].toDouble()}, at) <= std::max(hole["diameter"_L1].toDouble() / 2, reach))
@@ -76,6 +78,8 @@ BoardPaper::Hit BoardPaper::hitAt(const QPointF &at) const {
                     return {.id = one["id"_L1].toString(), .drags = Dragged::Segment, .index = i};
         }
     }
+    if (const auto jumper = jumperArcAt(at); !jumper.isEmpty())
+        return {.id = jumper};
     if (const auto found = partUnder(at); !found.id.isEmpty())
         return found;
     const auto areas = m_board[u"keep_outs"].toArray();
@@ -123,6 +127,8 @@ std::optional<BoardPaper::Copper> BoardPaper::copperAt(const QPointF &at) const 
     for (const auto &via : vias)
         if (const QPointF middle(via["x"_L1].toDouble(), via["y"_L1].toDouble()); distance(middle, at) <= std::max(via["size"_L1].toDouble() / 2, reach))
             return Copper{.at = middle};
+    if (const auto pad = jumperCopperAt(at))
+        return Copper{.at = exact(*pad)};
     const auto traces = m_board[u"traces"].toArray();
     for (const auto &one : traces) {
         if (isTop(one.toObject(), u"layer") != top)
@@ -342,8 +348,12 @@ void BoardPaper::mouseReleaseEvent(QMouseEvent *event) {
         if (!drag.started && event->button() == Qt::RightButton) {
             const auto at = toBoard(event->position());
             const auto hit = hitAt(at);
-            select(hit.id);
-            if (!hit.id.isEmpty() || isProto())
+            const auto mark = hit.id.isEmpty() && !isProto() ? markAt(at) : CircuitMark();
+            if (!mark.isEmpty())
+                emit markPicked(mark); // a connection still to make
+            else if (isProto() || !hit.id.isEmpty() || m_mark.net.isEmpty()) // a net that is lit stays so, for the menu
+                select(hit.id);
+            if (!hit.id.isEmpty() || isProto() || !m_mark.net.isEmpty())
                 emit menuWanted(hit.id, event->globalPosition().toPoint(), at);
         }
         return;
@@ -409,6 +419,8 @@ bool BoardPaper::wantsKey(const QKeyEvent &event) const {
         return isHolding() || !part(m_selected).isEmpty();
     case Qt::Key_V:
         return isRouting();
+    case Qt::Key_J:
+        return !isBusy();
     case Qt::Key_Backspace:
     case Qt::Key_Delete:
         return isRouting() || !m_selected.isEmpty();
@@ -490,6 +502,9 @@ void BoardPaper::keyPressEvent(QKeyEvent *event) {
         break;
     case Qt::Key_V:
         dropVia();
+        break;
+    case Qt::Key_J:
+        emit jumperWanted();
         break;
     case Qt::Key_Backspace:
     case Qt::Key_Delete:

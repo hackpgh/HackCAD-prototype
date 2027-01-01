@@ -178,6 +178,24 @@ private slots:
         at.close();
     }
 
+    // trace: R-ELEC-018.C1, DLG-CAM-04.E13
+    void a_machine_has_its_own_hole_and_ring_for_a_jumper() {
+        const Setting at;
+        QVERIFY(at.finish(u"desk-mill"_s));
+        for (const auto &[name, size] : {std::pair(u"setup-travel.x"_s, u"800"_s), std::pair(u"setup-travel.y"_s, u"810"_s), std::pair(u"setup-travel.z"_s, u"70"_s)})
+            at.type(name, size);
+        at.next();
+        at.next(); // to the bits
+        for (const auto &[name, size] : {std::pair(u"setup-jumperHole"_s, u"1"_s), std::pair(u"setup-jumperPad"_s, u"2.4"_s)}) {
+            at.type(name, size);
+            QTest::keyClick(at.item<QLineEdit>(name), Qt::Key_Tab);
+            QVERIFY(at.ready());
+        }
+        at.close();
+        QCOMPARE(at.kept(u"desk-mill"_s)["jumperHole"_L1].toDouble(), 1.0);
+        QCOMPARE(at.kept(u"desk-mill"_s)["jumperPad"_L1].toDouble(), 2.4);
+    }
+
     // trace: R-CAM-030.C4, C7, V1, R-CAM-029.V1, DLG-CAM-04.E8, E9, E10, S2
     void only_a_test_that_went_right_makes_the_machine_ready() {
         const Setting at;

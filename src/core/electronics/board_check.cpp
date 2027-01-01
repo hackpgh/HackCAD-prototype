@@ -2,6 +2,7 @@
 
 #include "core/electronics/board_shape.h"
 #include "core/electronics/flat.h"
+#include "core/electronics/jumper.h"
 #include "core/electronics/placed.h"
 #include "core/electronics/rules.h"
 
@@ -122,8 +123,8 @@ class Check {
             for (const auto &hole : part.holes)
                 holes.push_back({part.part, hole, false});
         }
-        for (const auto &via : layout_.board.vias)
-            holes.push_back({via.id, {{via.at}, via.drill / 2}, true});
+        for (const auto &ring : rings_of(layout_.board))
+            holes.push_back({ring.id, {{ring.at}, ring.drill / 2}, true});
         for (const auto &hole : layout_.board.holes)
             holes.push_back({hole.id, {{hole.at}, hole.diameter / 2}, false});
         return holes;
@@ -175,6 +176,23 @@ class Check {
                 if (parts_[i].spot.top == parts_[k].spot.top && overlap(parts_[i].outline, parts_[k].outline))
                     found_.errors.push_back({"parts_overlap", {(parts_[i].spot.at.x + parts_[k].spot.at.x) / 2, (parts_[i].spot.at.y + parts_[k].spot.at.y) / 2},
                                              {parts_[i].part, parts_[k].part}, {}, {}, {}});
+        wires();
+    }
+
+    /** The wire of a jumper lies over a part or over another wire (R-ELEC-018 C2). */
+    void wires() {
+        const bool top = wires_on_top(layout_);
+        const auto &jumpers = layout_.board.jumpers;
+        for (std::size_t i = 0; i < jumpers.size(); ++i) {
+            const auto wire = wire_of(jumpers[i]);
+            const auto report = [&](const std::string &other) { found_.errors.push_back({"parts_overlap", middle_of(wire), {jumpers[i].id, other}, {}, {}, {}}); };
+            for (const auto &part : parts_)
+                if (part.spot.top == top && overlap(wire.core, part.outline))
+                    report(part.part);
+            for (std::size_t k = i + 1; k < jumpers.size(); ++k)
+                if (overlap(wire.core, wire_of(jumpers[k]).core))
+                    report(jumpers[k].id);
+        }
     }
 
     /** Areas that stay free of copper (R-ELEC-008 C8). */

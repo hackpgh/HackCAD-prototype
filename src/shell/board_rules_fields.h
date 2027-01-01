@@ -16,6 +16,13 @@ class QFormLayout;
 class QLabel;
 class QPushButton;
 
+/** What the fields of a bit start with: a common engraving bit, cut just through the copper. Our own values, to be typed over. */
+namespace usual_bit {
+inline constexpr double ANGLE = 30, TIP = 0.1, DIAMETER = 0.8, DEPTH = 0.1;
+/** A pointed bit at the usual depth, as the core takes it. */
+QJsonObject pointed(double angle, double tip);
+} // namespace usual_bit
+
 /** Shows `rules` of the view `board` and asks for `set_board_rules`. */
 class BoardRulesFields : public QWidget {
     Q_OBJECT

@@ -234,7 +234,7 @@ QJsonObject BoardPaper::entry(QStringView list, const QString &id) const {
 
 QStringList BoardPaper::stops() const {
     QStringList result;
-    for (const auto list : {u"parts", u"traces", u"vias", u"holes", u"keep_outs"}) {
+    for (const auto list : {u"parts", u"traces", u"vias", u"jumpers", u"holes", u"keep_outs"}) {
         if (m_tool == Tool::Opening && QStringView(list) != u"parts")
             break; // only a part takes its place from the case
         const auto entries = m_board[list].toArray();

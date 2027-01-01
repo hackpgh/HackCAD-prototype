@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/electronics/board.h"
+#include "core/electronics/copper.h"
 #include "core/electronics/layout.h"
 #include "core/kernel/kernel.h"
 #include "core/model.h"
@@ -57,6 +58,29 @@ std::variant<RouteSuggestion, Refusal> route_net(const Model &model, const Layou
 
 /** Draws all traces that are not locked anew; nothing changes when that would not make them shorter in all. */
 std::variant<RouteSuggestion, Refusal> tidy_routes(const Model &model, const Layout &layout, const std::function<bool()> &stop);
+
+/** What is soldered in where a trace cannot pass, and the copper to its pads (R-ELEC-018 C2). */
+struct JumperSuggestion {
+    std::optional<Jumper> jumper; ///< Without a designator; nothing when there is none that fits.
+    RouteChange change;
+    std::string problem; ///< Why there is none (C4).
+    bool stopped = false;
+};
+/** The pads of a new jumper. */
+struct JumperPads {
+    double drill = 0, size = 0;
+};
+
+/** The shortest jumper in steps of 0.1 in that makes an open connection, given as two pins. */
+std::variant<JumperSuggestion, Refusal> find_jumper(const Model &model, const Layout &layout, const std::string &from, const std::string &to, JumperPads pads,
+                                                    const std::function<bool()> &stop);
+
+/** Makes in copper what was joined on a board from which one trace or jumper of a net was taken (C9). */
+std::variant<RouteSuggestion, Refusal> route_again(const Model &model, const Layout &before, const Layout &without, const std::string &net,
+                                                   const std::function<bool()> &stop);
+
+/** The open connections of a net that a board has and another has not. */
+std::vector<Airwire> opened(const Model &model, const Layout &before, const Layout &after, const std::string &net);
 
 /** Why a board is worse than before: a new or greater fault, a connection that is open now, or nets that are joined now. */
 std::optional<std::string> made_worse(const Model &model, const Layout &before, const Layout &after);

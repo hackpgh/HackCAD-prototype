@@ -12,6 +12,7 @@
 #include "core/electronics/copper.h"
 #include "core/electronics/enclosure.h"
 #include "core/electronics/join_nets.h"
+#include "core/electronics/jumper.h"
 #include "core/electronics/model_parts.h"
 #include "core/electronics/placed.h"
 #include "core/electronics/rules.h"
@@ -148,7 +149,7 @@ std::variant<std::string, Refusal> part_to_place(Applied &result, const json::Va
     if (!model.library.contains(part->id))
         library::keep(model, *part);
     auto netlist = *model.netlist;
-    Part added{.designator = free_designator(netlist, part->electronic->prefix),
+    Part added{.designator = free_for_part(model, netlist, part->electronic->prefix),
                .prefix = part->electronic->prefix,
                .library = part->id,
                .value = text_of(args, "value"),
@@ -272,9 +273,9 @@ std::optional<Refusal> width_refused(const Board &board, std::string_view what, 
 }
 
 std::optional<Refusal> too_much(const Board &board) {
-    if (board.traces.size() + board.vias.size() + board.holes.size() + board.keep_outs.size() < MOST_ON_BOARD)
+    if (count_on(board) < MOST_ON_BOARD)
         return std::nullopt;
-    return Refusal{"A board has " + std::to_string(MOST_ON_BOARD) + " traces, vias, holes and areas at most."};
+    return Refusal{"A board has " + std::to_string(MOST_ON_BOARD) + " traces, vias, jumpers, holes and areas at most."};
 }
 
 /** Points without those that repeat the one before. */
@@ -437,13 +438,13 @@ Outcome delete_board_items(const Model &before, const json::Value &args) {
         const auto listed = [&](const auto &one) { return std::find(ids.begin(), ids.end(), one.id) != ids.end(); };
         const auto of_net = [&](const auto &one) { return one.net == net; };
         if (net.empty()) {
-            gone = std::erase_if(board.traces, listed) + std::erase_if(board.vias, listed) + std::erase_if(board.holes, listed) + std::erase_if(board.keep_outs, listed);
+            gone = std::erase_if(board.traces, listed) + std::erase_if(board.vias, listed) + std::erase_if(board.jumpers, listed) + std::erase_if(board.holes, listed) + std::erase_if(board.keep_outs, listed);
             if (gone != ids.size())
                 return Refusal{"`args.items` names something that is not on the board."};
             result.name = ids.size() == 1 ? ids.front() : std::to_string(ids.size()) + " items";
             return std::nullopt;
         }
-        gone = std::erase_if(board.traces, of_net) + std::erase_if(board.vias, of_net);
+        gone = std::erase_if(board.traces, of_net) + std::erase_if(board.vias, of_net) + std::erase_if(board.jumpers, of_net);
         result.name = shown_name(*result.model.netlist, net);
         return gone == 0 ? std::optional(Refusal{result.name + " has no traces on this board."}) : std::nullopt;
     });
@@ -504,7 +505,9 @@ Outcome add_keep_out(const Model &before, const json::Value &args) {
     });
 }
 
-Outcome set_board_rules(const Model &before, const json::Value &args) {
+} // namespace
+
+std::variant<Applied, Refusal> set_board_rules(const Model &before, const json::Value &args) {
     return with_board(before, args, [&](Applied &result, Layout &layout) -> std::optional<Refusal> {
         auto &board = layout.board;
         result.name = "Board rules";
@@ -532,8 +535,6 @@ Outcome set_board_rules(const Model &before, const json::Value &args) {
         return take("clearance", "A clearance", board.clearance, rules.least_clearance);
     });
 }
-
-} // namespace
 
 const Layout *layout_named(const Model &model, std::string_view id) {
     const auto found = std::find_if(model.layouts.begin(), model.layouts.end(), [&](const auto &one) { return one->id == id; });
@@ -563,13 +564,16 @@ void follow_deleted(const Model &before, Model &model) {
             gone.push_back(layout->id);
             continue;
         }
-        const auto lost = [&](const Placement &one) {
-            const auto is_body = [&](const Feature &feature) { return belongs(feature, "board_component", layout->id, one.part); };
+        const auto lost = [&](const std::string &part) {
+            const auto is_body = [&](const Feature &feature) { return belongs(feature, "board_component", layout->id, part); };
             return has_feature(before, is_body) && !has_feature(model, is_body);
         };
-        if (std::any_of(layout->placements.begin(), layout->placements.end(), lost)) {
+        const auto taken = [&](const Placement &one) { return lost(one.part); };
+        const auto cut = [&](const Jumper &one) { return lost(one.id); };
+        if (std::ranges::any_of(layout->placements, taken) || std::ranges::any_of(layout->board.jumpers, cut)) {
             auto changed = *layout;
-            std::erase_if(changed.placements, lost);
+            std::erase_if(changed.placements, taken);
+            std::erase_if(changed.board.jumpers, cut);
             layout = std::make_shared<const Layout>(std::move(changed));
         }
     }
@@ -592,14 +596,16 @@ void forget_part(Model &model, const Netlist &netlist, const std::string &design
         erase_features(model, [&](const Feature &one) { return belongs(one, "board_component", id, designator); });
         auto changed = *layout;
         const auto taken = std::erase_if(changed.placements, [&](const Placement &placement) { return placement.part == designator; });
-        if (forget_nets(changed, netlist) || taken > 0)
+        if (forget_nets(changed, netlist) || taken > 0) {
+            follow_jumpers(model, *layout, changed);
             layout = std::make_shared<const Layout>(std::move(changed));
+        }
     }
 }
 
 bool forget_nets(Layout &layout, const Netlist &netlist) {
     const auto lost = [&](const auto &one) { return !one.net.empty() && !net_with(netlist, one.net); };
-    const auto count = std::erase_if(layout.board.traces, lost) + std::erase_if(layout.board.vias, lost);
+    const auto count = std::erase_if(layout.board.traces, lost) + std::erase_if(layout.board.vias, lost) + std::erase_if(layout.board.jumpers, lost);
     return loosen_nets(layout, netlist) || count > 0;
 }
 
@@ -614,6 +620,7 @@ bool loosen_nets(Layout &layout, const Netlist &netlist) {
     };
     loosen(layout.board.traces);
     loosen(layout.board.vias);
+    loosen(layout.board.jumpers);
     loosen(layout.wires);
     return count > 0;
 }
@@ -630,6 +637,8 @@ bool rename_net(Layout &layout, const std::string &from, const std::string &into
         take(trace.net);
     for (auto &via : layout.board.vias)
         take(via.net);
+    for (auto &jumper : layout.board.jumpers)
+        take(jumper.net);
     for (auto &wire : layout.wires)
         take(wire.net);
     for (auto &[rail, net] : layout.rails)

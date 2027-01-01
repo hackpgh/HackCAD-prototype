@@ -37,6 +37,8 @@ public:
     /** Gives away what was typed, if it is not what the core has. */
     void commit();
     void takeFocus();
+    /** Shows in the empty field which value counts when nobody types one. */
+    void setUsual(const QString &value);
 
 signals:
     /** Somebody gave another value. */

@@ -38,6 +38,10 @@ inline Set electronics() {
              {"change_trace", R"({"layout":"layout-2","trace":"trace-1","segment":0,"by":{"x":1,"y":0}})"},
              {"lock_traces", R"({"layout":"layout-2","traces":["trace-1"],"locked":false})"},
              {"apply_routes", R"({"layout":"layout-2","net":"net-1","change":{"remove":[],"traces":[],"vias":[],"moved":[{"trace":"trace-1","points":[[-4.92,0],[-2,6],[0,10]]}]}})"},
+             {"add_jumper", R"({"layout":"layout-2","net":"net-1","x":0,"y":-12})"},
+             {"make_trace", R"({"layout":"layout-2","jumper":"J1","change":{"remove":[],"traces":[],"vias":[],"moved":[]}})"},
+             {"make_jumper", R"({"layout":"layout-2","jumper":{"net":"net-1","points":[[0,-12],[5.08,-12]],"drill":0.9,"size":2},"change":{"remove":[],"traces":[],"vias":[],"moved":[]}})"},
+             {"change_jumper", R"({"layout":"layout-2","jumper":"J1","part":"resistor","size":2.2})"},
              {"delete_board_items", R"({"layout":"layout-2","items":["via-1","keepout-1"]})"},
              {"decline_kicad", R"({"layout":"layout-2"})"},
              {"set_part_value", R"({"part":"R1","value":"220 Ω"})"},
@@ -49,6 +53,7 @@ inline Set electronics() {
              {"solder_bridge", R"({"layout":"layout-3","holes":["c3","c4","d4"]})"},
              {"add_layout", R"({"type":"stripboard","columns":24,"rows":10})"},
              {"cut_strip", R"({"layout":"layout-4","hole":"c10"})"},
+             {"promote_board", R"({"layout":"layout-1","type":"milled","copper":1,"side":"top","bit":{"kind":"v","angle":30,"tip":0.1,"depth":0.1},"priority":"jumpers","rails":{"-":"GND","+":"5V","bottom-":"GND 2","bottom+":"5V 2"}})"},
              {"delete_layout", R"({"layout":"layout-1"})"},
              {"add_electronic_part", R"({"library":"tmc2209-driver","prefix":"U","pins":[{"number":"STEP"},{"number":"DIR"},{"number":"EN"},{"number":"VIO"},{"number":"VM","role":"supply"},{"number":"GND1","role":"ground"},{"number":"GND2","role":"ground"},{"number":"OA1"},{"number":"OA2"},{"number":"OB1"},{"number":"OB2"}]})"},
              {"add_electronic_part", R"({"library":"tmc2209-driver","prefix":"U","pins":[{"number":"STEP"},{"number":"DIR"},{"number":"EN"},{"number":"VIO"},{"number":"VM","role":"supply"},{"number":"GND1","role":"ground"},{"number":"GND2","role":"ground"},{"number":"OA1"},{"number":"OA2"},{"number":"OB1"},{"number":"OB2"}]})"},
@@ -89,8 +94,8 @@ inline Set electronics() {
              {"drop_case_link", R"({"layout":"layout-2","part":"R1"})"},
              {"insert_board_template", R"({"template":"game-controller"})"},
              {"link_board", R"({"file":)" + linked_work::kicad(kicad_board::pocket_arcade()) + "}"},
-             {"reload_board", R"({"layout":"layout-6","file":)" + linked_work::kicad(kicad_board::pocket_arcade(9)) + "}"},
-             {"copy_linked_board", R"({"layout":"layout-6"})"}}};
+             {"reload_board", R"({"layout":"layout-7","file":)" + linked_work::kicad(kicad_board::pocket_arcade(9)) + "}"},
+             {"copy_linked_board", R"({"layout":"layout-7"})"}}};
 }
 
 } // namespace examples

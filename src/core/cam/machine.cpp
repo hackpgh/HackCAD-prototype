@@ -364,6 +364,10 @@ Machine machine_of(const json::Value &value) {
     result.probe = yes(value, "probe", false);
     result.tapping = yes(value, "tapping", false);
     result.circuit_boards = yes(value, "circuitBoards", false);
+    if (value.member("jumperHole"))
+        result.jumper_hole = number_of(value, "jumperHole", 0);
+    if (value.member("jumperPad"))
+        result.jumper_pad = number_of(value, "jumperPad", 0);
     if (const auto *axes = value.member("axes"))
         for (std::size_t i = 0; i < AXES.size(); ++i)
             if (const auto *axis = axes->member(AXES[i]))
@@ -415,6 +419,8 @@ json::Value to_json(const Machine &machine) {
                         {"blocking", blocking_json(blocking)},
                         {"short", text(short_text(blocking))}};
     put(result, "acceleration", machine.acceleration);
+    put(result, "jumperHole", machine.jumper_hole);
+    put(result, "jumperPad", machine.jumper_pad);
     if (machine.circuit_boards)
         result.emplace("circuitBoards", json::Value{true});
     const auto say = [&](const char *name, const std::string &value) {

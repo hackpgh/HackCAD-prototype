@@ -54,6 +54,9 @@ QString newConnectionText(const QJsonObject &connection);
 /** What is joined on the board although the circuit keeps it apart, from an entry of `extras`. */
 QString extraText(const QJsonObject &extra);
 
+/** A length on the grid of a tenth of an inch in inches, "0.3". */
+QString tenthsText(int tenths);
+
 /** A wire: where it goes, its net, its style, and the length of a flat one in inches, as sets of jumpers are sold (R-ELEC-006 C2). */
 QString wireText(const QJsonObject &wire);
 

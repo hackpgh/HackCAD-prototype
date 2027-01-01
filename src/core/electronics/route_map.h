@@ -35,6 +35,7 @@ struct RouteWish {
     enum class Others { block, push, cross } others = Others::block;
     double margin = 0;                       ///< More distance than the rules ask, for steps across.
     std::set<std::string> settled = {};      ///< Unlocked traces that must not be pushed any more.
+    double drill = VIA_DRILL, size = VIA_SIZE; ///< Of its vias, or of the pads of its jumper.
     std::map<std::string, int> burdens = {}; ///< How often a trace found no other way: it costs more to push, and then blocks.
     kernel::Point2 through = {};             ///< A place that lies on the grid exactly.
 };

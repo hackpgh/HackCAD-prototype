@@ -61,6 +61,11 @@ signals:
     void solidWanted();
     /** "Top copper" was clicked on a board that has copper on the bottom only. */
     void topMissing();
+    /** "Make jumper" or "Make trace" was clicked, for what is selected. */
+    void jumperWanted();
+    void traceWanted();
+    /** "Milled board" (`milled`) or "Perfboard" (`perfboard`) was chosen under "Promote". */
+    void promoteWanted(const QString &type);
     void boardChosen(const QString &layout);
     /** Another sketch is shown over the board, or none. */
     void referenceChanged();
@@ -77,6 +82,8 @@ protected:
 private:
     QWidget *makeStrip();
     QWidget *makeLinks();
+    QWidget *makeJumpers();
+    QWidget *makePromote();
     QComboBox *makeReference();
     void showLayers();
     void showLinks();
@@ -90,7 +97,7 @@ private:
     QToolButton *m_top = nullptr, *m_bottom = nullptr, *m_other = nullptr, *m_silk = nullptr, *m_drill = nullptr;
     QToolButton *m_wire = nullptr, *m_bridge = nullptr, *m_cut = nullptr, *m_underside = nullptr;
     QComboBox *m_boards = nullptr, *m_reference = nullptr;
-    QWidget *m_layers = nullptr, *m_links = nullptr;
+    QWidget *m_layers = nullptr, *m_links = nullptr, *m_jumpers = nullptr;
     QPushButton *m_solid = nullptr;
     QWidget *m_message = nullptr;
     QLabel *m_words = nullptr;

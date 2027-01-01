@@ -281,6 +281,11 @@
         { "$ref": "#/$defs/command:delete_board_items" },
         { "$ref": "#/$defs/command:add_via" },
         { "$ref": "#/$defs/command:apply_routes" },
+        { "$ref": "#/$defs/command:promote_board" },
+        { "$ref": "#/$defs/command:make_jumper" },
+        { "$ref": "#/$defs/command:make_trace" },
+        { "$ref": "#/$defs/command:add_jumper" },
+        { "$ref": "#/$defs/command:change_jumper" },
         { "$ref": "#/$defs/command:add_board_hole" },
         { "$ref": "#/$defs/command:change_board_hole" },
         { "$ref": "#/$defs/command:add_keep_out" },
@@ -6203,6 +6208,102 @@
         }
       }
     },
+    "command:promote_board": {
+      "description": "Makes a milled board or a perfboard of a proto board, over the same circuit and with the parts in the same arrangement (R-ELEC-017). Connections that only the proto board has go into the circuit first. Without a size the board fits the parts. `side` is the side of the parts, `bit` gives the rules, and `rails` names the power rails whose pins do not say what they carry. Refused with `rail_needs_name`, `name_taken`, `net_name_conflict`, `board_too_small`, `arrangement_off_grid` or `nothing_to_promote`.",
+      "properties": {
+        "type": { "const": "promote_board" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "type"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "type": { "enum": ["milled", "perfboard"] },
+            "width": { "$ref": "#/$defs/board_mm" },
+            "height": { "$ref": "#/$defs/board_mm" },
+            "copper": { "enum": [1, 2] },
+            "side": { "enum": ["top", "bottom"] },
+            "bit": { "$ref": "#/$defs/board_bit" },
+            "priority": { "enum": ["jumpers", "size"] },
+            "columns": { "$ref": "#/$defs/layout_holes" },
+            "rows": { "$ref": "#/$defs/layout_holes" },
+            "rails": { "$ref": "#/$defs/rail_names" }
+          }
+        }
+      }
+    },
+    "command:make_jumper": {
+      "description": "Puts the jumper that the view `jumper_plan` found on a milled board, with the copper to its pads, as one step (R-ELEC-018 C2). With `trace` it takes the place of that trace. A board that would be worse is refused.",
+      "properties": {
+        "type": { "const": "make_jumper" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "jumper", "change"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "trace": { "$ref": "#/$defs/id" },
+            "jumper": { "$ref": "#/$defs/new_jumper" },
+            "change": { "$ref": "#/$defs/route_change" }
+          }
+        }
+      }
+    },
+    "command:make_trace": {
+      "description": "Takes a jumper off a board and puts the copper in its place that the view `jumper_trace` found, as one step (R-ELEC-018 C9).",
+      "properties": {
+        "type": { "const": "make_trace" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "jumper", "change"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "jumper": { "$ref": "#/$defs/id" },
+            "change": { "$ref": "#/$defs/route_change" }
+          }
+        }
+      }
+    },
+    "command:add_jumper": {
+      "description": "Puts a jumper on a milled board by hand (R-ELEC-018 C1): its first pad at a place, and the other some steps of 0.1 in away at an angle, counter-clockwise from the right. 3 steps when none are given.",
+      "properties": {
+        "type": { "const": "add_jumper" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "net", "x", "y"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "net": { "$ref": "#/$defs/id" },
+            "x": { "$ref": "#/$defs/board_place" },
+            "y": { "$ref": "#/$defs/board_place" },
+            "rotation": { "type": "number", "minimum": -360, "maximum": 360 },
+            "steps": { "type": "integer", "minimum": 1, "maximum": 20 },
+            "drill": { "$ref": "#/$defs/board_mm" },
+            "size": { "$ref": "#/$defs/board_mm" }
+          }
+        }
+      }
+    },
+    "command:change_jumper": {
+      "description": "Changes the pads of a jumper, or what is soldered in: a wire or a 0 ohm resistor, when its leads reach (R-ELEC-018 C1, C6). A resistor gets a designator of its own.",
+      "properties": {
+        "type": { "const": "change_jumper" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "jumper"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "jumper": { "$ref": "#/$defs/id" },
+            "part": { "enum": ["wire", "resistor"] },
+            "drill": { "$ref": "#/$defs/board_mm" },
+            "size": { "$ref": "#/$defs/board_mm" }
+          }
+        }
+      }
+    },
     "command:add_via": {
       "description": "Puts a via on a board with two copper layers (R-ELEC-008 C7).",
       "properties": {
@@ -6418,6 +6519,18 @@
       }
     },
     "rail": { "description": "A power rail: the upper two, `-` and `+`, or the lower two, as the board lies with column 1 at the left.", "enum": ["-", "+", "bottom-", "bottom+"] },
+    "rail_names": {
+      "description": "Names for the nets of power rails.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "-": { "$ref": "#/$defs/rail_name" },
+        "+": { "$ref": "#/$defs/rail_name" },
+        "bottom-": { "$ref": "#/$defs/rail_name" },
+        "bottom+": { "$ref": "#/$defs/rail_name" }
+      }
+    },
+    "rail_name": { "type": "string", "minLength": 1 },
     "hole": { "description": "A hole of a proto board: its row and column, such as `a18`, or its rail and the number along it, such as `+3`.", "type": "string", "minLength": 2 },
     "layout_type": { "enum": ["breadboard-full", "breadboard-half", "breadboard-mini", "perfboard", "stripboard", "buspattern", "milled"] },
     "layout_holes": { "description": "1 to 100; the command refuses another number as `size_out_of_range` (R-ELEC-003 C5).", "type": "integer" },
@@ -6581,6 +6694,22 @@
               "drill": { "type": "number", "exclusiveMinimum": 0 },
               "size": { "type": "number", "exclusiveMinimum": 0 },
               "locked": { "type": "boolean" }
+            }
+          }
+        },
+        "jumpers": {
+          "description": "Wires or 0 ohm resistors on the side of the parts, each with a pad at both ends (R-ELEC-018).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "net", "points", "drill", "size"],
+            "properties": {
+              "id": { "description": "Its designator, such as `J1`.", "$ref": "#/$defs/id" },
+              "net": { "description": "Empty when the net it was made for is gone.", "type": "string" },
+              "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+              "drill": { "type": "number", "exclusiveMinimum": 0 },
+              "size": { "type": "number", "exclusiveMinimum": 0 },
+              "resistor": { "type": "boolean" }
             }
           }
         },
@@ -10441,6 +10570,27 @@
             }
           }
         },
+        "jumpers": {
+          "description": "`steps` is the length in tenths of an inch, `top` the side of the wire, and `fits` whether a 0 ohm resistor reaches.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "net", "shown", "points", "drill", "size", "steps", "top", "resistor", "fits"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "net": { "description": "Empty when the net it was made for is gone.", "type": "string" },
+              "shown": { "type": "string" },
+              "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+              "drill": { "type": "number" },
+              "size": { "type": "number" },
+              "steps": { "type": "integer" },
+              "top": { "type": "boolean" },
+              "resistor": { "type": "boolean" },
+              "fits": { "type": "boolean" }
+            }
+          }
+        },
         "holes": {
           "type": "array",
           "items": {
@@ -10968,6 +11118,114 @@
         }
       }
     },
+    "new_jumper": {
+      "description": "A jumper that is not on the board yet: its net, its two holes, and the pads around them.",
+      "type": "object",
+      "required": ["net", "points", "drill", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "net": { "$ref": "#/$defs/id" },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+        "drill": { "$ref": "#/$defs/board_mm" },
+        "size": { "$ref": "#/$defs/board_mm" }
+      }
+    },
+    "query:promote_plan": {
+      "description": "The arguments of the view `promote_plan`: those of the command `promote_board`.",
+      "type": "object",
+      "required": ["layout", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["milled", "perfboard"] },
+        "width": { "$ref": "#/$defs/board_mm" },
+        "height": { "$ref": "#/$defs/board_mm" },
+        "copper": { "enum": [1, 2] },
+        "side": { "enum": ["top", "bottom"] },
+        "bit": { "$ref": "#/$defs/board_bit" },
+        "priority": { "enum": ["jumpers", "size"] },
+        "columns": { "$ref": "#/$defs/layout_holes" },
+        "rows": { "$ref": "#/$defs/layout_holes" },
+        "rails": { "$ref": "#/$defs/rail_names" }
+      }
+    },
+    "view:promote_plan": {
+      "description": "What `promote_board` would do; nothing changes. `problem` says why it would be refused and is empty when it would not. `least` is the smallest board for the parts and `size` that of the new one, in mm, or in columns and rows of a perfboard. `beside` are the parts that are not on the board yet, `off` those that no board takes, `unwired` counts the connections that are not made on it, `rails` are the rails that need a name and `rules` are those of the new board.",
+      "type": "object",
+      "required": ["problem", "beside", "off", "unwired", "rails"],
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "beside": { "type": "array", "items": { "type": "string" } },
+        "off": { "type": "array", "items": { "type": "string" } },
+        "unwired": { "type": "integer" },
+        "rails": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rail", "pins"],
+            "additionalProperties": false,
+            "properties": { "rail": { "$ref": "#/$defs/rail" }, "pins": { "type": "array", "items": { "type": "string" } } }
+          }
+        },
+        "least": { "type": "array", "items": { "type": "number" } },
+        "size": { "type": "array", "items": { "type": "number" } },
+        "rules": {
+          "type": "object",
+          "required": ["width", "clearance"],
+          "additionalProperties": false,
+          "properties": { "width": { "type": "number" }, "clearance": { "type": "number" } }
+        }
+      }
+    },
+    "query:jumper_plan": {
+      "description": "The arguments of the view `jumper_plan`: an open connection as its two pins, or a trace that a jumper replaces (R-ELEC-018 C2).",
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "$ref": "#/$defs/id" },
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "trace": { "$ref": "#/$defs/id" },
+        "drill": { "$ref": "#/$defs/board_mm" },
+        "size": { "$ref": "#/$defs/board_mm" }
+      }
+    },
+    "view:jumper_plan": {
+      "description": "The shortest jumper that fits, for the command `make_jumper`, or in `problem` why there is none (R-ELEC-018 C3, C4). `steps` counts tenths of an inch.",
+      "type": "object",
+      "required": ["problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "problem": { "type": "string" },
+        "jumper": { "$ref": "#/$defs/new_jumper" },
+        "steps": { "type": "integer" },
+        "change": { "$ref": "#/$defs/route_change" }
+      }
+    },
+    "query:jumper_trace": {
+      "description": "The arguments of the view `jumper_trace`.",
+      "type": "object",
+      "required": ["layout", "jumper"],
+      "additionalProperties": false,
+      "properties": { "layout": { "$ref": "#/$defs/id" }, "jumper": { "$ref": "#/$defs/id" } }
+    },
+    "view:jumper_trace": {
+      "description": "The copper that can take the place of a jumper, for the command `make_trace` (R-ELEC-018 C9). When there is no way `made` is false, and the nets and the pins on no net that are in the way are named.",
+      "type": "object",
+      "required": ["problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "problem": { "type": "string" },
+        "made": { "type": "boolean" },
+        "change": { "$ref": "#/$defs/route_change" },
+        "nets": { "type": "array", "items": { "type": "string" } },
+        "pins": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "query:route_assist": {
       "description": "The arguments of the view `route_assist`: the net whose open connections it routes (R-ELEC-012); without one, all traces that are not locked are drawn anew.",
       "type": "object",
@@ -11134,7 +11392,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "type", "name", "part", "columns", "rows", "width", "height", "wires"],
+            "required": ["id", "type", "name", "part", "columns", "rows", "width", "height", "wires", "jumpers"],
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
@@ -11145,7 +11403,8 @@
               "rows": { "type": "integer", "minimum": 0 },
               "width": { "type": "number" },
               "height": { "type": "number" },
-              "wires": { "type": "integer", "minimum": 0 }
+              "wires": { "type": "integer", "minimum": 0 },
+              "jumpers": { "type": "array", "items": { "type": "string" }, "description": "The names of the jumpers of a milled board, such as `J1` (R-ELEC-018 C5)." }
             }
           }
         }
@@ -12207,6 +12466,8 @@
         "bitsetter": { "type": "boolean" },
         "probe": { "type": "boolean" },
         "circuitBoards": { "description": "Whether its owner marked it for circuit boards (R-CAM-038 C2); missing when not.", "type": "boolean" },
+        "jumperHole": { "description": "The holes of a jumper on a circuit board, in mm; missing for the usual 0.9 (R-ELEC-018 C1).", "type": "number" },
+        "jumperPad": { "description": "The copper around them, in mm; missing for the usual 2.", "type": "number" },
         "tapping": { "type": "boolean" },
         "axes": { "description": "By axis `direction`, 1 or -1, and `scale`, by which a wanted way is multiplied: an axis that goes only 98 mm when it is told 100 needs 100/98.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
         "template": {
@@ -12367,6 +12628,8 @@
         "bitsetter": { "type": "boolean" },
         "probe": { "type": "boolean" },
         "circuitBoards": { "description": "Whether its owner marked it for circuit boards (R-CAM-038 C2); missing when not.", "type": "boolean" },
+        "jumperHole": { "description": "The holes of a jumper on a circuit board, in mm; missing for the usual 0.9 (R-ELEC-018 C1).", "type": "number" },
+        "jumperPad": { "description": "The copper around them, in mm; missing for the usual 2.", "type": "number" },
         "tapping": { "type": "boolean" },
         "axes": { "description": "By axis `direction`, 1 or -1, and `scale`, by which a wanted way is multiplied: an axis that goes only 98 mm when it is told 100 needs 100/98.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
         "template": {

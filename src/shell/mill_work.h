@@ -18,6 +18,7 @@ class BoardMillBox;
 class BoardMode;
 class BoardSource;
 class CamMode;
+class PromoteDialog;
 
 /**
  * Stands between the page of a board and the CAM tab, which know nothing of each other. It reads in the background how the open board
@@ -39,6 +40,8 @@ private:
     };
 
     void joinSource(const BoardSource &source);
+    void givePads();
+    void equip(PromoteDialog &dialog);
     BoardMillBox &box() const;
     void read();
     void take(const QJsonObject &answer);

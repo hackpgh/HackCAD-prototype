@@ -240,6 +240,18 @@ void ModelTree::addBoards(const QSet<QString> &closed) {
             linked->setData(0, FEATURE, board.id);
             linked->setData(0, Qt::AccessibleTextRole, chip->text());
             m_tree->setItemWidget(linked, 0, chip);
+        } else if (board.isMilled) { // trace: R-ELEC-017.C1; a click is for the row, as a board is always milled
+            auto *chip = new ProcessChip;
+            chip->showProcess(board.id, QStringLiteral("cnc"));
+            chip->setFocusPolicy(Qt::NoFocus);
+            chip->setAttribute(Qt::WA_TransparentForMouseEvents);
+            row->setToolTip(PROCESS, processLine(QStringLiteral("cnc")));
+            m_tree->setItemWidget(row, PROCESS, chip);
+        }
+        for (const auto &jumper : board.jumpers) { // trace: R-ELEC-018.C5
+            auto *pads = new QTreeWidgetItem(row, {(jumper.startsWith(u'J') ? tr("%1 jumper") : tr("%1 0 Ω resistor")).arg(jumper)});
+            pads->setData(0, TYPE, LAYOUT);
+            pads->setData(0, FEATURE, board.id);
         }
         if (board.wires > 0) { // which opens the board too
             auto *wires = new QTreeWidgetItem(row, {tr("Wires × %1").arg(board.wires)});

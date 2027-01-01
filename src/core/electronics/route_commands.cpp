@@ -3,6 +3,7 @@
 #include "core/electronics/boards.h"
 #include "core/electronics/change_layout.h"
 #include "core/electronics/route_assist.h"
+#include "core/electronics/route_change.h"
 #include "core/electronics/rules.h"
 #include "core/session.h"
 
@@ -34,17 +35,6 @@ const json::Array &list(const json::Value &args, std::string_view name) {
     return result ? *result : NONE;
 }
 
-json::Value change_json(const RouteChange &change) {
-    json::Array traces, vias, moved;
-    for (const auto &one : change.traces)
-        traces.push_back({json::Object{{"net", {one.net}}, {"layer", {one.top ? "top" : "bottom"}}, {"width", {one.width}}, {"points", points_json(one.points)}}});
-    for (const auto &one : change.vias)
-        vias.push_back({json::Object{{"net", {one.net}}, {"x", {one.at.x}}, {"y", {one.at.y}}}});
-    for (const auto &one : change.moved)
-        moved.push_back({json::Object{{"trace", {one.trace}}, {"points", points_json(one.points)}}});
-    return {json::Object{{"remove", {words(change.remove)}}, {"traces", {std::move(traces)}}, {"vias", {std::move(vias)}}, {"moved", {std::move(moved)}}}};
-}
-
 json::Value read_assist(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
     const auto id = text_of(args, "layout"), net = text_of(args, "net");
     const auto *layout = layout_named(model, id);
@@ -70,6 +60,35 @@ json::Value read_assist(const Model &model, const json::Value &args, const std::
 /** Takes a trace or via that is not locked off a board; false when there is none. */
 template <typename Item> bool remove_loose(std::vector<Item> &all, const std::string &id) {
     return std::erase_if(all, [&](const Item &one) { return one.id == id && !one.locked; }) > 0;
+}
+
+std::variant<Applied, Refusal> apply_routes(const Model &before, const json::Value &args) {
+    return change_layout(before, args, Boards::milled, "Board", [&](Applied &result, Layout &layout) -> std::optional<Refusal> {
+        const auto old = layout;
+        const auto *change = args.member("change");
+        if (!change || !result.model.netlist)
+            return Refusal{"`args.change` is missing."};
+        if (auto refused = apply_change(result.model, layout.board, *change))
+            return refused;
+        const auto net = text_of(args, "net");
+        result.name = net.empty() ? "All traces" : shown_name(*result.model.netlist, net);
+        if (const auto why = made_worse(result.model, old, layout))
+            return Refusal{*why + " The board stays as it was."};
+        return std::nullopt;
+    });
+}
+
+} // namespace
+
+json::Value change_json(const RouteChange &change) {
+    json::Array traces, vias, moved;
+    for (const auto &one : change.traces)
+        traces.push_back({json::Object{{"net", {one.net}}, {"layer", {one.top ? "top" : "bottom"}}, {"width", {one.width}}, {"points", points_json(one.points)}}});
+    for (const auto &one : change.vias)
+        vias.push_back({json::Object{{"net", {one.net}}, {"x", {one.at.x}}, {"y", {one.at.y}}}});
+    for (const auto &one : change.moved)
+        moved.push_back({json::Object{{"trace", {one.trace}}, {"points", points_json(one.points)}}});
+    return {json::Object{{"remove", {words(change.remove)}}, {"traces", {std::move(traces)}}, {"vias", {std::move(vias)}}, {"moved", {std::move(moved)}}}};
 }
 
 std::optional<Refusal> apply_change(Model &model, Board &board, const json::Value &change) {
@@ -111,28 +130,10 @@ std::optional<Refusal> apply_change(Model &model, Board &board, const json::Valu
         via.id = "via-" + project_commands::next_number(model, "via");
         board.vias.push_back(std::move(via));
     }
-    if (board.traces.size() + board.vias.size() + board.holes.size() + board.keep_outs.size() > MOST_ON_BOARD)
-        return Refusal{"A board has " + std::to_string(MOST_ON_BOARD) + " traces, vias, holes and areas at most."};
+    if (count_on(board) > MOST_ON_BOARD)
+        return Refusal{"A board has " + std::to_string(MOST_ON_BOARD) + " traces, vias, jumpers, holes and areas at most."};
     return std::nullopt;
 }
-
-std::variant<Applied, Refusal> apply_routes(const Model &before, const json::Value &args) {
-    return change_layout(before, args, Boards::milled, "Board", [&](Applied &result, Layout &layout) -> std::optional<Refusal> {
-        const auto old = layout;
-        const auto *change = args.member("change");
-        if (!change || !result.model.netlist)
-            return Refusal{"`args.change` is missing."};
-        if (auto refused = apply_change(result.model, layout.board, *change))
-            return refused;
-        const auto net = text_of(args, "net");
-        result.name = net.empty() ? "All traces" : shown_name(*result.model.netlist, net);
-        if (const auto why = made_worse(result.model, old, layout))
-            return Refusal{*why + " The board stays as it was."};
-        return std::nullopt;
-    });
-}
-
-} // namespace
 
 std::vector<Command> route_commands() { return {{"apply_routes", &apply_routes}}; }
 

@@ -56,7 +56,7 @@ void BoardMode::openFinding(const QJsonObject &row) {
         paper.showPlace({(start[0].toDouble() + end[0].toDouble()) / 2, (start[1].toDouble() + end[1].toDouble()) / 2});
     QList<BoardFix> fixes{{tr("Route it"), [this] { m_host.tools.start(u"route"_s); }}};
     if (const auto net = row[u"net"].toString(); hasOpenConnection(net))
-        fixes.append(assistFix(net));
+        fixes.append({assistFix(net), {tr("Make jumper"), [this, net, from = row[u"from"], to = row[u"to"]] { seekJumper({{u"from"_s, from}, {u"to"_s, to}}, net); }}});
     m_page->say(board_words::airwireText(row), fixes);
 }
 
@@ -76,7 +76,8 @@ QList<BoardFix> BoardMode::fixesOf(const QJsonObject &finding) {
     }
     for (const auto &item : items)
         if (const auto trace = paper.trace(item.toString()); !trace.isEmpty())
-            return {{tr("Re-route %1").arg(trace[u"shown"].toString()), [this, id = item.toString()] { reroute({{u"items"_s, QJsonArray{id}}}); }}};
+            return {{tr("Re-route %1").arg(trace[u"shown"].toString()), [this, id = item.toString()] { reroute({{u"items"_s, QJsonArray{id}}}); }},
+                    {tr("Make jumper"), [this, id = item.toString(), net = trace[u"net"].toString()] { seekJumper({{u"trace"_s, id}}, net); }}};
     for (const auto &item : items)
         if (const auto part = partOf(paper, item.toString()); !part.isEmpty())
             return {{tr("Move %1").arg(part), [this, part] { hold({{u"part"_s, part}}); }}};
@@ -257,6 +258,14 @@ void BoardMode::showMenu(const QString &id, const QPoint &at, const QPointF &pla
                         [this, id, locked] { change(u"lock_traces"_s, {{u"traces"_s, QJsonArray{id}}, {u"locked"_s, !locked}}); });
         if (!trace.isEmpty())
             menu->addAction(tr("Add a via here"), this, [this, net, place] { change(u"add_via"_s, {{u"net"_s, net}, {u"x"_s, place.x()}, {u"y"_s, place.y()}}); });
+    }
+    addJumperActions(*menu, id, place);
+    if (id.isEmpty()) { // a connection still to make, or a place where a net is lit
+        if (menu->isEmpty())
+            menu->deleteLater();
+        else
+            menu->popup(at);
+        return;
     }
     if (paper.part(id).isEmpty()) {
         menu->addAction(tr("Delete"), this, [this, item] { change(u"delete_board_items"_s, item); });

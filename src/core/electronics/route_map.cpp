@@ -1,5 +1,7 @@
 #include "core/electronics/route_map.h"
 
+#include "core/electronics/jumper.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -87,10 +89,10 @@ private:
     }
 
     void vias(RouteCosts &costs) const {
-        const double hole = VIA_DRILL / 2;
-        bare(costs, VIA_SIZE / 2, std::max(VIA_SIZE / 2, hole + HOLE_TO_EDGE));
+        const double hole = m_wish.drill / 2, ring = m_wish.size / 2;
+        bare(costs, ring, std::max(ring, hole + HOLE_TO_EDGE));
         for (const auto &one : m_copper)
-            other(costs, one, VIA_SIZE / 2);
+            other(costs, one, ring);
         for (const auto &part : m_ground.parts) {
             for (const auto &pad : part.pads)
                 if (pad.hole)
@@ -98,8 +100,8 @@ private:
             for (const auto &bare_hole : part.holes)
                 block(costs, bare_hole, hole + HOLE_TO_HOLE);
         }
-        for (const auto &via : m_layout.board.vias)
-            block(costs, {{via.at}, via.drill / 2}, hole + HOLE_TO_HOLE);
+        for (const auto &ring : rings_of(m_layout.board))
+            block(costs, {{ring.at}, ring.drill / 2}, hole + HOLE_TO_HOLE);
         for (const auto &one : m_layout.board.holes)
             block(costs, {{one.at}, one.diameter / 2}, hole + HOLE_TO_HOLE);
     }

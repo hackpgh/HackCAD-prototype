@@ -295,6 +295,11 @@ std::optional<Refusal> copy_parts(Model &model, Layout &layout, Netlist &netlist
     std::set<std::string> taken;
     for (const auto &part : netlist.parts)
         taken.insert(part.designator);
+    for (const auto &other : model.layouts)
+        for (const auto &jumper : other->board.jumpers) {
+            taken.insert(jumper.id);
+            used.insert(jumper.id);
+        }
     std::map<std::string, int> last;
     for (const auto &part : link.parts) {
         const auto own = prefix_of(part.name);

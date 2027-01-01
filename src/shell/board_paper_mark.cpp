@@ -27,7 +27,7 @@ CircuitMark BoardPaper::markOfSelected() const {
         return {};
     if (!part(m_selected).isEmpty())
         return {.part = m_selected};
-    for (const auto &found : {trace(m_selected), entry(u"vias", m_selected), wire(m_selected)})
+    for (const auto &found : {trace(m_selected), entry(u"vias", m_selected), jumper(m_selected), wire(m_selected)})
         if (const auto net = found[u"net"].toString(); !net.isEmpty())
             return {.net = net};
     return {};

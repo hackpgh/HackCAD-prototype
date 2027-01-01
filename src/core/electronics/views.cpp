@@ -55,6 +55,9 @@ json::Value read_netlist(const Model &model) {
     }
     for (const auto &layout : model.layouts) {
         const auto *part = part_of_board(model, layout->id);
+        json::Array jumpers;
+        for (const auto &jumper : layout->board.jumpers)
+            jumpers.push_back({jumper.id});
         layouts.push_back({json::Object{{"id", {layout->id}},
                                         {"type", {layout->type}},
                                         {"name", {type_name(layout->type)}},
@@ -63,7 +66,8 @@ json::Value read_netlist(const Model &model) {
                                         {"rows", {double(layout->rows)}},
                                         {"width", {layout->width}},
                                         {"height", {layout->height}},
-                                        {"wires", {double(layout->wires.size())}}}});
+                                        {"wires", {double(layout->wires.size())}},
+                                        {"jumpers", {std::move(jumpers)}}}});
     }
     json::Array cables;
     if (model.netlist)
@@ -81,14 +85,14 @@ json::Value read_netlist(const Model &model) {
 std::vector<NamedView> views() {
     auto all = board_views();
     all.insert(all.begin(), {"netlist", &read_now});
-    for (const auto &more : {linked_views(), route_views(), proto_views(), wiring_views(), schematic_views(), module_views(), enclosure_views(), cutout_views(), case_views()})
+    for (const auto &more : {linked_views(), route_views(), jumper_views(), promote_views(), proto_views(), wiring_views(), schematic_views(), module_views(), enclosure_views(), cutout_views(), case_views()})
         all.insert(all.end(), more.begin(), more.end());
     return all;
 }
 
 std::vector<ApartView> apart_views() {
     auto all = board_apart_views();
-    for (const auto &more : {linked_apart_views(), route_apart_views(), proto_apart_views(), wiring_apart_views(), schematic_apart_views(), module_apart_views(), enclosure_apart_views(), cutout_apart_views(), case_apart_views()})
+    for (const auto &more : {linked_apart_views(), route_apart_views(), jumper_apart_views(), promote_apart_views(), proto_apart_views(), wiring_apart_views(), schematic_apart_views(), module_apart_views(), enclosure_apart_views(), cutout_apart_views(), case_apart_views()})
         all.insert(all.end(), more.begin(), more.end());
     return all;
 }

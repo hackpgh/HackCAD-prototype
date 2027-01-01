@@ -8,6 +8,7 @@
 #include "core/bodies.h"
 #include "core/electronics/boards.h"
 #include "core/electronics/join_nets.h"
+#include "core/electronics/jumper.h"
 #include "core/electronics/placed.h"
 
 #include <algorithm>
@@ -75,7 +76,7 @@ void adopt_parts(Model &model) {
         if (netlist.parts.size() >= MOST_PARTS)
             break;
         const auto &electronic = *library->electronic;
-        netlist.parts.push_back({.designator = free_designator(netlist, electronic.prefix),
+        netlist.parts.push_back({.designator = free_for_part(model, netlist, electronic.prefix),
                                  .prefix = electronic.prefix,
                                  .library = library->id,
                                  .value = {},

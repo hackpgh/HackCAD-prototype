@@ -1,6 +1,7 @@
 #include "board_page.h"
 
 #include "board_paper.h"
+#include "flow_layout.h"
 #include "interface_scale.h"
 #include "library_details.h"
 #include "library_drag.h"
@@ -15,6 +16,7 @@
 #include <QEvent>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMenu>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QToolButton>
@@ -84,7 +86,7 @@ BoardPage::BoardPage(QWidget &view, bool needsWindow) : QFrame(&view), m_paper(n
 // trace: SCR-ELEC-02.E4, E16
 QWidget *BoardPage::makeStrip() {
     auto *strip = new QWidget;
-    auto *row = new QHBoxLayout(strip);
+    auto *row = new FlowLayout(strip); // wide letters take two lines
     setScaledMargins(*row, 8, 4, 8, 4);
     setScaledSpacing(*row, 4);
     m_boards = new QComboBox;
@@ -108,6 +110,7 @@ QWidget *BoardPage::makeStrip() {
         inner->addWidget(button);
     row->addWidget(layers);
     row->addWidget(m_links = makeLinks());
+    row->addWidget(m_jumpers = makeJumpers());
 
     auto *whole = new QPushButton(tr("Fit"));
     whole->setObjectName(u"boardFit"_s);
@@ -117,7 +120,6 @@ QWidget *BoardPage::makeStrip() {
     row->addWidget(m_reference = makeReference());
     auto *solid = m_solid = new QPushButton;
     solid->setAutoDefault(false);
-    row->addStretch(1); // the view has its own buttons on the right
 
     connect(m_top, &QToolButton::clicked, this, [this] {
         if (m_paper->copperLayers() < 2)
@@ -200,13 +202,56 @@ QWidget *BoardPage::makeLinks() {
     connect(m_paper, &BoardPaper::toolChanged, this, &BoardPage::showLinks);
     for (auto *button : {m_wire, m_bridge, m_cut, m_underside})
         row->addWidget(button);
+    row->addWidget(makePromote());
     return links;
+}
+
+/** Turns what is selected into a jumper, or a jumper that is selected into a trace. */
+// trace: SCR-ELEC-02.E14
+QWidget *BoardPage::makeJumpers() {
+    auto *jumpers = new QWidget;
+    nameScreenPart(*jumpers, "SCR-ELEC-02.E14"_L1, tr("Jumpers"));
+    auto *row = new QHBoxLayout(jumpers);
+    setScaledMargins(*row, 0);
+    auto *make = layerButton({}, {}, u"makeJumper"_s);
+    make->setCheckable(false);
+    row->addWidget(make);
+    const auto isJumper = [this] { return !m_paper->jumper(m_paper->selected()).isEmpty(); };
+    const auto showWords = [make, isJumper] {
+        make->setText(isJumper() ? tr("Make trace") : tr("Make jumper"));
+        make->setToolTip(isJumper() ? tr("Takes the jumper off and makes a trace instead, if there is room")
+                                    : tr("Puts a wire on the parts side in place of the dashed line or trace that is selected · J"));
+    };
+    showWords();
+    connect(m_paper, &BoardPaper::selectedChanged, this, showWords);
+    connect(make, &QToolButton::clicked, this, [this, isJumper] {
+        if (isJumper())
+            emit traceWanted();
+        else
+            emit jumperWanted();
+    });
+    return jumpers;
+}
+
+// trace: SCR-ELEC-01.E10
+QWidget *BoardPage::makePromote() {
+    auto *promote = layerButton(tr("Promote"), tr("Turn this tested board into one to keep: milled copper, or a perfboard"), {});
+    nameScreenPart(*promote, "SCR-ELEC-01.E10"_L1, promote->text());
+    promote->setCheckable(false);
+    auto *kinds = new QMenu(promote);
+    kinds->setObjectName(u"promoteMenu"_s);
+    kinds->addAction(tr("Milled board"), this, [this] { emit promoteWanted(u"milled"_s); });
+    kinds->addAction(tr("Perfboard"), this, [this] { emit promoteWanted(u"perfboard"_s); });
+    promote->setMenu(kinds);
+    promote->setPopupMode(QToolButton::InstantPopup);
+    return promote;
 }
 
 void BoardPage::showLinks() {
     const auto type = m_paper->board()[u"type"].toString();
     const bool isProto = m_paper->isProto();
     m_links->setVisible(isProto);
+    m_jumpers->setVisible(!isProto && !m_paper->board().contains(u"link"));
     m_bridge->setVisible(type == "perfboard"_L1 || type == "buspattern"_L1);
     m_cut->setVisible(type == "stripboard"_L1);
     m_underside->setVisible(m_paper->board()[u"underside"].toBool());
@@ -249,6 +294,7 @@ void BoardPage::showBoards(const QList<QPair<QString, QString>> &boards, const Q
         m_boards->addItem(name, id);
     m_boards->setCurrentIndex(m_boards->findData(open));
     m_boards->setVisible(boards.size() > 1);
+    showLinks();
 }
 
 // trace: R-ELEC-014.C1

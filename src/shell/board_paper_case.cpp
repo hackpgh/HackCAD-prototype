@@ -9,8 +9,9 @@
 #include "screen_part.h"
 #include "theme.h"
 
-#include <QHash>
+#include <QList>
 #include <QPainter>
+#include <QRect>
 #include <QToolButton>
 
 #include <algorithm>
@@ -179,7 +180,7 @@ void BoardPaper::placeChips() {
         return;
     m_chipsView = view;
     const auto links = m_case[u"links"].toArray();
-    QHash<QString, int> above;
+    QList<QRect> taken;
     for (int i = 0; i < m_chips.size() && i < links.size(); ++i) {
         auto &chip = *m_chips[i];
         const auto name = links[i][u"part"].toString();
@@ -190,8 +191,16 @@ void BoardPaper::placeChips() {
         const auto box = outline.boundingRect();
         const auto top = toWidget({box.center().x(), box.bottom()});
         chip.adjustSize();
-        const int row = ++above[name];
-        chip.move(std::clamp(qRound(top.x()) - chip.width() / 2, 0, std::max(0, width() - chip.width())),
-                  std::clamp(qRound(top.y()) - row * (chip.height() + scaled(2)), 0, std::max(0, height() - chip.height())));
+        const int line = chip.height() + scaled(2), lowest = std::max(0, height() - chip.height());
+        const QPoint wanted(std::clamp(qRound(top.x()) - chip.width() / 2, 0, std::max(0, width() - chip.width())), std::clamp(qRound(top.y()) - line, 0, lowest));
+        auto place = QRect(wanted, chip.size());
+        const auto isTaken = [&] { return std::ranges::any_of(taken, [&](const QRect &other) { return other.intersects(place); }); };
+        for (int step = 1; isTaken() && step * line <= 2 * height(); ++step) { // the nearest free line: one up, one down, two up
+            const int y = wanted.y() + (step % 2 ? -1 : 1) * ((step + 1) / 2) * line;
+            if (y >= 0 && y <= lowest)
+                place.moveTop(y);
+        }
+        chip.move(place.topLeft());
+        taken << place;
     }
 }

@@ -62,12 +62,23 @@ std::variant<Applied, Refusal> add_layout(const Model &before, const json::Value
 std::variant<Applied, Refusal> place_on_board(const Model &before, const json::Value &args);
 std::variant<Applied, Refusal> change_trace(const Model &before, const json::Value &args);
 
+/** The command `set_board_rules`, which a promoted board begins with too. */
+std::variant<Applied, Refusal> set_board_rules(const Model &before, const json::Value &args);
+
 /** The commands of a milled board, and those of a proto board. */
 std::vector<Command> board_commands();
 /** The command that puts what route assist suggests on a board, and the view that suggests it. */
 std::vector<Command> route_commands();
 std::vector<NamedView> route_views();
 std::vector<ApartView> route_apart_views();
+/** The commands and views of the jumpers of a milled board (R-ELEC-018). */
+std::vector<Command> jumper_commands();
+std::vector<NamedView> jumper_views();
+std::vector<ApartView> jumper_apart_views();
+/** The command that makes a proto board into another board, and the view of what comes of it (R-ELEC-017). */
+std::vector<Command> promote_commands();
+std::vector<NamedView> promote_views();
+std::vector<ApartView> promote_apart_views();
 /** The command that puts a board on the project that is ready to use (R-ELEC-013). */
 std::vector<Command> template_commands();
 std::vector<Command> proto_commands();

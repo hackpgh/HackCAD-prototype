@@ -3,6 +3,7 @@
 #include "core/electronics/linked.h"
 #include "core/json_fields.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -64,6 +65,10 @@ std::vector<kernel::Point2> points_of(const json::Value *value) {
     return points;
 }
 
+std::size_t count_on(const Board &board) {
+    return board.traces.size() + board.vias.size() + board.jumpers.size() + board.holes.size() + board.keep_outs.size();
+}
+
 json::Value to_json(const Board &board) {
     json::Array traces, vias, holes, keep_outs;
     for (const auto &trace : board.traces)
@@ -86,9 +91,19 @@ json::Value to_json(const Board &board) {
                                {{"id", {hole.id}}, {"x", {hole.at.x}}, {"y", {hole.at.y}}, {"diameter", {hole.diameter}}}));
     for (const auto &area : board.keep_outs)
         keep_outs.push_back(joined(area.unknown, {{"id", {area.id}}, {"points", points_json(area.points)}}));
+    json::Array jumpers;
+    for (const auto &jumper : board.jumpers) {
+        json::Object own{{"id", {jumper.id}},       {"net", {jumper.net}},   {"points", points_json({jumper.from, jumper.to})},
+                         {"drill", {jumper.drill}}, {"size", {jumper.size}}};
+        if (jumper.resistor)
+            own.emplace("resistor", json::Value{true});
+        jumpers.push_back(joined(jumper.unknown, std::move(own)));
+    }
     json::Object fields{{"corner", {board.corner}},       {"copper", {double(board.copper)}}, {"thickness", {board.thickness}},
                         {"traces", {std::move(traces)}},  {"vias", {std::move(vias)}},        {"holes", {std::move(holes)}},
                         {"keep_outs", {std::move(keep_outs)}}};
+    if (!jumpers.empty())
+        fields.emplace("jumpers", json::Value{std::move(jumpers)});
     if (!board.outline.empty())
         fields.emplace("outline", json::Value{board.outline});
     if (board.bit)
@@ -108,9 +123,10 @@ std::variant<Board, Refusal> board_of(const json::Value *value) {
     Board board;
     if (!value)
         return board;
-    if (items(value, "traces").size() + items(value, "vias").size() + items(value, "holes").size() + items(value, "keep_outs").size() >
+    if (items(value, "traces").size() + items(value, "vias").size() + items(value, "holes").size() + items(value, "keep_outs").size() +
+            items(value, "jumpers").size() >
         MOST_ON_BOARD)
-        return Refusal{"A board has more than " + std::to_string(MOST_ON_BOARD) + " traces, vias, holes and areas."};
+        return Refusal{"A board has more than " + std::to_string(MOST_ON_BOARD) + " traces, vias, jumpers, holes and areas."};
     board.corner = number_of(*value, "corner", 0);
     board.outline = text_of(*value, "outline");
     board.copper = number_of(*value, "copper", 2) < 1.5 ? 1 : 2;
@@ -119,7 +135,7 @@ std::variant<Board, Refusal> board_of(const json::Value *value) {
     board.clearance = number_in(value, "clearance");
     board.stays_here = yes(*value, "stays_here", false);
     board.unknown = others(*value, {"corner", "outline", "copper", "thickness", "traces", "vias", "holes", "keep_outs", "bit", "width",
-                                    "clearance", "stays_here", "link"});
+                                    "clearance", "stays_here", "link", "jumpers"});
     if (const auto *link = value->member("link")) {
         auto read = linked_of(*link);
         if (auto *refused = std::get_if<Refusal>(&read))
@@ -148,6 +164,19 @@ std::variant<Board, Refusal> board_of(const json::Value *value) {
                               .size = number_of(one, "size", 0),
                               .locked = yes(one, "locked", true),
                               .unknown = others(one, {"id", "net", "x", "y", "drill", "size", "locked"})});
+    for (const auto &one : items(value, "jumpers")) {
+        const auto ends = points_of(one.member("points"));
+        if (ends.size() != 2)
+            return Refusal{"The jumper " + text_of(one, "id") + " does not have exactly 2 holes."};
+        board.jumpers.push_back({.id = text_of(one, "id"),
+                                 .net = text_of(one, "net"),
+                                 .from = ends[0],
+                                 .to = ends[1],
+                                 .drill = number_of(one, "drill", 0),
+                                 .size = number_of(one, "size", 0),
+                                 .resistor = yes(one, "resistor", false),
+                                 .unknown = others(one, {"id", "net", "points", "drill", "size", "resistor"})});
+    }
     for (const auto &one : items(value, "holes"))
         board.holes.push_back({.id = text_of(one, "id"),
                                .at = place_of(one),

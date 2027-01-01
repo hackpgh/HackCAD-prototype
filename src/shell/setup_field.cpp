@@ -114,6 +114,11 @@ void SetupField::commit() {
         emit changed(m_field, m_edit->text().trimmed());
 }
 
+void SetupField::setUsual(const QString &value) {
+    if (m_edit)
+        m_edit->setPlaceholderText(value);
+}
+
 void SetupField::takeFocus() {
     if (m_edit)
         m_edit->setFocus(Qt::OtherFocusReason);

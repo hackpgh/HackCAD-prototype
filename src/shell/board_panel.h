@@ -18,6 +18,7 @@ class BoardRulesFields;
 class LengthField;
 class Project;
 class ProtoFields;
+class JumperFields;
 class WireFields;
 class WrappedLabel;
 class QComboBox;
@@ -96,6 +97,9 @@ signals:
     void holeWanted();
     void areaWanted();
     void viaWanted();
+    /** A trace is wanted in place of a jumper, or another part: a `wire` or a `resistor`. */
+    void traceWanted(const QString &jumper);
+    void jumperPartWanted(const QString &jumper, const QString &part);
     void routeWidthChanged();
     /** Route assist is asked for this net, by its ID; with an empty one, for all traces that are not locked. */
     void assistWanted(const QString &net);
@@ -159,6 +163,7 @@ private:
     QWidget *m_connectionsRow;
 
     BoardRulesFields *m_rules;
+    JumperFields *m_jumper = nullptr;
     WireFields *m_wires;  ///< Shown with those below.
     ProtoFields *m_proto; ///< In place of the other sections for a board with holes.
     QLabel *m_sizeHeading, *m_result;

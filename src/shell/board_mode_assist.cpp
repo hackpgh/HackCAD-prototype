@@ -47,7 +47,9 @@ void BoardMode::joinAssist() {
         if (!m_assisted)
             return;
         m_panel->setSearching(m_assisted);
-        const auto words = m_assisted->isEmpty() ? tr("Looking for shorter ways…") : tr("Looking for a way for %1…").arg(nameOfNet(*m_assisted));
+        const auto words = m_assisted->isEmpty()      ? tr("Looking for shorter ways…")
+                           : m_jumperPlan.isRunning() ? tr("Looking for a place for a jumper for %1…").arg(nameOfNet(*m_assisted))
+                                                      : tr("Looking for a way for %1…").arg(nameOfNet(*m_assisted));
         m_page->say(words, {{tr("Stop"), [this] { stopAssist(); }}});
     });
 }
@@ -69,19 +71,26 @@ BoardFix BoardMode::assistFix(const QString &net) {
     return {tr("Assist"), [this, net] { assist(net); }};
 }
 
-/** Looks for a way for the open connections of a net; for an empty one, for shorter ways for all traces that are not locked. */
-// trace: R-ELEC-012.C1, C8, SCR-ELEC-02.I5, I6
-void BoardMode::assist(const QString &net) {
+/** Reads the board for a search that may change it later; false when none can begin. A net has its search until dropSearch(). */
+bool BoardMode::beginSearch(const QString &net) {
     if (m_assisted || m_isNew || isProto() || isLinked() || !isShown())
-        return; // a second click is not a wish to begin again
+        return false; // a second click is not a wish to begin again
     m_page->paper().giveUp();
     m_page->say({});
     readNow();
     if (m_board.isEmpty())
-        return;
+        return false;
     m_assisted = net;
     m_assistedBoard = m_board;
     m_patience.start();
+    return true;
+}
+
+/** Looks for a way for the open connections of a net; for an empty one, for shorter ways for all traces that are not locked. */
+// trace: R-ELEC-012.C1, C8, SCR-ELEC-02.I5, I6
+void BoardMode::assist(const QString &net) {
+    if (!beginSearch(net))
+        return;
     QJsonObject args{{u"layout"_s, m_layout}};
     if (!net.isEmpty())
         args[u"net"_s] = net;
@@ -93,7 +102,8 @@ void BoardMode::assist(const QString &net) {
 /** Ends the search without a word; gives the net that it was for. */
 std::optional<QString> BoardMode::dropSearch() {
     m_patience.stop();
-    m_assist.cancel();
+    for (auto *reader : {&m_assist, &m_jumperPlan, &m_jumperTrace})
+        reader->cancel();
     m_assistedBoard = {};
     const auto net = std::exchange(m_assisted, std::nullopt);
     if (net && m_panel)
@@ -192,5 +202,6 @@ void BoardMode::tellNoWay(const QString &net, const QJsonObject &open) {
                       }});
     if (m_board[u"copper"].toInt() == 1)
         fixes.append(twoLayers());
+    fixes.append({tr("Make jumper"), [this, net, from, to] { seekJumper({{u"from"_s, from}, {u"to"_s, to}}, net); }});
     m_page->say(words, fixes);
 }

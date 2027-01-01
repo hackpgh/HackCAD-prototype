@@ -115,6 +115,8 @@ QString extraText(const QJsonObject &extra) {
     return Words::tr("The holes joined to %1 connect %2 and %3, which the circuit keeps apart.").arg(hole, one, other);
 }
 
+QString tenthsText(int tenths) { return QString::number(tenths / 10.0, 'f', 1); }
+
 QString wireText(const QJsonObject &wire) {
     const bool isFlat = wire[u"style"].toString() == "flat"_L1;
     auto text = Words::tr("Wire %1 to %2 · %3").arg(wire[u"from"].toString(), wire[u"to"].toString(), isFlat ? Words::tr("flat jumper") : Words::tr("flexible"));

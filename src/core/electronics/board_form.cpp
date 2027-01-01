@@ -1,5 +1,6 @@
 #include "core/electronics/board_form.h"
 
+#include "core/electronics/jumper.h"
 #include "core/electronics/linked.h"
 #include "core/artwork/outlines.h"
 #include "core/eval/model_steps.h"
@@ -113,8 +114,8 @@ std::variant<BoardForm, Refusal> form_of(const Model &model, const Layout &layou
     form.thickness = layout.board.thickness;
     for (const auto &hole : layout.board.holes)
         form.holes.push_back({hole.id, {{hole.at}, hole.diameter / 2}});
-    for (const auto &via : layout.board.vias)
-        form.holes.push_back({via.id, {{via.at}, via.drill / 2}});
+    for (const auto &ring : rings_of(layout.board))
+        form.holes.push_back({ring.id, {{ring.at}, ring.drill / 2}});
     for (auto &part : placed_parts(model, layout)) {
         for (std::size_t i = 0; i < part.ports.size(); ++i) // from the face that the part sits on to the lower face of the board
             if (const auto up = port_height(*part.library->electronic, i))

@@ -92,4 +92,9 @@ struct RouteLimits {
 std::optional<RouteWay> find_way(const RouteMap &map, const std::vector<RouteSpot> &starts, const std::vector<RouteSpot> &ends, const RouteLimits &limits,
                                  const std::function<bool()> &stop);
 
+/** What the cheapest way from any of the starts costs to each point, without vias: the bottom first, then the top. */
+std::vector<std::uint32_t> costs_from(const RouteMap &map, const std::vector<RouteSpot> &starts, const std::function<bool()> &stop);
+/** A point that no way leads to. */
+inline constexpr std::uint32_t NO_WAY = std::numeric_limits<std::uint32_t>::max();
+
 } // namespace core::electronics

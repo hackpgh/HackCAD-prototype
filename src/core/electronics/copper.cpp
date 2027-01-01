@@ -1,6 +1,7 @@
 #include "core/electronics/copper.h"
 
 #include "core/electronics/join_nets.h"
+#include "core/electronics/jumper.h"
 #include "core/electronics/links.h"
 #include "core/electronics/netlist.h"
 
@@ -41,6 +42,8 @@ void adopt_nets(std::vector<Copper> &copper) {
     for (const auto &[a, b] : touching)
         if (loose(a) && loose(b))
             groups.join(a, b);
+    for (const auto &[a, b] : wired_pads(copper))
+        groups.join(a, b);
     std::map<std::size_t, std::set<std::string>> nets; // those that each group of loose copper touches; a pin on none counts as one
     for (const auto &[a, b] : touching)
         if (loose(a) != loose(b)) {
@@ -69,6 +72,8 @@ struct Joined {
                 if (const auto [first, is_new] = pads.emplace(copper[i].item, i); !is_new) // the pads of a pin are one inside the part
                     join(first->second, i);
             }
+        for (const auto &[a, b] : wired_pads(copper))
+            join(a, b);
         auto couples = couples_within(copper, 0);
         std::ranges::sort(couples, {}, [](const Couple &one) { return std::pair(one.first, one.second); });
         for (const bool own : {true, false}) // what belongs together first, so that the marker is on the copper that does not
@@ -158,8 +163,10 @@ std::vector<Copper> copper_of(const Layout &layout, const std::vector<PlacedPart
             if (top || bottom)
                 all.push_back({Copper::Kind::pad, part.part + "." + pad.pin, part.part, pad.net, top, bottom, {pad.copper}});
         }
-    for (const auto &via : layout.board.vias)
-        all.push_back({Copper::Kind::via, via.id, {}, via.net, has_top, true, {{{via.at}, via.size / 2}}});
+    for (const auto &ring : rings_of(layout.board)) {
+        const auto *jumper = jumper_named(layout.board, ring.id);
+        all.push_back({Copper::Kind::via, ring.id, jumper ? jumper->id : std::string(), ring.net, has_top, true, {{{ring.at}, ring.size / 2}}});
+    }
     for (const auto &trace : layout.board.traces)
         if (trace.points.size() > 1)
             all.push_back({Copper::Kind::trace, trace.id, {}, trace.net, trace.top, !trace.top, pieces_of(trace)});

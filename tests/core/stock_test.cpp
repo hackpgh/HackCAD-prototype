@@ -14,6 +14,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -84,6 +85,18 @@ stock::Library load(const std::string &space, const std::string &member) { retur
 
 } // namespace
 
+// [R-ELEC-017 C5] The blanks that a board can be milled from, which say that no standard gives them.
+TEST(stock, ships_two_circuit_board_blanks) {
+    for (const auto &[id, length, width] : {std::tuple("circuit-board-70-50", 70, 50), std::tuple("circuit-board-100-70", 100, 70)}) {
+        const auto &blank = shipped(id);
+        EXPECT_EQ(blank.form, "sheet") << id;
+        EXPECT_EQ(blank.material, "Circuit board") << id;
+        EXPECT_NEAR(blank.actual.length, length, NEAR) << id;
+        EXPECT_NEAR(blank.actual.width, width, NEAR) << id;
+        EXPECT_NE(blank.note.find("Measure yours"), std::string::npos) << id;
+    }
+}
+
 // R-WOOD-001 TC-1
 TEST(stock, the_shipped_sizes_are_right_and_name_a_source) {
     const std::vector<std::pair<std::string, std::pair<double, double>>> boards{
@@ -119,7 +132,7 @@ TEST(stock, the_shipped_sizes_are_right_and_name_a_source) {
         }
     std::size_t wood = 0;
     for (const auto &one : stock::builtin_library().entries) {
-        if (stock::is_metal(one.form)) // see metal_stock_test.cpp
+        if (stock::is_metal(one.form) || one.material == "Circuit board") // see metal_stock_test.cpp, and below
             continue;
         ++wood;
         EXPECT_FALSE(one.source.empty()) << one.id;

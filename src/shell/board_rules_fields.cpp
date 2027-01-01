@@ -17,12 +17,9 @@
 
 using namespace Qt::StringLiterals;
 
-namespace {
+using namespace usual_bit;
 
-// What the fields of a bit start with: a common engraving bit, cut just through the copper. Our own values, to be typed over.
-constexpr double ANGLE = 30, TIP = 0.1, DIAMETER = 0.8, DEPTH = 0.1;
-
-} // namespace
+QJsonObject usual_bit::pointed(double angle, double tip) { return {{u"kind"_s, u"v"_s}, {u"angle"_s, angle}, {u"tip"_s, tip}, {u"depth"_s, DEPTH}}; }
 
 BoardRulesFields::BoardRulesFields(Project &project, QWidget *parent) : QWidget(parent), m_project(project) {
     nameScreenPart(*this, "SCR-ELEC-02.E6"_L1, tr("Rules"));

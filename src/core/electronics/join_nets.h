@@ -38,6 +38,9 @@ unsigned long long age(const Net &net);
 /** The net with an ID; null when there is none. */
 const Net *net_with(const Netlist &netlist, const std::string &id);
 
+/** A name that no net has yet: `SDA`, then `SDA 2`. */
+std::string free_net_name(const Netlist &netlist, const std::string &wish);
+
 /** The given names of the two nets when both have one, which may not become one net silently (R-ELEC-001 C7). */
 std::optional<std::pair<std::string, std::string>> two_names(const Netlist &netlist, const Side &a, const Side &b);
 

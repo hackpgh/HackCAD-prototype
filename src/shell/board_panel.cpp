@@ -6,6 +6,7 @@
 #include "board_words.h"
 #include "cards.h"
 #include "interface_scale.h"
+#include "jumper_fields.h"
 #include "length_field.h"
 #include "operation_panel_parts.h"
 #include "proto_fields.h"
@@ -89,6 +90,7 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     m_part = makePart();
     m_hole = makeHole();
     m_route = makeRoute();
+    m_jumper = new JumperFields(project);
     m_size = makeSize();
     m_milling = new BoardMillBox;
     m_checkBox = makeCheck();
@@ -96,7 +98,7 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     m_heightsBox = makeHeights();
     m_kicad = makeKicad();
     // What is selected comes first, as it is what somebody just clicked.
-    for (auto *part : {m_heightsBox, m_kicad, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), m_size, static_cast<QWidget *>(m_rules), m_checkBox})
+    for (auto *part : {m_heightsBox, m_kicad, m_part, m_hole, static_cast<QWidget *>(m_jumper), m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), m_size, static_cast<QWidget *>(m_rules), m_checkBox})
         rows->addWidget(part);
     rows->addStretch();
     operation_panel::addScrolled(*layout, fields);
@@ -106,6 +108,9 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     connect(foot.cancel, &QPushButton::clicked, this, &BoardPanel::cancelWanted);
     connect(m_proto, &ProtoFields::commandWanted, this, &BoardPanel::commandWanted);
     connect(m_wires, &WireFields::commandWanted, this, &BoardPanel::commandWanted);
+    connect(m_jumper, &JumperFields::commandWanted, this, &BoardPanel::commandWanted);
+    connect(m_jumper, &JumperFields::traceWanted, this, &BoardPanel::traceWanted);
+    connect(m_jumper, &JumperFields::partWanted, this, &BoardPanel::jumperPartWanted);
     connect(m_wires, &WireFields::nextWanted, this, &BoardPanel::nextWanted);
     connect(m_wires, &WireFields::styleWanted, this, &BoardPanel::styleWanted);
     connect(m_rules, &BoardRulesFields::rulesWanted, this, [this](const QJsonObject &args) { emit commandWanted(u"set_board_rules"_s, args); });
@@ -215,7 +220,7 @@ void BoardPanel::beginNew(const QList<QPair<QString, QString>> &sketches) {
     m_buttons->show();
     m_addHole->hide();
     m_addArea->hide();
-    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), static_cast<QWidget *>(m_rules), m_checkBox, m_kicad})
+    for (auto *part : {m_heightsBox, m_part, m_hole, static_cast<QWidget *>(m_jumper), m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), static_cast<QWidget *>(m_rules), m_checkBox, m_kicad})
         part->hide();
 }
 
@@ -479,7 +484,7 @@ void BoardPanel::showBoard(const QJsonObject &board, const QString &selected, co
     m_unplacedBox->setObjectName(QString());
     if (isProto) {
         nameScreenPart(*m_unplacedBox, "SCR-ELEC-01.E7"_L1, tr("Parts to place"));
-        for (auto *part : {m_heightsBox, m_part, m_hole, m_route, static_cast<QWidget *>(m_rules), m_checkBox, m_kicad})
+        for (auto *part : {m_heightsBox, m_part, m_hole, static_cast<QWidget *>(m_jumper), m_route, static_cast<QWidget *>(m_rules), m_checkBox, m_kicad})
             part->hide();
         m_proto->showBoard(board, selected);
         showUnplaced();
@@ -505,7 +510,7 @@ void BoardPanel::showBoard(const QJsonObject &board, const QString &selected, co
     m_connections->setText(tr("%1 / %2").arg(total - open).arg(total));
     showParts();
     if (isOther && !selected.isEmpty())
-        reveal(!m_part->isHidden() ? m_part : !m_hole->isHidden() ? m_hole : m_route);
+        reveal(!m_part->isHidden() ? m_part : !m_hole->isHidden() ? m_hole : !m_jumper->isHidden() ? m_jumper : m_route);
 }
 
 void BoardPanel::showParts() {
@@ -537,10 +542,12 @@ void BoardPanel::setAsksHeights(bool asks) {
 }
 
 void BoardPanel::showSelected() {
+    const auto jumper = entryOf(m_board, u"jumpers", u"id", m_selected);
+    m_jumper->showJumper(m_onlyHeights ? QJsonObject() : jumper);
     const auto part = entryOf(m_board, u"parts", u"part", m_selected), hole = entryOf(m_board, u"holes", u"id", m_selected);
     m_part->setVisible(!part.isEmpty() && !m_onlyHeights);
     m_hole->setVisible(!hole.isEmpty() && !m_onlyHeights);
-    m_size->setVisible(part.isEmpty() && hole.isEmpty() && !m_onlyHeights);
+    m_size->setVisible(part.isEmpty() && hole.isEmpty() && jumper.isEmpty() && !m_onlyHeights);
     if (!part.isEmpty()) {
         m_partName->setText(u"%1 %2"_s.arg(m_selected, part[u"name"].toString()).trimmed());
         putInto(*m_x, part[u"x"].toDouble());
@@ -569,7 +576,7 @@ void BoardPanel::showRoute() {
     const auto &item = trace.isEmpty() ? via : trace;
     const bool isArea = !entryOf(m_board, u"keep_outs", u"id", m_selected).isEmpty();
     const bool isRouting = m_isRouting && item.isEmpty() && !isArea;
-    const bool isNet = item.isEmpty() && !isArea && !isRouting && !m_litNet.isEmpty();
+    const bool isNet = item.isEmpty() && !isArea && !isRouting && m_jumper->isHidden() && !m_litNet.isEmpty();
     m_route->setVisible((!item.isEmpty() || isArea || isRouting || isNet) && !m_onlyHeights);
     m_net->setText(isArea            ? tr("Keep-out area")
                    : isRouting       ? tr("New traces")

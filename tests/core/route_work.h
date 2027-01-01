@@ -90,6 +90,9 @@ inline std::vector<Copper> copper_of(const Value &board) {
         result.push_back({text(one, "net"), text(one, "id"), places(one, "points"), number(one, "width") / 2, text(one, "layer") == "top", text(one, "layer") == "bottom"});
     for (const auto &one : list(board, "vias"))
         result.push_back({text(one, "net"), text(one, "id"), {{number(one, "x"), number(one, "y")}}, number(one, "size") / 2, true, true});
+    for (const auto &one : list(board, "jumpers"))
+        for (const auto &end : places(one, "points"))
+            result.push_back({text(one, "net"), text(one, "id"), {end}, number(one, "size") / 2, true, true});
     return result;
 }
 
@@ -120,7 +123,7 @@ inline std::vector<std::string> faults(const Value &board, double width, double 
     return result;
 }
 
-// For every net the groups of its pins that copper joins.
+// For every net the groups of its pins that copper and the wires of jumpers join.
 inline std::map<std::string, std::size_t> groups(const Value &board) {
     const auto all = copper_of(board);
     std::vector<std::size_t> root(all.size());
@@ -128,7 +131,7 @@ inline std::map<std::string, std::size_t> groups(const Value &board) {
     const std::function<std::size_t(std::size_t)> find = [&](std::size_t i) { return root[i] == i ? i : root[i] = find(root[i]); };
     for (std::size_t i = 0; i < all.size(); ++i)
         for (std::size_t j = i + 1; j < all.size(); ++j)
-            if (all[i].net == all[j].net && meet(all[i], all[j]) && gap(all[i], all[j]) <= 1e-6)
+            if (all[i].net == all[j].net && ((meet(all[i], all[j]) && gap(all[i], all[j]) <= 1e-6) || (all[i].what == all[j].what && all[i].what.starts_with("J"))))
                 root[find(i)] = find(j);
     std::map<std::string, std::vector<std::size_t>> roots;
     for (std::size_t i = 0; i < all.size(); ++i)

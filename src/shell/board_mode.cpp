@@ -13,6 +13,7 @@
 #include "linked_panel.h"
 #include "model_tree.h"
 #include "project.h"
+#include "promote_dialog.h"
 #include "schematic_paper.h"
 #include "sketch_command.h"
 #include "step_edit.h"
@@ -65,6 +66,8 @@ BoardMode::BoardMode(const ModeHost &host)
       m_lookedReader(host.project, u"board"_s, [this](const QJsonObject &board) { takeLooked(board); }),
       m_lookedProtoReader(host.project, u"proto_board"_s, [this](const QJsonObject &board) { takeLooked(board); }),
       m_assist(host.project, u"route_assist"_s, [this](const QJsonObject &answer) { takeRoutes(answer); }),
+      m_jumperPlan(host.project, u"jumper_plan"_s, [this](const QJsonObject &answer) { takeJumper(answer); }),
+      m_jumperTrace(host.project, u"jumper_trace"_s, [this](const QJsonObject &answer) { takeTrace(answer); }),
       m_caseReader(host.project, u"board_case"_s, [this](const QJsonObject &answer) { takeCase(answer); }) {
     setParent(&host.owner);
     host.properties.insertWidget(host.properties.count() - 1, m_panel, 1); // above the free space
@@ -94,6 +97,7 @@ BoardMode::BoardMode(const ModeHost &host)
     joinWires();
     joinViews();
     joinAssist();
+    joinJumpers();
     joinCase();
     joinLinks();
     // The panels over the view close when the window becomes narrow or wide, also with larger letters: this one comes back.
@@ -129,6 +133,7 @@ BoardMode::BoardMode(const ModeHost &host)
 BoardMode::~BoardMode() {
     m_host.library.setTaker({});
     delete m_dialog;
+    delete m_promote;
     delete m_page;
     delete m_panel;
     delete m_circuitPanel;
@@ -146,7 +151,7 @@ bool BoardMode::hasModules() const { return answerOf(m_host.project, u"modules"_
 
 bool BoardMode::isUnderMap() const { return m_host.tools.active() == "pin_map"_L1; }
 
-bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning() || m_drawer.isRunning() || m_lookedReader.isRunning() || m_lookedProtoReader.isRunning() || m_assist.isRunning() || m_caseReader.isRunning() || (m_keeping && m_keeping->isRunning()) || m_links->isBusy(); }
+bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning() || m_drawer.isRunning() || m_lookedReader.isRunning() || m_lookedProtoReader.isRunning() || m_assist.isRunning() || m_jumperPlan.isRunning() || m_jumperTrace.isRunning() || m_caseReader.isRunning() || (m_keeping && m_keeping->isRunning()) || m_links->isBusy(); }
 
 // The tools -------------------------------------------------------------------------------------------------------------------------
 
@@ -426,6 +431,7 @@ void BoardMode::joinPage() {
     connect(&paper, &BoardPaper::told, this, [this](const QString &words) { m_page->say(words); });
     connect(&paper, &BoardPaper::menuWanted, this, &BoardMode::showMenu);
     connect(m_page, &BoardPage::solidWanted, this, &BoardMode::showSolid);
+    connect(m_page, &BoardPage::promoteWanted, this, &BoardMode::askPromote);
     connect(m_page, &BoardPage::topMissing, this, [this] {
         if (!m_isNew)
             m_page->say(tr("This board has copper on the bottom only."), isLinked() ? QList<BoardFix>() : QList<BoardFix>{twoLayers()});
@@ -665,13 +671,16 @@ void BoardMode::followProject() {
 void BoardMode::showInTree() {
     const auto &netlist = m_circuit;
     QList<ModelTree::Board> rows;
-    QHash<QString, int> wires;
+    QHash<QString, QJsonObject> rowsOf;
     const auto layouts = netlist[u"layouts"].toArray();
     for (const auto &one : layouts)
-        wires[one[u"id"].toString()] = one[u"wires"].toInt();
+        rowsOf.insert(one[u"id"].toString(), one.toObject());
     const auto all = boards();
-    for (const auto &[id, name] : all)
-        rows.append({.id = id, .name = name, .wires = wires.value(id), .linked = linkedTip(*m_links, id)});
+    for (const auto &[id, name] : all) {
+        const auto row = rowsOf.value(id);
+        const auto jumpers = row[u"jumpers"].toVariant().toStringList();
+        rows.append({.id = id, .name = name, .wires = row[u"wires"].toInt(), .linked = linkedTip(*m_links, id), .jumpers = jumpers, .isMilled = row[u"type"].toString() == "milled"_L1});
+    }
     QStringList parts;
     const auto listed = netlist[u"parts"].toArray();
     for (const auto &part : listed)

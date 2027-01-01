@@ -2702,6 +2702,10 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Looking for a place for a jumper for %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Looking for a way for %1…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2782,6 +2786,10 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Make jumper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Link a KiCad file</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2827,6 +2835,58 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Let go of the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a dashed line or a trace first. A jumper takes its place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is a jumper already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 joins %2 with a wire of %3 in on the parts side.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No room for a trace, so %1 stays. The edge of the board, a hole or a keep-out area is in the way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No room for a trace, so %1 stays. %2 is in the way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No room for a trace, so %1 stays. %2 are in the way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is a trace now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make trace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use a wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use 0 Ω resistor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add jumper for %1 here, to the right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add jumper for %1 here, upwards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2950,6 +3010,42 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Turn the board over, to solder and cut on its copper side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jumpers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make trace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make jumper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the jumper off and makes a trace instead, if there is room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts a wire on the parts side in place of the dashed line or trace that is selected · J</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Promote</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn this tested board into one to keep: milled copper, or a perfboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Milled board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perfboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11226,6 +11322,65 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>JumperFields</name>
+    <message>
+        <source>Jumper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter of the pads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter of the holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make trace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 0 Ω resistor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 jumper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use a wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use 0 Ω resistor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its leads do not reach over this length.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LastGoodBanner</name>
     <message>
         <source>A step needs attention</source>
@@ -12853,6 +13008,22 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Hole for a jumper wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>0.9 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ring around it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Result</source>
         <translation type="unfinished"></translation>
     </message>
@@ -14170,6 +14341,14 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
     </message>
     <message>
         <source>Cable chain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 jumper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 0 Ω resistor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -18488,6 +18667,157 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>untitled</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PromoteDialog</name>
+    <message>
+        <source>Promote</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Promote to a milled board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Promote to a perfboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rail names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit to parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copper sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Single-sided</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double-sided</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machine and bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit that cuts around the traces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bare side (solder on the copper side)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copper side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fewest jumpers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smallest board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves the parts as close together as they go. It counts only with “Fit to parts”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perfboard size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Columns × rows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No machine is set up yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1° V-bit, %2 tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part is not on the breadboard: %1. It will be added beside the others.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts are not on the breadboard: %2. They will be added beside the others.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not on the new board, as no board takes them: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 connection is not wired yet. The board will include it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 connections are not wired yet. The board will include them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Traces %1, gaps %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Net of the %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On this rail: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name, such as 5V</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The board is larger than the travel of %1.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

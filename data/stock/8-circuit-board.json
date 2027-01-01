@@ -1,0 +1,13 @@
+{
+  "unit": "mm",
+  "form": "sheet",
+  "material": "Circuit board",
+  "grain": false,
+  "source": "Two usual blank sizes, chosen for HackCAD and not taken from a standard or a data sheet",
+  "link": "",
+  "note": "Not confirmed: sellers cut copper-clad blanks a little larger or smaller, and some are 1.5 mm thick. Measure yours.",
+  "entries": [
+    {"id": "circuit-board-70-50", "name": "Circuit board, 70 × 50 mm", "sold": "70 × 50 mm", "nominal": {"thickness": 1.6, "width": 50}, "actual": {"thickness": 1.6, "width": 50, "length": 70}},
+    {"id": "circuit-board-100-70", "name": "Circuit board, 100 × 70 mm", "sold": "100 × 70 mm", "nominal": {"thickness": 1.6, "width": 70}, "actual": {"thickness": 1.6, "width": 70, "length": 100}}
+  ]
+}

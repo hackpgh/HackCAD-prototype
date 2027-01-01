@@ -11,6 +11,7 @@
 #include "core/electronics/cutout_commands.h"
 #include "core/electronics/enclosure_commands.h"
 #include "core/electronics/join_nets.h"
+#include "core/electronics/jumper.h"
 #include "core/electronics/layout.h"
 #include "core/electronics/model_parts.h"
 #include "core/electronics/module_commands.h"
@@ -74,7 +75,7 @@ Outcome add_electronic_part(const Model &before, const json::Value &args) {
     const auto pins = args.member("pins")->as<json::Array>();
     if (pins->size() > MOST_PINS)
         return Refusal{"A part has " + std::to_string(MOST_PINS) + " pins at most."};
-    Part part{.designator = free_designator(netlist, prefix),
+    Part part{.designator = free_for_part(before, netlist, prefix),
               .prefix = prefix,
               .library = text_of(args, "library"),
               .value = text_of(args, "value"),
@@ -189,7 +190,7 @@ Outcome connect_pins(const Model &before, const json::Value &args) {
 std::vector<Command> commands() {
     std::vector<Command> all{{"add_layout", &add_layout}, {"add_electronic_part", &add_electronic_part}, {"set_part_value", &set_part_value}, {"delete_electronic_part", &delete_electronic_part},
                              {"add_net", &add_net},       {"add_to_net", &add_to_net},                   {"connect_pins", &connect_pins}};
-    for (const auto &some : {board_commands(), route_commands(), template_commands(), proto_commands(), wire_commands(), wiring_commands(), cable_commands(), pin_commands(), module_commands(), enclosure_commands(), cutout_commands(), case_commands(), linked_commands()})
+    for (const auto &some : {board_commands(), route_commands(), jumper_commands(), promote_commands(), template_commands(), proto_commands(), wire_commands(), wiring_commands(), cable_commands(), pin_commands(), module_commands(), enclosure_commands(), cutout_commands(), case_commands(), linked_commands()})
         all.insert(all.end(), some.begin(), some.end());
     return all;
 }

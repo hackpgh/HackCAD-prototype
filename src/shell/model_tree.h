@@ -68,6 +68,8 @@ public:
         QString id, name;
         int wires = 0;
         QString linked; ///< What the chip of a board that is linked from KiCad tells; empty for the others.
+        QStringList jumpers;    ///< Of a board to mill, by name (R-ELEC-018 C5).
+        bool isMilled = false;  ///< It has the chip CNC; a board that is linked from KiCad has its own.
         bool operator==(const Board &) const = default;
     };
     struct Cable {

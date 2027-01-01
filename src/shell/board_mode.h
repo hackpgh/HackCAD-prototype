@@ -29,6 +29,8 @@
 class AddBoardDialog;
 class CaseKeeping;
 class CircuitPanel;
+class PromoteDialog;
+class QMenu;
 class QPoint;
 class QPointF;
 
@@ -58,6 +60,8 @@ public:
     LinkedBanner &banner() const { return *m_banner; }
     /** Asks for the file of a link in this way instead of with the file dialog, for tests. */
     void setAskFile(std::function<QString()> ask) { m_askFile = std::move(ask); }
+    /** The `drill` and `size` of the pads of a new jumper, in mm, as the machine for circuit boards has them; empty for the usual ones. */
+    void setJumperPads(const QJsonObject &pads);
     /** Whether an answer of the core is awaited. */
     bool isReading() const;
 
@@ -83,6 +87,8 @@ signals:
     void boardRead();
     /** The design check was wanted where no board is open, for what is in the view: modules, stops, batteries and cables (R-ELEC-023 C7, R-ELEC-035 C6). */
     void modulesWanted();
+    /** The dialog Promote opens: who knows the machines and the bits gives them to it. */
+    void promoting(PromoteDialog &dialog);
 
 private:
     static bool isBoardTool(const QString &tool);
@@ -99,6 +105,7 @@ private:
     void joinPage();
     void joinPanel();
     void ask(const QString &why, bool isLink = false);
+    void askPromote(const QString &type);
     void beginNew();
     void make();
     void makeReady(const QString &type, const QJsonObject &args);
@@ -147,6 +154,20 @@ private:
     /** Whether a connection of the net is open whose two parts are on the board. */
     bool hasOpenConnection(const QString &net) const;
     BoardFix assistFix(const QString &net);
+    bool beginSearch(const QString &net);
+
+    // Jumpers, in board_mode_jumpers.cpp
+    void joinJumpers();
+    QJsonObject jumperEnds() const;
+    void jumpSelected();
+    void seekJumper(const QJsonObject &ends, const QString &net);
+    bool endSearch(const QJsonObject &answer, const std::function<void()> &again);
+    void takeJumper(const QJsonObject &answer);
+    void showNewJumper();
+    void traceInstead(const QString &jumper);
+    void takeTrace(const QJsonObject &answer);
+    void swapJumper(const QString &jumper, const QString &part);
+    void addJumperActions(QMenu &menu, const QString &id, const QPointF &place);
 
     // The case around the board and the parts that take their place from it, in board_mode_case.cpp
     void joinCase();
@@ -211,6 +232,7 @@ private:
     QPointer<BoardPage> m_page;
     QPointer<BoardPanel> m_panel;
     QPointer<AddBoardDialog> m_dialog;
+    QPointer<PromoteDialog> m_promote;
     QPointer<CircuitPanel> m_circuitPanel;
     QPointer<LinkedPanel> m_linkedPanel;
     QPointer<LinkedBanner> m_banner;
@@ -238,8 +260,9 @@ private:
     QTimer m_patience;                 ///< Until it says that route assist is still looking.
     std::optional<QString> m_assisted; ///< The net that route assist works on; empty for all.
     QJsonObject m_assistedBoard;       ///< The board as it was then.
+    QJsonObject m_jumperPads, m_jumperEnds; ///< The pads of new jumpers, and what a jumper is looked for or is to become a trace.
     CaseKeeping *m_keeping = nullptr;
     QString m_lostOpenings; ///< The parts whose opening is gone, as they were named last.
     std::optional<Question> m_next; ///< Asked while the last preview was still worked out.
-    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs, m_drawer, m_lookedReader, m_lookedProtoReader, m_assist, m_caseReader; ///< Last, as they deliver to what is above.
+    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs, m_drawer, m_lookedReader, m_lookedProtoReader, m_assist, m_jumperPlan, m_jumperTrace, m_caseReader; ///< Last, as they deliver to what is above.
 };

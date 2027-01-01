@@ -85,6 +85,7 @@ struct Machine {
     std::string bitsetter_start = {}; ///< Who starts the bitsetter: the block for a bit change (`gcode`) or the `controller`; empty when nobody said.
     bool bitsetter = false, probe = false, tapping = false;
     bool circuit_boards = false; ///< Its owner marked it for circuit boards (R-CAM-038 C2).
+    Value jumper_hole = {}, jumper_pad = {}; ///< Of the pads of a jumper on a circuit board, in mm; nothing for the usual ones (R-ELEC-018 C1).
     std::array<Axis, 3> axes = {};
     Template dialect = {};
     std::map<std::string, Origin, std::less<>> origins = {};

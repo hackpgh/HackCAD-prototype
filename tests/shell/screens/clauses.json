@@ -68,7 +68,7 @@
       "E10": "Result | checks | \"Ready\" with a check mark, or Not ready with the list of what is missing and its step; below it who changed what and when",
       "E11": "Save to space library | - | Shares a ready profile with every member; Replace version N when the space has another version than the one that this machine is made from, after showing who and what",
       "E12": "Name | member | What members see in the machine list, such as \"Shapeoko, back bench\"; on the first step, filled with the name of the machine copied",
-      "E13": "Circuit boards | member | \"Does it mill the circuit boards here? Mill this board then takes it without asking.\" Yes or No, on the step with the bit changes; no machine has Yes before a member says so, and a copy of a machine starts without it. It is shared with the machine, and it does not undo the air-cut test"
+      "E13": "Circuit boards | member | \"Does it mill the circuit boards here? Mill this board then takes it without asking.\" Yes or No, on the step with the bit changes; no machine has Yes before a member says so, and a copy of a machine starts without it. It is shared with the machine, and it does not undo the air-cut test. Below it \"Hole for a jumper wire\" and \"Ring around it\", the drill and the pad of new jumpers; empty they are 0.9 mm and 2 mm"
     },
     "not_in_mockup": []
   },
@@ -106,6 +106,20 @@
       "E5": "Size fields | \"Columns\" and \"Rows\" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18",
       "E6": "Reference board routes | \"Type measurements\", \"Board from photo\" | opens DLG-ELEC-07 on the matching page. A board from a photo is not built yet (#124)",
       "E7": "Add board | — | takes the place of Continue while Proto board is picked and creates the proto board; the button is disabled until a type and a valid size are chosen, and the line beside it says which is missing"
+    },
+    "not_in_mockup": []
+  },
+  "DLG-ELEC-02": {
+    "title": "Promote",
+    "clauses": {
+      "E1": "Board size | \"Fit to parts\" and the stock blanks (70 × 50 mm, 100 × 70 mm, and the space's own) | Fit to parts is the default; the blanks are sorted by size",
+      "E2": "Copper sides | \"Single-sided\", \"Double-sided\" | Single-sided is the default",
+      "E3": "Machine and bit | the CNCs of the space and its V-bits with a known tip width | the machine that is marked for circuit boards is the default, and the finest bit, or a 30° V-bit with a tip of 0.1 mm when the space has none; below it, the resulting rules: \"Traces 0.6 mm, gaps 0.4 mm\", and a warning when the board is larger than the travel of the machine",
+      "E4": "Parts side | \"Bare side (solder on the copper side)\", \"Copper side\" | the bare side is the default; not shown for a double-sided board",
+      "E5": "Priority | \"Fewest jumpers\", \"Smallest board\" | Fewest jumpers is the default; Smallest board counts only with Fit to parts",
+      "E6": "Rail names | one row per rail in use whose net is not clear | \"5V\", \"3V3\", \"GND\" or a typed name; shown only when there is such a rail, with what is on it; a row stays after it was named",
+      "E7": "Promote | — | creates the board and opens it; disabled while a field is not valid; a refusal is shown in the dialog, which stays open",
+      "E8": "Perfboard size | \"Fit to parts\" or \"Columns × rows\" with two numbers | replaces E1 to E5 when Perfboard was chosen; Fit to parts is the default"
     },
     "not_in_mockup": []
   },
@@ -705,7 +719,7 @@
       "E7": "Parts to place | parts in the netlist that are not on this layout | heading \"Not on the board yet\"; pick a part, then click a hole; the list empties as parts land",
       "E8": "Wires panel | the netlist's connections | heading \"Wires × 2 · 7 to go\"; one row per connection, such as \"D2: U1 to S1\": ✓ in front of one that is made, ▸ and bold for the next one, ○ for the others; a click on one still to make makes it the next; under the list \"Remove connection\" for the picked row; a wire selected on the board is named with its length above \"Delete the wire\"",
       "E9": "Wire style | \"Flat jumper\" or \"Flexible\" | applies to the next wire; flat wires lie straight, and a selected one shows its length in inches; flexible wires arch over the board",
-      "E10": "Promote | \"Milled board\", \"Perfboard\" | opens DLG-ELEC-02. Not built yet (#129)",
+      "E10": "Promote | \"Milled board\", \"Perfboard\" | a menu in the strip of the view, for boards with holes that are drawn here; opens DLG-ELEC-02",
       "E11": "Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them",
       "E12": "Wire, Bridge, Cut strip tools | — | small buttons in the strip of the view, in the toolbar as Route and on the key W for Wire; Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard",
       "E13": "Underside | a toggle beside these tools | shown for perfboard, stripboard and bus-pattern boards; shows the board turned over, labelled \"Underside (flipped on X)\", with column 1 at the right, readable words and the parts of the top as ghosts",
@@ -733,8 +747,8 @@
       "E11": "Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132)",
       "E12": "Case outline ghost | the case, or a line 10 mm outside the board while there is no case | violet dashed outline labelled REF around the board, seen from above; not selectable, not exported and not seen by the design check, and a sketch chosen in the list is drawn inside it in the same way. The case is the body of the tool Enclosure, a body with openings of the tool Cutout for this board, and a drawn body that covers at least a third of the board in plan",
       "E13": "Drive chip | a part that took its place from an opening, and a part that an opening follows | \"Case → Part\" or \"Part → Case\" beside the part, when the board is large enough on the screen; clicking the arrow swaps the direction. An opening that the tool Cutout made for a part follows that part always and has no chip",
-      "E14": "Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129)",
-      "E15": "Jumper panel | the selected jumper | length in inches (\"0.3 in\"), pad and drill size, and \"Use 0 Ω resistor\". Not built yet (#129)",
+      "E14": "Make jumper, Make trace | the selected trace, airwire or jumper | one button in the strip of the view, which reads Make trace while a jumper is selected, and the right-click menu; J is the shortcut for Make jumper; also offered where the design check lists an open connection or a trace at fault. An overlap is a selection of its own with #132",
+      "E15": "Jumper panel | the selected jumper | \"J1 jumper\", length in inches, such as 0.2 in, pad and drill size, and \"Use 0 Ω resistor\", or Use a wire for a resistor; \"Make trace\" and \"Delete\"",
       "E16": "Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height",
       "E17": "Mill this board | the board and its milling job | in the panel, below the design check: makes the milling job and opens the CAM tab with it; while the design check has errors it stays here and lists them, and with open connections it asks first, with \"Mill it with open connections\"; without exactly one machine that is marked for circuit boards it asks for the machine; once there is a job that fits the board it reads \"Go to the milling job\"; below it a list of what the job does not make, each with its place",
       "E18": "Gap marks | gaps the bit of the job cannot cut | an amber ring around each on the board with \"0.28 mm gap, the bit needs 0.4 mm\"; the same gaps as a list in the panel, where a click goes to the place, and Choose a finer bit, which opens the isolation on the CAM tab. At most eight rings have their words on the board, the list has all",

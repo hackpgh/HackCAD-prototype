@@ -2,6 +2,7 @@
 
 #include "core/artwork/outlines.h"
 #include "core/electronics/board_form.h"
+#include "core/electronics/jumper_body.h"
 #include "core/electronics/linked.h"
 #include "core/electronics/modules.h"
 #include "core/electronics/mounting_plate.h"
@@ -90,6 +91,11 @@ std::variant<Carrier, Refusal> of_layout(const Model &model, const Feature &feat
     if (layout.board.link) { // its parts are not those of the circuit, also when they are called the same
         take_link(carrier, *layout.board.link);
         return carrier;
+    }
+    for (const auto &jumper : layout.board.jumpers) { // no part of the circuit, but it needs its room
+        const auto made = form_of(layout, jumper);
+        auto &room = made.at.top ? carrier.above : carrier.below;
+        room = std::max(room, height_of(made) + (made.at.top ? thickness : 0));
     }
     for (auto &body : carrier.bodies)
         if (const auto *part = model.netlist ? part_named(*model.netlist, body.id) : nullptr)

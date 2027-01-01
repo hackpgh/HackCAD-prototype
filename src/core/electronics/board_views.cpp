@@ -151,6 +151,7 @@ json::Value read_board(const Model &model, const json::Value &args) {
                          {"unplaced", unplaced_json(model, *layout)},
                          {"traces", copper_json(model, board, copper, "traces")},
                          {"vias", copper_json(model, board, copper, "vias")},
+                         {"jumpers", jumpers_json(model, *layout, copper)},
                          {"holes", {std::move(holes)}},
                          {"keep_outs", {std::move(areas)}},
                          {"nets", nets_json(model)},

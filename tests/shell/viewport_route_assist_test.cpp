@@ -1,10 +1,9 @@
 // Route assist in the window: a net is chosen and gets its way, or words that say what is in the way (R-ELEC-012 TC-4), and the board that
 // comes ready made, with the suggestion of KiCad for a large one (R-ELEC-013 TC-2); SCR-ELEC-02, DLG-ELEC-01, UXR-ELEC-003.
 #include "add_board_dialog.h"
-#include "board_bench.h"
+#include "assist_bench.h"
 #include "status_block.h"
 
-#include <QPushButton>
 #include <QTimer>
 
 #include <algorithm>
@@ -13,36 +12,7 @@ namespace {
 
 using namespace Qt::StringLiterals;
 
-struct AssistBench : board_bench::Bench {
-    QPushButton &assist() const { return *in<QPushButton>(u"routeAssist"_s); }
-    QPushButton &tidy() const { return *in<QPushButton>(u"boardTidy"_s); }
-    QString fix(int number) const {
-        const auto *button = mode().page().findChild<QAbstractButton *>(u"boardFix%1"_s.arg(number));
-        return button && button->isVisible() ? button->text() : QString();
-    }
-    QJsonArray list(const QString &name) const { return paper().board()[name].toArray(); }
-    /** The connections without a trace whose ends are both on the board. */
-    int open(const QString &net = {}) const {
-        const auto wires = list(u"airwires"_s);
-        return static_cast<int>(std::ranges::count_if(wires, [&net](const auto &wire) { return net.isEmpty() || wire[u"shown"].toString() == net; }));
-    }
-    bool openBoard() const { return Bench::open(); }
-    /** Clicks the line of an open connection of this net, where no part is over it. */
-    bool choose(const QString &net) const {
-        const auto wires = list(u"airwires"_s);
-        for (const auto &wire : wires) {
-            if (wire[u"shown"].toString() != net)
-                continue;
-            const QPointF from(wire[u"start"][0].toDouble(), wire[u"start"][1].toDouble()), to(wire[u"end"][0].toDouble(), wire[u"end"][1].toDouble());
-            for (int part = 1; part < 40; ++part) {
-                const auto at = from + (to - from) * part / 40;
-                clickAt(at.x(), at.y());
-                if (in<QLabel>(u"traceNet"_s)->isVisible() && in<QLabel>(u"traceNet"_s)->text() == u"Net · "_s + net)
-                    return true;
-            }
-        }
-        return false;
-    }
+struct ControllerBench : assist_bench::AssistBench {
     /** The controller board of the library, without its traces. */
     bool controller() const {
         if (!make(u"insert_board_template"_s, {{u"template"_s, u"game-controller"_s}}) || !openBoard())
@@ -54,19 +24,6 @@ struct AssistBench : board_bench::Bench {
                 items.append(one[u"id"]);
         }
         return change(u"delete_board_items"_s, {{u"items"_s, items}}) && ready();
-    }
-    /** Two pins of SDA on one copper layer, and between them a locked trace of GND from edge to edge. */
-    bool walled() const {
-        const QJsonArray pins{QJsonObject{{u"number"_s, u"1"_s}}, QJsonObject{{u"number"_s, u"2"_s}}};
-        bool made = make(u"add_layout"_s, {{u"type"_s, u"milled"_s}, {u"width"_s, 60}, {u"height"_s, 13.2}, {u"copper"_s, 1}});
-        for (int i = 0; i < 3; ++i)
-            made = made && make(u"add_electronic_part"_s, {{u"library"_s, u"resistor"_s}, {u"prefix"_s, u"R"_s}, {u"value"_s, u"220 Ω"_s}, {u"pins"_s, pins}});
-        const auto net = [this](const QString &name, const QStringList &of) {
-            return make(u"add_net"_s, {{u"name"_s, name}, {u"role"_s, u"signal"_s}, {u"pins"_s, QJsonArray::fromStringList(of)}});
-        };
-        return made && net(u"SDA"_s, {u"R1.2"_s, u"R2.1"_s}) && net(u"GND"_s, {u"R3.1"_s, u"R3.2"_s}) && place(u"R1"_s, -20, 0) && place(u"R2"_s, 22, 0) && change(u"place_on_board"_s, {{u"part"_s, u"R3"_s}, {u"x"_s, 0}, {u"y"_s, 0}, {u"rotation"_s, 90}}) &&
-               change(u"add_trace"_s, {{u"layer"_s, u"bottom"_s}, {u"width"_s, 0.6}, {u"points"_s, QJsonArray{QJsonArray{0, -5.08}, QJsonArray{0, 5.08}}}}) &&
-                change(u"lock_traces"_s, {{u"traces"_s, QJsonArray{u"trace-1"_s}}, {u"locked"_s, true}}) && openBoard();
     }
 };
 
@@ -90,7 +47,7 @@ VIEWPORT_INIT_TEST_CASE(ViewportRouteAssistTest)
 
 // TC-4 of R-ELEC-012: net after net, each one step to undo.
 void ViewportRouteAssistTest::everyNetOfTheController() {
-    const AssistBench bench;
+    const ControllerBench bench;
     QVERIFY(bench.controller());
     QVERIFY(bench.open() > 22);
     QString last;
@@ -119,7 +76,7 @@ void ViewportRouteAssistTest::everyNetOfTheController() {
 
 // TC-4 of R-ELEC-012, UXR-ELEC-003: the words name the net, and the buttons help.
 void ViewportRouteAssistTest::whatIsInTheWay() {
-    const AssistBench bench;
+    const ControllerBench bench;
     QVERIFY(bench.walled());
     const auto before = bench.paper().board();
     QVERIFY(bench.choose(u"SDA"_s));
@@ -155,7 +112,7 @@ void ViewportRouteAssistTest::whatIsInTheWay() {
 
 // C7: Stop, or Esc, and the board is as it was.
 void ViewportRouteAssistTest::aSearchCanBeStopped() {
-    const AssistBench bench;
+    const ControllerBench bench;
     QVERIFY(bench.controller());
     const auto before = bench.paper().board();
     QVERIFY(bench.choose(u"GND"_s));
@@ -182,7 +139,7 @@ void ViewportRouteAssistTest::aSearchCanBeStopped() {
 }
 
 void ViewportRouteAssistTest::aBoardThatChangedMeanwhile() {
-    const AssistBench bench;
+    const ControllerBench bench;
     QVERIFY(bench.controller());
     QVERIFY(bench.choose(u"SDA"_s));
     const int before = bench.open();
@@ -199,7 +156,7 @@ void ViewportRouteAssistTest::aBoardThatChangedMeanwhile() {
 
 // SCR-ELEC-02.I6: a trace with a long way round gets shorter, one step to undo.
 void ViewportRouteAssistTest::tidyRouting() {
-    const AssistBench bench;
+    const ControllerBench bench;
     QVERIFY(bench.make(u"add_layout"_s, {{u"type"_s, u"milled"_s}, {u"width"_s, 60}, {u"height"_s, 40}}));
     QVERIFY(bench.placeNew(u"resistor"_s, -15, 0) && bench.placeNew(u"resistor"_s, 15, 0));
     QVERIFY(bench.make(u"connect_pins"_s, {{u"from"_s, u"R1.2"_s}, {u"to"_s, u"R2.1"_s}}) && bench.openBoard());
@@ -226,7 +183,7 @@ void ViewportRouteAssistTest::tidyRouting() {
 
 // R-ELEC-013 C1 to C3: the card of the dialog makes the board, with nothing left to connect.
 void ViewportRouteAssistTest::aReadyBoardFromTheDialog() {
-    const AssistBench bench;
+    const ControllerBench bench;
     bench.window.tools().start(u"board"_s);
     auto *dialog = bench.mode().dialog();
     QVERIFY(dialog);
@@ -250,7 +207,7 @@ void ViewportRouteAssistTest::aReadyBoardFromTheDialog() {
 
 // TC-2 of R-ELEC-013.
 void ViewportRouteAssistTest::aLargeBoardSuggestsKicad() {
-    const AssistBench bench;
+    const ControllerBench bench;
     QVERIFY(bench.make(u"add_layout"_s, {{u"type"_s, u"milled"_s}, {u"width"_s, 200}, {u"height"_s, 150}}));
     int parts = 0;
     const auto add = [&bench, &parts] {

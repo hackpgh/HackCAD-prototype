@@ -13,6 +13,7 @@
 #include "job_overview.h"
 #include "machine_library.h"
 #include "project.h"
+#include "promote_dialog.h"
 #include "sketch_command.h"
 #include "workspace_tabs.h"
 
@@ -25,6 +26,7 @@ MillWork::MillWork(const ModeHost &host, BoardMode &boards, CamMode &cam)
     setObjectName(u"millWork"_s);
     connect(&boards, &BoardMode::boardRead, this, &MillWork::read);
     connect(&cam.machines(), &MachineLibrary::changed, this, [this] {
+        givePads();
         if (m_boards.isShown())
             read();
     });
@@ -33,6 +35,8 @@ MillWork::MillWork(const ModeHost &host, BoardMode &boards, CamMode &cam)
     connect(&box(), &BoardMillBox::millWanted, this, &MillWork::mill);
     connect(&box(), &BoardMillBox::finerWanted, this, [this] { m_cam.openJob(m_read["job"_L1].toString()); });
     connect(&box(), &BoardMillBox::placeWanted, &boards.page().paper(), &BoardPaper::showPlace);
+    connect(&boards, &BoardMode::promoting, this, &MillWork::equip);
+    givePads();
     joinSource(cam.overview().source());
     joinSource(cam.boards().isolation().source());
 }
@@ -41,6 +45,37 @@ void MillWork::joinSource(const BoardSource &source) {
     connect(&source, &BoardSource::boardWanted, this, &MillWork::goToBoard);
     connect(&source, &BoardSource::otherWanted, this, &MillWork::bringUp);
     connect(&source, &BoardSource::updateWanted, this, [this, &source](const QString &job) { bringUp(job, source.layout()); });
+}
+
+/** Gives the board the pads of a jumper as the machine for circuit boards drills them; the usual ones while none or several are marked. */
+// trace: R-ELEC-018.C1
+void MillWork::givePads() {
+    QList<QJsonObject> marked;
+    for (const auto &machine : m_cam.machines().machines())
+        if (machine.read["circuitBoards"_L1].toBool())
+            marked << machine.read;
+    QJsonObject pads;
+    if (marked.size() == 1)
+        for (const auto &[name, field] : {std::pair(u"drill"_s, "jumperHole"_L1), std::pair(u"size"_s, "jumperPad"_L1)})
+            if (const auto value = marked.first()[field]; value.isDouble())
+                pads[name] = value;
+    m_boards.setJumperPads(pads);
+}
+
+/** Gives the dialog Promote the machines and the bits, now and when they have been read again. */
+// trace: R-ELEC-017.C4, DLG-ELEC-02.E3
+void MillWork::equip(PromoteDialog &dialog) {
+    auto &machines = m_cam.machines();
+    auto &bits = m_cam.bits();
+    const auto giveMachines = [&machines, &dialog] { dialog.showMachines(machines.machines()); };
+    const auto giveBits = [&bits, &dialog] { dialog.showBits(bits.bits()); };
+    connect(&machines, &MachineLibrary::changed, &dialog, giveMachines);
+    connect(&bits, &BitLibrary::read, &dialog, giveBits);
+    giveMachines();
+    giveBits();
+    machines.readAgain();
+    if (!bits.isReading())
+        bits.readAgain();
 }
 
 BoardMillBox &MillWork::box() const { return m_boards.panel().milling(); }

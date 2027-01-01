@@ -1,7 +1,7 @@
 // The board view (SCR-ELEC-02) in the whole window: the night light on a two-layer board with one connection still open and a part
 // selected, a trace selected, everything routed (S3), a trace too close to another, a new board (S1), an empty board without a bit
-// (S2), a part without a height after Board to 3D (S8), a net without room after Assist (S4), a board with 64 connections (E20), one with a gap that
-// the bit of its milling job does not get through (E18, S9), and a board under a case where one part follows its window and the other window follows
+// (S2), a part without a height after Board to 3D (S8), a net without room after Assist (S4), a jumper over what was in the way (E15), a board with 64 connections (E20), one with a
+// gap that the bit of its milling job does not get through (E18, S9), and a board under a case where one part follows its window and the other window follows
 // its part (E12, E13).
 #include "linked_board.h"
 #include "screen_states.h"
@@ -34,7 +34,7 @@ using Qt::StringLiterals::operator""_s;
 using joinery_table::run;
 
 const QString TRACE = u"trace"_s, ROUTED = u"routed"_s, FAULT = u"fault"_s, NEW_BOARD = u"new board"_s, NO_BIT = u"no bit"_s, NO_HEIGHT = u"no height"_s;
-const QString NO_ROOM = u"no room"_s, LARGE = u"large"_s, CASE = u"case"_s, GAP = u"gap"_s;
+const QString NO_ROOM = u"no room"_s, LARGE = u"large"_s, CASE = u"case"_s, GAP = u"gap"_s, JUMPER = u"jumper"_s;
 
 bool change(Project &project, const QString &type, QJsonObject args) {
     args.insert(u"layout"_s, u"layout-1"_s);
@@ -131,7 +131,7 @@ bool model(Project &project, const QString &state) {
         return board(project, 100, 60);
     if (state == NO_HEIGHT)
         return board(project, 80, 60) && place(project, u"raspberry-pi-pico"_s, 0, 0);
-    if (state == NO_ROOM)
+    if (state == NO_ROOM || state == JUMPER)
         return walledOff(project);
     if (state == LARGE)
         return large(project);
@@ -191,11 +191,11 @@ void openBoard(Opened &opened, const QString &state) {
         return;
     if (state.isEmpty() || state == TRACE)
         mode.page().paper().select(state == TRACE ? u"trace-5"_s : u"R1"_s);
-    if (state == NO_ROOM) {
+    if (state == NO_ROOM || state == JUMPER) {
         auto &paper = mode.page().paper();
         QTest::mouseClick(&paper, Qt::LeftButton, {}, paper.toWidget({-11, 0}).toPoint()); // the open connection of SDA
         settleLayout();
-        window->findChild<QAbstractButton *>(u"routeAssist"_s)->click();
+        window->findChild<QAbstractButton *>(state == JUMPER ? u"makeJumper"_s : u"routeAssist"_s)->click();
         if (!isRead())
             return;
     }
@@ -209,7 +209,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-ELEC-02"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{TRACE, ROUTED, FAULT, NEW_BOARD, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE, CASE, GAP};
+    screen.states = QStringList{TRACE, ROUTED, FAULT, NEW_BOARD, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE, CASE, GAP, JUMPER};
     screen.pictureStates = QStringList{FAULT, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE, CASE};
     screen.open = openBoard;
     return screen;

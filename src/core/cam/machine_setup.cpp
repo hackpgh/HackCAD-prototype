@@ -28,7 +28,7 @@ struct Number {
     std::string_view field;
     const char *name;
     std::string_view group; ///< Under which `origins` has where it is from, when that has no line of its own.
-    enum class Kind { travel, feed, speed } kind;
+    enum class Kind { travel, feed, speed, pad } kind;
     Value &(*of)(Machine &);
     const char *measure; ///< What to do to find it out.
 };
@@ -37,7 +37,10 @@ constexpr const char *JOG = "Move to one end, set the position to zero, move to 
 constexpr const char *FEED = "Look for the highest feed in the manual of the machine or in the settings of its controller.";
 constexpr const char *SPEED = "It is on the plate of the spindle or in its manual.";
 
-constexpr std::array<Number, 7> NUMBERS{{
+constexpr const char *HOLE = "Drill a hole in a piece of waste and try the wire.";
+constexpr const char *PAD = "Mill a pad of this size and look at the copper left around its hole.";
+
+constexpr std::array<Number, 9> NUMBERS{{
     {"travel.x", "travel X", "travel", Number::Kind::travel, [](Machine &m) -> Value & { return m.travel[0]; }, JOG},
     {"travel.y", "travel Y", "travel", Number::Kind::travel, [](Machine &m) -> Value & { return m.travel[1]; }, JOG},
     {"travel.z", "travel Z", "travel", Number::Kind::travel, [](Machine &m) -> Value & { return m.travel[2]; }, JOG},
@@ -45,6 +48,8 @@ constexpr std::array<Number, 7> NUMBERS{{
     {"feed.z", "highest feed Z", "maxFeed", Number::Kind::feed, [](Machine &m) -> Value & { return m.feed_z; }, FEED},
     {"spindle.lowest", "lowest spindle speed", "spindle", Number::Kind::speed, [](Machine &m) -> Value & { return m.lowest; }, SPEED},
     {"spindle.highest", "highest spindle speed", "spindle", Number::Kind::speed, [](Machine &m) -> Value & { return m.highest; }, SPEED},
+    {"jumperHole", "hole of a jumper", "jumperHole", Number::Kind::pad, [](Machine &m) -> Value & { return m.jumper_hole; }, HOLE},
+    {"jumperPad", "pad of a jumper", "jumperPad", Number::Kind::pad, [](Machine &m) -> Value & { return m.jumper_pad; }, PAD},
 }};
 
 const Value &value_in(const Machine &machine, const Number &number) { return number.of(const_cast<Machine &>(machine)); } // it only looks
@@ -107,6 +112,8 @@ std::string range_of(Number::Kind kind) {
         return "Travel is from 10 to 5000 mm (0.394 to 196.85 in).";
     if (kind == Number::Kind::feed)
         return "A highest feed is from 1 to 50000 mm/min (0.039 to 1968.504 in/min).";
+    if (kind == Number::Kind::pad)
+        return "The holes and pads of a jumper are from 0.3 to 6 mm (0.012 to 0.236 in).";
     return "The speed of a spindle is from 100 to 100000 rpm.";
 }
 
@@ -141,8 +148,8 @@ std::variant<double, std::string> read_number(const Machine &machine, const Numb
             return no->reason + " " + range_of(number.kind);
         value = std::get<double>(read);
     }
-    const double least = number.kind == Kind::travel ? LEAST_TRAVEL : number.kind == Kind::feed ? LEAST_FEED : 100;
-    const double most = number.kind == Kind::travel ? MOST_TRAVEL : number.kind == Kind::feed ? MOST_FEED : 100000;
+    const double least = number.kind == Kind::travel ? LEAST_TRAVEL : number.kind == Kind::feed ? LEAST_FEED : number.kind == Kind::pad ? 0.3 : 100;
+    const double most = number.kind == Kind::travel ? MOST_TRAVEL : number.kind == Kind::feed ? MOST_FEED : number.kind == Kind::pad ? 6 : 100000;
     if (!(value >= least && value <= most))
         return range_of(number.kind);
     return value;

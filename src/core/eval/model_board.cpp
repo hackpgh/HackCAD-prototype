@@ -1,6 +1,8 @@
 #include "core/eval/model_board.h"
 
 #include "core/electronics/board_form.h"
+#include "core/electronics/jumper.h"
+#include "core/electronics/jumper_body.h"
 #include "core/electronics/linked.h"
 #include "core/electronics/mounting_plate.h"
 #include "core/electronics/netlist.h"
@@ -81,6 +83,33 @@ kernel::Result<kernel::Shape> linked_body(const Step &step) {
     return std::move(block->shape);
 }
 
+/** Where a part of a board stands. */
+void take_spot(Step &step, const core::electronics::Spot &spot, double rotation, double thickness) {
+    step.values["x"] = spot.at.x;
+    step.values["y"] = spot.at.y;
+    step.values["z"] = spot.top ? thickness : 0;
+    step.values["rotation"] = rotation;
+    step.references["side"] = spot.top ? "top" : "bottom";
+}
+
+/** The wire or the 0 ohm resistor of a jumper (R-ELEC-018 C11). */
+void read_jumper(Step &step, const core::electronics::Layout &layout, const core::electronics::Jumper &jumper) {
+    const auto form = core::electronics::form_of(layout, jumper);
+    take_spot(step, form.at, form.rotation, form.thickness);
+    step.values["length"] = form.length;
+    step.values["thickness"] = form.thickness;
+    step.references["jumper"] = form.resistor ? "resistor" : "wire";
+}
+
+/** The body of a part that comes from no file of the library: one of a board from KiCad, or a jumper. */
+std::optional<kernel::Result<kernel::Shape>> own_shape(const Step &step) {
+    if (step.references.contains("shape") || step.references.contains("outline"))
+        return linked_body(step);
+    if (const auto kind = reference(step, "jumper"); !kind.empty())
+        return core::electronics::body_of({.length = value(step, "length"), .thickness = value(step, "thickness"), .resistor = kind == "resistor", .at = {}}, step.id);
+    return std::nullopt;
+}
+
 /** The layout that the feature names; null, and a problem, when it is not there. */
 const core::electronics::Layout *layout_of(Step &step, const core::Feature &feature, const core::Model &model) {
     const auto *id = model_steps::text_of(feature.params, "layout");
@@ -133,6 +162,8 @@ void read_component(Step &step, const core::Feature &feature, const core::Model 
     const auto *part = model_steps::text_of(feature.params, "part");
     if (layout->board.link)
         return read_linked(step, *layout->board.link, part ? *part : std::string(), model);
+    if (const auto *jumper = part ? core::electronics::jumper_named(layout->board, *part) : nullptr)
+        return read_jumper(step, *layout, *jumper);
     const auto placement = std::find_if(layout->placements.begin(), layout->placements.end(), [&](const auto &one) { return part && one.part == *part; });
     const auto *listed = part && model.netlist ? core::electronics::part_named(*model.netlist, *part) : nullptr;
     if (placement == layout->placements.end() || !placement->spot || !listed)
@@ -145,11 +176,7 @@ void read_component(Step &step, const core::Feature &feature, const core::Model 
     step.references["part"] = listed->library;
     step.references["data"] = text_of(sha256(*kept->second));
     const auto &spot = *placement->spot;
-    step.values["x"] = spot.at.x;
-    step.values["y"] = spot.at.y;
-    step.values["z"] = spot.top ? layout->board.thickness : 0;
-    step.values["rotation"] = placement->rotation;
-    step.references["side"] = spot.top ? "top" : "bottom";
+    take_spot(step, spot, placement->rotation, layout->board.thickness);
     if (spot.height || !library->electronic->height)
         step.values["height"] = spot.height.value_or(core::electronics::UNKNOWN_HEIGHT);
 }
@@ -157,17 +184,16 @@ void read_component(Step &step, const core::Feature &feature, const core::Model 
 kernel::Result<Solid> component(const Inputs &inputs) {
     const auto &step = inputs.step;
     std::optional<kernel::Shape> shape;
-    const bool linked = step.references.contains("shape") || step.references.contains("outline");
-    if (linked) {
-        auto body = linked_body(step);
-        if (!body)
-            return body.failure();
-        shape = std::move(*body);
+    auto own = own_shape(step);
+    if (own) {
+        if (!*own)
+            return own->failure();
+        shape = std::move(**own);
     }
-    const auto part = linked ? kernel::Result<library::Part>(library::Part{}) : model_library::part_of(step);
+    const auto part = own ? kernel::Result<library::Part>(library::Part{}) : model_library::part_of(step);
     if (!part)
         return part.failure();
-    if (linked) {
+    if (own) {
     } else if (const double height = value(step, "height"); height > 0) {
         const auto block = core::electronics::block_of(part->electronic->outline, height, step.id);
         if (!block)

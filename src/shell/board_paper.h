@@ -69,6 +69,8 @@ public:
     QJsonObject part(const QString &id) const { return entry(u"parts", id); }
     /** A trace of the board, by ID; empty when it has none. */
     QJsonObject trace(const QString &id) const { return entry(u"traces", id); }
+    /** A jumper of the board, by ID; empty when it has none. */
+    QJsonObject jumper(const QString &id) const { return entry(u"jumpers", id); }
     /** An entry of a list of the board, by its ID or by its part; empty when it has none. */
     QJsonObject entry(QStringView list, const QString &id) const;
 
@@ -173,6 +175,8 @@ public:
     QSize sizeHint() const override;
 
 signals:
+    /** A jumper is wanted for what is selected (R-ELEC-018 C10). */
+    void jumperWanted();
     /** Somebody tried to change a board that is linked from KiCad (R-ELEC-020 C9). */
     void readOnlyTried();
     /** A command for this board; `layout` is still to be added. */
@@ -305,6 +309,14 @@ private:
     void lightNet(QPainter &painter, const QTransform &view) const;
     void drawExtras(QPainter &painter) const;
 
+    // Jumpers, in board_paper_jumpers.cpp
+    QString jumperPadAt(const QPointF &at) const;
+    QString jumperArcAt(const QPointF &at) const;
+    std::optional<QPointF> jumperCopperAt(const QPointF &at) const;
+    bool isLitJumper(const QJsonObject &jumper) const;
+    void drawJumperPads(QPainter &painter, QStringView measure) const;
+    void drawJumperArcs(QPainter &painter) const;
+    void drawJumperNames(QPainter &painter) const;
     // The case around the board, its openings and the chips at the parts that are tied to one, in board_paper_case.cpp
     QRectF caseBox() const;
     void drawCase(QPainter &painter) const;

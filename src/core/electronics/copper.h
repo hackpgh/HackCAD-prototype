@@ -21,8 +21,8 @@ namespace core::electronics {
 struct Copper {
     enum class Kind { pad, via, trace };
     Kind kind = Kind::pad;
-    std::string item;  ///< `trace-4`, `via-2`, or the pin, such as `U1.D9`.
-    std::string part;  ///< Of a pad: the designator.
+    std::string item;  ///< `trace-4`, `via-2`, or the pin, such as `U1.D9`; `J1.1` is a pad of a jumper, of the kind via.
+    std::string part;  ///< Of a pad: the designator; of a pad of a jumper: the jumper.
     std::string net;   ///< The ID of its net; empty for the pad of a pin that is on none.
     bool top = false, bottom = false; ///< The layers it is on.
     std::vector<Flat> shapes; ///< One; for a trace, one for each straight piece.

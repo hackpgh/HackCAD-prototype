@@ -2,13 +2,16 @@
 
 #include "core/electronics/board_check.h"
 #include "core/electronics/copper.h"
+#include "core/electronics/jumper.h"
 #include "core/electronics/links.h"
 #include "core/electronics/make_room.h"
 #include "core/electronics/route_map.h"
+#include "core/units.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iterator>
 #include <map>
@@ -32,6 +35,8 @@ constexpr double WITHOUT_VIAS = 1.5; ///< A way without vias may be so many time
 constexpr double ACROSS = 0.004;     ///< How much closer a step across comes than its two ends.
 constexpr int ATTEMPTS = 30;         ///< At pushing traces aside for one connection.
 constexpr int ORDERS = 4;            ///< In which the connections of a net, or the nets of a board, are tried.
+constexpr double BESIDE = 0.08;  ///< The second pad of a jumper lies between the points of the grid: at most so far from one.
+constexpr int TRIES = 12;        ///< Places for a jumper of one length that are laid and checked.
 constexpr double CLOSE = 0.0005; ///< Less than this is a matter of rounding for the design check.
 constexpr double EXACT = 1e-7;   ///< What only the arithmetic makes of it: what is suggested does not use the other.
 constexpr std::string_view NEW = "new-"; ///< Begins the ID of new copper until the command gives it one.
@@ -143,9 +148,9 @@ public:
         Layout bare = m_before;
         std::map<std::string, double> nets; // those that have a trace to draw anew, and how long they are
         for (const auto &trace : bare.board.traces)
-            if (!trace.locked)
+            if (!trace.locked && std::ranges::find(bare.board.jumpers, trace.net, &Jumper::net) == bare.board.jumpers.end()) // the copper to a jumper stays
                 nets[trace.net] = 0;
-        std::erase_if(bare.board.traces, [](const Trace &one) { return !one.locked; });
+        std::erase_if(bare.board.traces, [&](const Trace &one) { return !one.locked && nets.contains(one.net); });
         std::erase_if(bare.board.vias, [&](const Via &one) { return !one.locked && nets.contains(one.net); });
         for (const auto &wire : opens(bare))
             if (const auto net = nets.find(wire.net); net != nets.end())
@@ -181,7 +186,154 @@ public:
         return result;
     }
 
+    /** Makes connections of a net until no more of them are open than `most`. */
+    RouteSuggestion again(const std::string &net, std::size_t most) {
+        RouteSuggestion result;
+        Layout now = m_before;
+        while (!stopped()) {
+            auto wires = opens(now);
+            std::erase_if(wires, [&](const Airwire &one) { return one.net != net; });
+            if (wires.size() <= most) {
+                result.change = change_between(m_before.board, now.board);
+                return result;
+            }
+            std::ranges::stable_sort(wires, {}, apart);
+            if (!std::ranges::any_of(wires, [&](const Airwire &one) { return one.start && one.end && connect(now, one); })) {
+                if (m_open)
+                    result.open = {*m_open};
+                break;
+            }
+            ++result.routed;
+        }
+        result.stopped = stopped();
+        return result;
+    }
+
+    /** The shortest jumper for an open connection: each end has a part of the board that its copper can reach, and one pad lies in each. */
+    JumperSuggestion jumper_for(const Airwire &wire, JumperPads pads) {
+        JumperSuggestion result;
+        const auto copper = copper_of(m_before, m_ground.parts);
+        const auto ends = ends_of(copper, wire);
+        if (ends.start.empty() || ends.end.empty()) {
+            result.problem = (ends.start.empty() ? wire.from : wire.to) + " has no copper on this board.";
+            return result;
+        }
+        auto wish = wish_for(m_before, wire);
+        wish.vias = false;
+        wish.margin = ACROSS;
+        const auto map = map_of(m_ground, m_before, copper, wish);
+        auto ring = wish;
+        ring.bottom = ring.top = false;
+        ring.vias = true;
+        ring.margin = BESIDE;
+        ring.drill = pads.drill;
+        ring.size = pads.size;
+        const auto room = map_of(m_ground, m_before, copper, ring);
+        std::map<std::pair<std::size_t, bool>, Point2> middles;
+        const auto starts = spots(map, ends.start, middles), targets = spots(map, ends.end, middles);
+        const auto reached = [&](const std::vector<RouteSpot> &from) { return places_for(map, room, from); };
+        const auto from = reached(starts), to = reached(targets);
+        if (stopped())
+            return {.jumper = {}, .change = {}, .problem = {}, .stopped = true};
+        for (const auto &[reach, pin] : {std::pair(&from, &wire.from), std::pair(&to, &wire.to)})
+            if (std::ranges::all_of(*reach, [](const Reach &one) { return one.cost == NO_WAY; })) {
+                result.problem = "There is no room for a pad of " + show_mm(pads.size) + " mm" + " that " + *pin + " can reach.";
+                return result;
+            }
+        const auto before = state_of(m_model, m_before);
+        for (int steps = 1; steps <= MOST_JUMPER_STEPS && !stopped(); ++steps) {
+            auto places = spans(map.grid, from, to, steps * JUMPER_STEP);
+            for (int tried = 0; tried < TRIES && !places.empty() && !stopped();) {
+                std::ranges::pop_heap(places, dearer);
+                const auto place = places.back();
+                places.pop_back();
+                Jumper jumper{.id = std::string(NEW) + "jumper", .net = wire.net, .from = map.grid.at(place.cell), .to = place.end, .drill = pads.drill, .size = pads.size};
+                if (!free_above(jumper))
+                    continue;
+                ++tried;
+                Layout now = m_before;
+                now.board.jumpers.push_back(jumper);
+                if (!lead(now, map, starts, {place.cell, from[place.cell].top}, jumper.from, wire.net, middles) ||
+                    !lead(now, map, targets, {place.last, to[place.last].top}, jumper.to, wire.net, middles))
+                    continue;
+                Layout kept = m_before;
+                if (!keep(kept, std::move(now), before, wire.net))
+                    continue;
+                result.change = change_between(m_before.board, kept.board);
+                result.jumper = std::move(jumper);
+                return result;
+            }
+        }
+        result.stopped = stopped();
+        result.problem = "No jumper of up to 2.0 in fits between " + wire.from + " and " + wire.to + ": there is no place for its two pads and its wire. The board stays as it was.";
+        return result;
+    }
+
 private:
+    /** What it costs to lead copper to a place where a pad of a jumper has room, and on which layer. */
+    struct Reach {
+        std::uint32_t cost = NO_WAY;
+        bool top = false;
+    };
+    /** A place for a jumper: the point of its first pad, and its second pad with the point next to it. */
+    struct Span {
+        std::uint32_t cost = 0;
+        std::size_t cell = 0, last = 0;
+        Point2 end;
+    };
+    static bool dearer(const Span &a, const Span &b) { return std::tie(a.cost, a.cell, a.last) > std::tie(b.cost, b.cell, b.last); }
+
+    std::vector<Reach> places_for(const RouteMap &map, const RouteMap &room, const std::vector<RouteSpot> &starts) const {
+        const auto count = map.grid.count();
+        const auto costs = costs_from(map, starts, m_stop);
+        std::vector<Reach> result(count);
+        for (std::size_t cell = 0; cell < count; ++cell)
+            if (!room.vias->blocked(cell)) {
+                const bool top = costs[cell + count] < costs[cell];
+                const auto cost = costs[cell + (top ? count : 0)];
+                result[cell] = {cost == NO_WAY ? NO_WAY : cost + room.vias->of(cell), top};
+            }
+        return result;
+    }
+
+    /** All places for a jumper of a length along or across the board, as a heap with the cheapest in front. */
+    static std::vector<Span> spans(const RouteGrid &grid, const std::vector<Reach> &from, const std::vector<Reach> &to, double length) {
+        std::vector<Span> result;
+        for (std::size_t cell = 0; cell < from.size(); ++cell) {
+            if (from[cell].cost == NO_WAY)
+                continue;
+            const auto at = grid.at(cell);
+            for (const auto &way : {Point2{1, 0}, Point2{-1, 0}, Point2{0, 1}, Point2{0, -1}}) {
+                const Point2 end{at.x + way.x * length, at.y + way.y * length};
+                const auto last = grid.nearest(end);
+                const auto there = grid.at(last);
+                if (std::hypot(there.x - end.x, there.y - end.y) < RouteGrid::STEP && to[last].cost != NO_WAY)
+                    result.push_back({from[cell].cost + to[last].cost, cell, last, end});
+            }
+        }
+        std::ranges::make_heap(result, dearer);
+        return result;
+    }
+
+    /** Whether its wire lies over no part and no other wire. */
+    [[nodiscard]] bool free_above(const Jumper &jumper) const {
+        const auto wire = wire_of(jumper);
+        const bool top = wires_on_top(m_before);
+        return std::ranges::none_of(m_ground.parts, [&](const PlacedPart &part) { return part.spot.top == top && overlap(wire.core, part.outline); }) &&
+               std::ranges::none_of(m_before.board.jumpers, [&](const Jumper &one) { return overlap(wire.core, wire_of(one).core); });
+    }
+
+    /** Leads copper from some spots to a pad of a jumper. */
+    bool lead(Layout &now, const RouteMap &map, const std::vector<RouteSpot> &starts, RouteSpot pad, Point2 at, const std::string &net,
+              std::map<std::pair<std::size_t, bool>, Point2> middles) {
+        const auto way = find_way(map, starts, {pad}, {}, m_stop);
+        if (!way)
+            return false;
+        middles.insert_or_assign({pad.cell, pad.top}, at);
+        lay(now, map, *way, net, middles);
+        return true;
+    }
+
     [[nodiscard]] bool stopped() const { return m_stop && m_stop(); }
 
     /** Millimetres of trace that is not locked; a via counts as 5. */
@@ -266,6 +418,9 @@ private:
             for (std::size_t k = i + 1; k < own.size(); ++k)
                 if (same_layer(*own[i], *own[k]) && gap_between(*own[i], *own[k]).distance <= 0)
                     sets.join(i, k);
+        for (std::size_t i = 1; i < own.size(); ++i) // the wire of a jumper
+            if (own[i]->kind == Copper::Kind::via && !own[i]->part.empty() && own[i]->part == own[i - 1]->part && own[i - 1]->kind == Copper::Kind::via)
+                sets.join(i - 1, i);
         std::set<std::size_t> starts, pinned;
         for (std::size_t i = 0; i < own.size(); ++i)
             if (own[i]->kind == Copper::Kind::pad) {
@@ -468,7 +623,12 @@ private:
     std::size_t m_count = 0;
 };
 
-template <typename Do> std::variant<RouteSuggestion, Refusal> assisted(const Model &model, const Layout &layout, const Stop &stop, Do run) {
+std::vector<Airwire> open_wires(const Model &model, const Layout &layout) {
+    const auto parts = placed_parts(model, layout);
+    return differences(model, parts, copper_of(layout, parts)).open;
+}
+
+template <typename Result, typename Do> std::variant<Result, Refusal> assisted(const Model &model, const Layout &layout, const Stop &stop, Do run) {
     auto shape = shape_of(model, layout);
     if (auto *refused = std::get_if<Refusal>(&shape))
         return std::move(*refused);
@@ -482,11 +642,42 @@ template <typename Do> std::variant<RouteSuggestion, Refusal> assisted(const Mod
 } // namespace
 
 std::variant<RouteSuggestion, Refusal> route_net(const Model &model, const Layout &layout, const std::string &net, const Stop &stop) {
-    return assisted(model, layout, stop, [&](Assist &assist) { return assist.one_net(net); });
+    return assisted<RouteSuggestion>(model, layout, stop, [&](Assist &assist) { return assist.one_net(net); });
 }
 
 std::variant<RouteSuggestion, Refusal> tidy_routes(const Model &model, const Layout &layout, const Stop &stop) {
-    return assisted(model, layout, stop, [](Assist &assist) { return assist.tidy(); });
+    return assisted<RouteSuggestion>(model, layout, stop, [](Assist &assist) { return assist.tidy(); });
+}
+
+std::vector<Airwire> opened(const Model &model, const Layout &before, const Layout &after, const std::string &net) {
+    const auto open = [&](const Layout &layout) {
+        auto wires = open_wires(model, layout);
+        std::erase_if(wires, [&](const Airwire &one) { return one.net != net; });
+        return wires;
+    };
+    const auto old = open(before);
+    auto now = open(after);
+    std::erase_if(now, [&](const Airwire &one) {
+        return std::ranges::any_of(old, [&](const Airwire &same) { return same.from == one.from && same.to == one.to; });
+    });
+    return now;
+}
+
+std::variant<JumperSuggestion, Refusal> find_jumper(const Model &model, const Layout &layout, const std::string &from, const std::string &to, JumperPads pads,
+                                                    const Stop &stop) {
+    const auto wires = open_wires(model, layout);
+    const auto wire = std::ranges::find_if(wires, [&](const Airwire &one) { return (one.from == from && one.to == to) || (one.from == to && one.to == from); });
+    if (wire == wires.end())
+        return Refusal{"The connection from " + from + " to " + to + " is not open on this board."};
+    if (!wire->start || !wire->end)
+        return Refusal{"A part of this connection is not on the board yet. Place it first."};
+    return assisted<JumperSuggestion>(model, layout, stop, [&](Assist &assist) { return assist.jumper_for(*wire, pads); });
+}
+
+std::variant<RouteSuggestion, Refusal> route_again(const Model &model, const Layout &before, const Layout &without, const std::string &net, const Stop &stop) {
+    const auto old = open_wires(model, before);
+    const auto most = std::size_t(std::ranges::count(old, net, &Airwire::net));
+    return assisted<RouteSuggestion>(model, without, stop, [&](Assist &assist) { return assist.again(net, most); });
 }
 
 std::optional<std::string> made_worse(const Model &model, const Layout &before, const Layout &after) { return worse(state_of(model, before), state_of(model, after)); }

@@ -5,6 +5,8 @@
 #include "core/at_once.h"
 #include "core/bodies.h"
 #include "core/csv.h"
+#include "core/electronics/board_features.h"
+#include "core/electronics/jumper.h"
 #include "core/electronics/model_parts.h"
 #include "core/electronics/wire_list.h"
 #include "core/eval/model_footprints.h"
@@ -220,6 +222,19 @@ void take_drawn(const Model &model, const Placings &placings, const std::functio
     }
 }
 
+/** Adds something bought that is no library part to the line of its like, with its name in the note. */
+void add_bought(Needed &needed, Line line, double count) {
+    const auto same = std::ranges::find_if(needed.lines, [&](const Line &one) { return one.part.empty() && one.name == line.name && one.shown == line.shown; });
+    if (same == needed.lines.end()) {
+        line.count = count;
+        needed.lines.push_back(std::move(line));
+        return;
+    }
+    same->count += count;
+    same->note += ", " + line.note;
+    same->bodies.insert(same->bodies.end(), line.bodies.begin(), line.bodies.end());
+}
+
 /** The belts of the belt drives, each as long as its pulleys stand (R-MOT-006 C10). */
 void take_belts(const Model &model, Needed &needed) {
     for (const auto &belt : assembly::belts_of(model)) {
@@ -230,13 +245,28 @@ void take_belts(const Model &model, Needed &needed) {
         line.shown = stock::length_text(std::round(belt.length * 10) / 10, model.units);
         line.belt = !belt.closed; // one that is closed is bought as it is
         line.note = belt.name;
-        const auto same = std::ranges::find_if(needed.lines, [&](const Line &one) { return one.part.empty() && one.name == line.name && one.shown == line.shown; });
-        if (same == needed.lines.end()) {
-            line.count = static_cast<double>(belt.count);
-            needed.lines.push_back(std::move(line));
-        } else {
-            same->count += static_cast<double>(belt.count);
-            same->note += ", " + belt.name;
+        add_bought(needed, std::move(line), static_cast<double>(belt.count));
+    }
+}
+
+/** The jumpers of the milled boards: wires by their length, and the 0 ohm resistors in place of wires (R-ELEC-018 C7), in place of the lines of their bodies. */
+void take_jumpers(const Model &model, const Placings &placings, Needed &needed) {
+    for (const auto &layout : model.layouts) {
+        const auto *part = electronics::part_of_board(model, layout->id);
+        const auto count = part ? placings.of(part->id) : 0;
+        for (const auto &jumper : layout->board.jumpers) {
+            if (count == 0)
+                break;
+            Line line;
+            line.name = jumper.resistor ? "Resistor, 0 Ω" : "Jumper wire";
+            line.process = "bought";
+            line.shown = stock::decimals(electronics::steps_of(jumper) / 10.0) + " in";
+            line.note = jumper.id;
+            for (const auto &feature : part->features)
+                if (electronics::belongs(*feature, "board_component", layout->id, jumper.id))
+                    line.bodies.push_back(feature->id);
+            std::erase_if(needed.lines, [&](const Line &one) { return !line.bodies.empty() && one.part.empty() && one.bodies == line.bodies; });
+            add_bought(needed, std::move(line), static_cast<double>(count));
         }
     }
 }
@@ -247,6 +277,7 @@ Needed needed_for(const Model &model, const std::function<bool()> &stop) {
     take_library(model, eval::plan_of(model), placings, needed);
     take_drawn(model, placings, stop, needed);
     take_belts(model, needed);
+    take_jumpers(model, placings, needed);
     std::ranges::stable_sort(needed.lines, [](const Line &one, const Line &other) {
         const auto first = std::tuple(rank(one.process), one.part.empty()), second = std::tuple(rank(other.process), other.part.empty());
         return std::tie(first, one.part, one.size, one.shaping) < std::tie(second, other.part, other.size, other.shaping);

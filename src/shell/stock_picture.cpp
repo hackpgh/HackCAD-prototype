@@ -10,7 +10,8 @@
 
 QColor stockColour(const QString &material) {
     // By what the name says, so that a birch plywood of a space has the colour of birch too.
-    static const std::array<std::pair<QLatin1StringView, QColor>, 9> COLOURS{{{QLatin1StringView("walnut"), QColor(112, 78, 54)},
+    static const std::array<std::pair<QLatin1StringView, QColor>, 10> COLOURS{{{QLatin1StringView("circuit board"), QColor(186, 116, 62)}, // copper
+                                                                             {QLatin1StringView("walnut"), QColor(112, 78, 54)},
                                                                              {QLatin1StringView("cherry"), QColor(178, 110, 72)},
                                                                              {QLatin1StringView("maple"), QColor(228, 203, 164)},
                                                                              {QLatin1StringView("birch"), QColor(226, 204, 158)},
