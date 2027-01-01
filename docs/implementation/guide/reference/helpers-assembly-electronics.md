@@ -36,7 +36,7 @@ title: "Helpers: assembly and electronics"
 | E-stop rule | E-stop button, Design check | The E-stop must break motor power itself or through a relay; wiring it only to a pin of the controller is an error. The check helps to find mistakes and does not certify a machine; it names what it did not look at (UF-01) |
 | Board from photo | Board | Trace a photo taken over a ruler, then type the true size (UF-07) |
 | Case ghost | Placing controls on a board | Shows the case outline around the board as a reference overlay (UF-55, UF-108) |
-| Route assist | Route | One net at a time with push-and-shove, also used by live traces; complex boards point to KiCad (UF-56) |
+| Route assist | Route | **Assist** routes one net at a time and pushes traces aside that are not locked; it names what is in the way when there is no room. **Tidy routing** makes the loose traces shorter. Complex boards point to KiCad (UF-56) |
 | Measure my display | Display parts | Active-area offset from the library, or measured with calliper prompts (UF-57) |
 | Cables | Wiring, Design check | **Make a cable** turns the wires between two parts into one cable. Type its thickness and smallest bend; Design check names bends that are too tight and parts in its way. For a moving part, choose Free cable or Cable chain (UF-58) |
 | Stack-up section | Button clearances | A live section through one button while you set clearances (UF-60) |

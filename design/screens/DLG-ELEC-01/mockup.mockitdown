@@ -4,7 +4,7 @@ import "hackcad/elec"
 @Screen(title: "Add board", id: "DLG-ELEC-01", device: .fit, chrome: "none")
 
 VStack(alignment: .leading, spacing: 18) {
-  Framed(title: "Add board", width: 850) {
+  Framed(title: "Add board", width: 1030) {
     VBoxLayout(spacing: 12) {
       HStack(spacing: 8) {
         HStack(alignment: .top, spacing: 10) {
@@ -12,6 +12,7 @@ VStack(alignment: .leading, spacing: 18) {
           RouteCard(picture: "DLG-ELEC-01/kicad.svg", name: "Link a KiCad file", line: "Made by a fab house")
           RouteCard(picture: "DLG-ELEC-01/proto.svg", name: "Proto board", line: "Plan and test on a breadboard or perfboard", selected: true)
           RouteCard(picture: "DLG-ELEC-01/reference.svg", name: "Reference board", line: "Type the size of a board you have")
+          RouteCard(picture: "DLG-ELEC-01/controller.svg", name: "Game controller", line: "Buttons, stick and Pi, already connected")
         }
         .id("E1")
         Callout(1)
@@ -26,7 +27,7 @@ VStack(alignment: .leading, spacing: 18) {
         TypeRow(picture: "DLG-ELEC-01/stripboard.svg", name: "Stripboard", line: "Copper strips")
         TypeRow(picture: "DLG-ELEC-01/bus.svg", name: "Bus-pattern board", line: "Rows and rails, soldered")
       }
-      .frame(width: 786).id("E4")
+      .frame(width: 966).id("E4")
       HBoxLayout(spacing: 8) {
         HBoxLayout(spacing: 8) { Label("Columns:"); SpinBox(value: 24).frame(width: 70); Label("Rows:"); SpinBox(value: 18).frame(width: 70) }.id("E5")
         Callout(5)

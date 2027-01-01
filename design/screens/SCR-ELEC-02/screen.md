@@ -3,13 +3,13 @@ id: SCR-ELEC-02
 title: Board view
 status: active
 version: pending
-rev: 5
+rev: 7
 area: ELEC
 source: [SRC-19#p6, SRC-19#p7, SRC-19#p8, SRC-19#p10, SRC-19#p11, SRC-19#p25, SRC-21#p10, SRC-21#p12, SRC-28#p14, SRC-28#p19, SRC-16#p26]
 serves: [F-ELEC-2, F-ELEC-4 (E9 E10 E11 I7 S5 S6), F-ELEC-5 (E12 E13 I9)]
 satisfies: [F-ELEC-2.AC1, F-ELEC-2.AC2, F-ELEC-2.AC3, F-ELEC-2.AC4, F-ELEC-2.AC5, F-ELEC-2.AC6, F-ELEC-2.AC7, F-ELEC-2.AC8, F-ELEC-2.AC9, F-ELEC-2.AC10, F-ELEC-2.AC11, F-ELEC-2.AC12, F-ELEC-4.AC7, F-ELEC-4.AC9, F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9]
 maturity: draft
-hash: 3a7feeda5cef
+hash: 2aa667067318
 pins: [definition@0.12.4]
 refs: [SCR-ELEC-01, SCR-ELEC-04, SCR-ELEC-05]
 ---
@@ -20,8 +20,8 @@ E3: Layers | 1 or 2 copper layers | "1 (single-sided)" or "2 (double-sided)"
 E4: Layers | "Top copper", "Bottom copper", "Other side", "Silkscreen", "Drill" | the pressed copper layer is the one that is drawn on: it is on top and cannot be hidden, and X swaps the two; Other side shows or hides the copper of the other side; a board with one copper layer has it on the bottom, and Top copper then offers a second layer; Fit beside them shows the whole board
 E5: Part panel | the selected part | X, Y, Rotation, Side (Top, Bottom), Height and Take off the board; X and Y are measured from the board's centre to the middle of the part, for a control to the middle of its shaft or lever
 E6: Rules | width and clearance from the bit | two fields, below them "From the 30° V-bit at 0.1 mm" and "Change bit" with the kind, angle, tip or diameter and depth of the bit; a smaller value is refused with the smallest allowed, which a button takes
-E7: Route panel | the selected trace, via or keep-out area, or the traces that are drawn next | its net, Assist, Width, Layer on a two-layer board, Lock, Delete, and Via while drawing. Assist is not built yet (#118)
-E8: Design check result | the last check | "0 errors · 0 unrouted", or a list; clicking a row zooms to the place and offers what repairs it; a line below says that emergency stops, batteries, cables and modules are checked with the board closed
+E7: Route panel | the selected trace, via or keep-out area, the net that is lit, or the traces that are drawn next | its net, Assist, Width, Layer on a two-layer board, Lock, Delete, and Via while drawing; for a net that is only lit its name and Assist; while a way is looked for, Assist reads Stop
+E8: Design check result | the last check, with Tidy routing beside Design check | "0 errors · 0 unrouted", or a list; clicking a row zooms to the place and offers what repairs it; a line below says that emergency stops, batteries, cables and modules are checked with the board closed
 E9: Airwires | connections not yet made | dashed blue lines from pad to pad, on the paper
 E10: Auto layout | "Whole board", "Selected parts" | runs the layout and opens SCR-ELEC-05. Not built yet (#131)
 E11: Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132)
@@ -33,11 +33,11 @@ E16: Board to 3D | at the right of the view switcher | shows the board as a soli
 E17: Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125)
 E18: Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit. Not built yet (#125)
 E19: Connections made | connections made of the total | "9 / 10" in the panel of the board
-E20: KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now. Not built yet (#117)
+E20: KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file is disabled, as linking is not built yet (#117)
 S1: state new board: no outline yet → millimetre grid and the hint "Drag a rectangle from the centre, or type the size", with OK and Cancel below the fields
 S2: state no bit chosen: the project has no machine and bit → the rules read 0.6 mm and 0.4 mm with "Not checked against a bit" and "Choose bit"
 S3: state all routed and no errors: → green tick and "0 errors · 0 unrouted"
-S4: state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Make jumper. Not built yet (#118)
+S4: state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Unlock them and try again where the traces in the way are locked, and Use 2 layers on a board with one copper layer. Make jumper is not built yet (#129)
 S5: state dragging a part: its traces stretch; after a pause they are re-routed and the old place of the part stays as a faint ghost. As built the traces stay where they are; stretching and re-routing are not built yet (#132)
 S6: state overlap open: Mill this board is disabled, with "Clear 1 overlap first.". Not built yet (#132)
 S7: state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown. Not built yet (#117)
@@ -48,8 +48,8 @@ I1: entry: Board in the switcher, a board in the tree or its step, promotion, or
 I2: drag parts from the library, or click one that is not on the board yet; dashed guides appear when centres line up with another part within 0.5 mm; a connector within 3 mm of the outline turns outward and snaps to it
 I3: F puts the selected part on the other side; R turns it by 90°, also before it is put down
 I4: with Route, click a pad, click to bend, and finish on a pad; Shift keeps to 45°, Backspace takes the last bend back, Esc gives the trace up; V drops a via on a two-layer board; a pad of another net is refused with the reason, and one that no net joins offers "Connect and finish"
-I5: Assist routes the selected net; clicking a bend afterwards lets the member move it. Not built yet (#118)
-I6: drag a trace segment or a bend to move it, a double-click adds a bend; right-click a net ▸ Delete and re-route, Lock, Add a via here or Delete; Tidy routing re-routes every trace that is not locked. Tidy routing is not built yet (#118)
+I5: Assist routes the selected net; clicking a bend afterwards lets the member move it. It goes round locked traces, and a trace drawn by hand is locked; unlocked traces of other nets make room. A search that lasts longer says so and can be ended with Stop or Esc; a part that is not on the board yet is named, and its connection stays open
+I6: drag a trace segment or a bend to move it, a double-click adds a bend; right-click a net ▸ Delete and re-route, Lock, Add a via here or Delete; Tidy routing re-routes every trace that is not locked, where that makes them shorter
 I7: dragging a part never blocks; releasing it keeps the new place
 I8: J turns the selection into a jumper; right-click a jumper ▸ Make trace turns it back. Not built yet (#129)
 I9: with a part selected, Place from case, then click a screen window or button hole in the case. Not built yet (#122)

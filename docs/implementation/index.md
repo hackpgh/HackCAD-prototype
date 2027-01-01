@@ -65,6 +65,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Files for the laser cutter](architecture/cutting.md)
 - [The project netlist and the circuit file](architecture/electronics.md)
 - [Circuit boards](architecture/circuit-boards.md)
+- [Route assist and the ready game controller](architecture/route-assist.md)
 - [Breadboards and other proto boards](architecture/proto-boards.md)
 - [The wiring list and the pin map](architecture/wiring.md)
 - [Electronics modules and the mounting plate](architecture/electronics-modules.md)

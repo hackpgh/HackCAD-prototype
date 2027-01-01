@@ -10,7 +10,7 @@ DLG-CAM-04 | screens | active | 0.4.0 r1 | - | Machine setup
 DLG-CAM-05 | screens | active | 0.4.0 r1 | - | Relief
 DLG-CAM-06 | screens | active | 0.4.0 r1 | - | Height map
 DLG-DRAW-01 | screens | active | 0.16.11 r2 | - | New sheet
-DLG-ELEC-01 | screens | active | pending r5 | - | Add board
+DLG-ELEC-01 | screens | active | pending r6 | - | Add board
 DLG-ELEC-02 | screens | active | 0.4.0 r1 | - | Promote
 DLG-ELEC-03 | screens | active | 0.4.0 r1 | - | Enclosure from board
 DLG-ELEC-04 | screens | active | 0.4.0 r1 | - | Control openings
@@ -151,7 +151,7 @@ SCR-CAM-05 | screens | active | 0.4.0 r1 | - | Board milling
 SCR-CAM-06 | screens | active | pending r3 | - | Tool library
 SCR-DRAW-01 | screens | active | 0.17.4 r12 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | pending r8 | - | Breadboard view
-SCR-ELEC-02 | screens | active | pending r5 | - | Board view
+SCR-ELEC-02 | screens | active | pending r7 | - | Board view
 SCR-ELEC-03 | screens | active | pending r2 | - | Schematic view
 SCR-ELEC-04 | screens | active | 0.4.0 r1 | - | Linked board panel
 SCR-ELEC-05 | screens | active | 0.4.0 r1 | - | Layout result card and fix chip

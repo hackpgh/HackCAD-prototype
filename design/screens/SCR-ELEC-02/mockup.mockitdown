@@ -105,7 +105,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
     .id("E15")
     Separator()
     HBoxLayout(spacing: 4) { HBoxLayout(spacing: 4) { Label("Connections made:"); Label("63 / 64") }.id("E19"); Callout(19) }
-    HBoxLayout { PushButton("Design check"); Callout(8) }
+    HBoxLayout { PushButton("Design check"); PushButton("Tidy routing"); Callout(8) }
     VBoxLayout(spacing: 4) {
       Text("⚠ 1 error · 1 unrouted").foregroundStyle(.red).bold()
       ListWidget { ListWidgetItem("SDA and 5V overlap"); ListWidgetItem("SCL is not routed") }

@@ -142,13 +142,13 @@ Use this route if your board is designed in KiCad and made by a fab house. The r
 ![Step 7: Route the traces](img/retro-handheld/step-07.jpg)
 
 1. Click Route (R).
-2. Click a net's pad and press Assist: HackCAD routes that net, pushing nearby traces aside. Click to adjust a bend if you want.
+2. Click a net's pad and press Assist: HackCAD routes that net, pushing traces that are not locked aside. A trace you draw by hand is locked, so it stays where it is until you unlock it. When there is no room, the message names what is in the way.
 3. Keep the rules at width 0.6 and clearance 0.4.
 4. Click Design check.
 
 **Why:** 0.6 mm traces with 0.4 mm gaps mill cleanly with a 30° V-bit on the space's desktop CNC.
 
-**What happens:** routed traces replace the dashed lines; the design check reports 0 errors and 0 unrouted. For a board with many more nets, the panel suggests designing it in KiCad and linking it.
+**What happens:** routed traces replace the dashed lines; the design check reports 0 errors and 0 unrouted. To skip steps 4 to 7, pick **Game controller** in Board: a board with the buttons, the stick and the Pi, already connected (without display and power parts). For a board with more than 50 connections, the panel suggests designing it in KiCad and linking it.
 
 ### Step 8 · Turn the board into a 3D part
 

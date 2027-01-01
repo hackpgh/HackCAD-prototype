@@ -4,6 +4,6 @@ The view covers the 3D view of the Model workspace; the panel on the right belon
 
 The colours are our own: bare board green, top copper orange, bottom copper plum, guides magenta, faults red, connections still open blue. Parts on the bottom have a dashed outline, so that a side is never told by its colour alone. The size and corner of a new board are our own values too.
 
-In the running app a part that is dragged keeps its traces where they are; stretching them is the next step (S5).
+In the running app a part that is dragged keeps its traces where they are; stretching them is the next step (S5). Until then, delete the traces that no longer fit and click Assist, or draw them again with Delete and re-route.
 
-The picture also shows what later issues add: the switcher, Assist, jumpers, overlaps, gaps, the case and KiCad.
+The picture also shows what later issues add: jumpers, overlaps, gaps, the case and KiCad.

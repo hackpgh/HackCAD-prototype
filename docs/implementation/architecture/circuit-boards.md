@@ -11,7 +11,7 @@ kept by [the project netlist](electronics.md).
 
 ## What a member can do
 
-- **Board** in the toolbar of an electronics project asks how the board is to be made. "Draw a board here" is described on this page, **Proto board** on [its own](proto-boards.md); the other two cards are grey and say so.
+- **Board** in the toolbar of an electronics project asks how the board is to be made. "Draw a board here" is described on this page, **Proto board** on [its own](proto-boards.md). **Game controller** is a [ready board](route-assist.md#the-game-controller). The card for KiCad is grey and says so.
 - The page of the board lies over the 3D view. The properties beside it start with width, height, corner radius, thickness and the number of
   copper layers. The outline may also be a closed profile of a sketch; what is cut out of it is cut out of the board. What is
   selected, and the result of the check, is scrolled into view there.
@@ -22,6 +22,7 @@ kept by [the project netlist](electronics.md).
 - Dashed blue lines show what is still to be connected, and the panel counts it: "Connections made 3 / 12".
 - Copper that joins what the circuit keeps apart has a red outline and "⚠ Extra connection", such as a trace whose connection was removed on the breadboard. The trace stays until
   somebody deletes it. The [switcher](circuit-views.md) at the top left shows the same circuit as a breadboard or a schematic.
+- **Assist** finds the traces of a net by itself, and **Tidy routing** draws the loose ones anew ([Route assist](route-assist.md)).
 - **Rules** says how wide traces and gaps must be. "Change bit" asks for the kind of bit and its depth, and the smallest values are worked out from it.
 - **Design check** lists every fault in one sentence with the measured and the needed value. A click on it zooms to the place.
 - **Board to 3D** goes back to the model, where the board is a part named Board with its holes and a plain body for each component.
@@ -156,7 +157,7 @@ These values are HackCAD's own, and no paper backs them:
 
 - **Nothing was milled, soldered or held against a real part.** Print the board or measure the parts before copper is cut.
 - **Copper is only drawn.** Files for the milling machine, a copper fill and a print of the board are not built.
-- **Traces stay when a part moves**, and the airwire comes back. Stretching and automatic routes are later issues.
+- **Traces stay when a part moves**, and the airwire comes back. Stretching is a later issue (#132); [Assist](route-assist.md) can make the connection again.
 - **The bit is typed at the board.** It is not taken from a machine or a list of tools.
 - **The USB-C socket gives a design error.** Its pads are 0.29 to 0.45 mm apart, and common bits need 0.40 mm. That is true, not a fault of the check.
 - **Two heights are unknown**, those of the Pico and the Pi Zero, because they depend on the headers. The panel asks.
@@ -180,3 +181,4 @@ These values are HackCAD's own, and no paper backs them:
 | 1 | 2026-12-28 | The page: boards drawn here, their rules, check and body, and 13 electronic parts (#116) |
 | 2 | 2026-12-28 | Proto board can be picked in the dialog and has its own page (#119) |
 | 3 | 2026-12-30 | Extra connections of copper; the switcher over the board (#128) |
+| 4 | 2026-12-31 | Assist, Tidy routing and the card Game controller, on [their own page](route-assist.md) (#118) |
