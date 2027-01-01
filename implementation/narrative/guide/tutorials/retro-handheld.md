@@ -109,7 +109,7 @@ Use this route if your board is designed in KiCad and made by a fab house. The r
 3. Type exact centres when you need them, for example X −92, Y 22 for the stick.
 4. Follow the dashed guides so both grips line up.
 
-**Why:** templates place four switches at the right spacing in one drag; guides keep the left and right controls at matching heights. A ghost of the case outline shows around the board while you place them, so you can judge the grips now. The Handheld sample project in the gallery starts with all of this done.
+**Why:** templates place four switches at the right spacing in one drag; guides keep the left and right controls at matching heights. A ghost of the case outline shows around the board while you place them, so you can judge the grips now. The Handheld sample on the start screen has its controls placed, mapped to pins and routed, with a case around them: click it under Samples and choose **Start from this**. It is a different handheld than this one, and nobody has built it yet, so compare it with your parts.
 
 **What happens:** ten switches and the stick are on the board; a warning appears if the stick sits too close to the D-pad.
 
@@ -240,27 +240,28 @@ Ten steps build the case around the board: an outline, a tapered body, rounded e
 
 ![Step 14: Cut the control openings](img/retro-handheld/step-14.jpg)
 
-1. Click Cutout and choose From board.
-2. Keep clearance at cap size + 0.4. A live section through one button shows the switch, cap and opening stack-up as you change it.
-3. Check the stick opening allows full travel.
-4. Check the openings line up with the switches.
+1. Click Cutout. Openings for stands on From board. Click the front shell.
+2. Pick each control in the list and type the size and height of its cap. One cap for the whole D-pad is ticked.
+3. Keep clearance at cap size + 0.4. A live section through one button shows the switch, cap and opening stack-up as you change it.
+4. For the stick, also type its neck, the height it turns at and its full tilt, then check that the opening allows full travel.
+5. Check the openings line up with the switches.
 
-**Why:** openings are sized from the caps you will print and the clearance preset, so buttons move freely without wobbling.
+**Why:** openings are sized from the caps you will print and the clearance, so buttons move freely without wobbling. Print one opening and one cap first: HackCAD does not know how far a switch moves or how exact your printer is.
 
-**What happens:** 11 openings are cut, including a cross for the D-pad, each with a 0.6 mm chamfer.
+**What happens:** 8 openings are cut for the 11 controls, one of them a cross for the D-pad, each with a 0.6 mm chamfer.
 
 ### Step 15 · Cut the side ports
 
 ![Step 15: Cut the side ports](img/retro-handheld/step-15.jpg)
 
 1. Hide the front shell (H) and select the back shell.
-2. Click Cutout and choose Ports.
+2. Click Cutout, set Openings for to Ports and click the back shell.
 3. Check the USB-C opening on the bottom edge.
 4. Tick Finger notch on the microSD opening, then check each port and click OK.
 
 **Why:** HackCAD finds parts that meet the walls; the openings follow them if they move.
 
-**What happens:** USB-C, microSD and power switch openings are cut with 1 mm clearance. The microSD opening has a finger notch for pressing the card.
+**What happens:** USB-C, microSD and power switch openings are cut with 1 mm clearance. The microSD opening has a finger notch for pressing the card. Measure the housing of your plug: it is wider than the port and HackCAD does not know it.
 
 ### Step 16 · Add screw bosses
 
@@ -371,7 +372,7 @@ The board is milled on the Genmitsu desktop with the same two-sided method as th
 
 The case steps hold up well; the risk is concentrated in the electronics. Members must place controls before they can see or hold the shape (step 4), and pin mapping and manual routing (steps 6–7) assume electronics knowledge most makers do not have.
 
-This tutorial deliberately starts from a blank project so it shows how the fitted parts are built: the shell, split, lip, clearances and cutouts. Day to day, most members would not start from scratch. The biggest single win is a sample project gallery in the start screen: finished, fully parametric projects such as a Handheld (Switch-like or Deck-like face, screen size, control positions) that a member opens as a copy and changes. The handheld sample would include a controller board that is already pin-mapped and routed for the standard controls, and its board and case outlines would both follow the device face.
+This tutorial deliberately starts from a blank project so it shows how the fitted parts are built: the shell, split, lip, clearances and cutouts. Day to day, most members would not start from scratch. The biggest single win is a sample project gallery in the start screen: finished, fully parametric projects such as a Handheld (Switch-like or Deck-like face, screen size, control positions) that a member opens as a copy and changes. The Handheld sample is in the gallery now: its controller board is pin-mapped and routed, and the outlines of board and case both follow the device face. Traces do not follow controls that move; the design check names what to route again.
 
 All of these fixes were adopted. Status gives each one's requirement ID in the design doc and whether this tutorial already shows the fixed behaviour.
 

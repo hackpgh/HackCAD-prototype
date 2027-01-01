@@ -21,7 +21,7 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
   BoardPicture(picture: "DLG-ELEC-03/enclosure.svg", height: 682, face: "shared/cube-iso.svg").id("E10")
 } right: {
   VBoxLayout(spacing: 7) {
-    Label("Enclosure from board").bold()
+    Label("Enclosure").bold()
     HBoxLayout(spacing: 6) { Label("Board:"); ComboBox(items: ["Controller board"], currentText: "Controller board").id("E1"); Callout(1) }
     HBoxLayout(spacing: 6) { Label("Wall:"); LineEdit("2 mm").id("E2"); Callout(2) }
     HBoxLayout(spacing: 6) { Label("Clearance:"); LineEdit("1 mm").id("E3"); Callout(3) }
@@ -29,7 +29,8 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
     HBoxLayout(spacing: 6) { Label("Standoffs").bold(); Callout(4) }
     VBoxLayout(spacing: 6) {
       ComboBox(items: ["Screw into plastic", "Heat-set insert"], currentText: "Heat-set insert")
-      HBoxLayout(spacing: 6) { Label("Screw:"); ComboBox(items: ["M2.5", "M3"], currentText: "M3"); Label("Height:"); LineEdit("5 mm").frame(width: 60) }
+      HBoxLayout(spacing: 6) { Label("Screw:"); ComboBox(items: ["Largest that fits", "M2.5", "M3"], currentText: "Largest that fits") }
+      HBoxLayout(spacing: 6) { Label("Height:"); LineEdit("5 mm") }
     }
     .id("E4")
     Separator()
@@ -38,15 +39,16 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
     Separator()
     HBoxLayout(spacing: 6) { Label("Openings").bold(); Callout(7) }
     VBoxLayout(spacing: 7) {
-      CheckBox("USB", checked: true)
-      CheckBox("Power", checked: true)
-      CheckBox("microSD", checked: true)
+      CheckBox("USB · 10 mm × 5.2 mm", checked: true)
+      CheckBox("Power · 11 mm × 13 mm", checked: true)
+      CheckBox("microSD · 14 mm × 3.8 mm", checked: true)
     }
     .id("E7")
-    HBoxLayout(spacing: 6) { Label("      "); CheckBox("Finger notch", checked: true).id("E8"); Callout(8); Spacer() }
+    HBoxLayout(spacing: 6) { Label("      "); CheckBox("Finger notch · microSD", checked: true).id("E8"); Callout(8); Spacer() }
     Separator()
     HBoxLayout(spacing: 6) { Label("Vents").bold(); Callout(9) }
-    VBoxLayout(spacing: 6) { CheckBox("Motor drivers (3)", checked: true) }.id("E9")
+    VBoxLayout(spacing: 6) { CheckBox("Over parts that get warm", checked: true); Label("Motor driver (3)") }.id("E9")
+    HBoxLayout(spacing: 6) { VBoxLayout(spacing: 6) { Label("Outside 106 mm × 76 mm × 27.6 mm,"); Label("inside 23.6 mm high."); Label("The case fits the sizes that HackCAD"); Label("has for the board. Measure your own"); Label("board and plugs before you print.") }.id("E11"); Callout(11) }
     Spacer()
     OkCancel()
   }

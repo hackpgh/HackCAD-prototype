@@ -185,6 +185,7 @@ nav:
       - Breadboards and other proto boards: implementation/architecture/proto-boards.md
       - The wiring list and the pin map: implementation/architecture/wiring.md
       - Electronics modules and the mounting plate: implementation/architecture/electronics-modules.md
+      - A case around a board: implementation/architecture/enclosures.md
       - Safety checks and cables: implementation/architecture/safety-checks.md
       - Three views of the circuit: implementation/architecture/circuit-views.md
       - Names of faces and edges: implementation/architecture/naming.md

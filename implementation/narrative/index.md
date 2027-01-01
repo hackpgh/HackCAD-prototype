@@ -73,6 +73,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Breadboards and other proto boards](architecture/proto-boards.md)
 - [The wiring list and the pin map](architecture/wiring.md)
 - [Electronics modules and the mounting plate](architecture/electronics-modules.md)
+- [A case around a board](architecture/enclosures.md)
 - [Three views of the circuit and the schematic](architecture/circuit-views.md)
 - [Names of faces and edges](architecture/naming.md)
 - [Sketch solver](architecture/sketch-solver.md)

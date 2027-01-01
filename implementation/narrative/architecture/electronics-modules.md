@@ -52,7 +52,7 @@ A module is a library part whose `electronic` has a `board`: `thickness`, `under
 opening. `foot` in the part says which height stands on the face when it is inserted, so that the standoffs lift the board.
 
 `Module` (`src/core/electronics/modules.h`) is the common form: a library module and a typed board look the same to the plate, to the check and, later,
-to [an enclosure](../../definition/implementation-plan.md) (#122).
+to [an enclosure](enclosures.md).
 
 | Step | Settings |
 |---|---|
@@ -81,7 +81,7 @@ Commands: `add_mounting_plate`, `edit_mounting_plate`, `add_reference_board`, `e
 - Standoffs lower than the pins or parts under a board are refused.
 - A typed board is drawn as the bare board; the tallest part is a number. A port without a height is compared sideways only.
 - The check says "not checked" for a module that is inside no body. E-stops, batteries and cables are on [Safety checks and cables](safety-checks.md).
-- A board cannot be taken from a photo (#124), and there is no enclosure yet (#122).
+- A board cannot be taken from a photo (#124).
 - The sizes were taken from drawings. No module was measured and no plate was printed.
 
 ## Tests
@@ -101,3 +101,4 @@ Commands: `add_mounting_plate`, `edit_mounting_plate`, `add_reference_board`, `e
 |---|---|---|
 | 1 | 2026-12-30 | The page: modules, standoffs, the mounting plate, boards from measurements and the check (#121) |
 | 2 | 2026-12-31 | The check of E-stops, batteries and cables is on its own page (#123) |
+| 3 | 2027-01-01 | Enclosures are on their own page (#122) |

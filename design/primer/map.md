@@ -13,8 +13,8 @@ DLG-CAM-07 | screens | active | pending r2 | - | Import copper layers
 DLG-DRAW-01 | screens | active | 0.16.11 r2 | - | New sheet
 DLG-ELEC-01 | screens | active | pending r8 | - | Add board
 DLG-ELEC-02 | screens | active | 0.4.0 r1 | - | Promote
-DLG-ELEC-03 | screens | active | 0.4.0 r1 | - | Enclosure from board
-DLG-ELEC-04 | screens | active | 0.4.0 r1 | - | Control openings
+DLG-ELEC-03 | screens | active | pending r2 | - | Enclosure from board
+DLG-ELEC-04 | screens | active | pending r2 | - | Control openings
 DLG-ELEC-05 | screens | active | 0.4.0 r1 | - | Export config
 DLG-ELEC-06 | screens | active | pending r2 | - | Mounting plate
 DLG-ELEC-07 | screens | active | pending r2 | - | Reference board
@@ -75,7 +75,7 @@ FL-ELEC-05 | flows | active | 0.16.7 r0 | - | Fit an enclosure around a board
 FL-ELEC-06 | flows | active | 0.16.7 r0 | - | Check the circuit in another view
 FL-ELEC-07 | flows | active | 0.16.7 r0 | - | Mount modules and boards that are not in the library
 FL-ELEC-08 | flows | active | 0.16.7 r0 | - | Keep a case in step with KiCad
-FL-ELEC-09 | flows | active | 0.16.7 r0 | - | Place a part from the case
+FL-ELEC-09 | flows | active | pending r1 | - | Place a part from the case
 FL-ELEC-10 | flows | active | 0.16.7 r0 | - | Build the board at the bench
 FL-EXPORT-01 | flows | active | 0.1.0 r0 | - | Export and checks
 FL-EXPORT-02 | flows | active | 0.1.0 r0 | - | Cutting file check
@@ -152,7 +152,7 @@ SCR-CAM-05 | screens | active | pending r7 | - | Board milling
 SCR-CAM-06 | screens | active | pending r3 | - | Tool library
 SCR-DRAW-01 | screens | active | 0.17.4 r12 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | pending r8 | - | Breadboard view
-SCR-ELEC-02 | screens | active | pending r9 | - | Board view
+SCR-ELEC-02 | screens | active | pending r10 | - | Board view
 SCR-ELEC-03 | screens | active | pending r2 | - | Schematic view
 SCR-ELEC-04 | screens | active | pending r4 | - | Linked board panel
 SCR-ELEC-05 | screens | active | 0.4.0 r1 | - | Layout result card and fix chip
@@ -243,7 +243,7 @@ UC-ELEC-05 | usecases | active | 0.16.7 r1 | - | Check the circuit in another vi
 UC-ELEC-06 | usecases | active | 0.1.0 r0 | - | Wire modules and configure the machine
 UC-ELEC-07 | usecases | active | 0.16.7 r1 | - | Mount modules and boards that are not in the library
 UC-ELEC-08 | usecases | active | 0.16.7 r1 | - | Keep a case in step with KiCad
-UC-ELEC-09 | usecases | active | 0.16.7 r1 | - | Place a part from the case
+UC-ELEC-09 | usecases | active | pending r2 | - | Place a part from the case
 UC-ELEC-10 | usecases | active | 0.16.7 r1 | - | Build the board at the bench
 UC-EXPORT-01 | usecases | active | 0.1.0 r0 | - | Export bodies to STL
 UC-EXPORT-02 | usecases | active | 0.1.0 r0 | - | Export a face or sketch for the laser or CNC

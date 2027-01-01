@@ -163,6 +163,8 @@ Outcome: measurements on both tutorial boards and a recorded decision.
 
 It also works the other way round. A screen or button can be placed from an opening that already exists in the case. HackCAD always shows which side drives the other, and it refuses loops.
 
+A wrong case is noticed only after hours of printing, so HackCAD says what it checked and what the member has to measure.
+
 **F-ELEC-5.UC-1 — Make a case for a board**
 
 Actor: a member with a board or a plate of modules.

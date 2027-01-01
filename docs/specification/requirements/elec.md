@@ -486,7 +486,7 @@ Measured parts are named by maker and version, because boards sold under the sam
 
 Modules that are too close move apart until there is 2 mm between every two, moving as little as possible. The plate fits the modules with 3 mm to spare on each side and is 3 mm thick with 5 mm standoffs; all of these can be changed. A typed size that is too small is refused with the size needed.
 
-Moving a module later moves its standoffs, and a fitted plate grows with it. The plate has the print chip, and is described like a board, so that Enclosure can accept it once that is built (#122). A plate works with modules that are placed in the model; a module that hangs on a joint is refused.
+Moving a module later moves its standoffs, and a fitted plate grows with it. The plate has the print chip, and is described like a board, so that Enclosure accepts it. A plate works with modules that are placed in the model; a module that hangs on a joint is refused.
 
 **Rationale.** A plate gives modules the role of a board, so the same case tool works for both (SRC-27#p21). The slider's plate is 74 × 66 mm with its own modules; that size depends on library dimensions, so the tests use modules of known size. The margins and heights are assumed, the 2 mm spacing is not.
 
@@ -514,16 +514,18 @@ Sizes can be typed in any unit. An inch project accepts "100 mm" and keeps it as
 
 **Requires:** R-ELEC-011, R-ELEC-024, R-ELEC-025
 
-**Requirement.** Enclosure builds a printable case around a board: a base with standoffs and a lid. It works for drawn, linked, proto and reference boards and for mounting plates.
+**Requirement.** Enclosure builds a printable case around a board: a base with standoffs and a lid. It works for boards drawn in the project, modules from the library, reference boards and mounting plates. A linked board (#117) can use the same common form. A breadboard or stripboard is only a drawing and has no height: measure it and type it as a Reference board.
 
-- The wall is 2 mm and the gap around a board 1 mm, unless changed. A mounting plate has no gap. A 100 × 70 mm board therefore gets a case of 106 × 76 mm, and the slider's 74 × 66 mm plate one of 78 × 70 mm.
+- The wall is 2 mm and the gap around a board 1 mm, unless changed. A mounting plate has no gap, so a printed plate may need some filing. A 100 × 70 mm board therefore gets a case of 106 × 76 mm, and the slider's 74 × 66 mm plate one of 78 × 70 mm.
 - The inside height is the standoffs, the board, its tallest part and 2 mm of room.
-- A standoff stands under every mounting hole, for a screw or a heat-set insert. A board without holes rests on corner supports.
-- The lid snaps on or is screwed, with the clearance of the member's printer.
+- A standoff stands under every mounting hole, for a screw or a heat-set insert. A board without holes rests on corner supports. They carry it, and nothing holds it down.
+- The lid snaps on or is screwed, with the clearance of the member's printer. The snap is a ridge around the lid, because the hooks of Snap fit would stand in the way of the board. Screws need posts, and the case is wider there.
 - A 30 or 40 mm fan gets a grille and screw holes in the lid.
 - A wall the printer cannot print is refused.
 
-All values are filled in from the start, and the preview shows both bodies with the lid lifted. The case is one step in History and follows the board when it changes.
+All values are filled in from the start, and the preview shows both bodies with the lid lifted. The case is one Enclosure step in History, with its lid as a step in the lid's own part, and follows the board when it changes.
+
+**What is not checked.** The case fits the sizes HackCAD has for the board. It does not check the real board, the housing of a plug, or whether the board goes in past ports that reach into a wall. Parts whose height is not known are named. The dialog says all of this before OK.
 
 **Rationale.** The plate's 78 × 70 mm result is in the source and only works without a gap (SRC-27#p21). The 1 mm gap for boards, 2 mm of room, 5 mm standoffs and fan hole spacing are assumed; the latter are the usual sizes of such fans.
 
@@ -535,11 +537,13 @@ All values are filled in from the start, and the preview shows both bodies with 
 
 **Requires:** R-ELEC-026
 
-**Requirement.** Wherever a port faces a wall and is within 3 mm of it, the case gets an opening of the port's shape, 1 mm larger on every side. A 9 × 3.2 mm USB-C port gets 11 × 5.2 mm. This works in the Enclosure dialog, and with Cutout ▸ Ports for a shell the member has modelled, such as the back of the handheld.
+**Requirement.** Wherever a port faces a wall and is within 3 mm of it, the case gets an opening of the port's shape, 1 mm larger on every side. A 9 × 3.2 mm USB-C port gets 11 × 5.2 mm. This works in the Enclosure dialog, and with Cutout, set to Ports, for a shell the member has modelled, such as the back of the handheld.
 
-Every port is listed. One that does not reach the wall is shown with its distance and gets no opening. One that is not wanted can be turned off. Openings move with their ports.
+Every port is listed. One that does not reach the wall is shown with its distance and gets no opening. So is one whose height nobody knows: HackCAD does not guess. One that is not wanted can be turned off. Openings move with their ports.
 
 A card socket can have a finger notch, a half-round dip 12 mm wide and 6 mm deep, so the card can be pressed. Parts that run warm, such as motor drivers, get vent slots in the lid above them.
+
+**What is not checked.** The openings fit the sizes HackCAD has for the ports. The housing of a plug is larger than the port and is not known, and whether the board can be put in past a port that reaches into the wall is not checked. The dialogs say so.
 
 **Rationale.** Openings that come from the ports cannot be in the wrong place, and the 1 mm is the tutorial's clearance (SRC-19#p18). A push-push card cannot be released without room for a finger (UF-64). The 3 mm reach and the notch and slot sizes are assumed.
 
@@ -551,9 +555,11 @@ A card socket can have a finger notch, a half-round dip 12 mm wide and 6 mm deep
 
 **Requires:** R-ELEC-011
 
-**Requirement.** Cutout ▸ From board cuts an opening for every button and stick in the shell that is picked. Each has the shape of its cap and is 0.4 mm wider, so a 9.0 mm cap gets a 9.4 mm opening. The D-pad gets a cross. The outer edges have a 0.6 mm chamfer. Everything is one step in History and follows the controls. On the handheld this makes 11 openings.
+**Requirement.** Cutout, set to From board, cuts an opening for every button and stick in the shell that is picked. Each has the shape of its cap and is 0.4 mm wider, so a 9.0 mm cap gets a 9.4 mm opening. The four switches of a D-pad share one cross. The outer edges have a 0.6 mm chamfer. Everything is one step in History and follows the controls. On the handheld this makes 8 openings for 11 controls.
 
-While the clearance is changed, a live section through one button shows the switch, the cap and the opening to scale, and how far the cap stands above the case. A cap that ends level with or below the surface is marked, and so are two openings with less than 0.8 mm between them. The stick is checked over its full tilt. A control without a known cap size asks for it.
+While the clearance is changed, a live section through one button shows the switch, the cap and the opening to scale, and how far the cap stands above the case. A cap that ends level with or below the surface is marked, and so are two openings with less than 0.8 mm between them. The stick is checked over its full tilt once the sizes of its cap, the height it turns at and its full tilt are typed; the data sheet of the stick in the library does not give them. The library has no caps, so HackCAD asks for the size of every cap, and cuts no opening until it has one.
+
+**What is not checked.** Only the shell that was picked is measured. A cap that tilts on its switch, a neck that is too thin and a cap that falls through its opening because it has no flange are not found.
 
 **Rationale.** How far a cap stands out depends on the switch, the cap and the shell together, and used to show only at assembly (UF-60). "Cap size + 0.4" is the tutorial's clearance. The 0.8 mm and 100 ms are assumed.
 
@@ -565,11 +571,13 @@ While the clearance is changed, a live section through one button shows the swit
 
 **Requires:** R-ELEC-008
 
-**Requirement.** While parts are placed on a board, the outline of the case is shown around it as a violet dashed reference, so the member can judge where hands and edges will be. Before there is a case, an outline 10 mm outside the board stands in. It is only a guide and never becomes part of the board.
+**Requirement.** While parts are placed on a board, the outline of the case is shown around it as a violet dashed reference, so the member can judge where hands and edges will be. Before there is a case, an outline 10 mm outside the board stands in. It is only a guide and never becomes part of the board. What counts as the case is worked out: a case or opening that HackCAD made for this board, or a drawn part that covers a third of the board or more.
 
-Place from case positions a part from the case. The member selects the display and clicks the screen window, and the display is centred on it. A button is put concentric with its round opening. The relation is kept: when the window moves, the display moves too, and automatic layout leaves it alone.
+Place from case positions a part from the case. The member selects the display and clicks the screen window, and the display is centred on it. A button is put concentric with its round opening. The relation is kept: when the window moves, the display moves too, and it cannot be dragged away until the member lets go of the case. A display is centred by its outline; HackCAD does not know where the picture on it is (#124). When the opening is gone, the part stays where it was and HackCAD says so.
 
-Each such relation has a driving side, shown on its chip. "Case → Part" means that the opening positions the part. "Part → Case" means that the part positions the opening. The side that existed first drives. A click on the arrow reverses it. A choice that would make both depend on each other is refused with both names.
+Each such relation has a driving side, shown on its chip. "Case → Part" means that the opening positions the part. "Part → Case" means that the part positions the opening. The side that existed first drives. A part that is placed on an opening therefore follows it, and an opening that Cutout made for a part follows the part. A click on the arrow reverses it, for an opening that was cut from a sketch of its own; otherwise HackCAD says what to change. A choice that would make both depend on each other is refused with both names.
+
+**What is not checked.** The case counts where it was drawn. When an assembly puts it somewhere else, the openings are not where the board sees them. Openings in a sloped wall are not offered. Whether the part is the right height for the opening is not looked at here; Cutout shows that for controls.
 
 **Rationale.** Controls had to be placed before the case could be seen, which was a high-severity problem (UF-55). Place from case is the shortest way to "the screen and buttons line up with the case" (SRC-28#p19). The stand-in outline uses the tutorial's 10 mm offset (SRC-19#p12), which makes 240 × 108 mm for this board; the tutorial's text says 240 × 105 mm, which does not add up.
 
@@ -581,9 +589,11 @@ Each such relation has a driving side, shown on its chip. "Case → Part" means 
 
 **Requires:** R-ELEC-013, R-ELEC-027, R-ELEC-028, R-ELEC-029
 
-**Requirement.** The start screen's gallery has a finished Handheld project: a controller board that is pin-mapped and routed, a front and back shell, caps, a display and a battery pocket. A member opens it as a copy and changes it.
+**Requirement.** The start screen's gallery has a finished Handheld project: a controller board that is pin-mapped and routed, a front and back shell, caps, a display and a battery pocket. A member opens it as a copy, changes it and gives it a name when saving it.
 
-Its parameters are the face style (Switch-like or Deck-like), the screen size and the positions of the controls. The outlines of board and case both follow them, so making the face 10 mm wider makes both 10 mm wider. The sample as shipped has no design errors, nothing unrouted and no collisions. After a change that moves controls, some traces may need routing again, and the design check says so.
+Its parameters are the face style (two variants, Switch-like and Deck-like), the screen size and the positions of the controls. The outlines of board and case both follow them, so making the face 10 mm wider makes both 10 mm wider. The sample as shipped has no design errors, nothing unrouted and no collisions. After a change that moves controls, some traces may need routing again, and the design check says so. The parts on the back of the board stay where they are, so a much smaller screen can make one touch the back shell; the interference check reports that.
+
+The display is a drawn part with the published size of a 5 inch panel, without its driver board and cables. The battery is not wired, because the library has no charger for it. Nobody has printed or built the sample, and its description says so.
 
 **Rationale.** Most members will not build a handheld from an empty project; the tutorial's review calls this sample the biggest single win (SRC-19#p27).
 

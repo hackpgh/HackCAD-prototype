@@ -28,7 +28,7 @@ F-ELEC-1 | requirements | active | 0.2.0 r0 | FEAT.ELEC | KiCad board link
 F-ELEC-2 | requirements | active | 0.12.4 r2 | FEAT.ELEC | In-app 1–2 layer boards and route assist
 F-ELEC-3 | requirements | active | 0.12.4 r2 | FEAT.ELEC | One netlist, three views; proto boards
 F-ELEC-4 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Promote and auto layout
-F-ELEC-5 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Enclosure from board, place from case
+F-ELEC-5 | requirements | active | pending r1 | FEAT.ELEC | Enclosure from board, place from case
 F-ELEC-6 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Wiring list, pin map and machine config export
 F-ELEC-7 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Electronics part checks, cables and helpers
 F-ELEC-8 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Printable build sheet

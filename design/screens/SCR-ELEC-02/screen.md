@@ -3,13 +3,13 @@ id: SCR-ELEC-02
 title: Board view
 status: active
 version: pending
-rev: 9
+rev: 10
 area: ELEC
 source: [SRC-19#p6, SRC-19#p7, SRC-19#p8, SRC-19#p10, SRC-19#p11, SRC-19#p25, SRC-21#p10, SRC-21#p12, SRC-28#p14, SRC-28#p19, SRC-16#p26]
 serves: [F-ELEC-2, F-ELEC-4 (E9 E10 E11 I7 S5 S6), F-ELEC-5 (E12 E13 I9)]
 satisfies: [F-ELEC-2.AC1, F-ELEC-2.AC2, F-ELEC-2.AC3, F-ELEC-2.AC4, F-ELEC-2.AC5, F-ELEC-2.AC6, F-ELEC-2.AC7, F-ELEC-2.AC8, F-ELEC-2.AC9, F-ELEC-2.AC10, F-ELEC-2.AC11, F-ELEC-2.AC12, F-ELEC-4.AC7, F-ELEC-4.AC9, F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9]
 maturity: draft
-hash: 1c631e88224b
+hash: f0aea00dcbd3
 pins: [definition@0.12.4]
 refs: [DLG-ELEC-01, SCR-ELEC-01, SCR-ELEC-04, SCR-ELEC-05]
 ---
@@ -25,8 +25,8 @@ E8: Design check result | the last check, with Tidy routing beside Design check 
 E9: Airwires | connections not yet made | dashed blue lines from pad to pad, on the paper
 E10: Auto layout | "Whole board", "Selected parts" | runs the layout and opens SCR-ELEC-05. Not built yet (#131)
 E11: Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132)
-E12: Case outline ghost | the case, or the template's case if there is none yet | violet dashed outline labelled REF around the board; not selectable for editing. Not built yet (#122)
-E13: Drive chip | parts positioned from or driving the case | "Case → Part" or "Part → Case"; clicking the arrow swaps the direction. Not built yet (#122)
+E12: Case outline ghost | the case, or a line 10 mm outside the board while there is no case | violet dashed outline labelled REF around the board, seen from above; not selectable, not exported and not seen by the design check, and a sketch chosen in the list is drawn inside it in the same way. The case is the body of the tool Enclosure, a body with openings of the tool Cutout for this board, and a drawn body that covers at least a third of the board in plan
+E13: Drive chip | a part that took its place from an opening, and a part that an opening follows | "Case → Part" or "Part → Case" beside the part, when the board is large enough on the screen; clicking the arrow swaps the direction. An opening that the tool Cutout made for a part follows that part always and has no chip
 E14: Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129)
 E15: Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor". Not built yet (#129)
 E16: Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height
@@ -34,6 +34,7 @@ E17: Mill this board | the board and its milling job | in the panel, below the d
 E18: Gap marks | gaps the bit of the job cannot cut | an amber ring around each on the board with "0.28 mm gap, the bit needs 0.4 mm"; the same gaps as a list in the panel, where a click goes to the place, and Choose a finer bit, which opens the isolation on the CAM tab. At most eight rings have their words on the board, the list has all
 E19: Connections made | connections made of the total | "9 / 10" in the panel of the board
 E20: KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file opens DLG-ELEC-01 with that card picked; the board that is drawn stays
+E21: Show as reference | "Case outline", "No outline", or the case with one of the sketches | a list beside Fit; it only changes what is shown over the board
 S1: state new board: no outline yet → millimetre grid and the hint "Drag a rectangle from the centre, or type the size", with OK and Cancel below the fields
 S2: state no bit chosen: the project has no machine and bit → the rules read 0.6 mm and 0.4 mm with "Not checked against a bit" and "Choose bit"
 S3: state all routed and no errors: → green tick and "0 errors · 0 unrouted"
@@ -52,7 +53,7 @@ I5: Assist routes the selected net; clicking a bend afterwards lets the member m
 I6: drag a trace segment or a bend to move it, a double-click adds a bend; right-click a net ▸ Delete and re-route, Lock, Add a via here or Delete; Tidy routing re-routes every trace that is not locked, where that makes them shorter
 I7: dragging a part never blocks; releasing it keeps the new place
 I8: J turns the selection into a jumper; right-click a jumper ▸ Make trace turns it back. Not built yet (#129)
-I9: with a part selected, Place from case, then click a screen window or button hole in the case. Not built yet (#122)
-I10: any sketch or face outline can be shown as a reference over the board with Show as reference. Not built yet (#122)
+I9: with a part selected, Place from case, then click a screen window or button hole in the case: the openings on the side of the part light up, Tab and Enter pick one with the keys, and without a part selected the first click picks it. A round opening takes the part by its centre, another by the middle of its outline. Dragging a part that follows the case moves nothing and offers Let go of the case; a pair that would depend on each other is refused with both names; when an opening is no longer found the part stays and the panel offers to pick again
+I10: a sketch that lies parallel to the board can be shown as a reference over it with Show as reference; the choice is not kept with the project. The outline of a single face is not offered
 A1: arrow keys move the selected part or hole by one millimetre (0.1 mm with Shift) and Tab goes to the next item; the position is announced
 A2: overlaps and errors are listed as text in the Design check panel as well as drawn

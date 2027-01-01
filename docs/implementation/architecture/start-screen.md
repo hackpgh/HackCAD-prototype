@@ -24,7 +24,7 @@ flowchart LR
 
 | File | What it does |
 |---|---|
-| `src/core/starters.h` | `core::starters()`: the templates and the built-in samples in `data/starters/*.json`, each a part, its sizes as settings and a short list of commands. A template has no type; a sample has a type, a description, an owner and the name of a drawn picture |
+| `src/core/starters.h` | `core::starters()`: the templates and the built-in samples in `data/starters/*.json`, each a part, its sizes as settings and a short list of commands. A template has no type; a sample has a type, a description, an owner and the name of a drawn picture. An `insert_part` step names a built-in library part in `library`, and `build_starter` puts in the file that part has now |
 | `src/core/library/samples.h` | `offer_of`, `publish_sample`, `read_samples`, `approve_sample`, `return_sample`: samples as folders of `sample.json`, `sample.hackcad` and `picture.png` |
 | `src/core/hc_samples.cpp` | The C API of samples: `hc_sample_offer`, `hc_publish_sample`, `hc_read_samples`, `hc_change_samples`, declared in `include/hackcad/hc_library.h`; `hc_new_from_starter` and `hc_new_from_sample` are in `hc_api.cpp` with the other ways to open a project |
 | `src/shell/start_recent.h` | `RecentLooks`: whether each recent file is there and its thumbnail, looked at beside the window; `missingRow()`, the row of a file not found; `keepThumbnail()` |
@@ -71,7 +71,8 @@ one type. A card is known by its origin, state and ID together, because a new ve
 one that shows. A click shows the details:
 picture, title, description, owner, what it includes and **Start from this**. A space sample opens with `hc_new_from_sample` as a
 new project without a file, named after the sample, so that saving asks where and the sample is never written (C5); a built-in one
-is built from its starter as a template is.
+is built from its starter as a template is. Five samples are built in; the largest, Handheld, has 316 commands and takes about half a second, in which the window waits
+([A case around a board](enclosures.md#the-handheld-sample)).
 
 Publishing (DLG-LIB-02, Project ▸ Publish as sample project…) needs a saved project: with changes not saved, the dialog offers
 Save and continue first. It offers the space's gallery when the last reading reached it, and My samples. `hc_sample_offer` says
@@ -92,11 +93,12 @@ saved file in a context of its own (`Project::publishSample`) and never touches 
 | `starters_test` | Every template and built-in sample builds in millimetres and in inches, with sizes that follow the units; the types name templates that exist |
 | `samples_test` | Publishing copies the project without undo, paths or what is not ticked; requests wait; approval, return, other members' titles; a space that is not there, or does not answer (macOS and Linux), is offline after the patience; a damaged sample is skipped |
 | `recent_projects_test` | Ten newest first, once per file however reached, per member; missing files with Locate… and Remove from list; a drive that does not answer leaves the start screen usable; thumbnails; File ▸ Open recent; templates; a dropped file opens |
-| `sample_gallery_test` | Cards with owner and type, and the filter; a new version that waits beside the one that shows; offline; Start from this for a space sample, whose file stays the same after the copy is saved, and a built-in one; Publish beside the window, with save first and with a title that is refused |
+| `sample_gallery_test` | Cards with owner and type, and the filter; a new version that waits beside the one that shows; offline; Start from this for a space sample, whose file stays the same after the copy is saved, and a built-in one; Handheld saved under a name of its own, while the sample stays as it was; Publish beside the window, with save first and with a title that is refused |
 | `screens_test` | SCR-SHELL-01, SCR-LIB-03 (and offline) and DLG-LIB-02 (and save first) against their clauses |
 
 ## Known limits
 
+- **Built-in samples are built in the window's thread**, not beside it: half a second for Handheld on a fast computer, longer on a slow one.
 - **No motion study, no moving pictures:** a project has no motion study yet, so DLG-LIB-02 does not offer it, its picture is the
   view as it is (no "Moving"), and gallery cards stand still (SCR-LIB-03 E1, I2).
 - **No size in the details** (SCR-LIB-03 E3): a sample's size is not stored with it yet.

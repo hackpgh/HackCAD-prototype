@@ -191,13 +191,13 @@ R-ELEC-020 | requirements | active | pending r3 | REQ.ELEC | Link a KiCad board
 R-ELEC-021 | requirements | active | pending r1 | REQ.ELEC | Reload a linked board when its file changes
 R-ELEC-022 | requirements | active | pending r1 | REQ.ELEC | Make a copy of a linked board
 R-ELEC-023 | requirements | active | pending r1 | REQ.ELEC | Electronics modules and their standoffs
-R-ELEC-024 | requirements | active | pending r1 | REQ.ELEC | Mounting plate for several modules
-R-ELEC-025 | requirements | active | pending r1 | REQ.ELEC | Reference board typed from measurements
-R-ELEC-026 | requirements | active | 0.2.0 r0 | REQ.ELEC | Enclosure from a board
-R-ELEC-027 | requirements | active | 0.2.0 r0 | REQ.ELEC | Port openings, finger notch and vents
-R-ELEC-028 | requirements | active | 0.2.0 r0 | REQ.ELEC | Openings for buttons and sticks, with the stack-up section
-R-ELEC-029 | requirements | active | 0.2.0 r0 | REQ.ELEC | Case outline ghost and Place from case
-R-ELEC-030 | requirements | active | 0.2.0 r0 | REQ.ELEC | Handheld sample project
+R-ELEC-024 | requirements | active | pending r2 | REQ.ELEC | Mounting plate for several modules
+R-ELEC-025 | requirements | active | pending r2 | REQ.ELEC | Reference board typed from measurements
+R-ELEC-026 | requirements | active | pending r1 | REQ.ELEC | Enclosure from a board
+R-ELEC-027 | requirements | active | pending r1 | REQ.ELEC | Port openings, finger notch and vents
+R-ELEC-028 | requirements | active | pending r1 | REQ.ELEC | Openings for buttons and sticks, with the stack-up section
+R-ELEC-029 | requirements | active | pending r1 | REQ.ELEC | Case outline ghost and Place from case
+R-ELEC-030 | requirements | active | pending r1 | REQ.ELEC | Handheld sample project
 R-ELEC-031 | requirements | active | pending r1 | REQ.ELEC | Wiring list with lengths
 R-ELEC-032 | requirements | active | pending r1 | REQ.ELEC | Pin map, presets and the automatic ADC
 R-ELEC-033 | requirements | active | pending r1 | REQ.ELEC | Paste a pin list and export an Arduino header

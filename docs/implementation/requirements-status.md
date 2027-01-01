@@ -87,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (48)
+## Not started (43)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -107,11 +107,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-017 | Promote a breadboard | — | 0.2.0 |  |  |
 | R-ELEC-018 | Jumpers | — | 0.2.0 |  |  |
 | R-ELEC-019 | Auto-placement spike: evidence before auto layout | — | 0.2.0 |  |  |
-| R-ELEC-026 | Enclosure from a board | — | 0.2.0 |  |  |
-| R-ELEC-027 | Port openings, finger notch and vents | — | 0.2.0 |  |  |
-| R-ELEC-028 | Openings for buttons and sticks, with the stack-up section | — | 0.2.0 |  |  |
-| R-ELEC-029 | Case outline ghost and Place from case | — | 0.2.0 |  |  |
-| R-ELEC-030 | Handheld sample project | — | 0.2.0 |  |  |
 | R-ELEC-034 | Machine config export | — | 0.2.0 |  |  |
 | R-ELEC-038 | Display picture area and Measure my display | — | 0.2.0 |  |  |
 | R-ELEC-039 | Board from a photo | — | 0.2.0 |  |  |
@@ -140,7 +135,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (283)
+## Implemented (288)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -243,6 +238,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-023 | Electronics modules and their standoffs | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
 | R-ELEC-024 | Mounting plate for several modules | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
 | R-ELEC-025 | Reference board typed from measurements | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
+| R-ELEC-026 | Enclosure from a board | 0.2.0 | 0.2.0 | 2027-01-01 | #122 |
+| R-ELEC-027 | Port openings, finger notch and vents | 0.2.0 | 0.2.0 | 2027-01-01 | #122 |
+| R-ELEC-028 | Openings for buttons and sticks, with the stack-up section | 0.2.0 | 0.2.0 | 2027-01-01 | #122 |
+| R-ELEC-029 | Case outline ghost and Place from case | 0.2.0 | 0.2.0 | 2027-01-01 | #122 |
+| R-ELEC-030 | Handheld sample project | 0.2.0 | 0.2.0 | 2027-01-01 | #122 |
 | R-ELEC-031 | Wiring list with lengths | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
 | R-ELEC-032 | Pin map, presets and the automatic ADC | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |
 | R-ELEC-033 | Paste a pin list and export an Arduino header | 0.2.0 | 0.2.0 | 2026-12-30 | #120 |

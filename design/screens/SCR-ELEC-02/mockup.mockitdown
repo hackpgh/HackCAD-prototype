@@ -41,7 +41,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       }
       .id("E4")
       Callout(4)
-      PushButton("Fit"); PushButton("Board to 3D").id("E16"); Callout(16)
+      PushButton("Fit"); ComboBox(items: ["Case outline", "No outline"], currentText: "Case outline").id("E21"); Callout(21); PushButton("Board to 3D").id("E16"); Callout(16)
     }
     ZStack {
       ZStack { ZStack { ZStack { BoardPicture(picture: "SCR-ELEC-02/board.svg", height: 592).id("E9") }.id("E11") }.id("E12") }.id("E13")

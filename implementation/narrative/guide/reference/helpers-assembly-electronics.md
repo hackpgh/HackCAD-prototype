@@ -20,7 +20,7 @@ title: "Helpers: assembly and electronics"
 | See-through parts | Model, Assembly, Motion | Parts in front of the selection turn faded with dashed edges so the selected part and its motion stay visible; clear the selection to restore shading |
 | Hints | Idler slots and eccentric spacers | A tension note with the twang test; an animation of the spacer closing the gap (UF-21, UF-22) |
 | Part constraints | Assembly, boards | Centre on, concentric, distance, align, equal spacing, symmetric, angle and lock for whole parts. Placed parts are solid, partly placed show arrows, free parts are dashed (UF-105) |
-| Place from case | Selected part | Click an opening in the housing to place the part on it. The chip shows Case → Part or Part → Case; click the arrow to swap (UF-107) |
+| Place from case | A part on the page of a board | Click an opening in the case to put the part under it; it then follows the opening. The chip shows Case → Part or Part → Case; click it to swap. The opening can follow the part when it was cut from a sketch of its own. Height is not checked here (UF-107) |
 | Interface sketch | Joint | One shape for both sides of a join; added to one part, cut from the other with a Fit clearance (UF-90) |
 
 ## Electronics
@@ -35,7 +35,7 @@ title: "Helpers: assembly and electronics"
 | Wire lengths | Wiring | Measures each wire along the body or straight, at its longest when a part moves, and adds 10 % spare in the parts list. Type a length to replace it |
 | E-stop rule | E-stop button, Design check | The E-stop must break motor power itself or through a relay; wiring it only to a pin of the controller is an error. The check helps to find mistakes and does not certify a machine; it names what it did not look at (UF-01) |
 | Board from photo | Board | Trace a photo taken over a ruler, then type the true size (UF-07) |
-| Case ghost | Placing controls on a board | Shows the case outline around the board as a reference overlay (UF-55, UF-108) |
+| Case outline | The page of a board | Shows the case around the board as a violet dashed line, or a line 10 mm outside the board while there is no case. The list beside Fit turns it off or shows a sketch of the case instead. It is never part of the board (UF-55, UF-108) |
 | Route assist | Route | **Assist** routes one net at a time and pushes traces aside that are not locked; it names what is in the way when there is no room. **Tidy routing** makes the loose traces shorter. Complex boards point to KiCad (UF-56) |
 | Measure my display | Display parts | Active-area offset from the library, or measured with calliper prompts (UF-57) |
 | Cables | Wiring, Design check | **Make a cable** turns the wires between two parts into one cable. Type its thickness and smallest bend; Design check names bends that are too tight and parts in its way. For a moving part, choose Free cable or Cable chain (UF-58) |

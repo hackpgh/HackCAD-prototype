@@ -341,16 +341,17 @@
 
 1. The member clicks Place from case; the case's openings light up.
 2. The member clicks the screen window; the display is centred on it and its chip reads Case → Part.
-3. The member does the same for the D-pad and the buttons.
+3. The member does the same for the buttons and the stick.
 
 **Alternatives and exceptions.**
 
-- **2a** the part's position should decide instead → the member clicks the arrow; the chip reads Part → Case and the opening follows the part.
-- X1 — the case already depends on that part in another way → the change is refused with the reason.
+- **2a** the part's position should decide instead → the member clicks the arrow; the chip reads Part → Case and the opening follows the part, when it was cut from a sketch of its own.
+- X1 — the case already depends on that part in another way → the change is refused with both names.
 - P1 — there is no case yet → the case outline ghost is shown around the board while the controls are placed.
 - P1 — the member wants a finished start → the Handheld sample from the gallery opens as a copy with all of this done.
+- **2b** the opening is changed so much later that it is no longer found → the part stays where it is, and the panel offers to pick an opening again.
 
-**Postconditions and record.** The parts are positioned from the case and stay there when auto layout runs.
+**Postconditions and record.** The parts are positioned from the case, follow it when it changes, and are not dragged away by accident.
 
 **Gate.** _None, or: who decides, the evidence required first, what is recorded._
 
@@ -719,8 +720,8 @@ flowchart TD
   N2["The member clicks Place from case; the case's openings light up"]
   N3["The member clicks the screen window; the display is centred on it and its…"]
   N4{"the part's position should decide instead?"}
-  N5["The member does the same for the D-pad and the buttons"]
-  N6(["The parts are positioned from the case and stay there when auto layout runs"]):::done
+  N5["The member does the same for the buttons and the stick"]
+  N6(["The parts are positioned from the case and follow it when it changes"]):::done
   N7(["the member clicks the arrow; the chip reads Part → Case and the opening…"]):::done
   N1 --> N2
   N2 --> N3
@@ -1011,7 +1012,7 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
   BoardPicture(picture: "DLG-ELEC-03/enclosure.svg", height: 682, face: "shared/cube-iso.svg").id("E10")
 } right: {
   VBoxLayout(spacing: 7) {
-    Label("Enclosure from board").bold()
+    Label("Enclosure").bold()
     HBoxLayout(spacing: 6) { Label("Board:"); ComboBox(items: ["Controller board"], currentText: "Controller board").id("E1"); Callout(1) }
     HBoxLayout(spacing: 6) { Label("Wall:"); LineEdit("2 mm").id("E2"); Callout(2) }
     HBoxLayout(spacing: 6) { Label("Clearance:"); LineEdit("1 mm").id("E3"); Callout(3) }
@@ -1019,7 +1020,8 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
     HBoxLayout(spacing: 6) { Label("Standoffs").bold(); Callout(4) }
     VBoxLayout(spacing: 6) {
       ComboBox(items: ["Screw into plastic", "Heat-set insert"], currentText: "Heat-set insert")
-      HBoxLayout(spacing: 6) { Label("Screw:"); ComboBox(items: ["M2.5", "M3"], currentText: "M3"); Label("Height:"); LineEdit("5 mm").frame(width: 60) }
+      HBoxLayout(spacing: 6) { Label("Screw:"); ComboBox(items: ["Largest that fits", "M2.5", "M3"], currentText: "Largest that fits") }
+      HBoxLayout(spacing: 6) { Label("Height:"); LineEdit("5 mm") }
     }
     .id("E4")
     Separator()
@@ -1028,15 +1030,16 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
     Separator()
     HBoxLayout(spacing: 6) { Label("Openings").bold(); Callout(7) }
     VBoxLayout(spacing: 7) {
-      CheckBox("USB", checked: true)
-      CheckBox("Power", checked: true)
-      CheckBox("microSD", checked: true)
+      CheckBox("USB · 10 mm × 5.2 mm", checked: true)
+      CheckBox("Power · 11 mm × 13 mm", checked: true)
+      CheckBox("microSD · 14 mm × 3.8 mm", checked: true)
     }
     .id("E7")
-    HBoxLayout(spacing: 6) { Label("      "); CheckBox("Finger notch", checked: true).id("E8"); Callout(8); Spacer() }
+    HBoxLayout(spacing: 6) { Label("      "); CheckBox("Finger notch · microSD", checked: true).id("E8"); Callout(8); Spacer() }
     Separator()
     HBoxLayout(spacing: 6) { Label("Vents").bold(); Callout(9) }
-    VBoxLayout(spacing: 6) { CheckBox("Motor drivers (3)", checked: true) }.id("E9")
+    VBoxLayout(spacing: 6) { CheckBox("Over parts that get warm", checked: true); Label("Motor driver (3)") }.id("E9")
+    HBoxLayout(spacing: 6) { VBoxLayout(spacing: 6) { Label("Outside 106 mm × 76 mm × 27.6 mm,"); Label("inside 23.6 mm high."); Label("The case fits the sizes that HackCAD"); Label("has for the board. Measure your own"); Label("board and plugs before you print.") }.id("E11"); Callout(11) }
     Spacer()
     OkCancel()
   }
@@ -1050,7 +1053,7 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 **States.**
 
 - state nothing picked: OK is disabled, and the hint bar reads "Click a board or a mounting plate."
-- state no holes: the board has no mounting holes → "This board has no mounting holes. It will rest on corner supports."
+- state no holes: the board has no mounting holes → "This board has no mounting holes. It will rest on corner supports." and "They carry it, and nothing holds it down."
 - state wall too thin: less than the printer can print → "Your printer needs at least 0.8 mm." (the value is the profile's)
 - state port inside: a port does not reach a wall → its row reads "USB-C is 6 mm from the wall" and is unticked
 
@@ -1060,30 +1063,35 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Board | the board, linked board, reference board or mounting plate picked | "Pick a board or a mounting plate" |
-| Wall | from the printer profile | 2 mm by default |
+| Board | the board drawn in the project, module, reference board or mounting plate picked | "Pick a board or a mounting plate" |
+| Wall | checked against the printer profile | 2 mm by default |
 | Clearance | between board edge and wall | 1 mm for a board, 0 mm for a mounting plate |
-| Standoffs | "Screw into plastic", "Heat-set insert", and the screw size | default from the printer profile; height 5 mm |
+| Standoffs | "Heat-set insert", "Screw into plastic", the screw size, and the height | inserts and "Largest that fits" by default; height 5 mm, and more when parts below the board need it; the screws used are named |
 | Lid | "Snap fit", "Screws" | the snap fit uses the printer's fit |
-| Fan | "None", "30 mm", "40 mm" on the lid | adds the grille and four screw holes |
-| Openings | one row per port that meets a wall | ticked by default; a row can be unticked; hovering highlights the opening |
-| Finger notch | per opening | offered on card sockets |
-| Vents | parts that get warm | ticked by default over motor drivers |
+| Fan | "None", "30 mm", "40 mm" on the lid | adds the grille and four screw holes; a fan the lid is too small for is refused |
+| Openings | one row per port, with the size of its opening | ticked by default when the port meets a wall; a row can be unticked; the openings show in the preview; a port that reaches into the wall, or whose height is not known, says so |
+| Finger notch | a row under the opening of a card socket | off until ticked |
+| Vents | "Over parts that get warm", with the parts named below | ticked by default; not offered when no part is marked as warm |
 | Preview | base and lid | the lid is lifted so the inside can be seen |
+| The case | outside and inside size, and what is not checked | the text says that the case fits the sizes HackCAD has for the board and that the member measures the board and the plugs; parts whose height is not known are named |
 
 </div>
 
 **Entry and exit.**
 
 - entry: Enclosure in the toolbar, or right-click a board ▸ Enclosure from board
-- exit: OK adds "Enclosure base" and "Enclosure lid" with the print chip, and one Enclosure feature in History
+- exit: OK adds "Enclosure base" and "Enclosure lid" with the print chip; the lid's own step opens the same settings
 - a sketch on a wall adds an opening of the member's own
 
 ### DLG-ELEC-04 Control openings { #dlg-elec-04 }
 
 **Kind:** — · **Use cases:** [UC-ELEC-01](#uc-elec-01) · **Status:** draft
 
-**Purpose.** This dialog cuts an opening for every button and stick on a board. A live section shows how the switch, the cap and the opening stack up.
+**Purpose.**
+
+This dialog cuts an opening for every button and stick on a board, or for every port that meets the picked shell. A live section shows how the switch, the cap and the opening stack up.
+
+A wrong opening is found out after hours of printing, so the dialog says what it has checked and what it has not. The rows for ports (E9) take the place of the controls, the cap, the clearance and the section; they look as in the enclosure dialog (DLG-ELEC-03).
 
 **Mockup.**
 
@@ -1096,7 +1104,7 @@ import "hackcad/elec"
 AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selected", hint: "Untick any control you do not want an opening for") tools: {
   ToolSets(selected: "Model")
   Separator()
-  ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Chamfer"); ToolButton("Shell"); ToolButton("Split"); ToolButton("Cutout", checked: true); ToolButton("Boss"); ToolButton("Insert part"); ToolButton("Test fit")
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Mounting plate"); ToolButton("Route"); ToolButton("Enclosure"); ToolButton("Cutout", checked: true); ToolButton("Design check")
 } left: {
   Label("Model tree")
   TreeWidget {
@@ -1112,43 +1120,65 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selec
   BoardPicture(picture: "DLG-ELEC-04/openings.svg", height: 682, face: "shared/cube-iso.svg").id("E6")
 } right: {
   VBoxLayout(spacing: 7) {
-    Label("Control openings").bold()
-    HBoxLayout(spacing: 6) { Label("From board · Controller board"); Callout(1) }
-    GridLayout(columns: 2, spacing: 6) {
-      CheckBox("D-pad", checked: true); CheckBox("A", checked: true)
-      CheckBox("B", checked: true); CheckBox("X", checked: true)
-      CheckBox("Y", checked: true); CheckBox("Start", checked: true)
-      CheckBox("Select", checked: true); CheckBox("stick", checked: true)
+    Label("Cutout").bold()
+    HBoxLayout(spacing: 6) { Label("Openings for").bold(); Callout(7) }
+    VBoxLayout(spacing: 5) {
+      ComboBox(items: ["From board", "Ports"], currentText: "From board")
+      ComboBox(items: ["Controller board"], currentText: "Controller board")
+      HBoxLayout(spacing: 6) { Label("Shell"); Label("Front shell"); Spacer() }
     }
-    .padding(7).border(.separator).id("E1")
+    .id("E7")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Controls of the board").bold(); Callout(1) }
+    VBoxLayout(spacing: 4) {
+      CheckBox("D-pad · opening 26.4 mm", checked: true)
+      CheckBox("A · opening 8.4 mm", checked: true)
+      CheckBox("B · opening 8.4 mm", checked: true)
+      CheckBox("X · opening 8.4 mm", checked: true)
+      CheckBox("Analog stick · Type the cap size.", checked: true)
+      CheckBox("One cap for the whole D-pad", checked: true)
+    }
+    .id("E1")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Cap").bold(); Callout(8) }
+    VBoxLayout(spacing: 5) {
+      HBoxLayout(spacing: 6) { Label("Cap").frame(width: 130); ComboBox(items: ["Round", "Cross", "Stick"], currentText: "Round") }
+      HBoxLayout(spacing: 6) { Label("Size").frame(width: 130); LineEdit("8 mm") }
+      HBoxLayout(spacing: 6) { Label("Height").frame(width: 130); LineEdit("7 mm") }
+    }
+    .id("E8")
     Separator()
     HBoxLayout(spacing: 6) { Label("Clearance: cap size +").frame(width: 130); LineEdit("0.4 mm").state(.focused).id("E2"); Callout(2) }
     HBoxLayout(spacing: 6) { Label("Chamfer:").frame(width: 130); LineEdit("0.6 mm").id("E3"); Callout(3) }
     Separator()
     HBoxLayout(spacing: 6) { Label("Stack-up · A").bold(); Callout(4) }
     VStack(alignment: .leading, spacing: 5) {
-      Image("DLG-ELEC-04/section.svg").resizable().frame(width: 246, height: 170)
-      Text("Switch 4.3 mm · cap 8.0 mm · opening 8.4 mm").font(.caption)
-      Text("Cap stands 1.2 mm above the case")
+      Image("DLG-ELEC-04/section.svg").resizable().frame(width: 190, height: 131)
+      Text("Switch 5.75 mm · cap 8 mm · opening 8.4 mm").font(.caption)
+      Text("Cap stands 1.15 mm above the case")
     }
     .id("E4")
     Separator()
     HBoxLayout(spacing: 6) { Label("Stick travel:"); Text("✓ Full travel").foregroundStyle(.green).id("E5"); Callout(5); Spacer() }
+    HBoxLayout(spacing: 6) { VBoxLayout(spacing: 3) { Label("Print one opening first.") }.id("E10"); Callout(10); Spacer() }
     Spacer()
     OkCancel()
   }
   .padding(6).frame(maxHeight: .infinity)
 } history: {
-  Step(label: "Split: lip"); Step(label: "Display (ref)"); Step(label: "Cutout: window"); Step(label: "Cutout: controls · preview", state: "active")
+  Step(label: "Board"); Step(label: "Front shell"); Step(label: "Back shell"); Step(label: "Cutout 1 · preview", state: "active")
   RollbackBar()
 }
 ```
 
 **States.**
 
-- state no cap size: the control has no cap in the library → "Type the cap size." on its row
+- state no cap size: nothing typed for a control yet → its row ends in "Type the cap size." and it gets no opening
 - state cap below the surface: → amber "The cap is 0.3 mm below the case. Use a taller cap or a thinner shell."
 - state openings touch: less than 0.8 mm of wall between two openings → both rows are amber with the distance
+- state height not typed: the opening is made, and the section asks for the height of the cap
+- state no board: the project has no board with controls or ports → the hint bar says what to place first, and OK is disabled
+- state not under the shell, or an opening that reaches over an edge or into another hole: the row says so in amber
 
 **Elements.**
 
@@ -1156,19 +1186,23 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selec
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| From board | the controls under the picked shell | a list: D-pad, A, B, X, Y, Start, Select, stick |
-| Clearance | cap size + 0.4 mm | a value field; changes the preview live |
-| Chamfer | 0.6 mm | a value field |
-| Stack-up section | the control picked in E1 | switch, cap and opening in section, with their sizes and "Cap stands 1.2 mm above the case" |
-| Stick travel | the stick's opening | "Full travel" with a green tick, or the angle at which it touches |
+| Controls of the board | the buttons, switches and sticks on the board | a list with a tick for each opening, in the order of the parts; "One cap for the whole D-pad" makes one row of the four |
+| Clearance | "Clearance: cap size +" | a value field, 0.4 mm by default, over the full width of the cap; changes the preview and the section at once |
+| Chamfer | "Chamfer:" | a value field, 0.6 mm by default; 0 for none |
+| Stack-up section | the control picked in E1 | switch, cap and opening in section, with their sizes, and how far the cap stands above the case |
+| Stick travel | the stick's opening | "✓ Full travel" in green, or the angle at which it touches |
 | Preview | all openings on the shell | dashed |
+| Openings for | "From board" for its controls, "Ports" for its ports; the board, and the part that the openings go into | one board alone is picked already |
+| Cap | "Round", "Cross" or "Stick", and the sizes of the cap picked in E1 | the library has no caps, so the member types them; "Use this size for all round caps without one" fills the others; neck, cap thickness, pivot height and full tilt for a stick only |
+| Openings | for ports: one row per port with the size of its opening, and a row for the finger notch under a card socket | as in the enclosure dialog |
+| What is checked | a text | what was checked against the shell, and what the member has to measure or try |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Cutout ▸ From board, then pick a shell
-- exit: OK adds one Cutout feature that follows the controls
+- entry: Cutout in the toolbar, then a click on the board and on the shell
+- exit: OK adds one Cutout feature that follows the controls or ports; its step opens the same settings
 
 ### DLG-ELEC-05 Export config { #dlg-elec-05 }
 
@@ -1805,7 +1839,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       }
       .id("E4")
       Callout(4)
-      PushButton("Fit"); PushButton("Board to 3D").id("E16"); Callout(16)
+      PushButton("Fit"); ComboBox(items: ["Case outline", "No outline"], currentText: "Case outline").id("E21"); Callout(21); PushButton("Board to 3D").id("E16"); Callout(16)
     }
     ZStack {
       ZStack { ZStack { ZStack { BoardPicture(picture: "SCR-ELEC-02/board.svg", height: 592).id("E9") }.id("E11") }.id("E12") }.id("E13")
@@ -1917,8 +1951,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 | Airwires | connections not yet made | dashed blue lines from pad to pad, on the paper |
 | Auto layout | "Whole board", "Selected parts" | runs the layout and opens SCR-ELEC-05. Not built yet (#131) |
 | Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132) |
-| Case outline ghost | the case, or the template's case if there is none yet | violet dashed outline labelled REF around the board; not selectable for editing. Not built yet (#122) |
-| Drive chip | parts positioned from or driving the case | "Case → Part" or "Part → Case"; clicking the arrow swaps the direction. Not built yet (#122) |
+| Case outline ghost | the case, or a line 10 mm outside the board while there is no case | violet dashed outline labelled REF around the board, seen from above; not selectable, not exported and not seen by the design check, and a sketch chosen in the list is drawn inside it in the same way. The case is the body of the tool Enclosure, a body with openings of the tool Cutout for this board, and a drawn body that covers at least a third of the board in plan |
+| Drive chip | a part that took its place from an opening, and a part that an opening follows | "Case → Part" or "Part → Case" beside the part, when the board is large enough on the screen; clicking the arrow swaps the direction. An opening that the tool Cutout made for a part follows that part always and has no chip |
 | Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129) |
 | Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor". Not built yet (#129) |
 | Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height |
@@ -1926,6 +1960,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 | Gap marks | gaps the bit of the job cannot cut | an amber ring around each on the board with "0.28 mm gap, the bit needs 0.4 mm"; the same gaps as a list in the panel, where a click goes to the place, and Choose a finer bit, which opens the isolation on the CAM tab. At most eight rings have their words on the board, the list has all |
 | Connections made | connections made of the total | "9 / 10" in the panel of the board |
 | KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file opens DLG-ELEC-01 with that card picked; the board that is drawn stays |
+| Show as reference | "Case outline", "No outline", or the case with one of the sketches | a list beside Fit; it only changes what is shown over the board |
 
 </div>
 
@@ -1939,8 +1974,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 - drag a trace segment or a bend to move it, a double-click adds a bend; right-click a net ▸ Delete and re-route, Lock, Add a via here or Delete; Tidy routing re-routes every trace that is not locked, where that makes them shorter
 - dragging a part never blocks; releasing it keeps the new place
 - J turns the selection into a jumper; right-click a jumper ▸ Make trace turns it back. Not built yet (#129)
-- with a part selected, Place from case, then click a screen window or button hole in the case. Not built yet (#122)
-- any sketch or face outline can be shown as a reference over the board with Show as reference. Not built yet (#122)
+- with a part selected, Place from case, then click a screen window or button hole in the case: the openings on the side of the part light up, Tab and Enter pick one with the keys, and without a part selected the first click picks it. A round opening takes the part by its centre, another by the middle of its outline. Dragging a part that follows the case moves nothing and offers Let go of the case; a pair that would depend on each other is refused with both names; when an opening is no longer found the part stays and the panel offers to pick again
+- a sketch that lies parallel to the board can be shown as a reference over it with Show as reference; the choice is not kept with the project. The outline of a single face is not offered
 
 ### SCR-ELEC-03 Schematic view { #scr-elec-03 }
 
