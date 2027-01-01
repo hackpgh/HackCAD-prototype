@@ -156,6 +156,158 @@
     </message>
 </context>
 <context>
+    <name>AirCutPage</name>
+    <message>
+        <source>Air-cut test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take the bit out. A pen in its place draws the square. Jog X, Y and Z to about the middle of the machine and set the zero of all three there. Then measure the free room with a ruler from its tip, whatever is typed in as the travel: 60 mm each way along X and Y, 45 mm up and 30 mm down. With less than 30 mm in any direction, do not run it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep a hand on the emergency stop. The machine does this:
+1. Z goes up 1 mm, slowly, X goes right 1 mm and Y goes back 1 mm. After each it stands still for 5 seconds. Then it holds at stop 1.
+Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not stand still after the first millimeter.
+2. Z goes up 4 mm, X goes right 4 mm and Y goes back 4 mm. It holds at stop 2. Each is now 5 mm from the zero. End the test if one is more than 6 mm. Read the height of Z.
+3. Z goes up 20 mm. It holds at stop 3. Read the height of Z again. If it is 20 mm higher, lay a board with paper under the pen, 15 mm below its tip.
+4. It goes to the front-left corner. Z goes down 15 mm. It draws the square and the circle. Z goes up 15 mm. Nothing stops in between: measure the square only after the end of the file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save test file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What happened?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moved the right way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moved the wrong way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A 50 mm square, a 50 mm circle and a 20 mm Z move. The spindle stays off, and the shapes are drawn 10 mm above zero.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number of the test that you ran</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It went much too far, so I stopped it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Answer by where the bit goes over the work: first up, then to the right, then to the back, away from you. When the table moves instead, the table goes the other way: for the bit to go to the back, the table comes toward you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X, to the right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y, to the back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z, up first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measured width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At a stop it stands still until you press resume on the controller. Take your hands away first; the line at the stop says where it goes next. If it moves on by itself at a stop, stop it, and do not cut with files from HackCAD on this machine: it would not hold for a bit change either.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is in the first line of the file on the controller.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure the square that the pen drew, after the end of the file. The numbers on the screen of the controller prove nothing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For Z, read the height at stop 2 and at stop 3, while it stands still. The second is 20 mm higher. A ruler reads to about half a millimeter, so HackCAD takes 0.5 mm as right and corrects nothing smaller.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z between stop 2 and stop 3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The circle was round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another member tested this machine, and the test %1. Your version of it is not ready until you save a new test file and that test confirms it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The air-cut test of this machine is confirmed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nobody has run an air-cut test on this machine with HackCAD yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A test file was saved for this machine, and nobody has reported what it showed. If somebody ran it, report it below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved as %1 in %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Older test files in this folder: %1. Do not run them. HackCAD does not delete them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the test file and run it first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Answer everything above</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ArtworkMode</name>
     <message>
         <source>%1 added</source>
@@ -9831,15 +9983,19 @@ Milling circuit board makes fine glass dust: use dust extraction and a fitting d
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Adding a machine comes in a later version</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>This machine is not in your library. Choose another one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>You can plan and simulate on this machine, but not post: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change setup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11188,6 +11344,259 @@ Travel %3</source>
     </message>
     <message>
         <source>%1 · lumber order</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MachineSetupDialog</name>
+    <message>
+        <source>Version %1: %2, %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: was %2, now %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machine setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Generic G-code machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The travel, the directions and corrections of the axes and the air-cut test are not copied: they are true only of the machine itself. The commands for a bit change are copied. They may hold positions of the other machine, and the air-cut test does not test them: compare them with this machine first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes only the commands that every controller knows. All values are empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to one end, set the position to zero, move to the other end and type what you read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Travel X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Travel Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Travel Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Units and feeds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Units of its G-code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highest feed X, Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highest feed Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spindle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lowest speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highest speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Who starts the spindle?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bits are changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Then Z is measured again with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Who starts the Bitsetter?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit-change commands</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How staff set them up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Probe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Is there a probe? It measures how flat a blank is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to space library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What you entered is kept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name and start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Travel, units and feeds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bit changes and probe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Air-cut test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>step %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, step %2 of %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Close again to close without keeping it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The space has another version of this machine than the one that yours is made from.
+%1
+To save yours replaces it; the earlier version is kept in the folder &quot;machines-earlier&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved to the space library. Every member of the space has this machine now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not set up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ready ✓</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can plan and simulate with this machine, but not post</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nobody has run an air-cut test on this machine with HackCAD yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only a ready machine can be shared</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the folder of your space in the settings first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every member of the space gets this machine, with your name and the date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The commands for a bit change are written into the file of the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the file with its name, which is there after you press Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close this setup, then open %1 in the folder &quot;machines&quot; of your library with a text editor. Under &quot;template&quot;, &quot;blocks&quot;, write &quot;bit_change&quot;: what the controller needs to lift the bit clear, stop the spindle, pause and find Z again. {safe_height}, {tool_number} and {tool_name} are filled in by HackCAD. Take the lines from the manual of the controller, and try them in air first. Finish the setup afterwards: HackCAD checks them again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open folder</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

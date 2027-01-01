@@ -47,6 +47,8 @@ public:
     SetupSheetDialog *sheet() const;
     /** Asks this instead of the system; for tests. */
     void setWork(PostDialog::Work work) { m_work = std::move(work); }
+    /** Where files of a job go unless the member says otherwise. */
+    QString folder() const;
 
 signals:
     /** The member goes to put this right. */
@@ -56,7 +58,6 @@ signals:
 
 private:
     CamPost::Question question(const QString &job) const;
-    QString folder() const;
 
     const ModeHost &m_host; ///< Of the mode this belongs to.
     std::function<QJsonArray()> m_machines;

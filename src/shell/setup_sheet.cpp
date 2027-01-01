@@ -265,6 +265,8 @@ QList<Piece> headPieces(const CamJob &job, const SetupSheet::Run &run, double wi
     }
     if (report.isDryRun)
         pieces << wordsPiece(SetupSheet::tr("DRY RUN"), width, BANNER, true) << wordsPiece(SetupSheet::tr("These files run in air above the blank, with the spindle off. They cut nothing."), width);
+    if (!report.untested.isEmpty())
+        pieces << wordsPiece(report.untested, width, TEXT, true);
     QList<Piece> sides[2]; // two columns, as there may be a file for each bit
     const double half = width / 2;
     for (qsizetype i = 0; i < report.files.size(); ++i) {

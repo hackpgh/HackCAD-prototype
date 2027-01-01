@@ -27,6 +27,7 @@ class CutPanel;
 class JobOverview;
 class JobPanel;
 class PostDesk;
+class MachineDesk;
 class SetupWork;
 class SimulationDesk;
 class ToolLibraryDialog;
@@ -62,6 +63,8 @@ public:
     SimulationDesk &simulation() const { return *m_desk; }
 
     PostDesk &posts() const { return *m_post; }
+    /** The setup of a machine. */
+    MachineDesk &machineSetup() const { return *m_machineDesk; }
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override { return !m_refused.isEmpty(); }
@@ -128,6 +131,7 @@ private:
     BitLibrary *m_bits;
     SimulationDesk *m_desk;
     PostDesk *m_post;
+    MachineDesk *m_machineDesk;
     QList<CamJob> m_jobs;
     QString m_job;             ///< The ID of the job that is shown.
     QString m_refused;         ///< Why the last change was not made.

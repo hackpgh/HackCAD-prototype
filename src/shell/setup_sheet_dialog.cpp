@@ -101,7 +101,7 @@ void SetupSheetDialog::showPages() {
     m_count->setText(shown.size() == 1 ? tr("1 page") : tr("%1 pages").arg(shown.size()));
     // What the picture says, for a reader that cannot see it.
     const auto &job = m_subject.job;
-    QStringList words{!now.isReady() ? tr("Not ready to run") : now.report.isDryRun ? tr("Dry run") : QString()};
+    QStringList words{!now.isReady() ? tr("Not ready to run") : now.report.isDryRun ? tr("Dry run") : QString(), now.report.untested};
     for (qsizetype i = 0; i < job.setups.size(); ++i)
         words << job.setups[i].name << SetupSheet::steps(job, i, now) << SetupSheet::freeSpace(now.report, job.setups[i].id) << job.setups[i].turn["check"_L1].toString();
     words << SetupSheet::checks(now.report) << SetupSheet::boardChecks(job);

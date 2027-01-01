@@ -24,7 +24,6 @@
 #include <QRadioButton>
 #include <QScopedValueRollback>
 #include <QSignalBlocker>
-#include <QStandardItemModel>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -65,7 +64,7 @@ void addBelowItsName(QFormLayout &form, const QString &label, QWidget *field, QL
 JobPanel::JobPanel(Project &project, QWidget *parent)
     : ToolPanel(parent), m_project(project), m_heading(headingOf(tr("Job setup"))), m_ready(new QLabel), m_size(new QLabel), m_problem(new QLabel),
       m_name(new QLineEdit), m_bodies(new QComboBox), m_machine(new QComboBox), m_items(new QComboBox), m_blankBody(new QComboBox),
-      m_kinds(new QButtonGroup(this)), m_margin(new LengthField(project)), m_alongX(new LengthField(project)), m_alongY(new LengthField(project)),
+      m_kinds(new QButtonGroup(this)), m_machineSetup(new QPushButton), m_margin(new LengthField(project)), m_alongX(new LengthField(project)), m_alongY(new LengthField(project)),
       m_zero(new ZeroField), m_holding(new WorkholdingField(project)) {
     auto *layout = panelLayout(*this);
     layout->addWidget(m_heading);
@@ -92,6 +91,10 @@ JobPanel::JobPanel(Project &project, QWidget *parent)
     m_ready->setObjectName(u"jobMachineNote"_s);
     m_ready->setWordWrap(true);
     m_form->addRow(m_ready);
+    m_machineSetup->setObjectName(u"jobMachineSetup"_s);
+    m_machineSetup->setAutoDefault(false);
+    connect(m_machineSetup, &QPushButton::clicked, this, [this] { emit machineSetupWanted(m_shownMachine); });
+    m_form->addRow(rowOf(new QWidget, m_machineSetup));
     addBlankRows(*m_form);
     m_size->setWordWrap(true);
     m_size->setObjectName(u"DLG-CAM-01.E3"_s);
@@ -120,6 +123,13 @@ JobPanel::JobPanel(Project &project, QWidget *parent)
     attachStatus(*this, *foot, *m_problem, nullptr, *buttons.ok);
 
     connect(m_machine, &QComboBox::activated, this, [this] {
+        // trace: DLG-CAM-04.I1
+        if (m_machine->currentData().toString().isEmpty()) { // New machine, which is none yet
+            if (!choose(*m_machine, m_shownMachine))
+                m_machine->setCurrentIndex(-1);
+            emit machineSetupWanted({});
+            return;
+        }
         showMachine();
         change();
     });
@@ -222,22 +232,27 @@ void JobPanel::change() {
 void JobPanel::setMachines(const QList<CamMachine> &machines) {
     const auto before = m_machine->currentData().toString();
     m_machines = machines;
+    const bool isWanted = !m_wantedMachine.isEmpty();
     m_machine->clear();
     for (const auto &machine : machines)
         m_machine->addItem(tr("%1 · %2").arg(machine.name, machine.isReady ? tr("Ready") : tr("Not ready: %1").arg(machine.shortly)), machine.id);
     if (!m_missingMachine.isEmpty())
         m_machine->addItem(tr("%1 · Missing").arg(m_missingName), m_missingMachine);
     m_machine->addItem(tr("New machine"));
-    if (auto *entries = qobject_cast<QStandardItemModel *>(m_machine->model())) {
-        auto *entry = entries->item(m_machine->count() - 1);
-        entry->setEnabled(false);
-        entry->setToolTip(tr("Adding a machine comes in a later version"));
-    }
-    if (before.isEmpty() || !choose(*m_machine, before)) {
+    if (!m_wantedMachine.isEmpty() && choose(*m_machine, m_wantedMachine))
+        m_wantedMachine.clear();
+    else if (before.isEmpty() || !choose(*m_machine, before)) {
         const auto ready = std::ranges::find_if(machines, &CamMachine::isReady);
         m_machine->setCurrentIndex(machines.isEmpty() ? -1 : ready == machines.end() ? 0 : int(std::distance(machines.begin(), ready)));
     }
     showMachine();
+    if (isWanted && m_wantedMachine.isEmpty())
+        change();
+}
+
+void JobPanel::useMachine(const QString &machine) {
+    m_wantedMachine = machine;
+    setMachines(m_machines);
 }
 
 const CamMachine *JobPanel::machine() const {
@@ -253,6 +268,9 @@ void JobPanel::showMachine() {
                      : chosen && !chosen->isReady ? tr("You can plan and simulate on this machine, but not post: %1.").arg(chosen->missing)
                                                   : QString());
     m_form->setRowVisible(m_ready, !m_ready->text().isEmpty());
+    m_shownMachine = m_machine->currentData().toString();
+    m_machineSetup->setVisible(chosen);
+    m_machineSetup->setText(chosen && !chosen->isReady ? tr("Finish setup") : tr("Change setup"));
 }
 
 void JobPanel::setStocks(const QList<BlankStock> &stocks) {

@@ -101,19 +101,41 @@ class Writer {
         line(offset_of(course_.machine.dialect));
     }
 
+    /** To the height for going sideways. An air cut gets there at its feed too, for it is there to find out which way up is. */
     void up() {
-        line("G0 Z" + height());
+        if (course_.air_cut && at_[2] == numbers_.count(2, safe_ + raise_))
+            return;
+        line(course_.air_cut ? "G1 Z" + height() + feed_word(course_.steps[part_.first].speed) : "G0 Z" + height());
         at_[2] = numbers_.count(2, safe_ + raise_);
     }
 
-    void wait() { line("G4 P" + std::to_string(static_cast<int>(SPINDLE_WAIT))); }
+    void wait(double seconds = SPINDLE_WAIT) { line("G4 P" + std::to_string(static_cast<int>(seconds))); }
+
+    // trace: R-CAM-030.C1
+    /** A slow move at the beginning of an air cut, and time or a stop for whoever watches it. */
+    void first_move(const AirMove &move) {
+        std::string where;
+        if (move.axis < 2) { // the first way sideways has to name both
+            at_[move.axis] = numbers_.count(move.axis, move.to);
+            at_[1] = at_[1].value_or(numbers_.count(1, 0));
+            where = " X" + numbers_.text(*at_[0]) + " Y" + numbers_.text(*at_[1]);
+        } else {
+            at_[2] = numbers_.count(2, move.to);
+            where = " Z" + numbers_.text(*at_[2]);
+        }
+        line("G1" + where + feed_word(std::min(move.feed / 60, course_.steps[part_.first].speed)));
+        if (move.wait > 0)
+            wait(move.wait);
+        if (move.stop > 0)
+            line(air_stop(move.stop));
+    }
 
     // trace: R-CAM-024.C10, R-CAM-026.C11, R-CAM-027.C2, R-CAM-027.C3
     void spindle_on(const Step &step) {
         speed_ = std::round(course_.operation(step).path.numbers.speed);
         backwards_ = false;
         if (course_.dry_run) {
-            if (course_.by_hand())
+            if (course_.by_hand() && !course_.air_cut) // that one has its own stops
                 line(left_off());
             return;
         }
@@ -144,13 +166,16 @@ class Writer {
     void begin(const Step &step) {
         at_ = {};
         feed_ = 0;
+        if (course_.air_cut)
+            for (const auto &move : AIR_BEGINNING)
+                first_move(move);
         up();
         spindle_on(step);
         const bool goes = step.move.motion == Motion::rapid && cutting::apart(step.from, step.move.to) > 0;
         const auto to = goes ? step.move.to : step.from;
         at_[0] = numbers_.count(0, to.x);
         at_[1] = numbers_.count(1, to.y);
-        line("G0 X" + numbers_.text(*at_[0]) + " Y" + numbers_.text(*at_[1]));
+        line((course_.air_cut ? "G1 X" : "G0 X") + numbers_.text(*at_[0]) + " Y" + numbers_.text(*at_[1]) + (course_.air_cut ? feed_word(step.speed) : std::string()));
     }
 
     void between(const Step &before, const Step &step) {

@@ -1749,6 +1749,47 @@
       "state": "saved"
     }
   },
+  "DLG-CAM-04": {
+    "E1": {},
+    "E2": {
+      "state": "travel"
+    },
+    "E3": {
+      "state": "travel"
+    },
+    "E4": {
+      "state": "spindle"
+    },
+    "E5": {
+      "state": "bits"
+    },
+    "E6": {
+      "state": "bits"
+    },
+    "E7": {
+      "state": "bits"
+    },
+    "E8": {
+      "state": "air cut"
+    },
+    "E9": {
+      "state": "air cut"
+    },
+    "E10": {
+      "state": "result",
+      "except": {
+        "Ready": "only for a machine with nothing missing; machine_setup_test checks it"
+      }
+    },
+    "E11": {
+      "state": "result"
+    },
+    "E12": {
+      "except": {
+        "Shapeoko, back bench": "an example of a name"
+      }
+    }
+  },
   "SCR-CAM-05": {
     "E3": {},
     "E4": {

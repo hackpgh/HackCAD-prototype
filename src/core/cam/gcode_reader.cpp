@@ -87,6 +87,7 @@ class Reader {
 
   private:
     enum class Spindle { off, forward, backward };
+    static constexpr const char *NO_WAIT = "the air-cut test does not wait after a short move, so nobody could stop it";
 
     const Planned &operation(std::size_t step) const { return course_.operation(course_.steps[step]); }
 
@@ -165,7 +166,7 @@ class Reader {
             return {};
         if (ended_)
             return "it comes after the end of the program";
-        if (auto wrong = by_hand(line); !wrong.empty())
+        if (auto wrong = course_.air_cut && read.has("M0") ? air_hold(line) : by_hand(line); !wrong.empty())
             return wrong;
         for (const auto &word : read.words)
             if (auto wrong = set(word); !wrong.empty())
@@ -191,6 +192,21 @@ class Reader {
 
     static bool moves(const GLine &line) {
         return std::ranges::any_of(line.words, [](const GWord &word) { return std::string_view("XYZIJ").find(word.letter) != std::string_view::npos; });
+    }
+
+    // trace: R-CAM-030.C1
+    /** Whoever measures at an air cut has the hands near the bit: it holds where it was told to and says what comes next. */
+    std::string air_hold(const std::string &line) {
+        if (begun_ == 0 || next_ >= part_.last) // before anything moves, or after everything
+            return {};
+        if (stop_due_ == 0)
+            return "the air-cut test holds where nobody expects it";
+        if (line != air_stop(stop_due_))
+            return "a stop of the air-cut test does not say what comes next";
+        if (waited_ < AIR_BEGINNING[begun_ - 1].wait)
+            return NO_WAIT;
+        stop_due_ = 0;
+        return {};
     }
 
     /** What a member does at a stop, because the machine cannot switch its spindle. */
@@ -267,12 +283,17 @@ class Reader {
         if (!motion_)
             return "it moves, and nothing says how";
         auto to = at_;
+        // trace: R-CAM-030.C1
+        if (stop_due_ > 0)
+            return "the air-cut test moves on before somebody pressed resume";
+        if (auto wrong = course_.air_cut ? too_fast(line) : std::string(); !wrong.empty())
+            return wrong;
         for (std::size_t i = 0; i < to.size(); ++i)
             if (const auto value = line.number("XYZ"[i]))
                 to[i] = *value * size_[i] - (i == 2 ? raise_ : 0);
         const bool sideways = line.number('X') || line.number('Y');
         // trace: R-CAM-024.C6
-        if (!at_[2] && (*motion_ != 0 || sideways || !to[2] || std::abs(*to[2] - safe_) > READ_BACK))
+        if (!at_[2] && (*motion_ != arriving() || sideways || !to[2] || std::abs(*to[2] - (course_.air_cut ? AIR_FIRST : safe_)) > READ_BACK))
             return "the first move does not go straight up to the height for going sideways";
         if (*motion_ < 2 && (line.number('I') || line.number('J')))
             return "a straight move has a centre";
@@ -280,6 +301,10 @@ class Reader {
             return "it goes sideways from a place that nobody knows";
         const auto before = at_;
         at_ = to;
+        if (*motion_ != 0 && !feed_)
+            return "it cuts without a feed"; // trace: R-CAM-024.C11
+        if (course_.air_cut && begun_ < AIR_BEGINNING.size())
+            return begin(to);
         if (!before[2])
             return {};
         if (*motion_ == 0) {
@@ -288,8 +313,6 @@ class Reader {
                 return "it goes sideways below the height for that as fast as the machine can";
             if (*to[2] < *before[2] && *to[2] < slow_ - READ_BACK)
                 return "it goes down as fast as the machine can closer than " + stock::decimals(OVER_BLANK) + " mm to the blank";
-        } else if (!feed_) {
-            return "it cuts without a feed"; // trace: R-CAM-024.C11
         }
         if (!placed_)
             return first_place(before, to, sideways);
@@ -300,11 +323,46 @@ class Reader {
         return follow(way);
     }
 
+    /** How it gets from an unknown place to the first cut: as fast as it can, or in an air cut at the feed of that. */
+    int arriving() const { return course_.air_cut ? 1 : 0; }
+
+    // trace: R-CAM-030.C1
+    /** An air cut begins with each axis alone, a short way and slowly, and waits or holds after it, so that somebody can stop it. */
+    std::string begin(const std::array<std::optional<double>, 3> &to) {
+        const auto &now = AIR_BEGINNING[begun_];
+        if (begun_ > 0 && waited_ < AIR_BEGINNING[begun_ - 1].wait)
+            return NO_WAIT;
+        std::array<std::optional<double>, 3> places; // where the moves up to this one lead
+        for (std::size_t i = 0; i <= begun_; ++i) {
+            if (AIR_BEGINNING[i].axis < 2 && !places[0])
+                places[0] = places[1] = 0;
+            places[AIR_BEGINNING[i].axis] = AIR_BEGINNING[i].to;
+        }
+        for (std::size_t i = 0; i < to.size(); ++i)
+            if (to[i].has_value() != places[i].has_value() || (to[i] && std::abs(*to[i] - *places[i]) > READ_BACK))
+                return "the air-cut test does not begin with its short moves";
+        if (*motion_ != 1 || *feed_ > now.feed + 1e-4)
+            return "a short move at the beginning of the air-cut test is too fast";
+        waited_ = 0;
+        stop_due_ = now.stop;
+        ++begun_;
+        return {};
+    }
+
+    /** An air cut never lets the machine go as fast as it can, not even to where it is already told to be from a place that is not known. */
+    std::string too_fast(const GLine &line) const {
+        if (*motion_ != 0)
+            return feed_ && *feed_ > course_.steps[part_.first].speed * 60 + 1e-4 ? "it goes faster than the air-cut test may" : std::string();
+        const auto height = line.number('Z');
+        const bool stays = !line.number('X') && !line.number('Y') && height && at_[2] && std::abs(*height * size_[2] - *at_[2]) < READ_BACK;
+        return stays ? std::string() : "it goes as fast as the machine can in an air-cut test";
+    }
+
     /** From wherever the machine is to over the first cut. */
     std::string first_place(const std::array<std::optional<double>, 3> &before, const std::array<std::optional<double>, 3> &to, bool sideways) {
         if (!sideways)
-            return *motion_ == 0 && std::abs(*to[2] - safe_) < READ_BACK ? std::string() : "it goes down before it is over the first cut";
-        if (*motion_ != 0 || std::abs(*to[2] - *before[2]) > READ_BACK)
+            return *motion_ == arriving() && std::abs(*to[2] - safe_) < READ_BACK ? std::string() : "it goes down before it is over the first cut";
+        if (*motion_ != arriving() || std::abs(*to[2] - *before[2]) > READ_BACK)
             return "the way to the first cut is not one at the height for going sideways";
         skip_specks();
         if (next_ >= part_.last || operation(next_).bit.id != operation(mounted_).bit.id)
@@ -443,6 +501,8 @@ class Reader {
     std::optional<double> feed_ = {};              ///< In mm/min.
     Spindle spindle_ = Spindle::off;
     double speed_ = 0, waited_ = 0;
+    std::size_t begun_ = 0; ///< How many moves of the beginning of an air cut are done.
+    int stop_due_ = 0; ///< The stop that has to come before the next move; 0 for none.
 };
 
 } // namespace

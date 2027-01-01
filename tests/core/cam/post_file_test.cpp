@@ -119,6 +119,26 @@ TEST(post, first_up_alone_over_the_clamps) {
     expect_same_moves(posting, program, job.machine, false);
 }
 
+// trace: R-CAM-025.C7, R-CAM-030.C7
+TEST(post, a_machine_that_nobody_tested_says_so_in_every_file) {
+    Pockets job;
+    job.cut();
+    job.ready();
+    for (const bool dry_run : {false, true}) {
+        const auto posting = job.post(dry_run);
+        ASSERT_FALSE(posting.files.empty()) << reasons_of(posting);
+        EXPECT_NE(posting.untested.find("no air-cut test confirms them"), std::string::npos) << posting.untested;
+        for (const auto &file : posting.files)
+            EXPECT_NE(file.text.find("Nobody has checked the directions"), std::string::npos);
+    }
+    job.machine.air_cut = "confirmed";
+    job.machine.air_cut_of = cam::air_cut_key(job.machine);
+    const auto posting = job.post();
+    ASSERT_FALSE(posting.files.empty()) << reasons_of(posting);
+    EXPECT_EQ(posting.untested, "");
+    EXPECT_EQ(posting.files[0].text.find("Nobody has checked"), std::string::npos);
+}
+
 // trace: R-CAM-024/TC-3
 TEST(post, a_job_that_does_not_fit_under_the_spindle_names_both_heights) {
     Post job(shaped(60, 40, 60, {}));

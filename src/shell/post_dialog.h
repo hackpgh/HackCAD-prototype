@@ -33,8 +33,8 @@ public:
     struct Work {
         /** The folder to save to, begun at one; empty is Cancel. */
         std::function<QString(QWidget &over, const QString &folder)> askFolder;
-        /** "Cut for real on your first run?": true only for Cut for real. */
-        std::function<bool(QWidget &over)> askCut;
+        /** "Cut for real on your first run?": true only for Cut for real. `untested` is what nobody tested of the machine, if anything. */
+        std::function<bool(QWidget &over, const QString &untested)> askCut;
         /** What to do with files that are there already (I3). */
         std::function<Existing(QWidget &over, const QStringList &names)> askExisting;
         std::function<void(const QString &folder)> openFolder;
@@ -103,7 +103,7 @@ private:
     std::function<QSize()> m_wantedSize;
     bool m_isAnnounced = false;
 
-    QLabel *m_state = nullptr, *m_old = nullptr, *m_stale = nullptr, *m_beside = nullptr, *m_what = nullptr, *m_first = nullptr, *m_why = nullptr, *m_headingOf = nullptr, *m_notes = nullptr, *m_folderText = nullptr;
+    QLabel *m_state = nullptr, *m_old = nullptr, *m_stale = nullptr, *m_beside = nullptr, *m_what = nullptr, *m_untested = nullptr, *m_first = nullptr, *m_why = nullptr, *m_headingOf = nullptr, *m_notes = nullptr, *m_folderText = nullptr;
     QWidget *m_reasonPart = nullptr, *m_filePart = nullptr, *m_folderPart = nullptr;
     QVBoxLayout *m_reasons = nullptr;
     QListWidget *m_files = nullptr;

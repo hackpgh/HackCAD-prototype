@@ -1,5 +1,7 @@
 #include "core/cam/post_files.h"
 
+#include "core/cam/gcode_template.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cstddef>
@@ -105,6 +107,23 @@ std::string shared_name(const std::vector<NamedText> &files) {
 }
 
 } // namespace
+
+std::string file_slug(std::string_view text) {
+    constexpr std::size_t LONGEST = 40;
+    std::string result;
+    for (const char c : plain(text)) {
+        const auto letter = static_cast<unsigned char>(c);
+        if (std::isalnum(letter))
+            result += static_cast<char>(std::tolower(letter));
+        else if (!result.empty() && result.back() != '-')
+            result += '-';
+        if (result.size() == LONGEST)
+            break;
+    }
+    while (result.ends_with('-'))
+        result.pop_back();
+    return result.empty() ? "job" : result;
+}
 
 bool same_name(std::string_view a, std::string_view b) {
     return std::ranges::equal(a, b, {}, [](unsigned char sign) { return std::tolower(sign); }, [](unsigned char sign) { return std::tolower(sign); });

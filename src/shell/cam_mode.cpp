@@ -11,6 +11,7 @@
 #include "job_overview.h"
 #include "job_panel.h"
 #include "library_rail.h"
+#include "machine_desk.h"
 #include "post_desk.h"
 #include "project.h"
 #include "read_soon.h"
@@ -58,6 +59,7 @@ CamMode::CamMode(const ModeHost &host)
       m_machines(new MachineLibrary(host.settings, this)),
       m_bits(new BitLibrary(host.settings, this)), m_desk(new SimulationDesk(m_host, [this] { return machineList(); }, this)),
       m_post(new PostDesk(m_host, [this] { return machineList(); }, m_desk->run(), this)),
+      m_machineDesk(new MachineDesk(m_host, *m_machines, [this] { return m_post->folder(); }, this)),
       m_reader(host.project, u"jobs"_s, [this](const QJsonObject &answer) { take(answer); }),
       m_planner(host.project, u"job_plan"_s, [this](const QJsonObject &plan) {
           if (!m_isSettingUp)
@@ -104,6 +106,11 @@ CamMode::CamMode(const ModeHost &host)
     connect(m_desk, &SimulationDesk::postWanted, this, &CamMode::post);
     connect(m_post, &PostDesk::fixWanted, this, &CamMode::fix);
     connect(m_post, &PostDesk::changed, this, &CamMode::read);
+    connect(m_panel, &JobPanel::machineSetupWanted, m_machineDesk, &MachineDesk::open);
+    connect(m_machineDesk, &MachineDesk::kept, this, [this](const QString &machine) {
+        if (m_isSettingUp)
+            m_panel->useMachine(machine);
+    });
     connect(m_setups, &SetupWork::wanted, this, &CamMode::acceptSetup);
     connect(m_setups, &SetupWork::cancelled, this, &CamMode::close);
     connect(m_bar, &CamBar::boardWanted, this, &CamMode::importBoard);
@@ -210,7 +217,7 @@ CamMode::~CamMode() {
 
 bool CamMode::isShown() const { return !m_host.project.isClosed() && m_host.workspaces.workspace() == WorkspaceSwitch::Cam; }
 
-bool CamMode::isReading() const { return m_soon.isActive() || m_reader.isRunning() || m_planner.isRunning() || m_chooser.isRunning() || m_setups->isReading() || m_boards->isReading() || m_paths->isRunning() || m_post->isRunning() || (m_isCutting && m_bits->isReading()); }
+bool CamMode::isReading() const { return m_soon.isActive() || m_reader.isRunning() || m_planner.isRunning() || m_chooser.isRunning() || m_setups->isReading() || m_boards->isReading() || m_paths->isRunning() || m_post->isRunning() || m_machineDesk->isRunning() || (m_isCutting && m_bits->isReading()); }
 
 JobPanel &CamMode::panel() const { return *m_panel; }
 

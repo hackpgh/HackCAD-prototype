@@ -38,6 +38,8 @@ public:
 
     /** Offers these machines; one that is chosen stays so, the first that is ready is when none was. */
     void setMachines(const QList<CamMachine> &machines);
+    /** Chooses this machine, as soon as it is one of those that are offered. */
+    void useMachine(const QString &machine);
     /** Offers these stocks, in this order. */
     void setStocks(const QList<BlankStock> &stocks);
 
@@ -70,6 +72,8 @@ public:
 signals:
     /** isPicking() is different. */
     void pickingChanged();
+    /** The member wants to fill in or change this machine; a new one when it is empty. */
+    void machineSetupWanted(const QString &machine);
 
 private:
     enum BlankKind { Margin, Item, Body };
@@ -87,6 +91,7 @@ private:
     QList<CamMachine> m_machines;
     QList<BlankStock> m_stocks;
     QString m_job, m_setup, m_body;
+    QString m_shownMachine, m_wantedMachine; ///< What was chosen last, and what is to be chosen once the libraries have it.
     QString m_missingMachine, m_missingName; ///< Of the job that is edited, when the libraries have no such machine.
     QJsonObject m_item, m_opened;            ///< The stock that is chosen, also when the libraries lack it, and the settings at the start.
     bool m_isFilling = false;                ///< The panel shows something itself; nobody typed.
@@ -97,6 +102,7 @@ private:
     QLineEdit *m_name;
     QComboBox *m_bodies, *m_machine, *m_items, *m_blankBody;
     QButtonGroup *m_kinds;
+    QPushButton *m_machineSetup;
     LengthField *m_margin, *m_alongX, *m_alongY;
     ZeroField *m_zero;
     WorkholdingField *m_holding;

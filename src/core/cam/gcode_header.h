@@ -30,6 +30,9 @@ std::string blank_text(const Program &program);
 /** A bit with its number, such as `T3 1/8 flat`. */
 std::string bit_text(const Planned &operation);
 
+/** Adds a plain text in as many lines as it takes, each a comment of its own. */
+void say(std::vector<std::string> &lines, const std::string &text);
+
 /** What HackCAD cannot know, in sentences: it is in every file, on the sheet and in the dialog, so that nobody takes a file for checked. */
 std::vector<std::string> not_checked();
 

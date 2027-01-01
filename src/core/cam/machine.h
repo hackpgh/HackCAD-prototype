@@ -9,8 +9,9 @@
  * `gcode` or `hand`), `units` (`mm` or `in`), `fileMode` (`setup` or `bit`: one file for each), `zRemeasure` (`bitsetter`, `probe` or
  * `hand`), `bitsetter`, `probe`, `tapping`, `axes` (by axis `direction`, 1 or -1, and `scale`, see Axis), `template` (`name`, `extension` and the
  * `blocks` of G-code; `controller`, which is `grbl` or missing, and `commands`, further ones that it takes), `bitsetterStart` (`gcode` or
- * `controller`), `origins` (by value: `origin`, which is `measured`, `published` or `not_set`, `source`, `link` and `date`) and
- * `airCut` (`outstanding` or `confirmed`; missing when nobody asked for one).
+ * `controller`), `origins` (by value: `origin`, which is `measured`, `published` or `not_set`, `source`, `link` and `date`), `airCut`
+ * (`outstanding` or `confirmed`; missing when nobody asked for one), `airCutOf` (the values that its last test file was written with, see
+ * air_cut.h), and for a machine that a space shares `version` and `history` (R-CAM-029 C11, C12).
  */
 #pragma once
 
@@ -59,6 +60,16 @@ struct Template {
 /** A number of a machine: nothing when the file has none, and not a number when what it has is none. */
 using Value = std::optional<double>;
 
+/** What somebody changed in a machine that a space shares (R-CAM-029 C12). */
+struct MachineChange {
+    int version = 1;
+    std::string who, date;
+    std::vector<std::array<std::string, 3>> values = {}; ///< What it is, what it was and what it became, as people read them.
+};
+
+/** What the entry for an air-cut test that failed is called in the history of a shared machine (R-CAM-030 C13). */
+inline constexpr const char *AIR_CUT_TEST = "air-cut test";
+
 /** A machine. */
 struct Machine {
     std::string id;
@@ -67,19 +78,45 @@ struct Machine {
     Value feed_xy = {}, feed_z = {};  ///< The highest, in mm/min.
     Value acceleration = {};          ///< How fast it gets faster along each axis, in mm/s²; nothing when nobody said (R-CAM-021 C3).
     Value lowest = {}, highest = {};  ///< The speeds of the spindle in rpm.
-    std::string control = "hand";     ///< Who starts the spindle: `gcode` or `hand`.
-    std::string units = "mm";         ///< Of its G-code.
-    std::string file_mode = "setup";  ///< `setup` or `bit`.
+    std::string control = {};         ///< Who starts the spindle: `gcode` or `hand`; empty when nobody said.
+    std::string units = {};           ///< Of its G-code: `mm` or `in`; empty when nobody said.
+    std::string file_mode = {};       ///< `setup` or `bit`; empty when nobody said.
     std::string z_remeasure = {};     ///< How the height is found again after a bit change: `bitsetter`, `probe` or `hand`; empty when nobody said.
     std::string bitsetter_start = {}; ///< Who starts the bitsetter: the block for a bit change (`gcode`) or the `controller`; empty when nobody said.
     bool bitsetter = false, probe = false, tapping = false;
     std::array<Axis, 3> axes = {};
     Template dialect = {};
     std::map<std::string, Origin, std::less<>> origins = {};
-    std::string air_cut = {}; ///< `outstanding`, `confirmed`, or empty when nobody asked for one.
+    std::string air_cut = {};    ///< `outstanding`, `confirmed`, or empty when nobody asked for one.
+    std::string air_cut_of = {}; ///< air_cut_key() of the machine that the last test file was written for.
+    std::string air_cut_test = {}; ///< The number of the last test file while nobody has said what came of it (R-CAM-030 C7).
+    std::string shared_as = {};    ///< content_of() of the machine in the space that this one is made from (R-CAM-029 C11).
+    /** What a test of somebody else showed on the machine of the space that a member has an own version of, and in which version of it; in no file (R-CAM-030 C13). */
+    std::string space_failure = {};
+    int space_failure_version = 0;
+    int version = 0;             ///< Of a machine that a space shares, from 1.
+    std::vector<MachineChange> history = {}; ///< The oldest first.
     MachineOwner owner = MachineOwner::built_in;
     std::string file = {}; ///< Its name without the folder; empty for the built-in one.
 };
+
+/**
+ * The values of a machine that its air-cut test proves: travel, units, axis directions, scales and the start block (R-CAM-030 C8).
+ * A test file and a confirmation count only for a machine with the same key.
+ */
+std::string air_cut_key(const Machine &machine);
+
+/** What to say as long as no air-cut test confirms the machine as it is, or while nobody has said what the last one showed. Such a machine may still be ready. */
+std::optional<std::string> untested(const Machine &machine);
+
+/** What belongs into the file of a machine: all but what is worked out each time. */
+json::Value file_json(const Machine &machine);
+
+/** Two machines with the same are the same file. */
+std::string content_of(const Machine &machine);
+
+/** What a failed test showed, who ran it and when, as long as that is the last change of a shared machine. */
+std::optional<std::string> shared_failure(const Machine &machine);
 
 /** A value that keeps a machine from being ready (R-CAM-004 C8). */
 struct Blocker {

@@ -68,12 +68,13 @@ PostDialog::Work PostDialog::systemWork() {
     Work work;
     work.askFolder = [](QWidget &over, const QString &folder) { return QFileDialog::getExistingDirectory(&over, tr("Save to"), folder); };
     // trace: DLG-CAM-03.I2, DLG-CAM-03.A2, R-CAM-027.C12, R-CAM-027.C13, UXR-CAM-001
-    work.askCut = [](QWidget &over) {
+    work.askCut = [](QWidget &over, const QString &untested) {
         QMessageBox box(QMessageBox::Warning, tr("Dry run"), tr("Cut for real on your first run?"), QMessageBox::NoButton, &over);
         box.setObjectName(u"cutForReal"_s);
         box.setTextFormat(Qt::PlainText);
         box.setInformativeText(tr("Nobody has said yet that a dry run went well on this machine. Cut for real makes files in which the spindle turns and the bit goes into the blank. "
-                                  "A dry run shows in air whether the zero, the directions and the clamps are right."));
+                                  "A dry run shows in air whether the zero, the directions and the clamps are right.") +
+                               (untested.isEmpty() ? QString() : u"\n\n"_s + untested));
         auto *keep = box.addButton(tr("Keep dry run"), QMessageBox::RejectRole);
         auto *cut = box.addButton(tr("Cut for real"), QMessageBox::DestructiveRole);
         cut->setAutoDefault(false); // Enter does not press it, wherever the focus is
@@ -84,7 +85,7 @@ PostDialog::Work PostDialog::systemWork() {
     };
     // trace: DLG-CAM-03.I3
     work.askExisting = [](QWidget &over, const QStringList &names) {
-        QMessageBox box(QMessageBox::Question, tr("Post G-code"), names.size() == 1 ? tr("A file with this name is there already.") : tr("%1 files with these names are there already.").arg(names.size()), QMessageBox::NoButton, &over);
+        QMessageBox box(QMessageBox::Question, over.windowTitle(), names.size() == 1 ? tr("A file with this name is there already.") : tr("%1 files with these names are there already.").arg(names.size()), QMessageBox::NoButton, &over);
         box.setObjectName(u"filesExist"_s);
         box.setTextFormat(Qt::PlainText);
         box.setInformativeText(names.join(u'\n'));
@@ -129,6 +130,9 @@ QWidget *PostDialog::makeContent() {
     m_what = lines(u"postProblem"_s);
     showsWordsFrom(*m_what, WordsFrom::core);
     rows->addWidget(m_what);
+    m_untested = lines(u"postUntested"_s);
+    showsWordsFrom(*m_untested, WordsFrom::core);
+    rows->addWidget(m_untested);
     m_old = lines(u"postOld"_s);
     rows->addWidget(m_old);
     m_stale = lines(u"postStale"_s);
@@ -320,6 +324,8 @@ void PostDialog::refresh() {
                                       : QString());
     colourWords(*m_state, state == "failed"_L1 ? wrongColour(palette()) : palette().color(QPalette::WindowText));
     say(*m_what, isBusy() ? QString() : m_report.problem);
+    say(*m_untested, isBusy() ? QString() : m_report.untested);
+    colourWords(*m_untested, wrongColour(palette()));
     // trace: R-CAM-023.C15, DLG-CAM-03.S6
     say(*m_old, m_isOld ? tr("The files from %1 no longer match this job. Do not run them.").arg(QLocale().toString(m_subject.before.when, QLocale::ShortFormat)) : QString());
     colourWords(*m_old, wrongColour(palette()));
@@ -451,7 +457,7 @@ void PostDialog::showRun() {
 // trace: R-CAM-027.C12, DLG-CAM-03.I2
 void PostDialog::setDryRun(bool isOn) {
     if (!isOn && !isConfirmed() && m_agreed != m_report.trialKey) {
-        if (!m_work.askCut(*this)) {
+        if (!m_work.askCut(*this, m_report.untested)) {
             showRun();
             return;
         }

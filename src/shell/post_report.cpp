@@ -44,6 +44,7 @@ PostReport PostReport::from(const QByteArray &report) {
     result.notes = textsOf(read["notes"_L1]);
     result.saved = textsOf(read["saved"_L1]);
     result.existing = textsOf(read["existing"_L1]);
+    result.untested = read["untested"_L1].toString();
     result.problem = read["problem"_L1].toString();
     result.key = read["postKey"_L1].toString();
     result.trialKey = read["trialKey"_L1].toString();

@@ -49,6 +49,7 @@ struct PostReport {
     QList<PostFile> files;
     QList<PostRoom> room;
     QStringList notes, saved, existing;
+    QString untested; ///< What to say as long as no air-cut test confirms the machine; empty once one does.
     QString problem; ///< Why nothing was saved.
     QString key;     ///< Of what the files were made from, as the view `jobs` has it.
     QString trialKey; ///< Of the machine as it is, for its dry run (R-CAM-027 C9).

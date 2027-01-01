@@ -28,7 +28,7 @@ cam::Machine from(const std::string &file) {
     return all.machines.back();
 }
 
-constexpr const char *DESK_MILL = R"json({"id":"desk-mill","name":"Desk mill (test)","fileMode":"setup","bitsetter":true,"zRemeasure":"bitsetter","bitsetterStart":"controller",
+constexpr const char *DESK_MILL = R"json({"id":"desk-mill","name":"Desk mill (test)","units":"mm","spindle":{"control":"hand"},"fileMode":"setup","bitsetter":true,"zRemeasure":"bitsetter","bitsetterStart":"controller",
     "template":{"name":"test","extension":"nc","blocks":{"start":"G21","end":"M2"}}})json";
 
 } // namespace

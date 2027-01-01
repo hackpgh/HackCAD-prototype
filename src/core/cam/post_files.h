@@ -28,6 +28,9 @@ struct Saving {
     std::string problem = {};               ///< Why nothing was saved, in one sentence.
 };
 
+/** A text as a part of a file name that any controller and any stick can take: small letters, digits and `-`; `job` when nothing of it can be in one. */
+std::string file_slug(std::string_view text);
+
 /** Whether two names are of one file on a disk or a card that does not tell capital letters from small ones. */
 bool same_name(std::string_view a, std::string_view b);
 

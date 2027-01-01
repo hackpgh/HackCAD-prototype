@@ -3,6 +3,7 @@
 #include "core/stock/library.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <string>
@@ -42,7 +43,7 @@ double lowest_in(const Course &course, std::size_t setup) {
     return lowest;
 }
 
-double raise_of(const Course &course, std::size_t setup) { return course.dry_run ? safe_height(course.program, setup) - lowest_in(course, setup) : 0; }
+double raise_of(const Course &course, std::size_t setup) { return course.dry_run && !course.air_cut ? safe_height(course.program, setup) - lowest_in(course, setup) : 0; }
 
 // trace: R-CAM-024.C5, R-CAM-027.C10
 double height_needed(const Course &course, std::size_t setup) {
@@ -53,6 +54,12 @@ double height_needed(const Course &course, std::size_t setup) {
 std::string on_by_hand(double speed) { return "M0 (Switch the spindle on at " + stock::decimals(std::round(speed)) + " rpm)"; }
 std::string off_by_hand() { return "M0 (Switch the spindle off)"; }
 std::string left_off() { return "M0 (Dry run: leave the spindle off)"; }
+
+// trace: R-CAM-030.C1
+std::string air_stop(int stop) {
+    constexpr std::array<const char *, 3> NEXT{"next 4 mm up, right, back", "next 20 mm up", "next to the front left"};
+    return "M0 (Stop " + std::to_string(stop) + " of 3: hands clear, then resume, " + NEXT.at(static_cast<std::size_t>(stop) - 1) + ")";
+}
 
 Places places_for(const Course &course, const Planned &operation, const std::string &height) {
     return {.tool_number = std::to_string(operation.tool),

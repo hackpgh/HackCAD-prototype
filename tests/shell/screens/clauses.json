@@ -15,7 +15,7 @@
   "DLG-CAM-01": {
     "title": "Job setup",
     "clauses": {
-      "E1": "Machine | profiles, space library first | Drop-down with \"Ready\" or \"Not ready: travel missing\" beside each name, and \"Missing\" beside a machine that a job names and no library holds; New machine at the end",
+      "E1": "Machine | profiles, space library first | Drop-down with \"Ready\" or \"Not ready: travel missing\" beside each name, and \"Missing\" beside a machine that a job names and no library holds; New machine at the end opens the machine setup (DLG-CAM-04); below it Finish setup for a machine that is not ready, or Change setup",
       "E2": "Stock | model, stock library | Part + margin (with the margin field, 1/2 in for wood projects), From the stock library, or Body (such as As-cast body)",
       "E3": "Size line | stock and machine travel | Size and thickness of the blank with a check mark if it fits, and the travel below it, such as \"Blank 21 × 15 in, 3/4 in thick ✓\" and \"Travel 32 × 16 in\"; both in red if it does not fit; \"Travel not known\" and no check mark for a machine without travel",
       "E4": "Zero | stock | Top or bottom, nine positions, and Pick a point for any other place on the blank; the default is the top, front-left corner",
@@ -50,6 +50,24 @@
       "E6": "Folder | space setting | The folder cnc in the space's folder when there is one, otherwise the space's or the project's folder, with Change folder; above it what HackCAD cannot see or did not check, and that the member stays at the machine with the stop within reach",
       "E7": "Save files | - | Writes all the files, or none",
       "E8": "The dry run went well | member | Check box shown after dry-run files were saved for this machine; a change of the machine's profile that changes what a file does takes the confirmation back"
+    },
+    "not_in_mockup": []
+  },
+  "DLG-CAM-04": {
+    "title": "Machine setup",
+    "clauses": {
+      "E1": "Start from | profiles | For a new machine only, until it is kept: Generic G-code machine, or Copy of one of the machines in the list, with a line that says what is not copied",
+      "E2": "Travel X, Y, Z | member | Three lengths, empty until typed, with the jog guide: \"Move to one end, set the position to zero, move to the other end and type what you read.\"",
+      "E3": "Units and feeds | member | Millimetres or Inches, then the highest feed for X and Y and for Z, with the other unit beside each value",
+      "E4": "Spindle | member | Lowest and highest speed, and \"Who starts the spindle?\": The G-code, or I switch it by hand",
+      "E5": "Bit changes | member | During the job, or One file per bit; during the job, how Z is measured again: Bitsetter, Probe, or I touch off by hand; with a Bitsetter, who starts it",
+      "E6": "Bit-change commands | profile's template | Read-only summary; \"Not set up\" has the button \"How staff set them up\", which says where the machine's file is and what to write",
+      "E7": "Probe | member | Yes or No, with what it is used for",
+      "E8": "Air-cut test | generated file | \"A 50 mm square, a 50 mm circle and a 20 mm Z move. The spindle stays off, and the shapes are drawn 10 mm above zero.\", where to set zero and which free room to measure there with a ruler from the tip of the pen that draws the square, when the paper comes under it, all moves and stops of the file in their order and when to stop it, taking the hands away before resuming, Save test file, then the name, with the number of the test, and the folder of the file with Open folder; \"Older test files in this folder: ‹names›. Do not run them. HackCAD does not delete them.\" when there are some; above it, when the test of another member failed, what was wrong, who reported it and when, and that the own version is not ready until a new test confirms it",
+      "E9": "What happened? | member | Once a test file is saved, also on a ready machine: Number of the test that you ran, with \"It is in the first line of the file on the controller.\"; \"It went much too far, so I stopped it\"; for each axis Moved the right way, or Moved the wrong way, by where the bit goes over the work, with a sentence for a machine whose table moves; the measured width and depth, and Z between stop 2 and stop 3, all unnecessary when the test was stopped; that the square is measured after the end of the file; The circle was round, Yes or No; Check the result; then what follows from it, for a shared machine that failed for whom it is stopped and who still has to be told, or why nobody is warned, and, when a bad result could not be saved, that the machine counts as not ready only until HackCAD is closed",
+      "E10": "Result | checks | \"Ready\" with a check mark, or Not ready with the list of what is missing and its step; below it who changed what and when",
+      "E11": "Save to space library | - | Shares a ready profile with every member; Replace version N when the space has another version than the one that this machine is made from, after showing who and what",
+      "E12": "Name | member | What members see in the machine list, such as \"Shapeoko, back bench\"; on the first step, filled with the name of the machine copied"
     },
     "not_in_mockup": []
   },

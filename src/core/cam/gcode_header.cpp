@@ -24,7 +24,8 @@ constexpr std::array<Word, 9> ZERO_PLACES{{{"front_left", "front-left corner"},
                                            {"back", "middle of the back edge"},
                                            {"back_right", "back-right corner"}}};
 
-/** Adds a text in as many lines as it takes, each a comment of its own. */
+} // namespace
+
 void say(std::vector<std::string> &lines, const std::string &text) {
     constexpr std::size_t ROOM = LONGEST_LINE - 4;
     std::string_view rest = text;
@@ -39,8 +40,6 @@ void say(std::vector<std::string> &lines, const std::string &text) {
         rest.remove_prefix(std::min(rest.find_first_not_of(' '), rest.size()));
     }
 }
-
-} // namespace
 
 bool measures_bits(const Machine &machine) { return machine.file_mode == "setup" && machine.z_remeasure == "bitsetter"; }
 
@@ -79,6 +78,8 @@ std::vector<std::string> heading_of(const Course &course, const Job &job, const 
     line("Project " + written.project + ", job " + job.name);
     line("Setup " + setup.name + ", file " + std::to_string(place + 1) + " of " + std::to_string(parts.size()));
     line("Machine " + course.machine.name);
+    if (const auto doubt = untested(course.machine))
+        line(*doubt);
     line(std::string("Units ") + (inch ? "inches" : "millimeters"));
     line("Blank " + blank_text(course.program));
     line("Zero " + zero_text(job.zero));

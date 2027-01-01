@@ -54,6 +54,7 @@ struct Posting {
     std::size_t stem = 0;             ///< How long the first part of their names is, which all of them have.
     std::vector<Clearance> room = {};
     std::vector<std::string> notes = {}; ///< What nobody checked, and what to know before running them.
+    std::string untested = {};           ///< What untested() says of the machine; empty when a test confirms it.
     bool dry_run = true, by_hand = false, measures = false;
     bool stopped = false;
 };

@@ -98,6 +98,16 @@ const char *hc_machines_text(const hc_machines *machines);
 /** Frees the profiles; null does nothing. */
 void hc_free_machines(hc_machines *machines);
 
+/**
+ * Does one step of setting up a machine (R-CAM-029, R-CAM-030): begins or copies one, takes values, keeps it in the member's folder,
+ * writes its air-cut test, takes what somebody measured of it, or shares it with the space. It reads and writes files, so call it on a
+ * thread that may wait; it belongs to no context.
+ * @param request `machine_setup_request` of the schema
+ * @param answer receives `machine_setup`: the machine as it is then, what is still open, and in `refusal` why nothing was done; it lives
+ *               until the next call of this function on the thread
+ */
+hc_status hc_set_up_machine(const char *request, const char **answer);
+
 /** The bits of the tool library (R-CAM-005). Nothing in them changes. */
 typedef struct hc_bits hc_bits;
 

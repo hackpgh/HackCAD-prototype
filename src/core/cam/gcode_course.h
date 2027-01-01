@@ -10,6 +10,7 @@
 #include "core/cam/run_time.h"
 #include "core/cam/simulation.h"
 
+#include <array>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -18,6 +19,34 @@ namespace core::cam {
 
 /** How long a file waits for a spindle to get to its speed or to stop, in seconds (R-CAM-024 C10, R-CAM-026 C2). */
 inline constexpr double SPINDLE_WAIT = 3;
+
+/** The first, short way of each axis in an air-cut test, in mm, its feed, in mm/min, and the wait after it, in seconds (R-CAM-030 C1). */
+inline constexpr double AIR_FIRST = 1, AIR_FIRST_FEED = 10, AIR_FIRST_WAIT = 5;
+/** The second way, which is measured before anything goes farther, and the height at which the test goes sideways, in mm over the zero. */
+inline constexpr double AIR_SECOND = 5, AIR_HIGH = 25, AIR_SECOND_FEED = 60;
+
+/** A move at the beginning of an air-cut test, of one axis alone. */
+struct AirMove {
+    std::size_t axis;
+    double to;       ///< In mm from the zero.
+    double feed;     ///< In mm/min.
+    double wait = 0; ///< In seconds, after it.
+    int stop = 0;    ///< The stop after it, at which somebody has to press resume; 0 for none.
+};
+
+// trace: R-CAM-030.C1
+/**
+ * How an air-cut test begins, before anybody knows whether the machine takes a millimeter for a millimeter. Whoever writes the file, reads
+ * it back or tells somebody what it does starts from here. Until stop 1 a length may be 30 times too far and still stay 30 mm from the
+ * zero (taken for inches it is 25.4 times), and until stop 2 six times: what went farther than 6 mm there would leave that room later on.
+ */
+inline constexpr std::array<AirMove, 7> AIR_BEGINNING{{{.axis = 2, .to = AIR_FIRST, .feed = AIR_FIRST_FEED, .wait = AIR_FIRST_WAIT},
+                                                       {.axis = 0, .to = AIR_FIRST, .feed = AIR_FIRST_FEED, .wait = AIR_FIRST_WAIT},
+                                                       {.axis = 1, .to = AIR_FIRST, .feed = AIR_FIRST_FEED, .wait = AIR_FIRST_WAIT, .stop = 1},
+                                                       {.axis = 2, .to = AIR_SECOND, .feed = AIR_SECOND_FEED},
+                                                       {.axis = 0, .to = AIR_SECOND, .feed = AIR_SECOND_FEED},
+                                                       {.axis = 1, .to = AIR_SECOND, .feed = AIR_SECOND_FEED, .stop = 2},
+                                                       {.axis = 2, .to = AIR_HIGH, .feed = AIR_SECOND_FEED, .stop = 3}}};
 
 /** The moves that go into one file. */
 struct FilePart {
@@ -33,6 +62,8 @@ struct Course {
     const Machine &machine;
     bool dry_run = true;
     std::string name = {}; ///< What the template gets for `{program_name}`, in plain letters.
+    /** The test of a machine that nobody knows yet (air_cut.h), a dry run at its own heights: it begins with the moves of AIR_BEGINNING, and also the ways to it go at its feed, never as fast as the machine can. */
+    bool air_cut = false;
 
     const Planned &operation(const Step &step) const { return program.setups[step.setup].operations[step.operation]; }
     bool by_hand() const { return machine.control != "gcode"; }
@@ -61,6 +92,8 @@ bool same_bit(const Course &course, const Step &one, const Step &other);
 std::string on_by_hand(double speed);
 std::string off_by_hand();
 std::string left_off();
+/** The line of a stop of an air-cut test: it says which way the machine moves once somebody presses resume. */
+std::string air_stop(int stop);
 
 /** What the places of a template are filled in with before an operation. */
 Places places_for(const Course &course, const Planned &operation, const std::string &height);

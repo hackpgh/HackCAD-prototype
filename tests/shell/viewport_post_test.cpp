@@ -34,7 +34,7 @@ struct Posting : Simulating {
                                         return chosen;
                                     },
                                 .askCut =
-                                    [this](QWidget &) {
+                                    [this](QWidget &, const QString &) {
                                         ++cuts;
                                         return isCut;
                                     },
@@ -469,9 +469,12 @@ void ViewportPostTest::onlyAClickCutsForReal() {
     shop.prepare();
     shop.mode().posts().setWork(PostDialog::systemWork());
     shop.post();
+    QVERIFY(shop.item<QLabel>(u"postUntested"_s).isVisible());
+    QVERIFY(shop.words(shop.dialog(), u"postUntested"_s).startsWith("Nobody has checked the directions, units and lengths of this machine"_L1));
     auto &dryRun = shop.item<QCheckBox>(u"postDryRun"_s);
     for (const auto key : {Qt::Key_Return, Qt::Key_Escape}) {
         inTheDialog<QMessageBox>([key](QMessageBox &box) {
+            QVERIFY(box.informativeText().contains("Nobody has checked the directions, units and lengths of this machine"_L1));
             QCOMPARE(box.text(), u"Cut for real on your first run?"_s);
             press(box, key);
         });
@@ -533,7 +536,7 @@ void ViewportPostTest::theSheetIsOfTheseFiles() {
     QCOMPARE(shop.words(*sheet, u"setupSheetState"_s), u"The sheet belongs to the files that you saved last."_s);
     QVERIFY(sheet->findChild<QPushButton *>(u"setupSheetPrint"_s)->isVisible());
     const auto said = sheet->findChild<QWidget *>(u"SCR-CAM-04.E4"_s)->accessibleDescription();
-    QVERIFY2(said.startsWith("Dry run"_L1) && said.contains(name) && said.contains("drawer B3"_L1) && said.contains("Free space needed from the zero"_L1), qPrintable(said));
+    QVERIFY2(said.startsWith("Dry run"_L1) && said.contains(name) && said.contains("drawer B3"_L1) && said.contains("Nobody has checked the directions"_L1) && said.contains("Free space needed from the zero"_L1), qPrintable(said));
     QCOMPARE(sheet->pages().size(), 1);
     savePicture(*sheet, u"post-sheet"_s);
 }

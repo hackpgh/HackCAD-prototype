@@ -11148,6 +11148,7 @@
         "dryRun": { "type": "boolean" },
         "byHand": { "type": "boolean" },
         "measures": { "type": "boolean" },
+        "untested": { "type": "string", "description": "What to say as long as no air-cut test confirms the machine; missing once one does." },
         "reasons": { "type": "array", "items": { "$ref": "#/$defs/post_reason" } },
         "files": {
           "type": "array",
@@ -11502,17 +11503,135 @@
             "properties": { "origin": { "enum": ["measured", "published", "not_set"] }, "source": { "type": "string" }, "link": { "type": "string" }, "date": { "type": "string" } }
           }
         },
-        "airCut": { "description": "Missing when nobody asked for one (R-CAM-030).", "enum": ["outstanding", "confirmed"] }
+        "airCut": { "description": "Missing when nobody asked for one (R-CAM-030).", "enum": ["outstanding", "confirmed"] },
+        "airCutOf": { "description": "The values that the last air-cut test was written with; a confirmation counts only for these (R-CAM-030 C8).", "type": "string" },
+        "airCutTest": { "description": "The number of the last air-cut test while nobody has said what came of it (R-CAM-030 C7).", "type": "string" },
+        "sharedAs": { "description": "Tells which content of the space this machine is made from (R-CAM-029 C11); the file in the space has none.", "type": "string" },
+        "version": { "description": "Of a machine that a space shares.", "type": "integer", "minimum": 1 },
+        "history": { "$ref": "#/$defs/machine_history" }
+      }
+    },
+    "machine_setup_request": {
+      "description": "One step of setting up a machine (R-CAM-029, R-CAM-030). `new` begins with a machine that lacks its values, `copy` with one like `machine` without what is only true of that one, `open` looks at `machine`; `set` puts `values` into it; `keep` saves it in the folder of the member, ready or not; `test` writes its air-cut test into `folder`; `report` takes what somebody measured of that; `share` saves it for the space. `test` and `report` keep the machine too.",
+      "type": "object",
+      "properties": {
+        "action": { "enum": ["new", "copy", "open", "set", "keep", "test", "report", "share"] },
+        "machine": { "$ref": "#/$defs/machine" },
+        "values": { "type": "object", "additionalProperties": { "type": "string" }, "description": "By the names of `fields` of the answer, as somebody typed or chose them. An empty text takes a value away." },
+        "report": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "boolean", "description": "Whether X moved the right way, as `y` and `z`; missing when nobody saw it move. All three are needed unless the test was stopped." },
+            "y": { "type": "boolean" },
+            "z": { "type": "boolean" },
+            "test": { "type": "string", "description": "The number of the test that was run, from its name or its first line." },
+            "tooFar": { "type": "boolean", "description": "Whether it went much too far, so that somebody stopped it." },
+            "round": { "type": "boolean" },
+            "width": { "type": "number", "description": "The side of the square along X in mm. It may be missing, as `depth`, `height` and `round`, when the test was stopped because an axis ran the wrong way or much too far." },
+            "depth": { "type": "number", "description": "The side along Y in mm." },
+            "height": { "type": "number", "description": "How far Z went down between the two waits, in mm; 10 is right." }
+          },
+          "required": ["test"],
+          "additionalProperties": false
+        },
+        "member": { "type": "string", "description": "The member's own folder." },
+        "space": { "type": "string", "description": "The shared folder of the space; empty without one." },
+        "folder": { "type": "string", "description": "Where the test file goes." },
+        "who": { "type": "string" },
+        "date": { "type": "string", "description": "Of today, YYYY-MM-DD." },
+        "version": { "type": "string", "description": "Of HackCAD, for the first lines of the test file." },
+        "replaces": { "type": "string", "description": "`sharedAs` of the machine that somebody saw in `newer` and agreed to replace." }
+      },
+      "required": ["action"],
+      "additionalProperties": false
+    },
+    "machine_setup": {
+      "description": "A machine while somebody sets it up: what hc_set_up_machine() answers.",
+      "type": "object",
+      "properties": {
+        "machine": { "$ref": "#/$defs/machine" },
+        "fields": {
+          "type": "object",
+          "description": "What can be typed or chosen, by its name such as `travel.x`.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "text": { "type": "string", "description": "The value as it is typed, or the `id` of a choice; empty when nobody said." },
+              "other": { "type": "string", "description": "A length or feed in the other unit." },
+              "note": { "type": "string", "description": "Where the value is from. A published one says that nobody measured it on this machine." },
+              "measure": { "type": "string", "description": "What to do to find it out." },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": { "id": { "type": "string" }, "text": { "type": "string" } },
+                  "required": ["id", "text"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["text"],
+            "additionalProperties": false
+          }
+        },
+        "open": {
+          "type": "array",
+          "description": "What is missing or wrong, in the order of the steps; an incomplete machine opens at the first.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": { "type": "integer" },
+              "field": { "type": "string", "description": "Empty for what only an editor can change; `commands` and `airCut` are no `fields`." },
+              "text": { "type": "string" },
+              "stops": { "type": "boolean", "description": "Whether the step cannot be left without it." }
+            },
+            "required": ["step", "field", "text", "stops"],
+            "additionalProperties": false
+          }
+        },
+        "commands": { "type": "string", "description": "Those for a bit change; empty while nobody set them up." },
+        "problems": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Why a value was not taken, by its name; the machine still has the one before." },
+        "refusal": { "type": "string", "description": "Why the step was not done." },
+        "files": { "type": "array", "items": { "type": "string" }, "description": "The test file that was written." },
+        "earlier": { "type": "array", "items": { "type": "string" }, "description": "Older test files of this machine in the same folder; HackCAD does not delete them." },
+        "outcome": { "enum": ["confirmed", "again", "units", "refused"], "description": "What follows from a report: the test is confirmed; something was put right or is wrong, so a new test is due; a side is so wrong that the units or another setting are; or the report counts for no test." },
+        "sentences": { "type": "array", "items": { "type": "string" } },
+        "newer": { "$ref": "#/$defs/machine" }
+      },
+      "required": ["machine", "fields", "open", "commands"],
+      "additionalProperties": false
+    },
+    "machine_history": {
+      "description": "Who changed what in a machine that a space shares, the oldest first (R-CAM-029 C12).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "who", "date", "changes"],
+        "additionalProperties": false,
+        "properties": {
+          "version": { "type": "integer", "minimum": 1 },
+          "who": { "type": "string" },
+          "date": { "type": "string" },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["what", "old", "new"],
+              "additionalProperties": false,
+              "properties": { "what": { "type": "string" }, "old": { "type": "string" }, "new": { "type": "string" } }
+            }
+          }
+        }
       }
     },
     "machine": {
       "description": "A machine as hc_load_machines() gives it: its file, where that comes from and whether it is ready.",
       "type": "object",
-      "required": ["id", "name", "travel", "maxFeed", "spindle", "units", "fileMode", "bitsetter", "probe", "tapping", "axes", "template", "origins", "owner", "file", "ready", "blocking", "short"],
+      "required": ["id", "name", "travel", "maxFeed", "spindle", "bitsetter", "probe", "tapping", "axes", "template", "origins", "owner", "file", "ready", "blocking", "short"],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "$ref": "#/$defs/name" },
+        "id": { "type": "string", "description": "Empty until a new one is kept." },
+        "name": { "type": "string", "description": "Empty while nobody named a new one." },
         "travel": { "description": "`x`, `y` and `z` in mm.", "type": "object" },
         "maxFeed": { "description": "`xy` and `z` in mm/min.", "type": "object" },
         "acceleration": { "description": "Along each axis, in mm/s^2. Only the run time of a simulation uses it, which names what it takes when this is missing (R-CAM-021 C3)." },
@@ -11544,6 +11663,13 @@
           }
         },
         "airCut": { "description": "Missing when nobody asked for one (R-CAM-030).", "enum": ["outstanding", "confirmed"] },
+        "airCutOf": { "description": "The values that the last air-cut test was written with; a confirmation counts only for these (R-CAM-030 C8).", "type": "string" },
+        "airCutTest": { "description": "The number of the last air-cut test while nobody has said what came of it (R-CAM-030 C7).", "type": "string" },
+        "sharedAs": { "description": "Tells which content of the space this machine is made from (R-CAM-029 C11); the file in the space has none.", "type": "string" },
+        "version": { "description": "Of a machine that a space shares.", "type": "integer", "minimum": 1 },
+        "history": { "$ref": "#/$defs/machine_history" },
+        "spaceFailure": { "description": "What a test of somebody else showed on the machine of the space, for the version that a member has of it; a new test file takes it away (R-CAM-030 C13). In no file.", "type": "string" },
+        "spaceFailureVersion": { "description": "The version of the space that says so.", "type": "integer", "minimum": 1 },
         "owner": { "enum": ["builtIn", "space", "member"] },
         "file": { "description": "The file it comes from; empty for the built-in one.", "type": "string" },
         "ready": { "type": "boolean" },

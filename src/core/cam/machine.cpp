@@ -1,6 +1,8 @@
 #include "core/cam/machine.h"
 
 #include "core/cam/gcode_template.h"
+#include "core/cam/held_back.h"
+#include "core/eval/key.h"
 #include "core/json_fields.h"
 #include "core/profile_layers.h"
 #include "core/schema.h"
@@ -153,6 +155,25 @@ json::Value origins_json(const Machine &machine) {
     return {std::move(origins)};
 }
 
+json::Value history_json(const std::vector<MachineChange> &history) {
+    json::Array list;
+    for (const auto &one : history) {
+        json::Array values;
+        for (const auto &[what, was, is] : one.values)
+            values.push_back({json::Object{{"what", text(what)}, {"old", text(was)}, {"new", text(is)}}});
+        list.push_back({json::Object{{"version", {static_cast<double>(one.version)}}, {"who", text(one.who)}, {"date", text(one.date)}, {"changes", {std::move(values)}}}});
+    }
+    return {std::move(list)};
+}
+
+MachineChange change_of(const json::Value &value) {
+    MachineChange result{.version = static_cast<int>(number_of(value, "version", 1)), .who = text_of(value, "who"), .date = text_of(value, "date")};
+    if (const auto *values = value.member("changes"); values && values->as<json::Array>())
+        for (const auto &one : *values->as<json::Array>())
+            result.values.push_back({text_of(one, "what"), text_of(one, "old"), text_of(one, "new")});
+    return result;
+}
+
 /** "travel X missing", or "G-code template: the block `end` is empty". */
 std::string words(const Blocker &one) { return one.name + (one.reason == "missing" || one.name == "air cut" ? " " : ": ") + one.reason; }
 
@@ -165,6 +186,59 @@ json::Value blocking_json(const std::vector<Blocker> &blocking) {
 
 } // namespace
 
+// trace: R-CAM-030.C8
+std::string air_cut_key(const Machine &machine) {
+    eval::Hasher hash;
+    for (const auto &travel : machine.travel)
+        hash.add(travel ? json::write({*travel}) : std::string("none"));
+    hash.add(machine.units);
+    for (const auto &axis : machine.axes)
+        hash.add(json::write({axis.direction})).add(json::write({axis.scale}));
+    const auto start = machine.dialect.blocks.find("start");
+    hash.add(start == machine.dialect.blocks.end() ? std::string() : start->second);
+    return eval::text_of(hash.key());
+}
+
+std::optional<std::string> untested(const Machine &machine) {
+    const auto pending = machine.air_cut_test.empty() ? std::string() : "Air-cut test " + machine.air_cut_test + " was saved for this machine, and what it showed was never reported. If somebody ran it, report the result before you cut (Set up machine).";
+    if (machine.air_cut == "confirmed" && machine.air_cut_of == air_cut_key(machine))
+        return pending.empty() ? std::nullopt : std::optional(pending);
+    return "Nobody has checked the directions, units and lengths of this machine on the machine itself: no air-cut test confirms them. Run that test before you cut (Set up machine)." + (pending.empty() ? std::string() : " " + pending);
+}
+
+json::Value file_json(const Machine &machine) {
+    return {json_fields::others(to_json(machine), {"owner", "file", "ready", "blocking", "short", "spaceFailure", "spaceFailureVersion"})};
+}
+
+std::string content_of(const Machine &machine) {
+    auto one = machine;
+    one.shared_as.clear();
+    return eval::text_of(eval::Hasher().add(json::write(file_json(one))).key());
+}
+
+// trace: R-CAM-030.C13
+/** What the test showed that a change of a shared machine tells of, if it tells of one. */
+std::optional<std::string> failure_in(const MachineChange &change) {
+    const auto found = std::ranges::find(change.values, AIR_CUT_TEST, [](const auto &value) { return value[0]; });
+    return found == change.values.end() ? std::nullopt : std::optional((*found)[2] + " (" + change.who + ", " + change.date + ")");
+}
+
+/** What a test of somebody else showed, when that is the last thing that happened to a shared machine. */
+std::optional<std::string> shared_failure(const Machine &machine) { return machine.history.empty() ? std::nullopt : failure_in(machine.history.back()); }
+
+// trace: R-CAM-030.C13
+/**
+ * The version that a member has of a shared machine hides what the space says of it. A bad test there counts for it too, unless the version
+ * is newer: it is the same machine. That the space has a better version since puts nothing right in this one.
+ */
+void take_failure(Machine &own, const Machine &shared) {
+    for (const auto &change : shared.history)
+        if (auto failure = failure_in(change); failure && change.version > std::max(own.version, own.space_failure_version)) {
+            own.space_failure = *std::move(failure);
+            own.space_failure_version = change.version;
+        }
+}
+
 std::vector<Blocker> blockers(const Machine &machine) {
     std::vector<Blocker> result;
     const auto add = [&](std::string name, std::optional<std::string> reason) {
@@ -173,20 +247,30 @@ std::vector<Blocker> blockers(const Machine &machine) {
     };
     for (std::size_t i = 0; i < machine.travel.size(); ++i)
         add(std::string("travel ") + AXIS_NAMES[i], fault(machine.travel[i]));
+    if (machine.units.empty())
+        add("units", "missing");
     add("highest feed X and Y", fault(machine.feed_xy));
     add("highest feed Z", fault(machine.feed_z));
     add("spindle range", spindle_fault(machine));
+    if (machine.control.empty())
+        add("who starts the spindle", "missing");
     for (std::size_t i = 0; i < machine.axes.size(); ++i) {
         const auto &axis = machine.axes[i];
         if (std::abs(axis.direction) != 1 || !std::isfinite(axis.scale) || axis.scale <= 0)
             result.push_back({std::string("direction and scale of ") + AXIS_NAMES[i], "a direction is 1 or -1, and a scale is over 0"});
     }
     add("G-code template", template_problem(machine));
+    if (machine.file_mode.empty())
+        add("how bits are changed", "missing");
     if (machine.file_mode == "setup")
         for (auto &one : change_blockers(machine))
             result.push_back(std::move(one));
-    if (machine.air_cut == "outstanding")
-        add("air cut", "not confirmed yet");
+    if (!machine.space_failure.empty())
+        add("air cut", machine.space_failure);
+    else if (machine.air_cut == "outstanding")
+        add("air cut", shared_failure(machine).value_or("not confirmed yet"));
+    else if (machine.air_cut == "confirmed" && machine.air_cut_of != air_cut_key(machine)) // changed in its file
+        add("air cut", "not confirmed for the values that it has now");
     return result;
 }
 
@@ -207,7 +291,14 @@ std::string short_text(const std::vector<Blocker> &blocking) {
 Machines make_machines(const std::vector<ProfileFile> &space, const std::vector<ProfileFile> &member) {
     auto result = built_in();
     add_layer(result, space, MachineOwner::space);
+    for (auto &one : result.machines)
+        if (one.owner == MachineOwner::space)
+            one.shared_as = content_of(one);
+    const auto shared = result.machines;
     add_layer(result, member, MachineOwner::member);
+    for (auto &one : result.machines)
+        if (const auto *other = find(shared, one.id); other && one.owner == MachineOwner::member)
+            take_failure(one, *other);
     return result;
 }
 
@@ -220,6 +311,7 @@ Machines load_machines(const std::string &space_folder, const std::string &membe
     const auto space = files(space_folder), member = files(member_folder);
     auto result = make_machines(space.value_or(std::vector<ProfileFile>{}), member.value_or(std::vector<ProfileFile>{}));
     result.reached = space_folder.empty() || space.has_value();
+    apply_held_back(member_folder, result.machines);
     return result;
 }
 
@@ -259,6 +351,15 @@ Machine machine_of(const json::Value &value) {
     take(result.z_remeasure, value, "zRemeasure");
     take(result.bitsetter_start, value, "bitsetterStart");
     take(result.air_cut, value, "airCut");
+    take(result.air_cut_of, value, "airCutOf");
+    take(result.air_cut_test, value, "airCutTest");
+    take(result.shared_as, value, "sharedAs");
+    take(result.space_failure, value, "spaceFailure");
+    result.space_failure_version = static_cast<int>(number_of(value, "spaceFailureVersion", 0));
+    result.version = static_cast<int>(number_of(value, "version", 0));
+    if (const auto *history = value.member("history"); history && history->as<json::Array>())
+        for (const auto &one : *history->as<json::Array>())
+            result.history.push_back(change_of(one));
     result.bitsetter = yes(value, "bitsetter", false);
     result.probe = yes(value, "probe", false);
     result.tapping = yes(value, "tapping", false);
@@ -286,7 +387,9 @@ Machine machine_of(const json::Value &value) {
 }
 
 json::Value to_json(const Machine &machine) {
-    json::Object travel, feed, spindle{{"control", text(machine.control)}};
+    json::Object travel, feed, spindle;
+    if (!machine.control.empty())
+        spindle.emplace("control", text(machine.control));
     for (std::size_t i = 0; i < AXES.size(); ++i)
         put(travel, AXES[i], machine.travel[i]);
     put(feed, "xy", machine.feed_xy);
@@ -299,8 +402,6 @@ json::Value to_json(const Machine &machine) {
                         {"travel", {std::move(travel)}},
                         {"maxFeed", {std::move(feed)}},
                         {"spindle", {std::move(spindle)}},
-                        {"units", text(machine.units)},
-                        {"fileMode", text(machine.file_mode)},
                         {"bitsetter", {machine.bitsetter}},
                         {"probe", {machine.probe}},
                         {"tapping", {machine.tapping}},
@@ -320,6 +421,18 @@ json::Value to_json(const Machine &machine) {
     say("zRemeasure", machine.z_remeasure);
     say("bitsetterStart", machine.bitsetter_start);
     say("airCut", machine.air_cut);
+    say("airCutOf", machine.air_cut_of);
+    say("airCutTest", machine.air_cut_test);
+    say("sharedAs", machine.shared_as);
+    say("spaceFailure", machine.space_failure);
+    if (machine.space_failure_version > 0)
+        result.emplace("spaceFailureVersion", json::Value{static_cast<double>(machine.space_failure_version)});
+    say("units", machine.units);
+    say("fileMode", machine.file_mode);
+    if (machine.version > 0)
+        result.emplace("version", json::Value{static_cast<double>(machine.version)});
+    if (!machine.history.empty())
+        result.emplace("history", history_json(machine.history));
     return {std::move(result)};
 }
 

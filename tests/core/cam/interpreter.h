@@ -70,6 +70,7 @@ struct Stop {
 struct Rules {
     double safe = 0;       ///< Nothing goes sideways at a rapid below.
     double over = 0;       ///< No rapid ends below.
+    double gently = 0;     ///< Every movement is a cut of at most this feed, also those from a place that is not known; 0 for a usual file.
     bool turns = true;     ///< The spindle has to turn for a cut.
     bool arcs = false;     ///< The file has to say from where the centre of an arc counts.
     bool by_hand = false;  ///< No command switches the spindle.
@@ -327,9 +328,11 @@ class Machine {
             fault("beyond the travel up and down: " + std::to_string(*z));
         if (!out_.first && z)
             out_.first = Place{0, 0, *z};
+        if (rules_.gently > 0 && (code == 0 ? sideways || !z || !z_ || std::abs(*z - *z_) > NEAR : feed_.value_or(1e9) > rules_.gently + NEAR))
+            fault("faster than the machine is known");
         if (!x_ || !y_ || !z_) {
             // Up first, alone, and from there over the first place.
-            if (code != 0)
+            if (code != (rules_.gently > 0 ? 1 : 0))
                 fault("a cut from a place that is not known");
             if (!z_ && (sideways || !z))
                 fault("the first movement is not up alone");

@@ -48,7 +48,18 @@ std::string key_of(Job job, const Placed &placed, const std::vector<Remaining> &
     for (const auto &one : left)
         if (!one.taken.empty() || one.doubt)
             hash.add(json::write(box_json(one.blank)));
-    hash.add(machine ? json::write(to_json(*machine)) : std::string());
+    if (machine) {
+        auto used = *machine; // what only its setup and its sharing need does not outdate a simulation
+        used.air_cut.clear();
+        used.air_cut_of.clear();
+        used.air_cut_test.clear();
+        used.shared_as.clear();
+        used.version = 0;
+        used.history.clear();
+        hash.add(json::write(to_json(used)));
+    } else {
+        hash.add(std::string());
+    }
     return eval::text_of(hash.key());
 }
 
@@ -65,7 +76,7 @@ std::string trial_key_of(const Machine &machine) {
     const auto all = to_json(machine);
     eval::Hasher hash;
     // All but what no file shows: names, where values are from, what the profile still lacks, and what only the time is worked out with.
-    constexpr std::array<std::string_view, 9> BESIDE{"name", "origins", "owner", "file", "ready", "blocking", "short", "airCut", "acceleration"};
+    constexpr std::array<std::string_view, 16> BESIDE{"name", "origins", "owner", "file", "ready", "blocking", "short", "airCut", "airCutOf", "airCutTest", "sharedAs", "spaceFailure", "spaceFailureVersion", "version", "history", "acceleration"};
     for (const auto &[name, value] : *all.as<json::Object>())
         if (std::ranges::find(BESIDE, name) == BESIDE.end())
             hash.add(name).add(json::write(value));

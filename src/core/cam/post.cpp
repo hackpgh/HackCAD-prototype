@@ -5,7 +5,6 @@
 #include "core/stock/library.h"
 
 #include <algorithm>
-#include <cctype>
 #include <cmath>
 #include <cstddef>
 #include <functional>
@@ -18,31 +17,13 @@
 namespace core::cam {
 namespace {
 
-/** A text as a part of a file name that any controller and any stick can take: small letters, digits and `-`. */
-std::string slug(std::string_view text) {
-    constexpr std::size_t LONGEST = 40;
-    std::string result;
-    for (const char c : plain(text)) {
-        const auto letter = static_cast<unsigned char>(c);
-        if (std::isalnum(letter))
-            result += static_cast<char>(std::tolower(letter));
-        else if (!result.empty() && result.back() != '-')
-            result += '-';
-        if (result.size() == LONGEST)
-            break;
-    }
-    while (result.ends_with('-'))
-        result.pop_back();
-    return result.empty() ? "job" : result;
-}
-
 /** The setups of a job as they are called in file names, no two alike. */
 std::vector<std::string> setup_slugs(const Program &program) {
     std::vector<std::string> result;
     for (std::size_t i = 0; i < program.setups.size(); ++i) {
         const auto &name = program.setups[i].name;
         const bool letter = name.size() == 1 && name[0] >= 'A' && name[0] <= 'Z';
-        auto one = letter ? name : slug(name);
+        auto one = letter ? name : file_slug(name);
         const auto is_taken = [&](const std::string &wanted) { return std::ranges::any_of(result, [&](const std::string &other) { return same_name(other, wanted); }); };
         const auto first = one;
         for (std::size_t number = i + 1; is_taken(one); ++number)
@@ -58,9 +39,9 @@ class Writing {
     Writing(const Model &model, const Job &job, Course course, const Wish &wish) : model_(model), job_(job), course_(std::move(course)), wish_(wish), parts_(parts_of(course_)) {}
 
     void files(Posting &result, const std::function<void(std::string &)> &damage) const {
-        auto stem = slug(wish_.written.project);
+        auto stem = file_slug(wish_.written.project);
         if (model_.jobs.size() > 1)
-            stem += "-" + slug(job_.name);
+            stem += "-" + file_slug(job_.name);
         result.stem = stem.size();
         const auto names = setup_slugs(course_.program);
         for (std::size_t i = 0; i < parts_.size(); ++i) {
@@ -187,6 +168,7 @@ Posting post(const Model &model, const Job &job, const std::vector<Machine> &mac
     if (machine) {
         result.by_hand = machine->control != "gcode";
         result.measures = measures_bits(*machine);
+        result.untested = untested(*machine).value_or(std::string());
     }
     if (result.reasons.empty() && (!proof || !machine || steps.empty()))
         result.reasons.push_back({.code = "operation", .text = "This job has nothing to cut. Add an operation first."});
@@ -214,14 +196,17 @@ json::Value to_json(const Posting &posting, Units units) {
         room.push_back(to_json(one, units));
     for (const auto &one : posting.notes)
         notes.push_back(text(one));
-    return {json::Object{{"state", text(posting.stopped ? "stopped" : posting.reasons.empty() ? "ready" : "blocked")},
+    json::Object result{{"state", text(posting.stopped ? "stopped" : posting.reasons.empty() ? "ready" : "blocked")},
                          {"dryRun", {posting.dry_run}},
                          {"byHand", {posting.by_hand}},
                          {"measures", {posting.measures}},
                          {"reasons", {std::move(reasons)}},
                          {"files", {std::move(files)}},
                          {"room", {std::move(room)}},
-                         {"notes", {std::move(notes)}}}};
+                         {"notes", {std::move(notes)}}};
+    if (!posting.untested.empty())
+        result.emplace("untested", text(posting.untested));
+    return {std::move(result)};
 }
 
 } // namespace core::cam
