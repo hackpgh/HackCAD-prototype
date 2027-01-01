@@ -2598,11 +2598,19 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Place from case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Take off the board</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Open %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts take their place from the case on boards that are milled. On this board they stand in its holes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2655,6 +2663,14 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Drag an area that stays free of traces, vias and pads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the part that takes its place from the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click an opening that lights up, or pick one with the arrow keys and Enter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2785,6 +2801,34 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>There is no case around this board yet. The dashed line marked REF only shows where one could be, 10 mm outside the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The case has no opening on this side of %1. Cut a hole through the wall that lies over the board, from a sketch of its own, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The case was changed, and the opening for %1 is not found for sure. The part stays where it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is in the middle of the opening and follows it when the case changes. Click the arrow at the part to let the opening follow the part.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let go of the case</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BoardPage</name>
@@ -2850,6 +2894,26 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Show the whole board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show as reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the outline of the case or a sketch over the board, as a dashed line. It is only to look at and is not exported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Case outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Case and %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3292,6 +3356,46 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Extra connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>REF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opening %1 of %2: %3. Press Enter to put %4 there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the part first that takes its place from the case.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no opening here. Click one that lights up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part → Case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Case → Part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The opening for %1 is not found for sure. Pick it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The opening of %1 follows %2. Click to let %2 follow the opening.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%2 follows the opening of %1. Click to let the opening follow %2.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4160,6 +4264,21 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     <name>CamSimulation</name>
     <message>
         <source>It could not be worked out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CapSection</name>
+    <message>
+        <source>Section through the opening: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shell</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5845,6 +5964,329 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>CutoutMode</name>
+    <message>
+        <source>Click the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a board or place a module first, no board has buttons or ports yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the shell that the openings go into.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Untick any port you do not want an opening for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Untick any control you do not want an opening for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the clearance and the chamfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 added, %n opening(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>CutoutPanel</name>
+    <message>
+        <source>Controls of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One cap for the whole D-pad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this size for all round caps without one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Openings for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The buttons, switches and sticks on a board, or its ports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The board that lies under the shell</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shell</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Each ticked row is an opening. Click a row to type its cap and to see the section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A D-pad is one cap in the shape of a cross on four switches. Untick this when each switch has a button of its own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance: cap size +</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>clearance of the caps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much wider than its cap each opening is, over the full width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>chamfer of the openings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A bevel around the outer edge of each opening; 0 for none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stack-up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stick travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stick travel:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Openings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What is checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The shape of the opening follows the cap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cross</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stick</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The diameter of the cap, or the length of a cross, measured on the cap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arm width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide the arms of the cross are</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the top of the switch to the top of the cap when it is pushed on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The diameter of the stick under its cap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cap thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the lower edge of the cap to its top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pivot height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How high above the board the point is about which the stick tilts; see its data sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the stick tilts from upright to one side; see its data sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full tilt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Type the cap size.</source>
+        <comment>a control of a board</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · the shell is not over it</source>
+        <comment>a control of a board</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · only %2 to %3</source>
+        <comment>a control, the wall between two openings, the other control</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 below the case</source>
+        <comment>a control, and a length</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · level with the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · reaches over an edge or into another hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · opening %2</source>
+        <comment>a control, and a length</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stack-up · %1</source>
+        <comment>a control of a board</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch %1 · cap %2 · opening %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cap %1 · opening %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The height of this control is not known, so nobody can say whether its cap reaches out of the case.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the height of the cap to see whether it stands out of the case.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The cap is %1 below the case. Use a taller cap or a thinner shell.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The cap is level with the case. Use a taller cap or a thinner shell.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cap stands %1 above the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The case is not level here: this is for its highest place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the height, neck, cap thickness, pivot and full tilt of the stick to check it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>✓ Full travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The stick touches the case at %1°, and it tilts %2°. Use a larger opening.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the shell in the 3D view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The library knows no buttons, switches or sticks on this board. Draw a sketch on the shell to cut an opening of your own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The openings fit the sizes that HackCAD has for the ports. The housing of your plug is not checked: measure it before you print for hours.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checked are the sizes that you typed against this shell. Not checked are how far a switch moves when it is pressed, your printer&apos;s accuracy, and whether the caps touch each other. Print one opening first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CuttingDialog</name>
     <message>
         <source>Cut</source>
@@ -7117,6 +7559,206 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>EnclosureMode</name>
+    <message>
+        <source>Click a board or a mounting plate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place a module or draw a board first, there is no board yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The lid is shown lifted · Untick an opening that you do not need · Enter makes the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the sizes of the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added, a base and a lid</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EnclosurePanel</name>
+    <message>
+        <source>Over parts that get warm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The board or the mounting plate that goes into the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a board or a mounting plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>wall thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the walls, the floor and the lid are</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>clearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Between the edge of the board and the wall: 1 mm around a board. A mounting plate has none and may need some filing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standoffs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the holes of the standoffs are for: brass inserts that you press in with a soldering iron, or screws that cut their own thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heat-set insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw into plastic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The largest screw that goes through each hole of the board, or the size that you have</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest that fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>standoff height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the floor to the lower side of the board. Parts below the board can make them higher</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A lid that snaps on uses the gap of your printer. A lid with screws needs posts in the corners, which stand out of the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snap fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screws</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A round grille and four screw holes in the lid. The fan is screwed on from outside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>30 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>40 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Openings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vents</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slots in the lid, 2 mm wide, over the parts that the library marks as warm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This board has no mounting holes. It will rest on corner supports.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They carry it, and nothing holds it down.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screws: %1</source>
+        <comment>a list of sizes</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The standoffs are %1 high.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <comment>a part that gets warm, and how many there are</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No part of this board is marked as warm.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The library knows no ports of this board. Draw a sketch on a wall to cut an opening of your own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outside %1 × %2 × %3, inside %4 high.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The height of %1 is not known. Measure it before you print.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The case fits the sizes that HackCAD has for the board. It does not check your board itself, the housing of your plug, or whether the board goes in past its ports: measure before you print for hours.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ExplodeControls</name>
     <message>
         <source>▶ Play</source>
@@ -8035,6 +8677,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Draw half of the outline of a turned part, such as a table leg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enclosure from board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a case to print that fits around this board</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -13615,6 +14265,10 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Enclosure from board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Update to version %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16255,6 +16909,44 @@ Drag it to another place, or press Alt and an arrow key</source>
     </message>
     <message>
         <source>Turn polygon…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PortRows</name>
+    <message>
+        <source>Openings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Each ticked row is an opening. Point at a row to see where it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is %2 from the wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: its height is not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 faces no wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · reaches %2 into the wall</source>
+        <comment>a port, and a length</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 × %3</source>
+        <comment>a port, and the width and height of its opening</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finger notch · %1</source>
+        <comment>under the row of a card socket</comment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -25863,6 +26555,18 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Line a part of the board up with an opening in the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Align parts with the case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>align, window, button hole, display, case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Make a case that fits around the board</source>
         <translation type="unfinished"></translation>
     </message>
@@ -25872,6 +26576,18 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>case, box, housing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut openings in a shell for the buttons, sticks or ports of a board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut openings for buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>button holes, D-pad, caps, port openings, USB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -14,6 +14,7 @@
 #include "core/eval/steps.h"
 #include "core/features/extrude.h"
 #include "core/features/fits.h"
+#include "core/features/joint.h"
 #include "core/json.h"
 #include "core/naming/reference.h"
 
@@ -76,6 +77,8 @@ kernel::Vec3 minus(const kernel::Vec3 &a, const kernel::Vec3 &b);
 
 /** Joins `one` into the running `all` (the first becomes it) and carries the face names over; a failure of the join. */
 std::optional<kernel::Failure> join_into(std::optional<features::Named> &all, features::Named one);
+/** Joins every piece to `all`, each with the names that the step gives its faces; the first failure. */
+std::optional<kernel::Failure> join_pieces(std::optional<features::Named> &all, const std::vector<features::joint::Piece> &pieces, const std::string &step);
 /** Puts the gap of `fit` for the part into the step's values["gap"], unless the step has one. */
 void default_gap(Step &step, const core::Model &model, std::string_view part, features::Fit fit);
 

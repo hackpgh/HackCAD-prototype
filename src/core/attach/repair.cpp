@@ -29,8 +29,8 @@ std::string step_name(const Model &model, const std::string &id) {
     return feature ? feature->name : naming::words_for_step(id);
 }
 
-/** A part that cannot be found, with what is known of it. */
-json::Object row(const Model &model, Part kind, const PartName &name, const Found &found, const json::Value *at) {
+/** A part that cannot be found, with what is known of it; `from` is the attachment that names a face. */
+json::Object row(const Model &model, Part kind, const PartName &name, const Found &found, const json::Value *from) {
     using State = naming::Outcome::State;
     const auto maker = step_name(model, name.feature);
     const bool is_there = found.body && found.outcome.state == State::found; // and of no use as it is now
@@ -58,8 +58,9 @@ json::Object row(const Model &model, Part kind, const PartName &name, const Foun
                                {"place", to_json(looks->looks.centre)}};
         if (kind == Part::face) {
             json::Object attachment{{"face", to_json(*called)}};
-            if (at)
-                attachment.emplace("at", *at);
+            for (const char *kept : {"at", "shift"})
+                if (const auto *its = from ? from->member(kept) : nullptr)
+                    attachment.emplace(kept, *its);
             candidate.emplace("attachment", json::Value{std::move(attachment)});
         } else {
             candidate.emplace("edge", to_json(*called));
@@ -97,7 +98,7 @@ json::Value read_repair(const Session &session, const json::Value &args) {
                                             {"reason", {plane + " was deleted"}}, {"candidates", {json::Array{}}}}});
         }
         if (const auto face = part_name_from(attachment->second.member("face")))
-            missing.push_back({row(*model, Part::face, *face, find_face(*model, attachment->second), attachment->second.member("at"))});
+            missing.push_back({row(*model, Part::face, *face, find_face(*model, attachment->second), &attachment->second)});
     }
     if (const auto read = sketch::from_json(feature->params); std::holds_alternative<sketch::Sketch>(read)) {
         const auto bodies = bodies_of(*model);

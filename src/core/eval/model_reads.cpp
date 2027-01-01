@@ -232,6 +232,8 @@ void take_plane(Step &step, const core::Model &model, const Plan &plan, const co
         step.references["sketchFace"] = face->path;
         if (const auto *at = attachment->second.member("at"))
             step.references["sketchAt"] = json::write(*at);
+        if (const auto *shift = attachment->second.member("shift"))
+            step.references["sketchShift"] = json::write(*shift);
         // Found as the body was when the sketch was drawn, not as later steps left it (R-SKT-006 C1, #276).
         if (auto after = last_before(plan, model, face->feature, drawing); !after.empty()) {
             step.references["sketchAfter"] = after;

@@ -6,6 +6,7 @@
 
 #include "core/commands.h"
 #include "core/document.h"
+#include "core/library/part.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -55,6 +56,18 @@ std::string command(std::size_t number, const std::string &type, json::Value arg
                                      {"args", std::move(args)}}});
 }
 
+/** The arguments of a step; those of `insert_part` with the file of the built-in library part that they name. */
+json::Value filled_args(const std::string &type, const json::Value &args) {
+    const auto *part = type != "insert_part" ? nullptr : library::find_part(library::builtin_library(), text_of(args, "library"));
+    if (!part)
+        return args;
+    auto filled = args;
+    auto &members = std::get<json::Object>(filled.content);
+    members.erase("library");
+    members["file"] = {part->text};
+    return filled;
+}
+
 } // namespace
 
 const std::vector<Starter> &starters() {
@@ -88,7 +101,8 @@ std::variant<Model, Refusal> build_starter(const Starter &starter, Model model) 
     const auto *steps = starter.source.member("commands");
     for (const auto &step : steps && steps->as<json::Array>() ? *steps->as<json::Array>() : json::Array{}) {
         const auto *args = step.member("args");
-        if (auto refused = run(text_of(step, "type"), args ? *args : json::Value{json::Object{}}))
+        const auto type = text_of(step, "type");
+        if (auto refused = run(type, args ? filled_args(type, *args) : json::Value{json::Object{}}))
             return *refused;
     }
     return *document.snapshot();

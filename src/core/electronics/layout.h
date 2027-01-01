@@ -7,6 +7,7 @@
  */
 #pragma once
 
+#include "core/electronics/case_link.h"
 #include "core/electronics/board.h"
 #include "core/json.h"
 #include "core/kernel/kernel.h"
@@ -41,6 +42,7 @@ struct Placement {
     double rotation = 0; ///< In degrees, counter-clockwise seen from above.
     json::Object unknown = {};
     std::optional<Spot> spot = {}; ///< On a milled board only.
+    std::vector<CaseLink> case_links = {}; ///< The openings in the case that it is tied to; on a milled board only.
 };
 
 /** A wire from hole to hole (M-ELEC-2 F7). */

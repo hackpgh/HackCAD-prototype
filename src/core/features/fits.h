@@ -55,6 +55,9 @@ bool on_machine(const core::Model &model);
  */
 Gap gap_of(const core::Model &model, const core::Part *part, Fit fit);
 
+/** A setting of the printer of the project, or what it is without one. */
+double printer_value(const core::Model &model, const std::string &name, double otherwise);
+
 /** The size of the opening for a part of this size (C1, C2): two gaps more, or for Press the gap less. */
 double fitted(double size, Fit fit, double gap);
 

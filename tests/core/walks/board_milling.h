@@ -48,6 +48,8 @@ inline Walk board_milling() {
                 const auto found = core::cam::hindrance_of(step.model, *layout);
                 if (found.problem.empty() && found.errors == 0)
                     return commands::make("update_board_job", R"({"job":")" + job->id + R"(","openConnections":true,"again":true})");
+            } else if (made && core::cam::board_state(step.model, *job) == core::cam::BoardState::current) { // nothing else has changed its board
+                return commands::make("set_board", R"({"layout":")" + core::cam::layout_of_body(step.model, job->body)->id + R"(","thickness":1.2})");
             }
         return std::nullopt;
     });

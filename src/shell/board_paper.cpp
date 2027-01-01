@@ -32,8 +32,10 @@ void BoardPaper::changed() {
 void BoardPaper::setBoard(const QJsonObject &board) {
     const bool isOther = board[u"layout"] != m_board[u"layout"];
     m_board = board;
-    if (isOther)
+    if (isOther) {
         m_over = m_cursor = QString();
+        setCase({});
+    }
     if (isOther) {
         m_drag = {};
         m_held = {};
@@ -55,6 +57,7 @@ void BoardPaper::setBoard(const QJsonObject &board) {
     if (!m_isMoved)
         fit();
     followNext();
+    m_chipsView = {}; // parts may have moved
     if (isOther)
         emit busyChanged();
     emit layersChanged();
@@ -232,6 +235,8 @@ QJsonObject BoardPaper::entry(QStringView list, const QString &id) const {
 QStringList BoardPaper::stops() const {
     QStringList result;
     for (const auto list : {u"parts", u"traces", u"vias", u"holes", u"keep_outs"}) {
+        if (m_tool == Tool::Opening && QStringView(list) != u"parts")
+            break; // only a part takes its place from the case
         const auto entries = m_board[list].toArray();
         for (const auto &one : entries)
             result << one[QStringView(list) == u"parts" ? "part"_L1 : "id"_L1].toString();
@@ -293,7 +298,7 @@ void BoardPaper::fit() {
     m_middle = {};
     double wide = 160, high = 100; // before there is a board
     if (const auto outline = pointsOf(m_board[u"outline"]); !outline.isEmpty()) {
-        const auto box = outline.boundingRect();
+        const auto box = m_isCaseShown ? outline.boundingRect().united(caseBox()) : outline.boundingRect();
         wide = box.width();
         high = box.height();
         m_middle = box.center();

@@ -7,6 +7,8 @@
 #include <QLatin1StringView>
 #include <QList>
 #include <QString>
+#include <QStringList>
+#include <QVariant>
 
 #include <utility>
 
@@ -15,6 +17,7 @@ class QComboBox;
 class QEvent;
 class QFormLayout;
 class QLabel;
+class QJsonValue;
 class QListWidget;
 class QObject;
 class QPushButton;
@@ -36,6 +39,9 @@ QListWidget *rowList(const QString &name, const QString &spoken);
 
 /** Makes a list as high as its rows as they are laid out, up to six of them. */
 void fitRows(QListWidget &list);
+
+/** Adds a choice among words with its label in front; each entry has its words and its data, and `name` is the object name. */
+QComboBox *addChoice(QFormLayout &form, const QString &name, const QString &words, const QString &tip, const QList<std::pair<QString, QVariant>> &entries);
 
 /** The name of a group of fields, in bold. */
 QLabel *headingOf(const QString &text);
@@ -88,5 +94,8 @@ void showProblem(QLabel &problem, const QWidget &panel, QFormLayout &form, const
 
 /** Whether an event is Enter or Return pressed in a field, but not in a list that is open. */
 bool isEnter(QObject *watched, QEvent *event);
+
+/** The texts of a list in an answer of the core. */
+QStringList textsIn(const QJsonValue &list);
 
 } // namespace operation_panel

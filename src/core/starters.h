@@ -1,7 +1,9 @@
 /**
  * @file
- * The templates of the start screen and the built-in sample projects (R-APP-015 C4, C5, R-LIB-011 C4): each a short list of
- * commands with its sizes as settings, in data/starters. A new project is built from one; the starter itself never changes.
+ * The templates of the start screen and the built-in sample projects (R-APP-015 C4, C5, R-LIB-011 C4): each a list of
+ * commands with its sizes as settings, in data/starters. A step that inserts a library part names it in `library` instead of
+ * holding its file, so a starter has the part as the library has it now. A new project is built from one; the starter itself
+ * never changes.
  */
 #pragma once
 

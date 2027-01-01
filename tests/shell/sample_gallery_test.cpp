@@ -123,6 +123,7 @@ private slots:
     void aNewVersionWaits();
     void offlineSpace();
     void startFromASample();
+    void theHandheldOpensAsACopy();
     void publishASample();
     void publishAsksToSaveFirst();
     void aSpaceThatRefuses();
@@ -184,7 +185,7 @@ void SampleGalleryTest::offlineSpace() {
     App app(QDir(folder.path()).filePath(u"unplugged drive"_s));
     QVERIFY(app.find(u"samplesOffline"_s)->isVisibleTo(&app.gallery()));
     QCOMPARE(app.find<QLabel>(u"samplesOffline"_s)->text(), u"Space samples are offline"_s);
-    QCOMPARE(app.shown(), (QStringList{u"Mounting plate"_s, u"Night light case"_s, u"Pen cup"_s, u"Wall shelf"_s}));
+    QCOMPARE(app.shown(), (QStringList{u"Handheld"_s, u"Mounting plate"_s, u"Night light case"_s, u"Pen cup"_s, u"Wall shelf"_s}));
 }
 
 // C5: a sample opens as a new project without a file, and the sample is not changed.
@@ -216,6 +217,38 @@ void SampleGalleryTest::startFromASample() {
     QTRY_COMPARE(app.window.windowTitle(), u"Wall shelf — HackCAD"_s);
     QCOMPARE(app.project.type(), u"woodworking"_s);
     QVERIFY(app.project.path().isEmpty());
+}
+
+// R-ELEC-030 TC-2: the Handheld opens as a project that the member names when saving it, and the sample stays as it was.
+void SampleGalleryTest::theHandheldOpensAsACopy() {
+    const QTemporaryDir folder;
+    App app(QDir(folder.path()).filePath(u"space"_s));
+    const auto start = [&] {
+        QTRY_VERIFY(app.screen.isVisible());
+        app.find<QAbstractButton>(u"sampleFilter-electronics"_s)->click();
+        QCOMPARE(app.shown(), (QStringList{u"Handheld"_s, u"Night light case"_s}));
+        app.find<QAbstractButton>(u"sample-sample-handheld"_s)->click();
+        const auto texts = app.gallery().findChildren<QLabel *>();
+        QVERIFY(std::ranges::any_of(texts, [](const auto *label) {
+            return label->isVisible() && label->text().contains(u"Nobody has printed or built it"_s);
+        }));
+        app.find<QPushButton>(u"startFromSample"_s)->click();
+        QTRY_COMPARE(app.window.windowTitle(), u"Handheld — HackCAD"_s);
+        QVERIFY(app.project.path().isEmpty());
+        QCOMPARE(app.project.type(), u"electronics"_s);
+        QCOMPARE(app.project.parts().size(), 5);
+    };
+    start();
+    if (QTest::currentTestFailed())
+        return;
+    QVERIFY(runCommand(app.project, "create_part", R"({"name":"Strap"})"));
+    const auto file = QDir(folder.path()).filePath(u"my-handheld.hackcad"_s);
+    app.window.files().askWhereToSave = [file](const QString &) { return file; };
+    QVERIFY(app.window.files().save());
+    QTRY_COMPARE(app.window.windowTitle(), u"my-handheld — HackCAD"_s);
+    QCOMPARE(app.project.parts().size(), 6);
+    app.project.close();
+    start(); // five parts again, without the strap
 }
 
 // DLG-LIB-02: Project ▸ Publish as sample project puts the project in the gallery chosen, with what is ticked. The space does not

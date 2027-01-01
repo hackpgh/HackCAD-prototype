@@ -3,6 +3,7 @@
 #include "add_board_dialog.h"
 #include "board_paper.h"
 #include "board_words.h"
+#include "case_keeping.h"
 #include "circuit_panel.h"
 #include "circuit_views.h"
 #include "library_details.h"
@@ -63,7 +64,8 @@ BoardMode::BoardMode(const ModeHost &host)
       m_drawer(host.project, u"schematic"_s, [this](const QJsonObject &drawing) { m_page->views().schematic().setDrawing(drawing); }),
       m_lookedReader(host.project, u"board"_s, [this](const QJsonObject &board) { takeLooked(board); }),
       m_lookedProtoReader(host.project, u"proto_board"_s, [this](const QJsonObject &board) { takeLooked(board); }),
-      m_assist(host.project, u"route_assist"_s, [this](const QJsonObject &answer) { takeRoutes(answer); }) {
+      m_assist(host.project, u"route_assist"_s, [this](const QJsonObject &answer) { takeRoutes(answer); }),
+      m_caseReader(host.project, u"board_case"_s, [this](const QJsonObject &answer) { takeCase(answer); }) {
     setParent(&host.owner);
     host.properties.insertWidget(host.properties.count() - 1, m_panel, 1); // above the free space
     host.properties.insertWidget(host.properties.count() - 2, m_circuitPanel); // above that of the board
@@ -92,6 +94,7 @@ BoardMode::BoardMode(const ModeHost &host)
     joinWires();
     joinViews();
     joinAssist();
+    joinCase();
     joinLinks();
     // The panels over the view close when the window becomes narrow or wide, also with larger letters: this one comes back.
     host.onNarrowChanged([this] { m_opened = (isShown() || m_asksHeights) && m_host.openProperties(true); });
@@ -137,13 +140,13 @@ AddBoardDialog *BoardMode::dialog() const { return m_dialog; }
 
 bool BoardMode::isShown() const { return m_page && !m_page->isHidden(); }
 
-bool BoardMode::isBoardTool(const QString &tool) { return tool == "board"_L1 || tool == "place_part"_L1 || tool == "route"_L1 || tool == "design_check"_L1; }
+bool BoardMode::isBoardTool(const QString &tool) { return tool == "board"_L1 || tool == "place_part"_L1 || tool == "route"_L1 || tool == "design_check"_L1 || tool == "place_from_case"_L1; }
 
 bool BoardMode::hasModules() const { return answerOf(m_host.project, u"modules"_s, {})["checks"_L1].toBool(); }
 
 bool BoardMode::isUnderMap() const { return m_host.tools.active() == "pin_map"_L1; }
 
-bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning() || m_drawer.isRunning() || m_lookedReader.isRunning() || m_lookedProtoReader.isRunning() || m_assist.isRunning() || m_links->isBusy(); }
+bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning() || m_drawer.isRunning() || m_lookedReader.isRunning() || m_lookedProtoReader.isRunning() || m_assist.isRunning() || m_caseReader.isRunning() || (m_keeping && m_keeping->isRunning()) || m_links->isBusy(); }
 
 // The tools -------------------------------------------------------------------------------------------------------------------------
 
@@ -253,6 +256,7 @@ void BoardMode::beginNew() {
     m_soon.stop();
     m_reader.cancel();
     m_checker.cancel();
+    m_caseReader.cancel();
     m_asksHeights = false;
     m_board = {};
     auto &paper = m_page->paper();
@@ -300,7 +304,7 @@ void BoardMode::makeReady(const QString &type, const QJsonObject &args) {
     }
     if (const auto all = boards(); !all.isEmpty())
         open(all.last().first);
-    if (tool == "place_part"_L1 || tool == "route"_L1)
+    if (tool == "place_part"_L1 || tool == "route"_L1 || (tool == "place_from_case"_L1 && !isProto()))
         m_host.tools.start(tool);
 }
 
@@ -334,10 +338,13 @@ bool BoardMode::openForTool(bool needsCopper) {
                           open(layout);
                           m_host.tools.start(tool);
                       }}};
-        m_page->say(tr("The design check is for boards that are milled. The holes of this board join its parts."), fixes);
+        m_page->say(tool == "place_from_case"_L1 ? tr("Parts take their place from the case on boards that are milled. On this board they stand in its holes.")
+                                                 : tr("The design check is for boards that are milled. The holes of this board join its parts."),
+                    fixes);
         return false;
     }
-    const auto all = needsCopper ? boards(true) : ownBoards();
+    const bool changes = !needsCopper || m_host.tools.active() == "place_from_case"_L1; // which a linked board cannot be
+    const auto all = changes ? ownBoards(needsCopper) : boards(true);
     if (all.isEmpty()) {
         ask(tr("Parts go on a board. Pick how you want to make the board."));
         return false;
@@ -365,8 +372,8 @@ QList<QPair<QString, QString>> BoardMode::boards(bool onlyMilled) const {
     return all;
 }
 
-QList<QPair<QString, QString>> BoardMode::ownBoards() const {
-    auto all = boards();
+QList<QPair<QString, QString>> BoardMode::ownBoards(bool onlyMilled) const {
+    auto all = boards(onlyMilled);
     all.removeIf([this](const auto &one) { return m_links->find(one.first); });
     return all;
 }
@@ -389,6 +396,8 @@ void BoardMode::joinPage() {
     connect(&paper, &BoardPaper::selectedChanged, this, [this] {
         if (!m_isNew && isShown()) {
             showPanel();
+            if (m_page->paper().tool() == BoardPaper::Tool::Opening)
+                readCase(); // the openings on its side of the board
             if (!m_isMarking && !isLinked()) // its parts are not those of the circuit
                 setMark(m_page->paper().markOfSelected());
         }
@@ -505,6 +514,7 @@ void BoardMode::open(const QString &layout) {
     m_page->showKind(isProto(), kindName());
     m_page->showBoards(boards(), layout);
     showPage();
+    readCase(); // which only a board in view has around it
     applyMark();
     m_page->paper().fit();
     m_page->paper().setFocus();
@@ -523,6 +533,7 @@ void BoardMode::close() {
     m_reader.cancel();
     m_protoReader.cancel();
     m_checker.cancel();
+    m_caseReader.cancel();
     m_drawer.cancel();
     m_lookedReader.cancel();
     m_lookedProtoReader.cancel();
@@ -563,6 +574,7 @@ void BoardMode::projectStarted() {
     m_last.clear();
     m_looked.clear();
     m_checks = false;
+    m_lostOpenings.clear();
     m_panel->showCheck({});
 }
 
@@ -607,6 +619,9 @@ void BoardMode::takeBoard(const QJsonObject &board) {
         if (std::ranges::none_of(parts, [](const auto &one) { return one[u"height"].isNull(); }))
             close();
     }
+    m_page->showReferences(sketches());
+    readCase();
+    m_keeping->look(); // the paper is no longer busy with what was let go
     emit boardRead();
 }
 
@@ -702,6 +717,8 @@ std::optional<QString> BoardMode::hint() const {
         return tr("Click where the mounting hole goes");
     case BoardPaper::Tool::KeepOut:
         return tr("Drag an area that stays free of traces, vias and pads");
+    case BoardPaper::Tool::Opening:
+        return paper.selected().isEmpty() ? tr("Click the part that takes its place from the case") : tr("Click an opening that lights up, or pick one with the arrow keys and Enter");
     default:
         break;
     }

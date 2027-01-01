@@ -79,6 +79,14 @@ kernel::Result<kernel::Looks> looks_of(const Solid &host, const std::string &pat
 
 } // namespace
 
+void take_motion(Step &step, const kernel::Motion &at) {
+    for (std::size_t i = 0; i < at.turn.size(); ++i)
+        step.values["at" + std::to_string(i)] = at.turn[i];
+    step.values["at9"] = at.shift.x;
+    step.values["at10"] = at.shift.y;
+    step.values["at11"] = at.shift.z;
+}
+
 kernel::Motion motion_of(const Step &step) {
     kernel::Motion at;
     for (std::size_t i = 0; i < at.turn.size(); ++i)

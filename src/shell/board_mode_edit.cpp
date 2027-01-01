@@ -135,6 +135,11 @@ void BoardMode::sayPreview(const QJsonObject &answer) {
         words = board_words::withoutCode(problem);
         if (paper.isRouting())
             fixes = {undo};
+        if (const auto part = paper.draggedPart(); isTied(part, true)) { // this stays when the part is let go and goes back
+            m_hasPreviewWords = false;
+            m_page->say(words, {letGoFix(part)});
+            return;
+        }
     } else if (finish == "other_net"_L1) {
         words = tr("This trace is %1 and ends on %2, which must not touch it.").arg(start[u"shown"].toString(), end[u"shown"].toString());
         fixes = {undo};
@@ -203,6 +208,8 @@ void BoardMode::tellRefusal(const QString &type, const QJsonObject &args) {
                   }}};
     } else if (m_board[u"copper"].toInt() == 1 && (type == "add_via"_L1 || args[u"via"].toBool() || args[u"layer"].toString() == "top"_L1)) {
         fixes = {twoLayers()};
+    } else if (const auto part = args[u"part"].toString(); type == "place_on_board"_L1 && isTied(part, true)) {
+        fixes = {letGoFix(part)};
     }
     m_page->say(board_words::withoutCode(problem), fixes);
 }
@@ -251,9 +258,13 @@ void BoardMode::showMenu(const QString &id, const QPoint &at, const QPointF &pla
         if (!trace.isEmpty())
             menu->addAction(tr("Add a via here"), this, [this, net, place] { change(u"add_via"_s, {{u"net"_s, net}, {u"x"_s, place.x()}, {u"y"_s, place.y()}}); });
     }
-    if (paper.part(id).isEmpty())
+    if (paper.part(id).isEmpty()) {
         menu->addAction(tr("Delete"), this, [this, item] { change(u"delete_board_items"_s, item); });
-    else
+    } else {
+        menu->addAction(tr("Place from case"), this, [this, id] { pickOpening(id); });
+        if (isTied(id, false))
+            menu->addAction(tr("Let go of the case"), this, letGoFix(id).run);
         menu->addAction(tr("Take off the board"), this, [this, id] { change(u"take_off_board"_s, {{u"part"_s, id}}); });
+    }
     menu->popup(at);
 }

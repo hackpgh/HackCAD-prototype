@@ -6,6 +6,7 @@
 #include "core/attach/links.h"
 #include "core/attach/overlays.h"
 #include "core/drawing/dimensions.h"
+#include "core/electronics/case_links.h"
 #include "core/exchange/references.h"
 #include "core/history/chain.h"
 #include "core/params/commands.h"
@@ -77,6 +78,8 @@ std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view com
         attach::follow_all(joined, applied.model);
     drawing::settle(*model_, applied.model);
     if (auto refusal = history::refuse_loop(*model_, applied.model))
+        return std::move(*refusal);
+    if (auto refusal = electronics::refuse_case_loop(*model_, applied.model))
         return std::move(*refusal);
     if (auto refusal = exchange::refuse_changed_reference(*model_, applied.model))
         return std::move(*refusal);

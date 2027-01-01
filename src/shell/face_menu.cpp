@@ -1,5 +1,6 @@
 #include "face_menu.h"
 
+#include "enclosure_mode.h"
 #include "export_mode.h"
 #include "interface_scale.h"
 #include "project.h"
@@ -63,6 +64,7 @@ bool FaceMenu::showFor(const render::Item &face, const QPoint &at) {
             exporting->openCutting(QJsonDocument(args).toJson(QJsonDocument::Compact));
     });
     addTurning(face);
+    addEnclosure(face);
     if (steps.isEmpty()) {
         m_menu->popup(m_viewport.mapToGlobal(at));
         return true;
@@ -110,6 +112,20 @@ void FaceMenu::addTurning(const render::Item &face) {
     connect(turning, &QAction::triggered, this, [this, face] {
         if (auto *mode = m_modes.find<TurningMode>())
             mode->startOn(face);
+    });
+}
+
+/** Enclosure from board, on a board, a module or a mounting plate (DLG-ELEC-03.I1). */
+void FaceMenu::addEnclosure(const render::Item &face) {
+    const auto board = boardNear(m_project, caseBoards(m_project), QString::fromStdString(face.body));
+    if (board.isEmpty())
+        return;
+    auto *enclosure = m_menu->addAction(tr("Enclosure from board"));
+    enclosure->setObjectName(QStringLiteral("enclosureFromBoard"));
+    enclosure->setToolTip(tr("Make a case to print that fits around this board"));
+    connect(enclosure, &QAction::triggered, this, [this, board] {
+        if (auto *mode = m_modes.find<EnclosureMode>())
+            mode->startWith(board);
     });
 }
 

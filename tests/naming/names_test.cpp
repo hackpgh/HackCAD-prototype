@@ -3,6 +3,8 @@
 
 #include "core/artwork/outlines.h"
 #include "core/electronics/board_form.h"
+#include "core/electronics/cutouts.h"
+#include "core/electronics/enclosure.h"
 #include "core/electronics/mounting_plate.h"
 #include "core/eval/key.h"
 #include "core/kernel/motion.h"
@@ -132,6 +134,33 @@ eval::Step mounting_plate() {
                                                              {.part = "b/corner-1", .from = {50, 20, 3}, .to = {50, 20, 9}, .u = across, .v = along, .wide = 4, .high = 4}});
     step.references["cut"] = core::electronics::pieces_text({{.part = "a/hole-1", .from = {20, 20, 4}, .to = {20, 20, 8}, .u = across, .v = along, .wide = 3.5, .high = 3.5, .round = true},
                                                              {.part = "b/board", .from = {51, 21, 8}, .to = {51, 21, 12}, .u = across, .v = along, .wide = 4, .high = 4}});
+    return step;
+}
+
+/** The base of a case for that board, with a standoff and a notch in its wall; or its lid, with a post and a hole for a screw (#122). */
+eval::Step enclosure(bool lid) {
+    using features::joint::Piece;
+    auto step = steps::picking(lid ? core::electronics::BOARD_ENCLOSURE_LID : core::electronics::BOARD_ENCLOSURE, 1, {});
+    const auto form = core::electronics::typed_form(80, 40, 3, 1.6, {});
+    step.references["outline"] = json::write(core::electronics::rim_json(std::get<core::electronics::BoardForm>(form).shape.outer));
+    step.values = {{"at0", 1}, {"at4", 1}, {"at8", 1}, {"wall", 2}, {"clearance", 1}, {"floor", -5}, {"top", 12}, {"slip", 0.2}, {"lip", lid ? 1.8 : 0}};
+    const kernel::Vec3 across{1, 0, 0}, along{0, 1, 0};
+    const double from = lid ? 12 : -7, to = lid ? 14 : 0;
+    step.references["add"] = core::electronics::pieces_text({{.part = "stand-1", .from = {10, 10, from}, .to = {10, 10, to}, .u = across, .v = along, .wide = 7, .high = 7, .round = true}});
+    step.references["cut"] = core::electronics::pieces_text({{.part = "bore-1", .from = {10, 10, from + 1}, .to = {10, 10, to + 1}, .u = across, .v = along, .wide = 3.5, .high = 3.5, .round = true}});
+    step.references["notches"] = core::electronics::pieces_text({{.part = "notch-usb", .from = {38, 0, 4}, .to = {45, 0, 4}, .u = {0, 1, 0}, .v = {0, 0, 1}, .wide = 12, .high = 6, .round = true}});
+    return step;
+}
+
+/** Openings in the plate for a button and a cross, with their chamfers (#122). */
+eval::Step openings() {
+    auto step = steps::picking(core::electronics::BOARD_CUTOUTS, 2, {});
+    step.references["body"] = "extrude-1";
+    core::electronics::Cutouts all;
+    all.controls = {{.cap = {.size = 6}, .id = "S1", .name = "A", .at = {10, 10}},
+                    {.cap = {.shape = core::electronics::CapShape::cross, .size = 14, .arm = 5}, .id = "S2", .name = "Menu", .at = {30, 20}, .turn = 30}};
+    step.references["openings"] = core::electronics::cutouts_text(all);
+    step.values = {{"at0", 1}, {"at4", 1}, {"at8", 1}, {"at11", -5}};
     return step;
 }
 
@@ -438,6 +467,9 @@ TEST(names, every_step_names_every_face) {
         {"reference_board", {typed_board()}},
         {"milled_board", {milled_board()}},
         {"mounting_plate", {mounting_plate()}},
+        {"board_enclosure", {enclosure(false)}},
+        {"board_enclosure_lid", {enclosure(true)}},
+        {"board_cutouts", {plate(), openings()}},
         // A printed gear with the bore for a flat shaft, and the holes for its motor (#109).
         {"gear", {[] {
              auto gear = steps::picking("gear", 1, {});

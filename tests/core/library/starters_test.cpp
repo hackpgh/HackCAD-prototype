@@ -44,13 +44,13 @@ TEST(starters, every_one_builds_in_millimetres_and_inches) {
     for (const auto &starter : core::starters())
         for (const auto units : {core::Units::mm, core::Units::inch_fractions}) {
             const auto model = built(starter.id, units);
-            ASSERT_EQ(model.parts.size(), 1u) << starter.id;
+            ASSERT_EQ(model.parts.size(), starter.id == "sample-handheld" ? 5u : 1u) << starter.id;
             EXPECT_FALSE(model.parameters.empty()) << starter.id;
             EXPECT_GT(measured(model, "extrude-1").volume, 0) << starter.id;
         }
 }
 
-// The templates that the project types name are all there, and samples are one of each type with a description and an owner.
+// The templates that the project types name are all there, and samples are of each type, with a description and an owner.
 TEST(starters, the_types_name_templates_that_exist) {
     const auto profiles = core::load_profiles("");
     for (const auto &type : profiles.types)
@@ -65,7 +65,7 @@ TEST(starters, the_types_name_templates_that_exist) {
             EXPECT_EQ(starter.owner, "HackCAD");
             types.push_back(starter.type);
         }
-    EXPECT_EQ(types.size(), 4u);
+    EXPECT_EQ(types.size(), 5u); // two are electronics
     EXPECT_EQ(core::find_starter("no-such-template"), nullptr);
 }
 

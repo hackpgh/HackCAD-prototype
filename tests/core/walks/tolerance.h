@@ -25,6 +25,11 @@ inline std::optional<std::string> size_for_tolerance(const core::Model &model) {
     return std::nullopt;
 }
 
+/** A tolerance for the first dimension of `sheet`. */
+inline std::string sheet_tolerance(const core::drawing::Sheet &sheet) {
+    return commands::make("set_sheet_tolerance", R"({"sheet":")" + sheet.id + R"(","dimension":")" + sheet.dimensions.front().id + R"(","type":"plusMinus","upper":"0.1"})");
+}
+
 inline Walk tolerance() {
     Walk walk{.module = "tolerance", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
@@ -50,8 +55,15 @@ inline Walk tolerance() {
         if (sheet.dimensions.empty())
             return dimension_of_front(step.model, sheet.id);
         if (!sheet.dimensions.front().last.tolerance)
-            return commands::make("set_sheet_tolerance", R"({"sheet":")" + sheet.id + R"(","dimension":")" + sheet.dimensions.front().id + R"(","type":"plusMinus","upper":"0.1"})");
+            return sheet_tolerance(sheet);
         return commands::make("delete_sheet", R"({"sheet":")" + sheet.id + R"("})");
+    });
+    // Other walks can take those steps: the first sheet that the walk of the module drawing gives a dimension gets its tolerance at once.
+    walk.waiting.emplace_back([](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        if (step.types.count("set_sheet_tolerance") || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()) || step.model.sheets.empty() ||
+            step.model.sheets.front()->dimensions.empty())
+            return std::nullopt;
+        return sheet_tolerance(*step.model.sheets.front());
     });
     return walk;
 }

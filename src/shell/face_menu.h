@@ -46,6 +46,7 @@ protected:
 
 private:
     void addTurning(const render::Item &face);
+    void addEnclosure(const render::Item &face);
     void light(std::vector<render::Item> faces);
 
     Project &m_project;

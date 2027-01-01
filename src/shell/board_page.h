@@ -45,6 +45,10 @@ public:
     void showBoards(const QList<QPair<QString, QString>> &boards, const QString &open);
     /** Whether it is a board with holes, which has no layers and is no body in 3D; `name` says which kind. */
     void showKind(bool isProto, const QString &name);
+    /** Lists the sketches that can be shown over the board beside the outline of the case, as ID and name. */
+    void showReferences(const QList<QPair<QString, QString>> &sketches);
+    /** The sketch that is shown over the board; empty when none is. */
+    QString reference() const;
     /** Says something below the board, with buttons for what helps; empty words take the row away. */
     void say(const QString &words, const QList<BoardFix> &fixes = {});
     /** What is said now. */
@@ -58,6 +62,8 @@ signals:
     /** "Top copper" was clicked on a board that has copper on the bottom only. */
     void topMissing();
     void boardChosen(const QString &layout);
+    /** Another sketch is shown over the board, or none. */
+    void referenceChanged();
     /** A part of the library is dragged over the board for the first time. */
     void carried(const LibraryInsertion &insertion);
 
@@ -71,6 +77,7 @@ protected:
 private:
     QWidget *makeStrip();
     QWidget *makeLinks();
+    QComboBox *makeReference();
     void showLayers();
     void showLinks();
 
@@ -82,7 +89,7 @@ private:
     QString m_kind;
     QToolButton *m_top = nullptr, *m_bottom = nullptr, *m_other = nullptr, *m_silk = nullptr, *m_drill = nullptr;
     QToolButton *m_wire = nullptr, *m_bridge = nullptr, *m_cut = nullptr, *m_underside = nullptr;
-    QComboBox *m_boards = nullptr;
+    QComboBox *m_boards = nullptr, *m_reference = nullptr;
     QWidget *m_layers = nullptr, *m_links = nullptr;
     QPushButton *m_solid = nullptr;
     QWidget *m_message = nullptr;

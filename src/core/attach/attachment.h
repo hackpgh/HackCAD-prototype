@@ -53,6 +53,9 @@ bool is_turning(const Feature &sketch);
 /** The plane of an attachment to a blank, or why there is none. */
 std::variant<kernel::FlatFace, std::string> on_blank(const eval::Plan &plan, const json::Value &attachment);
 
+/** A plane moved within itself by the `shift` of an attachment, `[along its x axis, along its y axis]` in mm, if it has one (R-ELEC-029 C5). */
+kernel::Plane shifted(kernel::Plane plane, const json::Value *shift);
+
 /** Where an attachment is, or why it is nowhere. */
 std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const json::Value &attachment);
 

@@ -32,7 +32,7 @@ const Known PIN = {"number", "name", "role", "can", "called", "note", "reserved"
 const Known WIRE_END = {"pin", "at"};
 const Known PAD = {"pin", "at", "size", "shape", "hole"};
 const Known BORE = {"at", "size"};
-const Known PORT = {"name", "at", "direction", "width", "height", "up"};
+const Known PORT = {"name", "at", "direction", "width", "height", "up", "card"};
 const Known BOARD = {"thickness", "underside", "version", "corners", "keepOut"};
 const Known KEEP_OUT = {"name", "outline"};
 
@@ -115,7 +115,10 @@ std::optional<Refusal> take_port(const json::Value &item, Electronic &part) {
     const auto up = item.member("up") ? length(item, "up") : std::nullopt;
     if (item.member("up") && !up)
         return Refusal{"The \"up\" of a port is the height of its middle in mm, larger than 0, or it is left out."};
-    part.ports.push_back({text(item, "name"), *at, {way->x / reach, way->y / reach}, *width, *height, up});
+    const auto *card = item.member("card");
+    if (card && !card->as<bool>())
+        return Refusal{"The \"card\" of a port says with true or false whether a card goes into it."};
+    part.ports.push_back({text(item, "name"), *at, {way->x / reach, way->y / reach}, *width, *height, up, card && *card->as<bool>()});
     return std::nullopt;
 }
 

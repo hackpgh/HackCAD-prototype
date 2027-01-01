@@ -45,10 +45,10 @@ enum class BoardState {
     gone         ///< The board was deleted.
 };
 BoardState board_state(const Model &model, const Job &job);
-/** What a member reads about it; empty while nothing is wrong. */
 /** Why a board that is linked from a file cannot be milled: its copper stays in the file. Empty for a board that is drawn here. */
 std::string linked_problem(const electronics::Layout &layout);
 
+/** What a member reads about it; empty while nothing is wrong. */
 std::string board_state_text(BoardState state);
 
 /** Something of a board that is not milled, and where it is on the board. */

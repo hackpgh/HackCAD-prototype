@@ -68,8 +68,8 @@ void CommonToolsTest::commonToolsFirst() {
     for (const auto &type : {u"woodworking"_s, u"print3d"_s, u"electronics"_s, u"machining"_s}) {
         App app(type);
         app.settings.setShowsPictures(false); // 17 cards need more than 1600 px; aNarrowWindowKeepsThem has them
-        if (type == u"woodworking"_s)
-            app.window.resize(1900, 1000); // it has the most tools; at 1600 px the last ones are under More
+        if (type == u"woodworking"_s || type == u"electronics"_s)
+            app.window.resize(1900, 1000); // they have the most tools; at 1600 px the last ones are under More
         QApplication::processEvents();
         const auto all = app.tools.tools({});
         const auto own = all.mid(common.size());

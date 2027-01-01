@@ -20,9 +20,13 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 namespace {
+
+const QString NO_OUTLINE = u"none"_s; ///< No sketch has this ID.
 
 QToolButton *layerButton(const QString &words, const QString &tip, const QString &name) {
     auto *button = new QToolButton;
@@ -110,6 +114,7 @@ QWidget *BoardPage::makeStrip() {
     whole->setToolTip(tr("Show the whole board"));
     whole->setAutoDefault(false);
     row->addWidget(whole);
+    row->addWidget(m_reference = makeReference());
     auto *solid = m_solid = new QPushButton;
     solid->setAutoDefault(false);
     row->addStretch(1); // the view has its own buttons on the right
@@ -130,6 +135,43 @@ QWidget *BoardPage::makeStrip() {
     connect(whole, &QPushButton::clicked, m_paper, &BoardPaper::fit);
     connect(solid, &QPushButton::clicked, this, &BoardPage::solidWanted);
     return strip;
+}
+
+/** What is drawn over the board to look at, and is no part of it. */
+// trace: SCR-ELEC-02.I10
+QComboBox *BoardPage::makeReference() {
+    auto *list = new QComboBox;
+    nameScreenPart(*list, "SCR-ELEC-02.E21"_L1, tr("Show as reference"));
+    list->setToolTip(tr("Show the outline of the case or a sketch over the board, as a dashed line. It is only to look at and is not exported"));
+    list->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    list->setMinimumContentsLength(10);
+    setScaledMinimumWidth(*list, 64); // it gives room to the buttons of the layers when letters are wide
+    list->addItem(tr("Case outline"), QString());
+    list->addItem(tr("No outline"), NO_OUTLINE);
+    connect(list, &QComboBox::currentIndexChanged, this, [this, list] {
+        m_paper->setCaseShown(list->currentData().toString() != NO_OUTLINE);
+        emit referenceChanged();
+    });
+    return list;
+}
+
+QString BoardPage::reference() const {
+    const auto chosen = m_reference->currentData().toString();
+    return chosen == NO_OUTLINE ? QString() : chosen;
+}
+
+void BoardPage::showReferences(const QList<QPair<QString, QString>> &sketches) {
+    const auto was = m_reference->currentData().toString();
+    {
+        const QSignalBlocker quiet(m_reference);
+        while (m_reference->count() > 2)
+            m_reference->removeItem(2);
+        for (const auto &[id, name] : sketches)
+            m_reference->addItem(tr("Case and %1").arg(name), id);
+        m_reference->setCurrentIndex(std::max(0, m_reference->findData(was)));
+    }
+    if (m_reference->currentData().toString() != was) // the sketch is gone
+        emit referenceChanged();
 }
 
 /** The tools of a board with holes, each shown on the boards that it works on, and the board turned over. */
@@ -250,6 +292,7 @@ void BoardPage::showKind(bool isProto, const QString &name) {
     m_paper->setObjectName(isProto ? u"SCR-ELEC-01.E2"_s : u"boardPaper"_s);
     m_paper->setAccessibleName(isProto ? tr("Board with holes, seen from the top") : tr("Board, seen from the top"));
     m_layers->setVisible(!isProto);
+    m_reference->setVisible(!isProto);
 }
 
 QString BoardPage::said() const { return m_message->isHidden() ? QString() : m_words->text(); }

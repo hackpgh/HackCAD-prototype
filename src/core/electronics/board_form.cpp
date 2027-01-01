@@ -25,6 +25,17 @@ using kernel::Point2;
 /** Holes nearer than this to another or to the outline are cut on their own: a profile may not touch itself. */
 constexpr double APART = 0.001;
 
+/**
+ * How high the middle of a port is above the face that its part sits on: as the library says it; else half its height where the
+ * port is as high as the whole part, such as the shell of a USB-C socket; else nothing.
+ */
+std::optional<double> port_height(const library::Electronic &part, std::size_t port) {
+    const auto &one = part.ports[port];
+    if (one.up)
+        return one.up;
+    return part.height && std::abs(*part.height - one.height) < 0.01 ? std::optional(one.height / 2) : std::nullopt;
+}
+
 /** The outline of a round hole or a slot, counter-clockwise, and the names of its pieces. */
 Rim rim_of(const FormHole &hole) {
     const auto &core = hole.shape.core;
@@ -39,18 +50,7 @@ Rim rim_of(const FormHole &hole) {
             {hole.name + "-1", hole.name + "-2", hole.name + "-3", hole.name + "-4"}};
 }
 
-features::Region region_of(std::string name, const Rim &outer, const std::vector<Rim> &holes, double z) {
-    features::Region region;
-    region.name = std::move(name);
-    region.profile.outer = outer.line;
-    region.profile.plane = {.origin = {0, 0, z}, .x_axis = {1, 0, 0}, .normal = {0, 0, 1}};
-    region.pieces.push_back(outer.names);
-    for (const auto &hole : holes) {
-        region.profile.holes.push_back(hole.line);
-        region.pieces.push_back(hole.names);
-    }
-    return region;
-}
+} // namespace
 
 /** What stands on the board where `part` lies; its outline and ports move over. */
 FormBody body_of(PlacedPart &part, bool warm) {
@@ -89,7 +89,18 @@ BoardForm form_of(const Linked &link) {
     return form;
 }
 
-} // namespace
+features::Region region_of(std::string name, const Rim &outer, const std::vector<Rim> &holes, double z) {
+    features::Region region;
+    region.name = std::move(name);
+    region.profile.outer = outer.line;
+    region.profile.plane = {.origin = {0, 0, z}, .x_axis = {1, 0, 0}, .normal = {0, 0, 1}};
+    region.pieces.push_back(outer.names);
+    for (const auto &hole : holes) {
+        region.profile.holes.push_back(hole.line);
+        region.pieces.push_back(hole.names);
+    }
+    return region;
+}
 
 std::variant<BoardForm, Refusal> form_of(const Model &model, const Layout &layout) {
     if (layout.board.link)
@@ -105,6 +116,9 @@ std::variant<BoardForm, Refusal> form_of(const Model &model, const Layout &layou
     for (const auto &via : layout.board.vias)
         form.holes.push_back({via.id, {{via.at}, via.drill / 2}});
     for (auto &part : placed_parts(model, layout)) {
+        for (std::size_t i = 0; i < part.ports.size(); ++i) // from the face that the part sits on to the lower face of the board
+            if (const auto up = port_height(*part.library->electronic, i))
+                part.ports[i].up = part.spot.top ? form.thickness + *up : -*up;
         for (std::size_t i = 0; i < part.pads.size(); ++i)
             if (part.pads[i].hole)
                 form.holes.push_back({part.part + "-pad-" + std::to_string(i + 1), *part.pads[i].hole});

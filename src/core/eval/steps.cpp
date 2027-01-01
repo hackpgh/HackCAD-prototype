@@ -8,6 +8,8 @@
 #include "core/eval/model_artwork.h"
 #include "core/eval/model_cabinets.h"
 #include "core/eval/model_edge_profiles.h"
+#include "core/eval/model_cutouts.h"
+#include "core/eval/model_enclosure.h"
 #include "core/eval/model_fits.h"
 #include "core/eval/model_flex.h"
 #include "core/eval/model_holes.h"
@@ -335,6 +337,22 @@ const Registry &registry() {
           .sizes = {"thickness", "standoff", "spacing", "length", "width"},
           .place = &own_body,
           .read = &model_board::read_mounting_plate,
+          .either_way = {}}},
+        {"board_enclosure",
+         {.version = 1,
+          .evaluate = &model_enclosure::base,
+          .sizes = {"wall", "clearance", "standoff"},
+          .place = &own_body,
+          .read = &model_enclosure::read_base,
+          .either_way = {}}},
+        {"board_enclosure_lid",
+         {.version = 1, .evaluate = &model_enclosure::lid, .sizes = {}, .place = &own_body, .read = &model_enclosure::read_lid, .either_way = {}}},
+        {"board_cutouts",
+         {.version = 1,
+          .evaluate = &model_cutouts::cut,
+          .sizes = {"clearance", "chamfer"},
+          .place = &onto_body,
+          .read = &model_cutouts::read,
           .either_way = {}}},
         {"board_component",
          {.version = 1,

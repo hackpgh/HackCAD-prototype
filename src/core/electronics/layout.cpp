@@ -74,6 +74,11 @@ json::Value to_json(const Layout &layout) {
             fields.emplace("side", json::Value{placement.spot->top ? "top" : "bottom"});
             if (placement.spot->height)
                 fields.emplace("height", json::Value{*placement.spot->height});
+            json::Array links;
+            for (const auto &link : placement.case_links)
+                links.push_back(to_json(link));
+            if (!links.empty())
+                fields.emplace("case_links", json::Value{std::move(links)});
         }
         placements.push_back(joined(placement.unknown, std::move(fields)));
     }
@@ -151,7 +156,8 @@ std::variant<Layout, Refusal> layout_of(const json::Value &value) {
             placement.spot = Spot{.at = {number_of(one, "x", 0), number_of(one, "y", 0)}, .top = text_of(one, "side") != "bottom", .height = {}};
             if (const auto *height = one.member("height"); height && height->as<double>())
                 placement.spot->height = *height->as<double>();
-            for (const auto *name : {"x", "y", "side", "height"})
+            placement.case_links = case_links_from(one.member("case_links"));
+            for (const auto *name : {"x", "y", "side", "height", "case_links"})
                 placement.unknown.erase(name);
         }
         layout.placements.push_back(std::move(placement));

@@ -13,6 +13,7 @@
 #include <QPixmap>
 #include <QPoint>
 #include <QPointF>
+#include <QPointer>
 #include <QPolygonF>
 #include <QSet>
 #include <QString>
@@ -20,6 +21,8 @@
 #include <QWidget>
 
 #include <optional>
+
+class QToolButton;
 
 /**
  * Draws what the view `board` or `proto_board` of the core gives and takes the pointer and the keys on it. It changes nothing itself: it asks for a
@@ -30,7 +33,7 @@ class BoardPaper : public QWidget {
     Q_OBJECT
 public:
     /** What a click on the board does. */
-    enum class Tool { Select, Outline, Route, Hole, KeepOut, Wire, Bridge, CutStrip };
+    enum class Tool { Select, Outline, Route, Hole, KeepOut, Wire, Bridge, CutStrip, Opening };
     /** What can be shown and hidden (E4). */
     enum Layer { TopCopper, BottomCopper, Silkscreen, Drill, LAYERS };
 
@@ -150,6 +153,13 @@ public:
     QStringList litParts() const;
     /** Whether the board can only be looked at: a click selects, and nothing can be dragged, drawn or deleted. */
     void setLooksOnly(bool looks) { m_looksOnly = looks; }
+    /** Shows the case around the board, as the view `board_case` of the core gives it; nothing with an empty object. */
+    void setCase(const QJsonObject &shape);
+    const QJsonObject &caseAround() const { return m_case; }
+    /** The part of the board that is dragged, empty without one. */
+    QString draggedPart() const { return m_drag.what == Dragged::Part ? m_drag.id : QString(); }
+    /** Shows the outline of the case, or hides it; the chips at the parts stay. */
+    void setCaseShown(bool shown);
     /** What stands beside copper or a wire that joins what the circuit keeps apart. */
     static QString extraWords();
 
@@ -188,6 +198,10 @@ signals:
     void told(const QString &words);
     /** A right click on something: its ID, the point of the screen and that of the board. */
     void menuWanted(const QString &id, const QPoint &at, const QPointF &place);
+    /** The selected part is to take its place from this opening in the case. */
+    void openingChosen(const QString &part, const QJsonValue &opening);
+    /** The chip at a part was clicked, which turns round what follows what. */
+    void driveClicked(const QString &part, const QJsonValue &opening);
 
 protected:
     bool event(QEvent *event) override;
@@ -230,6 +244,7 @@ private:
 
     // hitAt(), copperAt(), routed(), clickRoute(), startDrag() and the keys are in board_paper_input.cpp
     Hit hitAt(const QPointF &at) const;
+    Hit partUnder(const QPointF &at) const;
     std::optional<Copper> copperAt(const QPointF &at) const;
     QPointF routed(const QPointF &at, bool straight) const;
     void ask();
@@ -290,6 +305,18 @@ private:
     void lightNet(QPainter &painter, const QTransform &view) const;
     void drawExtras(QPainter &painter) const;
 
+    // The case around the board, its openings and the chips at the parts that are tied to one, in board_paper_case.cpp
+    QRectF caseBox() const;
+    void drawCase(QPainter &painter) const;
+    void drawCaseTag(QPainter &painter) const;
+    int openingAt(const QPointF &at) const;
+    void lightOpening(int opening, bool isSpoken);
+    void pressOpening(const QPointF &at);
+    void pressOpeningKey(int key);
+    void chooseOpening();
+    void showChips();
+    void placeChips();
+
     // The drawing of a board to mill, in board_paper_draw.cpp
     QJsonArray restingParts() const;
     void paintBoard(QPainter &painter) const;
@@ -305,6 +332,11 @@ private:
 
     QJsonObject m_board, m_preview, m_held;
     QJsonArray m_findings;
+    QJsonObject m_case;
+    bool m_isCaseShown = true;
+    int m_lit = -1;                       ///< The opening under the pointer, or that of the arrow keys.
+    QList<QPointer<QToolButton>> m_chips; ///< One for each of the links of m_case.
+    QTransform m_chipsView;               ///< Where the board was when they were placed.
     QList<Gap> m_gaps;
     QString m_selected, m_said;
     CircuitMark m_mark;       ///< What is lit.

@@ -9,7 +9,9 @@
 #include "core/kernel/kernel.h"
 
 #include <cstdint>
+#include <functional>
 #include <optional>
+#include <vector>
 
 namespace kernel {
 
@@ -33,6 +35,16 @@ struct Opening {
 };
 /** The one that an edge is on; nothing when the edge is on no inner loop of a flat face. */
 std::optional<Opening> opening_of(const Shape &shape, std::uint32_t edge);
+
+/** An opening or a recess in a flat face, with what its edge looks like. */
+struct FlatOpening {
+    Opening at;
+    std::vector<std::uint32_t> edges; ///< Its loop, each from 1.
+    std::vector<Vec3> corners;        ///< The loop as points, so near that lines between them look like it.
+    bool round = false;               ///< The loop is one whole circle.
+};
+/** All openings and recesses in the flat faces of a body that look along `way` or against it; bosses are none. `stop` ends it early, with what was found. */
+Result<std::vector<FlatOpening>> flat_openings(const Shape &shape, const Vec3 &way, const std::function<bool()> &stop = {});
 
 /** A face, an edge or a corner of a body, as it stands in the project. */
 struct Pick {

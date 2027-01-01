@@ -76,6 +76,17 @@ BoardPaper::Hit BoardPaper::hitAt(const QPointF &at) const {
                     return {.id = one["id"_L1].toString(), .drags = Dragged::Segment, .index = i};
         }
     }
+    if (const auto found = partUnder(at); !found.id.isEmpty())
+        return found;
+    const auto areas = m_board[u"keep_outs"].toArray();
+    for (const auto &area : areas)
+        if (pointsOf(area["points"_L1]).containsPoint(at, Qt::OddEvenFill))
+            return {.id = area["id"_L1].toString()};
+    return {};
+}
+
+BoardPaper::Hit BoardPaper::partUnder(const QPointF &at) const {
+    const double reach = REACH * pixel();
     const auto parts = m_board[u"parts"].toArray();
     Hit found;
     double least = std::numeric_limits<double>::max(); // the smallest, as a small part may sit over a large one
@@ -86,13 +97,7 @@ BoardPaper::Hit BoardPaper::hitAt(const QPointF &at) const {
             found = {.id = one["part"_L1].toString(), .drags = Dragged::Part};
         }
     }
-    if (!found.id.isEmpty())
-        return found;
-    const auto areas = m_board[u"keep_outs"].toArray();
-    for (const auto &area : areas)
-        if (pointsOf(area["points"_L1]).containsPoint(at, Qt::OddEvenFill))
-            return {.id = area["id"_L1].toString()};
-    return {};
+    return found;
 }
 
 /** Pads and vias take a trace at their middle, a trace at its nearest point. */
@@ -233,6 +238,9 @@ void BoardPaper::mousePressEvent(QMouseEvent *event) {
     case Tool::CutStrip:
         pressLinks(at, event->modifiers().testFlag(Qt::ShiftModifier));
         break;
+    case Tool::Opening:
+        pressOpening(at);
+        break;
     case Tool::Select: {
         const auto hit = hitAt(at);
         select(hit.id);
@@ -289,6 +297,8 @@ void BoardPaper::mouseMoveEvent(QMouseEvent *event) {
     if (m_drag.what == Dragged::None) {
         if (isProto())
             hoverHoles(at);
+        else if (m_tool == Tool::Opening)
+            lightOpening(openingAt(at), false);
         if (isWiring() || m_isTrailing) {
             m_pointer = at;
             if (m_isTrailing)
@@ -386,6 +396,8 @@ bool BoardPaper::wantsKey(const QKeyEvent &event) const {
         return isBusy();
     if (isProto())
         return wantsHoleKey(event);
+    if (m_tool == Tool::Opening)
+        return event.key() == Qt::Key_Left || event.key() == Qt::Key_Right || event.key() == Qt::Key_Return || event.key() == Qt::Key_Enter;
     const auto text = event.text();
     if (m_drag.what == Dragged::Outline)
         return !text.isEmpty() && text[0].isDigit();
@@ -425,7 +437,7 @@ bool BoardPaper::focusNextPrevChild(bool next) {
     if (hasFocus() && skipNext(next))
         return true;
     const auto all = stops();
-    if (!hasFocus() || m_tool != Tool::Select || all.isEmpty())
+    if (!hasFocus() || (m_tool != Tool::Select && m_tool != Tool::Opening) || all.isEmpty())
         return QWidget::focusNextPrevChild(next);
     const auto now = all.indexOf(m_selected);
     const auto then = now < 0 ? (next ? 0 : all.size() - 1) : next ? now + 1 : now - 1;
@@ -449,6 +461,10 @@ void BoardPaper::keyPressEvent(QKeyEvent *event) {
     }
     if (isProto()) {
         pressHoleKey(*event);
+        return;
+    }
+    if (m_tool == Tool::Opening) {
+        pressOpeningKey(event->key());
         return;
     }
     if (isLinked() && event->key() != Qt::Key_X) {

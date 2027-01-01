@@ -131,6 +131,8 @@ signals:
     void hideWanted(const QString &step, bool hidden);
     /** Make it move in the menu of a part or of a body: it is to be joined to another part in the assembly (R-ASM-006 C8). */
     void makeItMoveWanted(const QString &id);
+    /** Enclosure from board in the menu of a board or a module: a case is to be made around it (DLG-ELEC-03 I1). */
+    void enclosureWanted(const QString &board);
     /** Delete in the menu of a step or a sketch. */
     void removeWanted(const QString &step);
     /** A part or something in it was chosen here. */
@@ -155,6 +157,7 @@ private:
     void filterRows();
     void showChip(QTreeWidgetItem &row, const Inserted &inserted);
     void addModes(QMenu &menu, const QString &id, const Inserted &inserted);
+    void addEnclosure(QMenu &menu, const QString &id);
     void addTravel(QMenu &menu, const QString &id);
     void addModeMenu(QMenu &menu, const QString &id);
     void showSelection();

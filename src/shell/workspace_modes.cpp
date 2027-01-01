@@ -16,6 +16,8 @@
 #include "drawing_mode.h"
 #include "edge_profile_mode.h"
 #include "edges_mode.h"
+#include "cutout_mode.h"
+#include "enclosure_mode.h"
 #include "export_mode.h"
 #include "extrude_mode.h"
 #include "fit_mode.h"
@@ -145,6 +147,8 @@ void buildModes(const ModeHost &host) {
     new PinMapMode(host);
     new MountingPlateMode(host);
     new ReferenceBoardMode(host);
+    new EnclosureMode(host);
+    new CutoutMode(host);
     new ModuleCheckMode(host, *boards);
     new MillWork(host, *boards, *cam);
     new TutorialMode(host);

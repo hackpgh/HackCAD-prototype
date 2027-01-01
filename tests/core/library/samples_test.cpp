@@ -91,7 +91,7 @@ TEST(samples, a_published_sample_is_a_full_copy_without_what_was_left_out) {
     EXPECT_EQ(mine.includes, (std::vector<std::string>{"linked", "plates"}));
     EXPECT_EQ(mine.owner, "Robin");
     EXPECT_EQ(mine.type, "print3d");
-    EXPECT_EQ(titles(shelf, "builtin").size(), 4u);
+    EXPECT_EQ(titles(shelf, "builtin").size(), 5u);
 }
 
 // C3: the space asks for approval; the request is the owner's and the admin's to see, and is approved or returned with a reason.
@@ -127,7 +127,7 @@ TEST(samples, offline_and_damaged) {
     Temporary member;
     const auto shelf = library::read_samples(member.path("not-mounted"), disk::utf8(member.folder()), "Robin", 1s);
     EXPECT_EQ(shelf.state, "offline");
-    EXPECT_EQ(titles(shelf, "builtin").size(), 4u);
+    EXPECT_EQ(titles(shelf, "builtin").size(), 5u);
     std::filesystem::create_directories(member.folder() / "samples" / "broken");
     put(member.path("samples/broken/sample.json"), "{not json");
     const auto damaged = library::read_samples("", disk::utf8(member.folder()), "Robin", 1s);
@@ -149,7 +149,7 @@ TEST(samples, a_space_that_does_not_answer) {
     const auto shelf = library::read_samples(disk::utf8(space.folder()), "", "Robin", 200ms);
     EXPECT_LT(std::chrono::steady_clock::now() - start, 5s);
     EXPECT_EQ(shelf.state, "offline");
-    EXPECT_EQ(titles(shelf, "builtin").size(), 4u);
+    EXPECT_EQ(titles(shelf, "builtin").size(), 5u);
     if (const int writer = open(pipe.c_str(), O_WRONLY | O_NONBLOCK); writer >= 0) // lets the thread that waits go
         close(writer);
 }

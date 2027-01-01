@@ -53,6 +53,8 @@ inline std::optional<std::string> change_of_named(const core::Model &model, cons
     const auto bodies = core::attach::bodies_of(model);
     for (const auto &part : model.parts)
         for (const auto &named : core::attach::named_features(model, *part, sketch.id)) {
+            if (const auto found = core::attach::feature_of(model, named.id); !found || found->type != "extrude") // the hundreds of edges of a gear take half a minute
+                continue;
             std::vector<core::attach::Edge> edges;
             for (const auto &[body, numbers] : core::attach::edges_of_feature(model, named.id, bodies))
                 for (const auto number : numbers)

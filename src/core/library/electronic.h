@@ -6,7 +6,8 @@
  * In a file it is the member `electronic`: `prefix` (such as `R`), `pins` (`number`, `name`, `role`), `ratings` as the netlist
  * keeps them, `pads`, `outline` (the corners of the body seen from above, drawn on the silkscreen), `marks` (lines that show which
  * way round it goes), `holes` (drilled without copper: `at` and `size`), `height` above the board, `ports` (`name`, `at`,
- * `direction` outward, `width`, `height`), `edge` true for a connector whose first port belongs on the edge of a board, and `warm`
+ * `direction` outward, `width`, `height`, `up` for the height of its middle above the seat of the part when it is known, and `card` true
+ * for a socket whose card is taken out by hand), `edge` true for a connector whose first port belongs on the edge of a board, and `warm`
  * true for a part that gets warm; `leads` with the `shortest` and `longest` way between the holes of a part whose two leads are bent
  * by hand (R-ELEC-004 C4). A part that is wired to the board and not mounted on it, such as a motor, has `offboard` in place of pads and
  * outline: for each `pin` the place `at`, three numbers, where its wire begins. `word` is what a program calls the part, such as `MOTOR`, and
@@ -62,6 +63,7 @@ struct Port {
     kernel::Point2 at, direction{0, -1};
     double width = 0, height = 0; ///< Of the opening.
     std::optional<double> up;     ///< The height of the middle of the opening in the frame of the part; nothing when it is not stated.
+    bool card = false;            ///< Whether a card goes into it, which a finger has to reach (R-ELEC-027 C6).
 };
 
 /** A part of a module that has to stay free, such as in front of its antenna. */

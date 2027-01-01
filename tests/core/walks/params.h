@@ -75,7 +75,7 @@ inline Walk params() {
             if (const auto name = "q" + std::to_string(step.number); step.number % 50 == 45)
                 for (const auto &part : step.model.parts)
                     for (const auto &feature : part->features)
-                        if (feature->type == "extrude")
+                        if (feature->type == "extrude" && feature->params.contains("depth")) // one of a sketch has none
                             command = commands::make("use_parameter", R"({"places":[{"feature":")" + feature->id + R"(","field":"depth"}],"name":")" + name + "\"}");
             return command;
         },

@@ -74,6 +74,7 @@ struct Opening {
     std::string name;
     Place at, way;
     double width = 0, height = 0, up = 0;
+    bool card = false; ///< A card is pushed in and taken out by hand.
 };
 
 /** A finished board: a plate with holes, its middle at the origin, on blocks of plastic when it has rows of pins. */
@@ -180,9 +181,11 @@ inline File module_file(Facts facts, const Board &board) {
         holes.push_back(bore(hole, board.hole));
         facts.connectors.push_back(connector("hole " + std::to_string(holes.size()), "axis", at(hole[0], hole[1], board.underside), {0, 0, -1}));
     }
-    for (const auto &[name, place, way, width, high, up] : board.ports) {
+    for (const auto &[name, place, way, width, high, up, card] : board.ports) {
         auto one = port(name, place, way, width, high);
         std::get<Object>(one.content)["up"] = Value{top + up};
+        if (card)
+            std::get<Object>(one.content)["card"] = Value{true};
         ports.push_back(std::move(one));
         facts.connectors.push_back(connector(name, "axis", at(place[0], place[1], top + up), {way[0], way[1], 0}));
     }

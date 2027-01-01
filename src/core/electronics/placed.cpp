@@ -122,7 +122,7 @@ std::optional<PlacedPart> placed_part(const Model &model, const Placement &place
     for (const auto &mark : from.marks)
         result.marks.push_back(placed_points(spot, rotation, mark));
     for (const auto &port : from.ports)
-        result.ports.push_back({port.name, on_board(spot, rotation, port.at), turned_way(spot.top, rotation, port.direction), port.width, port.height});
+        result.ports.push_back({port.name, on_board(spot, rotation, port.at), turned_way(spot.top, rotation, port.direction), port.width, port.height, {}, port.card});
     return result;
 }
 

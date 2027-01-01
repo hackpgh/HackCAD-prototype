@@ -1,4 +1,5 @@
 // R-ELEC-020 to R-ELEC-022: a board from KiCad in a project, read again, and copied.
+#include "core/electronics/carrier.h"
 #include "core/electronics/layout.h"
 #include "core/electronics/netlist.h"
 #include "core/electronics/placed.h"
@@ -11,6 +12,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <map>
 #include <optional>
 #include <string>
@@ -36,6 +38,40 @@ TEST(LinkedBoard, a_connector_at_the_edge_is_a_port) {
     EXPECT_NEAR(ports.at("J1")[0].out.y, 1, 1e-6);
     EXPECT_TRUE(ports.at("J2").empty());
     EXPECT_TRUE(ports.at("U1").empty());
+}
+
+// R-ELEC-026, R-ELEC-027: a case takes the board as it came from KiCad. Its screws go through the mounting holes of the file, parts without a
+// 3D model have no height that anyone knows, and parts of the circuit that are called the same are not meant.
+TEST(LinkedBoard, a_case_knows_its_holes_and_what_is_only_estimated) {
+    Arcade arcade;
+    arcade.act("add_electronic_part", R"({"library":"something-else","prefix":"U","pins":[{"number":"1"}]})");
+    const auto model = arcade.model();
+    const auto read = carrier_of(model, model.parts[0]->features[0]->id);
+    const auto *carrier = std::get_if<Carrier>(&read);
+    ASSERT_TRUE(carrier) << std::get<core::Refusal>(read).reason;
+    const auto link = arcade.link();
+    ASSERT_EQ(carrier->holes.size(), 4u);
+    for (std::size_t i = 0; i < 4; ++i) {
+        EXPECT_NEAR(carrier->holes[i].core.front().x, link.holes[i].at.x, 1e-6);
+        EXPECT_NEAR(carrier->holes[i].core.front().y, link.holes[i].at.y, 1e-6);
+        EXPECT_NEAR(carrier->holes[i].radius, 1.6, 1e-6);
+    }
+    ASSERT_EQ(carrier->bodies.size(), link.parts.size());
+    for (const auto &part : link.parts) {
+        EXPECT_TRUE(part.estimated) << part.name; // the test board has no 3D models
+        EXPECT_TRUE(std::ranges::find(carrier->unknown, part.name) != carrier->unknown.end()) << part.name;
+        const auto body = std::ranges::find(carrier->bodies, part.name, &CarrierBody::id);
+        ASSERT_TRUE(body != carrier->bodies.end()) << part.name;
+        EXPECT_FALSE(body->height) << part.name;
+        EXPECT_EQ(body->library, "") << part.name;
+    }
+    EXPECT_NEAR(carrier->above, link.thickness + ESTIMATED_HEIGHT, 1e-6); // the room stays
+    ASSERT_EQ(carrier->ports.size(), 1u);
+    EXPECT_TRUE(carrier->ports[0].id.starts_with("J1/"));
+    EXPECT_FALSE(carrier->ports[0].up); // so the case lists it without an opening
+
+    arcade.act("add_board_enclosure", R"({"board":")" + carrier->feature + "\"}");
+    EXPECT_NE(arcade.refused("place_from_case", R"({"layout":"layout-1","part":"J1","opening":{"feature":"board_enclosure-1","path":"x"}})").find("linked_read_only"), std::string::npos);
 }
 
 // TC-3 of R-ELEC-020: the board is in the project, with a body for each part, and cannot be edited.

@@ -9,6 +9,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace core::electronics {
@@ -25,6 +26,7 @@ inline constexpr double SUPPORT_GAP = 0.2;
 /** What holds a board on a standoff through one of its holes. */
 struct Fixing {
     std::string size;         ///< Of the screw, such as `M2.5`.
+    double nominal = 0;       ///< How wide its thread is.
     double insert = 0;        ///< The hole that its heat-set insert is pressed into.
     double insert_length = 0;
     double pilot = 0;         ///< The hole that the screw cuts its thread into.
@@ -33,6 +35,13 @@ struct Fixing {
 
 /** The largest metric screw that passes a hole and has an insert; nothing for a hole that is too small for all of them. */
 std::optional<Fixing> fixing_for(double hole);
+
+/** All of them, the smallest first. */
+std::vector<Fixing> fixings();
+/** That of a screw by its name, such as `M3`; nothing when there is none. */
+std::optional<Fixing> fixing_named(std::string_view size);
+/** Whether its screw goes through a hole. */
+bool passes(const Fixing &fixing, double hole);
 
 /** The four corners of the smallest rectangle around an outline, from the lower left on around. */
 std::vector<kernel::Point2> corners_around(const std::vector<kernel::Point2> &outline);

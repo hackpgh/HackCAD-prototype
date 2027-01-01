@@ -7,8 +7,10 @@
 #include "core/electronics/board_features.h"
 #include "core/electronics/board_shape.h"
 #include "core/electronics/boards.h"
+#include "core/electronics/case_links.h"
 #include "core/electronics/change_layout.h"
 #include "core/electronics/copper.h"
+#include "core/electronics/enclosure.h"
 #include "core/electronics/join_nets.h"
 #include "core/electronics/model_parts.h"
 #include "core/electronics/placed.h"
@@ -174,6 +176,7 @@ std::variant<Applied, Refusal> place_on_board(const Model &before, const json::V
         if (is_new)
             found = layout.placements.insert(layout.placements.end(), Placement{.part = designator, .holes = {}, .spot = Spot{}});
         auto &spot = *found->spot;
+        const auto before_it = spot.at;
         spot.at = {x.value_or(spot.at.x), y.value_or(spot.at.y)};
         found->rotation = std::fmod(std::fmod(given(args, "rotation").value_or(found->rotation), 360) + 360, 360);
         if (const auto side = text_of(args, "side"); !side.empty())
@@ -187,6 +190,11 @@ std::variant<Applied, Refusal> place_on_board(const Model &before, const json::V
             const auto library = electronic_part(result.model, part_named(*result.model.netlist, designator)->library);
             if (const auto *form = std::get_if<BoardShape>(&shape))
                 snap_to_edge(*library->electronic, form->outer.corners, spot, found->rotation);
+        }
+        if (const auto *link = placed_by(*found); link && std::hypot(spot.at.x - before_it.x, spot.at.y - before_it.y) > 1e-6) {
+            const auto cutter = cutter_of(before, link->opening.path);
+            return Refusal{designator + " takes its place from " + (cutter ? cutter->name : "an opening") +
+                           " in the case, so it cannot be moved by hand. Click the arrow at the part to let the opening follow it, or end the link."};
         }
         if (is_new)
             add_body(result, layout, designator);
@@ -569,6 +577,12 @@ void follow_deleted(const Model &before, Model &model) {
         std::erase_if(model.layouts, [&](const auto &one) { return one->id == id; });
         erase_features(model, [&](const Feature &one) { return belongs(one, "board_component", id); });
     }
+    erase_features(model, [&](const Feature &one) { // the lid of an enclosure that is gone (R-ELEC-026)
+        const auto of = one.params.find("of");
+        const auto *main = one.type == BOARD_ENCLOSURE_LID && of != one.params.end() ? of->second.as<std::string>() : nullptr;
+        const auto is_main = [&](const Feature &other) { return main && other.id == *main; };
+        return main && has_feature(before, is_main) && !has_feature(model, is_main);
+    });
     forget_bodies(before, model);
 }
 

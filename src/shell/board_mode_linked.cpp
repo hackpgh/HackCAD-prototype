@@ -126,7 +126,7 @@ void BoardMode::showChanges(const QString &layout) {
 /** Keeps the tools that change a board from starting while a linked one is open (R-ELEC-020 C9). */
 void BoardMode::holdLinked() {
     const bool isHeld = isLinked() && isBoardInView();
-    for (const auto *tool : {u"place_part", u"pin_map"})
+    for (const auto *tool : {u"place_part", u"pin_map", u"place_from_case"})
         m_host.tools.holdOne(QString::fromUtf16(tool), isHeld ? link_texts::readOnlyText() : QString());
     if (isHeld)
         m_host.tools.holdOne(u"route"_s, link_texts::readOnlyText());

@@ -156,3 +156,17 @@ void addGhost(render::View &view, const JointGhost &ghost, const QColor &tint) {
             view.layers.push_back({.body = edges, .fill = {}, .line = colour(1), .width = 1.5, .over = true});
     }
 }
+
+std::vector<render::Vec3> closedLine(const QJsonValue &corners) {
+    std::vector<render::Vec3> points;
+    for (const auto &one : corners.toArray())
+        points.push_back(vectorIn(one));
+    if (!points.empty())
+        points.push_back(points.front());
+    return points;
+}
+
+void addLines(render::View &view, const render::Drawing &lines, const QColor &colour, float width) {
+    if (const auto body = lines.body())
+        view.layers.push_back({.body = body, .fill = {}, .line = {colour.redF(), colour.greenF(), colour.blueF(), 1}, .width = width, .over = true});
+}

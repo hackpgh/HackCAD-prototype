@@ -58,7 +58,7 @@ struct Walk {
     std::vector<Place> places;      ///< Changes of a part: the other steps take one, when there is a part.
     std::map<std::string, FeatureChange> own; ///< By the type of a feature: what it makes of itself.
     std::vector<Change> scheduled;  ///< Changes at steps of their own, whatever chance says.
-    std::vector<Waiting> waiting;   ///< Changes that replace the one chosen once their turn has come.
+    std::vector<Waiting> waiting;   ///< Changes that replace the one chance chose once their turn has come, at a step without a scheduled one.
 };
 
 /** Makes the commands of the walk, one a step, from the changes the modules offer; the same seed gives the same commands. */
@@ -114,12 +114,20 @@ class Walker {
                     take((*own->second)(step, chosen, feature));
             }
         }
+        // A step has one owner: a scheduled change keeps its step, and otherwise the first waiting change that wants it gets it. The others wait on.
+        bool taken = false;
         for (const auto &walk : walks_)
             for (const auto &change : walk.scheduled)
-                take(change(step));
+                if (const auto scheduled = change(step)) {
+                    command = *scheduled;
+                    taken = true;
+                }
         for (const auto &walk : walks_)
             for (const auto &change : walk.waiting)
-                take(change(step, command));
+                if (const auto waiting = taken ? std::nullopt : change(step, command)) {
+                    command = *waiting;
+                    taken = true;
+                }
         types_.insert(*json::parse(command)->member("type")->as<std::string>());
         return command;
     }

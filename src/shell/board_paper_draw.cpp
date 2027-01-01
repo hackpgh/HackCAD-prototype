@@ -29,6 +29,7 @@ const QColor BOARD(0xbf, 0xe3, 0xcb), BOARD_EDGE(0x3f, 0x8f, 0x5d), TOP(0xc4, 0x
 // Drawing -----------------------------------------------------------------------------------------------------------------------------
 
 void BoardPaper::paintEvent(QPaintEvent *) {
+    placeChips();
     QPainter painter(this);
     painter.fillRect(rect(), viewColours(palette()).background);
     painter.setRenderHint(QPainter::Antialiasing);
@@ -60,7 +61,9 @@ void BoardPaper::paintBoard(QPainter &painter) const {
             if (m_drag.what != Dragged::Part || !m_drag.started || part["part"_L1].toString() != m_drag.id)
                 drawPart(painter, part.toObject(), false);
     drawOver(painter);
+    drawCase(painter);
     painter.restore();
+    drawCaseTag(painter);
     drawLabels(painter);
     drawGapTexts(painter);
     drawExtras(painter);

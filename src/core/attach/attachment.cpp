@@ -61,6 +61,14 @@ std::variant<kernel::FlatFace, std::string> on_face(const Found &found, const js
     return kernel::FlatFace{*plane, 0, 0};
 }
 
+/** Where an attachment to a face is when the face was found. */
+std::variant<kernel::FlatFace, std::string> on_its_face(const Found &found, const json::Value &attachment) {
+    auto there = on_face(found, attachment.member("at"));
+    if (auto *face = std::get_if<kernel::FlatFace>(&there))
+        face->plane = shifted(face->plane, attachment.member("shift"));
+    return there;
+}
+
 /** The feature whose change can move an attachment; empty for an origin plane. */
 std::string source_of(const json::Value &attachment) {
     if (const auto *datum = text(attachment, "datum"))
@@ -142,6 +150,17 @@ std::variant<kernel::FlatFace, std::string> on_blank(const eval::Plan &plan, con
     return kernel::FlatFace{std::get<eval::model_turning::Blank>(blank).plane, 0, 0};
 }
 
+kernel::Plane shifted(kernel::Plane plane, const json::Value *shift) {
+    const auto *list = shift ? shift->as<json::Array>() : nullptr;
+    const auto *u = list && list->size() == 2 ? list->front().as<double>() : nullptr, *v = u ? list->back().as<double>() : nullptr;
+    if (!v)
+        return plane;
+    const auto &x = plane.x_axis, &n = plane.normal;
+    const kernel::Vec3 y{n.y * x.z - n.z * x.y, n.z * x.x - n.x * x.z, n.x * x.y - n.y * x.x};
+    plane.origin = {plane.origin.x + *u * x.x + *v * y.x, plane.origin.y + *u * x.y + *v * y.y, plane.origin.z + *u * x.z + *v * y.z};
+    return plane;
+}
+
 std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const json::Value &attachment) {
     const auto offset_of = [](const json::Value &value) {
         const auto *offset = value.member("offset");
@@ -149,19 +168,19 @@ std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const js
         return number ? *number : 0.0;
     };
     if (const auto *plane = text(attachment, "plane"))
-        return kernel::FlatFace{origin_plane(*plane, offset_of(attachment)), 0, 0};
+        return kernel::FlatFace{shifted(origin_plane(*plane, offset_of(attachment)), attachment.member("shift")), 0, 0};
     if (const auto *datum = text(attachment, "datum")) {
         const auto feature = feature_of(model, *datum);
         if (!feature || feature->type != "plane")
             return "There is no datum plane " + *datum + ".";
         const json::Value settings{feature->params};
-        return kernel::FlatFace{origin_plane(*text(settings, "base"), offset_of(settings)), 0, 0};
+        return kernel::FlatFace{shifted(origin_plane(*text(settings, "base"), offset_of(settings)), attachment.member("shift")), 0, 0};
     }
     if (const auto *blank = text(attachment, "blank"))
         return on_blank(eval::plan_of(model, *blank), attachment);
     if (attachment.member("joint"))
         return assembly::on_joint(model, attachment);
-    return on_face(find_face(model, attachment), attachment.member("at"));
+    return on_its_face(find_face(model, attachment), attachment);
 }
 
 Model before_sketch(const Model &model, const Feature &sketch) {
@@ -257,14 +276,14 @@ std::shared_ptr<const Feature> settled(const Model &before, const Model &after, 
     // Each model as it stood before the sketch: a later step on the body neither moves nor loses its face (R-SKT-006 C1).
     const auto now_cut = before_sketch(after, *sketch), then_cut = before_sketch(before, *sketch);
     const auto found = face ? find_face(now_cut, attachment->second) : Found{};
-    const auto now = face ? on_face(found, attachment->second.member("at")) : resolve(now_cut, attachment->second);
+    const auto now = face ? on_its_face(found, attachment->second) : resolve(now_cut, attachment->second);
     const bool lost = std::holds_alternative<std::string>(now), knew = sketch->params.contains("lastPlane");
     auto copy = std::make_shared<Feature>(*sketch);
     bool changed = false;
     if (lost && !knew) {
         // What it looked like is that of the model before, when nobody has noted it yet.
         const auto there = face ? find_face(then_cut, attachment->second) : Found{};
-        const auto was = face ? on_face(there, attachment->second.member("at")) : resolve(then_cut, attachment->second);
+        const auto was = face ? on_its_face(there, attachment->second) : resolve(then_cut, attachment->second);
         if (const auto *last = std::get_if<kernel::FlatFace>(&was)) {
             copy->params.insert_or_assign("lastPlane", to_json(last->plane));
             if (face && !face->member("seen"))
@@ -309,12 +328,12 @@ std::optional<kernel::Plane> plane_then(const Found &found, const json::Value &a
         auto taken = found;
         taken.outcome.state = naming::Outcome::State::found;
         taken.outcome.numbers = {one.number};
-        if (const auto there = on_face(taken, at); const auto *face = std::get_if<kernel::FlatFace>(&there))
+        if (const auto there = on_its_face(taken, attachment); const auto *face = std::get_if<kernel::FlatFace>(&there))
             return face->plane;
     }
     if (looks.form != kernel::Form::flat || !looks.direction)
         return {};
-    return kernel::Plane{vector_from(at).value_or(looks.centre), kernel::level_axis(*looks.direction), *looks.direction};
+    return shifted({vector_from(at).value_or(looks.centre), kernel::level_axis(*looks.direction), *looks.direction}, attachment.member("shift"));
 }
 
 } // namespace

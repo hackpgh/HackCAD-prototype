@@ -11,6 +11,7 @@
 #include "core/electronics/layout.h"
 #include "core/electronics/placed.h"
 #include "core/features/extrude.h"
+#include "core/json.h"
 #include "core/kernel/kernel.h"
 #include "core/model.h"
 #include "core/refusal.h"
@@ -68,6 +69,13 @@ std::optional<BoardForm> form_from(const std::string &text);
  * holes, as `board-1/edge-2/side` and `board-1/drill-2/side`.
  */
 kernel::Result<features::Named> solid_of(const BoardForm &form, std::string_view step);
+
+/** What an outline with holes in it encloses on the plane at a height, with the names of its pieces, ready to extrude. */
+features::Region region_of(std::string name, const Rim &outer, const std::vector<Rim> &holes, double z);
+
+/** An outline with the names of its pieces, for the step that makes a solid from it; and back. */
+json::Value rim_json(const Rim &rim);
+std::optional<Rim> rim_from(const json::Value &value);
 
 /** A plain body from a closed line of points, from z = 0 up. */
 kernel::Result<features::Named> block_of(const std::vector<kernel::Point2> &outline, double height, std::string_view step);

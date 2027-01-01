@@ -202,10 +202,10 @@ TEST(schema, what_names_faces_or_edges_says_it_needs_the_bodies) {
     // draw_shape names no face: `across` asks for the one the sketch lies on, found from the bodies.
     EXPECT_TRUE(core::builtin_commands().at("draw_shape").needs_bodies) << "draw_shape across a face";
     EXPECT_EQ(commands_naming, (std::set<std::string>{"add_artwork", "add_board_job", "add_chamfer", "add_diffuser", "add_draft", "add_edge_profile", "add_extrude", "add_fillet", "add_hole", "add_inlay", "add_job", "add_mirror", "add_operation", "add_push_pull", "add_setup", "add_shell", "add_sketch", "add_socket",
-                                                "add_split", "add_sweep", "attach_sketch", "change_job", "change_operation", "change_setup", "copy_sketch", "edit_artwork", "edit_chamfer", "edit_diffuser", "edit_draft", "edit_edge_profile",
+                                                "add_split", "add_sweep", "attach_sketch", "change_job", "change_operation", "change_setup", "copy_sketch", "drop_case_link", "edit_artwork", "edit_chamfer", "edit_diffuser", "edit_draft", "edit_edge_profile",
                                                 "edit_extrude", "edit_fillet", "edit_hole", "edit_inlay", "edit_mirror",
-                                                "edit_push_pull", "edit_shell", "edit_socket", "edit_split", "edit_sweep", "import_board", "mill_board",
-                                                "project_edges", "relink_edge", "start_turning"}));
+                                                "edit_push_pull", "edit_shell", "edit_socket", "edit_split", "edit_sweep", "import_board", "mill_board", "place_from_case",
+                                                "project_edges", "relink_edge", "reverse_case_link", "start_turning"}));
 
     for (const auto &[name, view] : core::views()) {
         if (!names_faces_or_edges(schema::definition("view:" + name)))
@@ -216,7 +216,7 @@ TEST(schema, what_names_faces_or_edges_says_it_needs_the_bodies) {
         else
             EXPECT_TRUE(view.needs_bodies) << name << " gives faces or edges by name and does not say it needs the bodies";
     }
-    EXPECT_EQ(views_naming, (std::set<std::string>{"edge_pick", "face_name", "hole_place", "inside_edges", "jobs", "measure", "repair", "sketch", "sketch_face", "sketch_projection"}));
+    EXPECT_EQ(views_naming, (std::set<std::string>{"board_case", "edge_pick", "face_name", "hole_place", "inside_edges", "jobs", "measure", "repair", "sketch", "sketch_face", "sketch_projection"}));
 
     for (const auto &[name, read] : core::apart_views())
         EXPECT_TRUE(core::views().contains(name)) << name << " is read apart but is no view";

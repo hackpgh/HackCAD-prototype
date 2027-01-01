@@ -74,6 +74,17 @@ std::optional<kernel::Failure> join_into(std::optional<features::Named> &all, fe
     return std::nullopt;
 }
 
+std::optional<kernel::Failure> join_pieces(std::optional<features::Named> &all, const std::vector<features::joint::Piece> &pieces, const std::string &step) {
+    for (const auto &piece : pieces) {
+        auto one = features::joint::solid_of(piece, step);
+        if (!one)
+            return one.failure();
+        if (auto failed = join_into(all, std::move(*one)))
+            return failed;
+    }
+    return std::nullopt;
+}
+
 void default_gap(Step &step, const core::Model &model, std::string_view part, features::Fit fit) {
     const core::Part *in = nullptr;
     for (const auto &one : model.parts)
@@ -152,7 +163,8 @@ kernel::Result<kernel::Plane> plane_of(const Inputs &inputs) {
     }
     // As the body was when the sketch was drawn, before what came after it changed the face (R-SKT-006 C1).
     const auto *solid = solid_of(inputs, reference(step, "sketchBody"), reference(step, "sketchAfter"));
-    const auto at = json::parse(reference(step, "sketchAt"));
+    const auto at = json::parse(reference(step, "sketchAt")), shift = json::parse(reference(step, "sketchShift"));
+    const auto moved = [&shift](const kernel::Plane &plane) { return core::attach::shifted(plane, shift ? &*shift : nullptr); };
     const auto numbers = solid ? face_of(*solid, face, at ? naming::Takes::one : naming::Takes::plane)
                                : kernel::Result<std::vector<std::uint32_t>>(Failure{Error::lost_reference, "There is no body."});
     if (!numbers) {
@@ -164,12 +176,13 @@ kernel::Result<kernel::Plane> plane_of(const Inputs &inputs) {
         const auto point = numbers_of(&*at, 3);
         if (point.empty())
             return Failure{Error::bad_input, "`at` must be three numbers."};
-        return kernel::tangent_plane(solid->shape, numbers->front(), {point[0], point[1], point[2]});
+        const auto touching = kernel::tangent_plane(solid->shape, numbers->front(), {point[0], point[1], point[2]});
+        return touching ? kernel::Result<kernel::Plane>(moved(*touching)) : touching;
     }
     const auto flat = kernel::flat_face(solid->shape, *numbers);
     if (!flat)
         return flat.failure();
-    return flat->plane;
+    return moved(flat->plane);
 }
 
 namespace {

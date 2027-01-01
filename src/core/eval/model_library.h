@@ -68,6 +68,8 @@ void take_file(Step &step, const core::Model &model);
 /** Takes the settings of a library part's feature, worked out in the part of the project that it is in. */
 void take_settings(Step &step, const core::Feature &feature, const core::Model &model);
 
+/** Puts a place into the values of a step, as motion_of() reads it. */
+void take_motion(Step &step, const kernel::Motion &at);
 /** The place that people gave a step, by its values `at0` to `at11`: a turn and a shift. */
 kernel::Motion motion_of(const Step &step);
 

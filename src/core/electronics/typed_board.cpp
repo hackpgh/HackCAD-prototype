@@ -4,6 +4,7 @@
 #include "core/stock/library.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -72,6 +73,22 @@ std::optional<Edge> edge_named(std::string_view name, double length, double widt
     return std::nullopt;
 }
 
+/** Whether the name that a member gave a port says that a card goes into it: a word `SD`, `microSD` or `card`. */
+bool names_card(std::string_view name) {
+    std::string word;
+    for (std::size_t i = 0; i <= name.size(); ++i) {
+        const auto letter = i < name.size() ? static_cast<unsigned char>(name[i]) : ' ';
+        if (std::isalpha(letter)) {
+            word += static_cast<char>(std::tolower(letter));
+            continue;
+        }
+        if (word == "sd" || word == "microsd" || word == "card" || word == "tf")
+            return true;
+        word.clear();
+    }
+    return false;
+}
+
 Refusal not_valid(std::string reason) { return {std::move(reason)}; }
 
 std::optional<Refusal> take_ports(TypedBoard &board, const json::Object &params, Units units) {
@@ -98,7 +115,8 @@ std::optional<Refusal> take_ports(TypedBoard &board, const json::Object &params,
                                .direction = edge->out,
                                .width = wide,
                                .height = high,
-                               .up = board.thickness + above + high / 2});
+                               .up = board.thickness + above + high / 2,
+                               .card = names_card(called)});
     }
     return std::nullopt;
 }
@@ -148,7 +166,7 @@ std::variant<BoardForm, Refusal> form_of(const TypedBoard &board, const std::str
     if (auto *form = std::get_if<BoardForm>(&made)) {
         FormBody body{.part = "board", .name = name, .outline = board.outline(), .at = {}, .height = board.above, .ports = {}};
         for (const auto &port : board.ports)
-            body.ports.push_back({port.name, port.at, port.direction, port.width, port.height, port.up});
+            body.ports.push_back({port.name, port.at, port.direction, port.width, port.height, port.up, port.card});
         form->bodies.push_back(std::move(body));
     }
     return made;

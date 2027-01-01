@@ -258,13 +258,8 @@ kernel::Result<Solid> mounting_plate(const Inputs &inputs) {
     std::optional<features::Named> all;
     auto pieces = core::electronics::pieces_from(reference(step, "add"));
     pieces.insert(pieces.begin(), flat);
-    for (const auto &piece : pieces) {
-        auto one = features::joint::solid_of(piece, step.id);
-        if (!one)
-            return one.failure();
-        if (auto failed = model_steps::join_into(all, std::move(*one)))
-            return *failed;
-    }
+    if (auto failed = model_steps::join_pieces(all, pieces, step.id))
+        return *failed;
     Solid solid{all->shape, all->faces};
     for (const auto &piece : core::electronics::pieces_from(reference(step, "cut"))) {
         const auto tool = features::joint::solid_of(piece, step.id);

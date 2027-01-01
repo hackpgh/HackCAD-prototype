@@ -23,15 +23,16 @@ namespace {
 
 /** Keeps what the document is after a command of `type`: a new undo step, or more of the last one (Applied::follows). */
 void keep(std::vector<std::string> &texts, const Document &document, const std::string &type) {
-    if (type == "add_automatic_mates" || type == "settle_mates")
+    if (type == "add_automatic_mates" || type == "settle_mates" || type == "settle_case_links")
         texts.pop_back();
     texts.push_back(text(document));
 }
 
 } // namespace
 
-// R-APP-002 TC-1: 500 changes, and some more so that the changes of every module that wait for a step get one.
-constexpr std::size_t STEPS = 540;
+// R-APP-002 TC-1: 500 changes, and some more so that the changes of every module that wait for a step get one. When a new command finds none,
+// make this larger.
+constexpr std::size_t STEPS = 660;
 TEST(document, five_hundred_mixed_changes_there_and_back) {
     walks::Walker walker(walks::all(), 1);
     Document document;

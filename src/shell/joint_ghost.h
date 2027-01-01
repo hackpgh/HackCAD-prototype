@@ -15,6 +15,7 @@
 class QColor;
 
 namespace render {
+class Drawing;
 struct View;
 }
 
@@ -33,6 +34,10 @@ JointGhost boardGhost(const QJsonArray &boards);
 QJsonObject boardPiece(const render::Vec3 &low, const render::Vec3 &high);
 /** A point as the views of the core give it: three numbers. */
 render::Vec3 vectorIn(const QJsonValue &value);
+/** Points as the views of the core give them, as a line that ends where it began. */
+std::vector<render::Vec3> closedLine(const QJsonValue &corners);
+/** Puts lines into the picture, seen through the parts; nothing for a drawing without lines. */
+void addLines(render::View &view, const render::Drawing &lines, const QColor &colour, float width);
 /** Makes the ghost of a surface from the corners of its triangles, three for each. */
 JointGhost surfaceGhost(const std::vector<render::Vec3> &corners);
 /** Puts a ghost into the picture; it is seen through the parts, as most of it lies inside them. */

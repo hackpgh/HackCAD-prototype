@@ -6,6 +6,7 @@
 #include "core/electronics/battery_check.h"
 #include "core/electronics/design_check.h"
 #include "core/electronics/mounting_plate.h"
+#include "core/electronics/previews.h"
 #include "core/electronics/standoffs.h"
 #include "core/electronics/typed_board.h"
 #include "core/eval/model_steps.h"
@@ -20,6 +21,7 @@
 #include <cmath>
 #include <cstddef>
 #include <functional>
+#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <string>
@@ -123,19 +125,6 @@ Outcome edit_mounting_plate(const Model &before, const json::Value &args) {
     return outcome;
 }
 
-/** The settings of a typed board with a plain 0 for a height that is typed as one, which formulas of lengths do not come to. */
-json::Value with_zeros(const Model &before, const json::Value &args) {
-    auto settings = *args.as<json::Object>();
-    for (const char *height : {"above", "below"})
-        if (const auto *formula = args.member(height) ? args.member(height)->as<std::string>() : nullptr) {
-            Model tried = before;
-            const auto taken = params::take_place(tried, params::PROJECT, *formula, params::Kind::length);
-            if (const auto *typed = std::get_if<params::Taken>(&taken); typed && typed->value == 0)
-                settings.insert_or_assign(height, json::Value{0.0});
-        }
-    return json::Value{std::move(settings)};
-}
-
 Outcome add_reference_board(const Model &before, const json::Value &args) {
     const auto prepare = [&](Model &model, Feature &feature) -> std::optional<Refusal> {
         const auto board = typed_board(feature.params, model.units);
@@ -148,10 +137,10 @@ Outcome add_reference_board(const Model &before, const json::Value &args) {
         }
         return std::nullopt;
     };
-    return stock::add_part(before, with_zeros(before, args), {.type = REFERENCE_BOARD, .step = "Reference board", .part = "Reference board"}, nullptr, prepare);
+    return stock::add_part(before, with_zeros(before, args, {"above", "below"}), {.type = REFERENCE_BOARD, .step = "Reference board", .part = "Reference board"}, nullptr, prepare);
 }
 
-Outcome edit_reference_board(const Model &before, const json::Value &args) { return stock::edit_cut(before, with_zeros(before, args), REFERENCE_BOARD); }
+Outcome edit_reference_board(const Model &before, const json::Value &args) { return stock::edit_cut(before, with_zeros(before, args, {"above", "below"}), REFERENCE_BOARD); }
 
 json::Value corners_json(const Module &module) {
     json::Array corners;
@@ -160,13 +149,6 @@ json::Value corners_json(const Module &module) {
         corners.push_back(numbers({at.x, at.y, at.z}));
     }
     return {std::move(corners)};
-}
-
-json::Value problem(const std::string &reason) { return {json::Object{{"problem", {reason}}}}; }
-
-/** The step that a command made or changed. */
-const Feature &made_by(const Model &after, const json::Value &settings) {
-    return settings.member("feature") ? *step_named(after, text(settings, "feature")) : *after.parts.back()->features.back();
 }
 
 /** `view:mounting_plate_preview` in the schema. */
@@ -226,13 +208,25 @@ json::Value preview_board(const Model &model, const json::Value &args, const std
                          {"holes", json::Value{std::move(holes)}}, {"ports", json::Value{std::move(ports)}}}};
 }
 
-template <json::Value (*read)(const Model &, const json::Value &, const std::function<bool()> &)> json::Value beside(const Session &session, const json::Value &args) {
-    return read(*session.document().snapshot(), args, [] { return false; });
-}
-
 json::Value modules(const Session &session, const json::Value & /*args*/) { return read_modules(*session.document().snapshot()); }
 
 } // namespace
+
+const Feature &made_by(const Model &after, const json::Value &settings) {
+    return settings.member("feature") ? *step_named(after, text(settings, "feature")) : *after.parts.back()->features.back();
+}
+
+json::Value with_zeros(const Model &before, const json::Value &args, std::initializer_list<const char *> lengths) {
+    auto settings = *args.as<json::Object>();
+    for (const char *name : lengths)
+        if (const auto *formula = args.member(name) ? args.member(name)->as<std::string>() : nullptr) {
+            Model tried = before;
+            const auto taken = params::take_place(tried, params::PROJECT, *formula, params::Kind::length);
+            if (const auto *typed = std::get_if<params::Taken>(&taken); typed && typed->value == 0)
+                settings.insert_or_assign(name, json::Value{0.0});
+        }
+    return json::Value{std::move(settings)};
+}
 
 std::vector<Command> module_commands() {
     return {{"add_mounting_plate", &add_mounting_plate, &always_needs_bodies},

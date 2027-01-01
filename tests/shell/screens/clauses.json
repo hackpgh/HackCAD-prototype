@@ -109,6 +109,41 @@
     },
     "not_in_mockup": []
   },
+  "DLG-ELEC-03": {
+    "title": "Enclosure from board",
+    "clauses": {
+      "E1": "Board | the board drawn in the project, module, reference board or mounting plate picked | \"Pick a board or a mounting plate\"",
+      "E2": "Wall | checked against the printer profile | 2 mm by default",
+      "E3": "Clearance | between board edge and wall | 1 mm for a board, 0 mm for a mounting plate",
+      "E4": "Standoffs | \"Heat-set insert\", \"Screw into plastic\", the screw size, and the height | inserts and \"Largest that fits\" by default; height 5 mm, and more when parts below the board need it; the screws used are named",
+      "E5": "Lid | \"Snap fit\", \"Screws\" | the snap fit uses the printer's fit",
+      "E6": "Fan | \"None\", \"30 mm\", \"40 mm\" on the lid | adds the grille and four screw holes; a fan the lid is too small for is refused",
+      "E7": "Openings | one row per port, with the size of its opening | ticked by default when the port meets a wall; a row can be unticked; the openings show in the preview; a port that reaches into the wall, or whose height is not known, says so",
+      "E8": "Finger notch | a row under the opening of a card socket | off until ticked",
+      "E9": "Vents | \"Over parts that get warm\", with the parts named below | ticked by default; not offered when no part is marked as warm",
+      "E10": "Preview | base and lid | the lid is lifted so the inside can be seen",
+      "E11": "The case | outside and inside size, and what is not checked | the text says that the case fits the sizes HackCAD has for the board and that the member measures the board and the plugs; parts whose height is not known are named"
+    },
+    "not_in_mockup": []
+  },
+  "DLG-ELEC-04": {
+    "title": "Control openings",
+    "clauses": {
+      "E1": "Controls of the board | the buttons, switches and sticks on the board | a list with a tick for each opening, in the order of the parts; \"One cap for the whole D-pad\" makes one row of the four",
+      "E2": "Clearance | \"Clearance: cap size +\" | a value field, 0.4 mm by default, over the full width of the cap; changes the preview and the section at once",
+      "E3": "Chamfer | \"Chamfer:\" | a value field, 0.6 mm by default; 0 for none",
+      "E4": "Stack-up section | the control picked in E1 | switch, cap and opening in section, with their sizes, and how far the cap stands above the case",
+      "E5": "Stick travel | the stick's opening | \"✓ Full travel\" in green, or the angle at which it touches",
+      "E6": "Preview | all openings on the shell | dashed",
+      "E7": "Openings for | \"From board\" for its controls, \"Ports\" for its ports; the board, and the part that the openings go into | one board alone is picked already",
+      "E8": "Cap | \"Round\", \"Cross\" or \"Stick\", and the sizes of the cap picked in E1 | the library has no caps, so the member types them; \"Use this size for all round caps without one\" fills the others; neck, cap thickness, pivot height and full tilt for a stick only",
+      "E9": "Openings | for ports: one row per port with the size of its opening, and a row for the finger notch under a card socket | as in the enclosure dialog",
+      "E10": "What is checked | a text | what was checked against the shell, and what the member has to measure or try"
+    },
+    "not_in_mockup": [
+      "E9"
+    ]
+  },
   "DLG-ELEC-06": {
     "title": "Mounting plate",
     "clauses": {
@@ -696,15 +731,16 @@
       "E9": "Airwires | connections not yet made | dashed blue lines from pad to pad, on the paper",
       "E10": "Auto layout | \"Whole board\", \"Selected parts\" | runs the layout and opens SCR-ELEC-05. Not built yet (#131)",
       "E11": "Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132)",
-      "E12": "Case outline ghost | the case, or the template's case if there is none yet | violet dashed outline labelled REF around the board; not selectable for editing. Not built yet (#122)",
-      "E13": "Drive chip | parts positioned from or driving the case | \"Case → Part\" or \"Part → Case\"; clicking the arrow swaps the direction. Not built yet (#122)",
+      "E12": "Case outline ghost | the case, or a line 10 mm outside the board while there is no case | violet dashed outline labelled REF around the board, seen from above; not selectable, not exported and not seen by the design check, and a sketch chosen in the list is drawn inside it in the same way. The case is the body of the tool Enclosure, a body with openings of the tool Cutout for this board, and a drawn body that covers at least a third of the board in plan",
+      "E13": "Drive chip | a part that took its place from an opening, and a part that an opening follows | \"Case → Part\" or \"Part → Case\" beside the part, when the board is large enough on the screen; clicking the arrow swaps the direction. An opening that the tool Cutout made for a part follows that part always and has no chip",
       "E14": "Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129)",
       "E15": "Jumper panel | the selected jumper | length in inches (\"0.3 in\"), pad and drill size, and \"Use 0 Ω resistor\". Not built yet (#129)",
       "E16": "Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height",
       "E17": "Mill this board | the board and its milling job | in the panel, below the design check: makes the milling job and opens the CAM tab with it; while the design check has errors it stays here and lists them, and with open connections it asks first, with \"Mill it with open connections\"; without exactly one machine that is marked for circuit boards it asks for the machine; once there is a job that fits the board it reads \"Go to the milling job\"; below it a list of what the job does not make, each with its place",
       "E18": "Gap marks | gaps the bit of the job cannot cut | an amber ring around each on the board with \"0.28 mm gap, the bit needs 0.4 mm\"; the same gaps as a list in the panel, where a click goes to the place, and Choose a finer bit, which opens the isolation on the CAM tab. At most eight rings have their words on the board, the list has all",
       "E19": "Connections made | connections made of the total | \"9 / 10\" in the panel of the board",
-      "E20": "KiCad suggestion | boards over 50 connections | \"This board has 64 connections. KiCad is a better tool for it.\" with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file opens DLG-ELEC-01 with that card picked; the board that is drawn stays"
+      "E20": "KiCad suggestion | boards over 50 connections | \"This board has 64 connections. KiCad is a better tool for it.\" with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file opens DLG-ELEC-01 with that card picked; the board that is drawn stays",
+      "E21": "Show as reference | \"Case outline\", \"No outline\", or the case with one of the sketches | a list beside Fit; it only changes what is shown over the board"
     },
     "not_in_mockup": []
   },

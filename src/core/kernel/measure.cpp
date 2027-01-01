@@ -10,23 +10,30 @@
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
 #include <BRepBndLib.hxx>
+#include <BRepClass3d_SolidClassifier.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepGProp.hxx>
 #include <BRepTools.hxx>
+#include <BRepTools_WireExplorer.hxx>
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
+#include <GCPnts_TangentialDeflection.hxx>
 #include <GProp_GProps.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopLoc_Location.hxx>
 #include <TopoDS.hxx>
+#include <TopoDS_Edge.hxx>
+#include <TopoDS_Face.hxx>
 #include <TopoDS_Wire.hxx>
 #include <gp_Ax3.hxx>
 #include <gp_Lin.hxx>
+#include <gp_Pln.hxx>
 #include <gp_Trsf.hxx>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <numbers>
 #include <optional>
 #include <string>
@@ -97,6 +104,51 @@ double degrees_between(const gp_Dir &a, const gp_Dir &b) {
     return std::atan2(a.XYZ().Crossed(b.XYZ()).Modulus(), std::abs(a.Dot(b))) * 180 / std::numbers::pi;
 }
 
+/** The middle of a loop in a flat face, and the way the face looks. */
+kernel::Opening loop_in(const TopoDS_Face &face, const gp_Pln &plane, const TopoDS_Shape &loop) {
+    auto normal = vec(plane.Axis().Direction().XYZ());
+    if (face.Orientation() == TopAbs_REVERSED)
+        normal = {-normal.x, -normal.y, -normal.z};
+    gp_Trsf flat; // so that the box lies along the face whatever way it looks
+    flat.SetTransformation(gp_Ax3(plane.Location(), direction(normal), direction(kernel::level_axis(normal))));
+    Bnd_Box box;
+    BRepBndLib::AddOptimal(loop.Moved(TopLoc_Location(flat)), box, false, false);
+    box.SetGap(0);
+    gp_XYZ low, high;
+    box.Get(low.ChangeCoord(1), low.ChangeCoord(2), low.ChangeCoord(3), high.ChangeCoord(1), high.ChangeCoord(2), high.ChangeCoord(3));
+    return {vec(gp_Pnt((low + high) / 2).Transformed(flat.Inverted()).XYZ()), normal};
+}
+
+/** Whether the body stands out of a flat face inside a loop of it, as a boss does. */
+bool rises(BRepClass3d_SolidClassifier &body, const TopoDS_Edge &edge, const gp_Vec &normal) {
+    constexpr double NEAR = 0.01;
+    const BRepAdaptor_Curve curve(edge);
+    gp_Pnt at;
+    gp_Vec along;
+    curve.D1((curve.FirstParameter() + curve.LastParameter()) / 2, at, along);
+    if (along.Magnitude() < 1e-9)
+        return false;
+    if (edge.Orientation() == TopAbs_REVERSED)
+        along.Reverse();
+    // The face lies to the left of its edges as its normal sees them, so the loop encloses what is to the right.
+    const gp_Vec inward = along.Normalized().Crossed(normal);
+    body.Perform(at.Translated(inward * NEAR + normal * NEAR), 1e-6);
+    return body.State() == TopAbs_IN;
+}
+
+/** The points of a loop in their order. */
+std::vector<kernel::Vec3> points_round(const TopoDS_Wire &loop, const TopoDS_Face &face) {
+    std::vector<kernel::Vec3> points;
+    for (BRepTools_WireExplorer one(loop, face); one.More(); one.Next()) {
+        const BRepAdaptor_Curve curve(one.Current());
+        const GCPnts_TangentialDeflection on(curve, 0.1, 0.02);
+        const bool back = one.Current().Orientation() == TopAbs_REVERSED;
+        for (int i = 1; i < on.NbPoints(); ++i) // the last one is the first of the next edge
+            points.push_back(vec(on.Value(back ? on.NbPoints() + 1 - i : i).XYZ()));
+    }
+    return points;
+}
+
 /** How two bodies meet; apart when they are one. */
 kernel::Result<kernel::Contact> contact_of(const kernel::Shape &first, const kernel::Shape &second) {
     using kernel::Contact;
@@ -157,22 +209,48 @@ std::optional<kernel::Opening> kernel::opening_of(const Shape &shape, std::uint3
                     on_it = one.Current().IsSame(found);
                 if (!on_it)
                     continue;
-                auto normal = vec(surface.Plane().Axis().Direction().XYZ());
-                if (face.Orientation() == TopAbs_REVERSED)
-                    normal = {-normal.x, -normal.y, -normal.z};
-                gp_Trsf flat; // so that the box lies along the face whatever way it looks
-                flat.SetTransformation(gp_Ax3(surface.Plane().Location(), direction(normal), direction(level_axis(normal))));
-                Bnd_Box box;
-                BRepBndLib::AddOptimal(wire.Current().Moved(TopLoc_Location(flat)), box, false, false);
-                box.SetGap(0);
-                gp_XYZ low, high;
-                box.Get(low.ChangeCoord(1), low.ChangeCoord(2), low.ChangeCoord(3), high.ChangeCoord(1), high.ChangeCoord(2), high.ChangeCoord(3));
-                return std::optional(Opening{vec(gp_Pnt((low + high) / 2).Transformed(flat.Inverted()).XYZ()), normal});
+                return std::optional(loop_in(face, surface.Plane(), wire.Current()));
             }
         }
         return std::optional<Opening>();
     });
     return opening ? *opening : std::nullopt;
+}
+
+kernel::Result<std::vector<kernel::FlatOpening>> kernel::flat_openings(const Shape &shape, const Vec3 &way, const std::function<bool()> &stop) {
+    return guarded([&]() -> Result<std::vector<FlatOpening>> {
+        std::vector<FlatOpening> all;
+        const auto &body = shape.content().shape;
+        const auto faces = parts(body, TopAbs_FACE), edges = parts(body, TopAbs_EDGE);
+        BRepClass3d_SolidClassifier inside(body);
+        for (int i = 1; i <= faces.Extent(); ++i) {
+            if (stop && stop())
+                break;
+            const auto &face = TopoDS::Face(faces(i));
+            const BRepAdaptor_Surface surface(face);
+            if (surface.GetType() != GeomAbs_Plane || !surface.Plane().Axis().Direction().IsParallel(gp_Dir(direction(way)), 1e-6))
+                continue;
+            const auto outer = BRepTools::OuterWire(face);
+            for (TopExp_Explorer wire(face, TopAbs_WIRE); wire.More(); wire.Next()) {
+                if (wire.Current().IsSame(outer))
+                    continue;
+                FlatOpening found{.at = loop_in(face, surface.Plane(), wire.Current()), .edges = {}, .corners = {}};
+                std::optional<TopoDS_Edge> first;
+                for (TopExp_Explorer one(wire.Current(), TopAbs_EDGE); one.More(); one.Next()) {
+                    found.edges.push_back(static_cast<std::uint32_t>(edges.FindIndex(one.Current())));
+                    if (!first)
+                        first = TopoDS::Edge(one.Current());
+                }
+                if (!first || rises(inside, *first, direction(found.at.normal)))
+                    continue;
+                const auto round = round_of(*first, Part::edge);
+                found.round = round && found.edges.size() == 1;
+                found.corners = points_round(TopoDS::Wire(wire.Current()), face);
+                all.push_back(std::move(found));
+            }
+        }
+        return all;
+    });
 }
 
 kernel::Result<kernel::Between> kernel::between(const Pick &first, const Pick &second) {

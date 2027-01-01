@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <optional>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace core::electronics {
@@ -14,16 +16,29 @@ constexpr double WALL = 1.5; ///< Around the hole for an insert, in mm.
 
 } // namespace
 
+std::vector<Fixing> fixings() {
+    std::vector<Fixing> all;
+    for (const auto &size : features::hole_sizes())
+        if (const auto *insert = size.insert || size.inch ? nullptr : features::matching_size(size.id, true))
+            all.push_back({size.id, size.nominal, insert->clearance, insert->head, size.tap_drill, insert->clearance + 2 * WALL});
+    std::ranges::stable_sort(all, {}, &Fixing::nominal);
+    return all;
+}
+
+std::optional<Fixing> fixing_named(std::string_view size) {
+    for (auto &one : fixings())
+        if (one.size == size)
+            return std::move(one);
+    return std::nullopt;
+}
+
+bool passes(const Fixing &fixing, double hole) { return fixing.nominal + PLAY <= hole + 1e-9; }
+
 std::optional<Fixing> fixing_for(double hole) {
     std::optional<Fixing> best;
-    double widest = 0;
-    for (const auto &size : features::hole_sizes()) {
-        const auto *insert = size.insert || size.inch ? nullptr : features::matching_size(size.id, true);
-        if (!insert || size.nominal + PLAY > hole + 1e-9 || size.nominal <= widest)
-            continue;
-        widest = size.nominal;
-        best = Fixing{size.id, insert->clearance, insert->head, size.tap_drill, insert->clearance + 2 * WALL};
-    }
+    for (auto &one : fixings())
+        if (passes(one, hole) && (!best || one.nominal > best->nominal))
+            best = std::move(one);
     return best;
 }
 

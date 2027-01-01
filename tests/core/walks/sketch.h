@@ -28,6 +28,12 @@ inline bool is_worked_on(const core::Model &model, const core::Feature &body) {
     return false;
 }
 
+// Whether a sketch has the line that the changes below work on. One without it, such as the round hole of a case, belongs to the walk that drew it.
+inline bool has_line(const core::Feature &feature) {
+    const auto entities = feature.type == "sketch" ? feature.params.find("entities") : feature.params.end();
+    return entities != feature.params.end() && json::write(entities->second).find(R"("line-1")") != std::string::npos;
+}
+
 // The upper face of the first body that is as it was made as an attachment, or a plane when there is none.
 inline std::string top_of_a_body(const core::Model &model) {
     for (const auto &part : model.parts)
@@ -155,7 +161,7 @@ std::optional<std::string> of_sketches(const Step &step, When when, Change chang
     if (when(step.number))
         for (const auto &part : step.model.parts)
             for (const auto &feature : part->features)
-                if (feature->type == "sketch")
+                if (has_line(*feature))
                     command = change(*feature);
     return command;
 }
@@ -165,6 +171,8 @@ inline Walk sketch() {
     // The changes of sketches take turns: there are too few to leave each kind to chance.
     const auto turn = std::make_shared<std::size_t>(0);
     walk.own["sketch"] = [turn](const Step &step, const Part &part, const core::Feature &feature) -> std::optional<std::string> {
+        if (!has_line(feature))
+            return std::nullopt;
         return change_of_sketch(feature, (*turn)++ % 8, part.length, step.below(2) == 0, top_of_a_body(step.model));
     };
     // What chance could leave out comes now and then whatever it says: changes of rules, of circles and of the origin.
@@ -205,7 +213,7 @@ inline Walk sketch() {
         std::optional<std::string> command;
         for (const auto &part : step.model.parts)
             for (const auto &feature : part->features) {
-                if (feature->type != "sketch")
+                if (!has_line(*feature))
                     continue;
                 if (missing != TURNS.end())
                     return change_of_sketch(*feature, static_cast<std::size_t>(missing - TURNS.begin()), "9", false, top_of_a_body(step.model));

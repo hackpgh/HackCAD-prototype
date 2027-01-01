@@ -4,7 +4,7 @@
   "summary": "Boards, wiring and enclosures, in mm",
   "templates": ["enclosure", "box", "bracket"],
   "units": "mm",
-  "toolbar": ["board", "place_part", "mounting_plate", "route", "enclosure", "design_check", "wiring", "pin_map", "reference_board"],
+  "toolbar": ["board", "place_part", "mounting_plate", "route", "place_from_case", "enclosure", "cutout", "design_check", "wiring", "pin_map", "reference_board"],
   "shelves": ["boards", "components", "controls", "power", "motion"],
   "toolSets": ["electronics"],
   "drawingTemplate": "build_sheet",

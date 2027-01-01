@@ -27,6 +27,7 @@
 #include <optional>
 
 class AddBoardDialog;
+class CaseKeeping;
 class CircuitPanel;
 class QPoint;
 class QPointF;
@@ -127,7 +128,7 @@ private:
     /** The boards of the project, as ID and name; only those to mill, or all. */
     QList<QPair<QString, QString>> boards(bool onlyMilled = false) const;
     /** The boards that a tool can change: all but those that are linked from KiCad. */
-    QList<QPair<QString, QString>> ownBoards() const;
+    QList<QPair<QString, QString>> ownBoards(bool onlyMilled = false) const;
     bool isProto() const { return m_board.contains(u"joined"); }
     bool isLinked() const { return m_board.contains(u"link"); }
     /** What kind of board is open: "Perfboard". */
@@ -146,6 +147,20 @@ private:
     /** Whether a connection of the net is open whose two parts are on the board. */
     bool hasOpenConnection(const QString &net) const;
     BoardFix assistFix(const QString &net);
+
+    // The case around the board and the parts that take their place from it, in board_mode_case.cpp
+    void joinCase();
+    void readCase();
+    void takeCase(const QJsonObject &answer);
+    void tellOpenings();
+    void tellLostOpenings();
+    void placeFromCase(const QString &part, const QJsonValue &opening);
+    void reverseDrive(const QString &part, const QJsonValue &opening);
+    /** Starts to pick an opening for a part. */
+    void pickOpening(const QString &part);
+    /** Whether a part is tied to an opening; with `follows` only when it takes its place from it. */
+    bool isTied(const QString &part, bool follows) const;
+    BoardFix letGoFix(const QString &part);
 
     // Wires, bridges and cuts, in board_mode_wires.cpp
     void joinWires();
@@ -223,6 +238,8 @@ private:
     QTimer m_patience;                 ///< Until it says that route assist is still looking.
     std::optional<QString> m_assisted; ///< The net that route assist works on; empty for all.
     QJsonObject m_assistedBoard;       ///< The board as it was then.
+    CaseKeeping *m_keeping = nullptr;
+    QString m_lostOpenings; ///< The parts whose opening is gone, as they were named last.
     std::optional<Question> m_next; ///< Asked while the last preview was still worked out.
-    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs, m_drawer, m_lookedReader, m_lookedProtoReader, m_assist; ///< Last, as they deliver to what is above.
+    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs, m_drawer, m_lookedReader, m_lookedProtoReader, m_assist, m_caseReader; ///< Last, as they deliver to what is above.
 };

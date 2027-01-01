@@ -243,6 +243,10 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `modules`: the boards that are placed as parts, with their holes, their size and their ports.
  * - `design_check`: the room around the modules and whether a hole lies in front of each of their ports. It cuts shapes: read it apart.
  * - `mounting_plate_preview`, `reference_board_preview`: the plate or the board before it is made, or why it cannot be. Can be read apart.
+ * - `board_enclosure_preview`: the boards that can go into a case, and the case before it is made, or why it cannot be. Can be read apart.
+ * - `board_cutouts_preview`: the boards with controls or ports, and the openings for them in a part before they are cut, with what was measured. Can be read apart.
+ * - `board_case`: the outline of the case around a milled board, the openings that a part can take its place from, and the parts tied to one. Can be read apart.
+ * - `case_upkeep`: whether parts on boards and openings in the case have to follow each other. Can be read apart.
  * - `turning`: the profile of a turned part: its diameters, and what is wrong with it.
  * - `turning_template`: the drawing of a turned part at full size, in pages. Can be read apart.
  * - `joint_preview`: a joint worked out before it is made: what it would change, and why it cannot be made. Can be read apart.

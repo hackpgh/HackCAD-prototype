@@ -222,7 +222,7 @@ std::variant<BoardForm, Refusal> form_of(const MountingPlate &plate) {
         for (const auto &port : module.ports) {
             const auto out = kernel::turned_by(module.at, {port.direction.x, port.direction.y, 0});
             const auto up = port.up ? std::optional(module.at.shift.z + *port.up - plate.z) : std::nullopt;
-            body.ports.push_back({port.name, moved(port.at), {out.x, out.y}, port.width, port.height, up});
+            body.ports.push_back({port.name, moved(port.at), {out.x, out.y}, port.width, port.height, up, port.card});
         }
         form->bodies.push_back(std::move(body));
     }

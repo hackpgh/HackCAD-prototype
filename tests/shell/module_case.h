@@ -26,20 +26,25 @@ inline bool insert(Project &project, const QString &part, double x, double y, do
     return file.open(QIODevice::ReadOnly) && run(project, u"insert_part"_s, {{u"file"_s, QString::fromUtf8(file.readAll())}, {u"as"_s, u"part"_s}, {u"at"_s, at(x, y, z)}});
 }
 
-/** Cuts a rectangle on a plane out of the case; `number` counts the sketches. */
-inline bool cutOut(Project &project, int number, const QJsonObject &plane, QPointF low, QPointF high, QJsonObject how) {
+/** The four lines of a rectangle as a sketch takes them. */
+inline QJsonArray rectangle(QPointF low, QPointF high) {
     const QList<QPointF> corners{low, {high.x(), low.y()}, high, {low.x(), high.y()}};
     QJsonArray lines;
     for (int i = 0; i < 4; ++i) {
         const auto from = corners[i], to = corners[(i + 1) % 4];
         lines << QJsonObject{{u"id"_s, u"line-%1"_s.arg(i + 1)}, {u"kind"_s, u"line"_s}, {u"start"_s, QJsonArray{from.x(), from.y()}}, {u"end"_s, QJsonArray{to.x(), to.y()}}};
     }
+    return lines;
+}
+
+/** Cuts a rectangle on a plane out of the case; `number` counts the sketches. */
+inline bool cutOut(Project &project, int number, const QJsonObject &plane, QPointF low, QPointF high, QJsonObject how) {
     how.insert(u"part"_s, u"part-1"_s);
     how.insert(u"sketch"_s, u"sketch-%1"_s.arg(number));
     how.insert(u"regions"_s, QJsonArray{u"line-1+line-2+line-3+line-4"_s});
     how.insert(u"operation"_s, u"cut"_s);
     how.insert(u"body"_s, u"extrude-1"_s);
-    return run(project, u"add_sketch"_s, {{u"part"_s, u"part-1"_s}, {u"attachment"_s, plane}, {u"entities"_s, lines}, {u"constraints"_s, QJsonArray()}}) &&
+    return run(project, u"add_sketch"_s, {{u"part"_s, u"part-1"_s}, {u"attachment"_s, plane}, {u"entities"_s, rectangle(low, high)}, {u"constraints"_s, QJsonArray()}}) &&
            run(project, u"add_extrude"_s, how);
 }
 

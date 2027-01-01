@@ -13,6 +13,8 @@
 #include <QFormLayout>
 #include <QFrame>
 #include <QHBoxLayout>
+#include <QJsonArray>
+#include <QJsonValue>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QListWidget>
@@ -24,6 +26,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <utility>
 
 namespace operation_panel {
 
@@ -100,6 +103,18 @@ void fitRows(QListWidget &list) {
         return;
     list.doItemsLayout();
     list.setFixedHeight(2 * list.frameWidth() + list.visualItemRect(list.item(rows - 1)).bottom() - list.visualItemRect(list.item(0)).top() + 1);
+}
+
+QComboBox *addChoice(QFormLayout &form, const QString &name, const QString &words, const QString &tip, const QList<std::pair<QString, QVariant>> &entries) {
+    auto *made = new QComboBox;
+    made->setObjectName(name);
+    made->setToolTip(tip);
+    for (const auto &[text, data] : entries)
+        made->addItem(text, data);
+    auto *label = new QLabel(words);
+    label->setBuddy(made);
+    form.addRow(label, made);
+    return made;
 }
 
 void clearChoice(QButtonGroup &group) {
@@ -227,6 +242,13 @@ bool isEnter(QObject *watched, QEvent *event) {
     const auto key = static_cast<QKeyEvent *>(event)->key();
     const auto *box = qobject_cast<QComboBox *>(watched);
     return (key == Qt::Key_Return || key == Qt::Key_Enter) && !(box && box->view()->isVisible());
+}
+
+QStringList textsIn(const QJsonValue &list) {
+    QStringList all;
+    for (const auto &one : list.toArray())
+        all << one.toString();
+    return all;
 }
 
 } // namespace operation_panel

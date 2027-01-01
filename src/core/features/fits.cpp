@@ -64,6 +64,13 @@ double built_in(Fit fit) { return about(fit).built_in; }
 
 bool on_machine(const core::Model &model) { return model.machine && model.based_on == "machining"; }
 
+double printer_value(const core::Model &model, const std::string &name, double otherwise) {
+    if (!model.printer)
+        return otherwise;
+    const auto found = model.printer->values.find(name);
+    return found == model.printer->values.end() ? otherwise : found->second;
+}
+
 Gap gap_of(const core::Model &model, const core::Part *part, Fit fit) {
     const auto key = gap_name(fit);
     const auto from = [&](const core::Source &source, const char *where) {

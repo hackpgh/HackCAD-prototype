@@ -16,6 +16,24 @@ board_component: merge
 board_component: draw again
 board_component: reorder
 board_component: suppress
+board_cutouts: resize
+board_cutouts: divide
+board_cutouts: merge
+board_cutouts: draw again
+board_cutouts: reorder
+board_cutouts: suppress
+board_enclosure: resize
+board_enclosure: divide
+board_enclosure: merge
+board_enclosure: draw again
+board_enclosure: reorder
+board_enclosure: suppress
+board_enclosure_lid: resize
+board_enclosure_lid: divide
+board_enclosure_lid: merge
+board_enclosure_lid: draw again
+board_enclosure_lid: reorder
+board_enclosure_lid: suppress
 cabinet: resize
 cabinet: divide
 cabinet: merge

@@ -213,7 +213,7 @@ void ToolGroupsTest::clicksShrinkAndOpen() {
 // TC-1
 void ToolGroupsTest::onlyOneGroup() {
     App app;
-    app.window.resize(1920, 900); // Electronics alone, with its nine tools, needs about 1750 px of the row on the Mac, more on Linux; the toggle of the pictures is then its small picture (#38)
+    app.window.resize(2300, 900); // Electronics alone, with its eleven tools, fits in 1920 px on the Mac, but not with wide letters; the toggle of the pictures is then its small picture (#38)
     QApplication::processEvents();
     app.click(u"Motion"_s);
     app.click(u"Electronics"_s, Qt::AltModifier);

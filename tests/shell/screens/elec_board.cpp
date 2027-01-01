@@ -1,7 +1,8 @@
 // The board view (SCR-ELEC-02) in the whole window: the night light on a two-layer board with one connection still open and a part
 // selected, a trace selected, everything routed (S3), a trace too close to another, a new board (S1), an empty board without a bit
-// (S2), a part without a height after Board to 3D (S8), a net without room after Assist (S4), a board with 64 connections (E20), and one with a gap that
-// the bit of its milling job does not get through (E18, S9).
+// (S2), a part without a height after Board to 3D (S8), a net without room after Assist (S4), a board with 64 connections (E20), one with a gap that
+// the bit of its milling job does not get through (E18, S9), and a board under a case where one part follows its window and the other window follows
+// its part (E12, E13).
 #include "linked_board.h"
 #include "screen_states.h"
 
@@ -9,6 +10,7 @@
 #include "board_mode.h"
 #include "board_page.h"
 #include "board_paper.h"
+#include "control_case.h"
 #include "joinery_table.h"
 #include "project.h"
 #include "settings.h"
@@ -18,8 +20,10 @@
 #include "waiting.h"
 
 #include <QAbstractButton>
+#include <QJsonDocument>
 #include <QTest>
 
+#include <cmath>
 #include <initializer_list>
 #include <memory>
 #include <utility>
@@ -30,7 +34,7 @@ using Qt::StringLiterals::operator""_s;
 using joinery_table::run;
 
 const QString TRACE = u"trace"_s, ROUTED = u"routed"_s, FAULT = u"fault"_s, NEW_BOARD = u"new board"_s, NO_BIT = u"no bit"_s, NO_HEIGHT = u"no height"_s;
-const QString NO_ROOM = u"no room"_s, LARGE = u"large"_s, GAP = u"gap"_s;
+const QString NO_ROOM = u"no room"_s, LARGE = u"large"_s, CASE = u"case"_s, GAP = u"gap"_s;
 
 bool change(Project &project, const QString &type, QJsonObject args) {
     args.insert(u"layout"_s, u"layout-1"_s);
@@ -97,6 +101,29 @@ bool large(Project &project) {
     return net(project, u"5V"_s, u"supply"_s, first) && net(project, u"GND"_s, u"ground"_s, second);
 }
 
+/** Gives a part its place from the opening in the case with its middle at `x`. */
+bool fromCase(Project &project, const QString &part, double x) {
+    const auto read = QJsonDocument::fromJson(project.query(u"board_case"_s, R"({"layout":"layout-1"})").value_or(QByteArray()));
+    const auto openings = read[u"openings"].toArray();
+    for (const auto &one : openings)
+        if (std::abs(one[u"x"].toDouble() - x) < 1)
+            return change(project, u"place_from_case"_s, {{u"part"_s, part}, {u"opening"_s, one[u"opening"]}});
+    return false;
+}
+
+/** A plate of 240 x 108 mm over a board of 220 x 88 mm, with a window for each of two parts: the first follows its window, the second moves it. */
+bool underCase(Project &project) {
+    const auto window = [&project](int number, double x) {
+        return module_case::cutOut(project, number, {{u"plane"_s, u"top"_s}, {u"offset"_s, 6}}, {x - 35, -20}, {x + 35, 20}, {{u"distance"_s, 10}});
+    };
+    const auto pi = u"raspberry-pi-zero-2-w"_s;
+    if (!control_case::plate(project, {-120, -54}, {120, 54}, 8, 2) || !window(2, -55) || !window(3, 55) || !board(project, 220, 88) || !place(project, pi, -50, 0) ||
+        !place(project, pi, 55, 0) || !project.waitForRebuild())
+        return false;
+    return fromCase(project, u"U1"_s, -55) && project.waitForRebuild() && fromCase(project, u"U2"_s, 55) && project.waitForRebuild() &&
+           change(project, u"reverse_case_link"_s, {{u"part"_s, u"U2"_s}}) && project.waitForRebuild();
+}
+
 bool model(Project &project, const QString &state) {
     if (state == NEW_BOARD)
         return true;
@@ -108,6 +135,8 @@ bool model(Project &project, const QString &state) {
         return walledOff(project);
     if (state == LARGE)
         return large(project);
+    if (state == CASE)
+        return underCase(project);
     if (!nightLight(project))
         return false;
     if (state == ROUTED)
@@ -180,8 +209,8 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-ELEC-02"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{TRACE, ROUTED, FAULT, NEW_BOARD, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE, GAP};
-    screen.pictureStates = QStringList{FAULT, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE};
+    screen.states = QStringList{TRACE, ROUTED, FAULT, NEW_BOARD, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE, CASE, GAP};
+    screen.pictureStates = QStringList{FAULT, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE, CASE};
     screen.open = openBoard;
     return screen;
 }());

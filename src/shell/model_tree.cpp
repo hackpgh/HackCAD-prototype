@@ -1,6 +1,7 @@
 #include "model_tree.h"
 
 #include "body_processes.h"
+#include "enclosure_panel.h"
 #include "interface_scale.h"
 #include "link_chip.h"
 #include "lock.h"
@@ -507,6 +508,14 @@ void ModelTree::addTravel(QMenu &menu, const QString &id) {
         menu.addAction(tr("In the travel box: %1").arg(QString(travel->inside.join(QStringLiteral(", "))).replace(u'&', QStringLiteral("&&"))))->setEnabled(false);
 }
 
+/** Enclosure from board, for a row of a board, a module or a mounting plate (DLG-ELEC-03 I1). */
+void ModelTree::addEnclosure(QMenu &menu, const QString &id) {
+    const auto board = boardNear(m_project, caseBoards(m_project), id);
+    if (!board.isEmpty())
+        menu.addAction(tr("Enclosure from board"), this, [this, board] { QTimer::singleShot(0, this, [this, board] { emit enclosureWanted(board); }); })
+            ->setObjectName(QStringLiteral("enclosureFromBoard"));
+}
+
 QMenu *ModelTree::modeMenu(const QString &id) {
     auto *menu = new QMenu(this);
     menu->setObjectName(QStringLiteral("modeMenu"));
@@ -735,6 +744,8 @@ QMenu *ModelTree::rowMenu(const QString &id) {
             menu->addAction(tr("Open"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit boardWanted(id); }); })->setObjectName(QStringLiteral("openBoard"));
         if (type == NETLIST)
             menu->addAction(tr("Open schematic"), this, [this] { QTimer::singleShot(0, this, &ModelTree::schematicWanted); })->setObjectName(QStringLiteral("openSchematic"));
+        if (type == LAYOUT)
+            addEnclosure(*menu, id);
         return menu;
     }
     if (type == QLatin1String("sketch")) {
@@ -756,6 +767,7 @@ QMenu *ModelTree::rowMenu(const QString &id) {
     m_processes->addTo(*menu, id);
     m_links->addTo(*menu, id);
     addModeMenu(*menu, id);
+    addEnclosure(*menu, id);
     if (type.isEmpty() || m_processes->find(id))
         menu->addAction(tr("Make it move"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit makeItMoveWanted(id); }); })
             ->setObjectName(QStringLiteral("makeItMove"));

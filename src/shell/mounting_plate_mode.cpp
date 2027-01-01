@@ -35,21 +35,6 @@ QPointF wayOf(int key) {
     }
 }
 
-/** The outline of a board, closed. */
-std::vector<render::Vec3> outlineOf(const QJsonValue &corners) {
-    std::vector<render::Vec3> points;
-    for (const auto &one : corners.toArray())
-        points.push_back(vectorIn(one));
-    if (!points.empty())
-        points.push_back(points.front());
-    return points;
-}
-
-void addLines(render::View &view, const render::Drawing &lines, const QColor &colour, float width) {
-    if (const auto body = lines.body())
-        view.layers.push_back({.body = body, .fill = {}, .line = {colour.redF(), colour.greenF(), colour.blueF(), 1}, .width = width, .over = true});
-}
-
 } // namespace
 
 MountingPlateMode::MountingPlateMode(const ModeHost &host)
@@ -138,10 +123,10 @@ void MountingPlateMode::draw(render::View &view, const ViewColours &colours) {
     addGhost(view, boardGhost({QJsonObject{{u"low"_s, QJsonArray{low.x, low.y, low.z}}, {u"high"_s, QJsonArray{high.x, high.y, high.z}}}}), colours.ghost);
     render::Drawing before(render::Plane{}), after(render::Plane{}), chosen(render::Plane{});
     for (const auto &one : plate["modules"_L1].toArray()) {
-        const auto to = outlineOf(one["to"_L1]);
+        const auto to = closedLine(one["to"_L1]);
         (one["feature"_L1].toString() == m_panel->current() ? chosen : after).line_in_space(to);
         if (one["moved"_L1].toDouble() > 0) { // E5: where it was, and the way it goes
-            const auto from = outlineOf(one["from"_L1]);
+            const auto from = closedLine(one["from"_L1]);
             before.line_in_space(from);
             for (std::size_t i = 0; i + 1 < from.size() && i + 1 < to.size(); ++i)
                 before.line_in_space({from[i], to[i]});
@@ -159,7 +144,7 @@ bool MountingPlateMode::click(const QPointF &at) {
     const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
     for (const auto &one : answer()["modules"_L1].toArray()) {
         QPolygonF board;
-        for (const auto &corner : outlineOf(one["to"_L1])) {
+        for (const auto &corner : closedLine(one["to"_L1])) {
             const auto seen = m_viewport.camera().project(corner, size);
             board << QPointF(seen.at.x, seen.at.y);
         }

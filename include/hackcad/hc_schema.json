@@ -129,6 +129,14 @@
         { "$ref": "#/$defs/command:edit_stock_bar" },
         { "$ref": "#/$defs/command:add_mounting_plate" },
         { "$ref": "#/$defs/command:edit_mounting_plate" },
+        { "$ref": "#/$defs/command:add_board_enclosure" },
+        { "$ref": "#/$defs/command:edit_board_enclosure" },
+        { "$ref": "#/$defs/command:add_board_cutouts" },
+        { "$ref": "#/$defs/command:edit_board_cutouts" },
+        { "$ref": "#/$defs/command:place_from_case" },
+        { "$ref": "#/$defs/command:reverse_case_link" },
+        { "$ref": "#/$defs/command:drop_case_link" },
+        { "$ref": "#/$defs/command:settle_case_links" },
         { "$ref": "#/$defs/command:add_reference_board" },
         { "$ref": "#/$defs/command:edit_reference_board" },
         { "$ref": "#/$defs/command:confirm_battery" },
@@ -3022,6 +3030,103 @@
         }
       }
     },
+    "command:add_board_enclosure": {
+      "description": "Makes a case around a board (R-ELEC-026) in two parts: a base, whose step has all the settings, and a lid, whose step follows it.",
+      "properties": {
+        "type": { "const": "add_board_enclosure" },
+        "args": {
+          "type": "object",
+          "required": ["board"],
+          "additionalProperties": false,
+          "properties": {
+            "board": { "description": "The ID of the step of the board or mounting plate: one that is drawn here, a module of the library, a board typed from measurements, or a plate.", "$ref": "#/$defs/id" },
+            "wall": { "description": "Of the base and the lid; 2 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "clearance": { "description": "Between the board and the walls; 1 mm around a board and 0 around a mounting plate when missing (C3).", "$ref": "#/$defs/number_or_formula" },
+            "standoff": { "description": "The height of the standoffs over the floor; 5 mm when missing, and always as high as the parts below the board need (C4).", "$ref": "#/$defs/length_or_formula" },
+            "fixing": { "$ref": "#/$defs/plate_fixing" },
+            "size": { "description": "Of the screws, such as `M3`; empty for the largest that goes through each hole.", "type": "string" },
+            "lid": { "$ref": "#/$defs/case_lid" },
+            "fan": { "$ref": "#/$defs/case_fan" },
+            "off": { "description": "The IDs of the ports that get no opening (R-ELEC-027 C4).", "$ref": "#/$defs/port_ids" },
+            "notches": { "description": "The IDs of the ports whose opening gets a notch for a finger (R-ELEC-027 C6).", "$ref": "#/$defs/port_ids" },
+            "vents": { "description": "Whether the lid gets slots over parts that get warm (R-ELEC-027 C7); true when missing.", "type": "boolean" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_board_enclosure": {
+      "description": "Changes the settings of a case that are given and keeps the others; its lid follows.",
+      "properties": {
+        "type": { "const": "edit_board_enclosure" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "board": { "description": "The ID of the step of the board or mounting plate: one that is drawn here, a module of the library, a board typed from measurements, or a plate.", "$ref": "#/$defs/id" },
+            "wall": { "description": "Of the base and the lid; 2 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "clearance": { "description": "Between the board and the walls; 1 mm around a board and 0 around a mounting plate when missing (C3).", "$ref": "#/$defs/number_or_formula" },
+            "standoff": { "description": "The height of the standoffs over the floor; 5 mm when missing, and always as high as the parts below the board need (C4).", "$ref": "#/$defs/length_or_formula" },
+            "fixing": { "$ref": "#/$defs/plate_fixing" },
+            "size": { "description": "Of the screws, such as `M3`; empty for the largest that goes through each hole.", "type": "string" },
+            "lid": { "$ref": "#/$defs/case_lid" },
+            "fan": { "$ref": "#/$defs/case_fan" },
+            "off": { "description": "The IDs of the ports that get no opening (R-ELEC-027 C4).", "$ref": "#/$defs/port_ids" },
+            "notches": { "description": "The IDs of the ports whose opening gets a notch for a finger (R-ELEC-027 C6).", "$ref": "#/$defs/port_ids" },
+            "vents": { "description": "Whether the lid gets slots over parts that get warm (R-ELEC-027 C7); true when missing.", "type": "boolean" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_board_cutouts": {
+      "description": "Cuts openings for the controls (R-ELEC-028) or the ports (R-ELEC-027 C2) of a board into a body, as one step that follows the board.",
+      "properties": {
+        "type": { "const": "add_board_cutouts" },
+        "args": {
+          "type": "object",
+          "required": ["part", "body", "board", "from"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "body": { "description": "The ID of the body that the openings go into.", "$ref": "#/$defs/id" },
+            "board": { "description": "The ID of the step of the board: one that is drawn here, a module of the library, a board typed from measurements, or a plate.", "$ref": "#/$defs/id" },
+            "from": { "$ref": "#/$defs/cutouts_from" },
+            "caps": { "$ref": "#/$defs/caps" },
+            "clearance": { "description": "Across an opening for a control, more than its cap; 0.4 mm when missing (R-ELEC-028 C1).", "$ref": "#/$defs/number_or_formula" },
+            "chamfer": { "description": "Around the outer edge of an opening for a control; 0.6 mm when missing (R-ELEC-028 C2).", "$ref": "#/$defs/number_or_formula" },
+            "off": { "description": "The IDs of the controls or ports that get no opening.", "$ref": "#/$defs/port_ids" },
+            "notches": { "description": "The IDs of the ports whose opening gets a notch for a finger (R-ELEC-027 C6).", "$ref": "#/$defs/port_ids" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_board_cutouts": {
+      "description": "Changes the settings of openings for a board that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_board_cutouts" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "body": { "description": "The ID of the body that the openings go into.", "$ref": "#/$defs/id" },
+            "board": { "description": "The ID of the step of the board: one that is drawn here, a module of the library, a board typed from measurements, or a plate.", "$ref": "#/$defs/id" },
+            "from": { "$ref": "#/$defs/cutouts_from" },
+            "caps": { "$ref": "#/$defs/caps" },
+            "clearance": { "description": "Across an opening for a control, more than its cap; 0.4 mm when missing (R-ELEC-028 C1).", "$ref": "#/$defs/number_or_formula" },
+            "chamfer": { "description": "Around the outer edge of an opening for a control; 0.6 mm when missing (R-ELEC-028 C2).", "$ref": "#/$defs/number_or_formula" },
+            "off": { "description": "The IDs of the controls or ports that get no opening.", "$ref": "#/$defs/port_ids" },
+            "notches": { "description": "The IDs of the ports whose opening gets a notch for a finger (R-ELEC-027 C6).", "$ref": "#/$defs/port_ids" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "command:add_reference_board": {
       "description": "Makes a board from measurements (R-ELEC-025), which is a reference: a part called `name`, or `Reference board` and so on.",
       "properties": {
@@ -4923,6 +5028,81 @@
         }
       }
     },
+    "case_lid": { "description": "How the lid of a case stays on (R-ELEC-026 C6): it snaps on when missing.", "enum": ["snap", "screws"] },
+    "case_fan": { "description": "The size of the fan in the lid in mm, or 0 for none.", "enum": [0, 30, 40] },
+    "port_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "space_lines": { "description": "Lines through points in mm.", "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } },
+    "cutouts_from": { "description": "What of the board gets openings: its controls (R-ELEC-028) or its ports (R-ELEC-027).", "enum": ["controls", "ports"] },
+    "caps": {
+      "description": "The caps of the controls, in mm; a control without a size gets no opening.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["controls", "shape"],
+        "additionalProperties": false,
+        "properties": {
+          "controls": { "description": "Their IDs on the board; several for one cap over all of them.", "type": "array", "items": { "type": "string" } },
+          "shape": { "enum": ["round", "cross", "stick"] },
+          "size": { "description": "Its diameter, or the length of a cross.", "type": "number", "exclusiveMinimum": 0 },
+          "arm": { "description": "How wide the arms of a cross are.", "type": "number", "exclusiveMinimum": 0 },
+          "height": { "description": "Of the cap above the control.", "type": "number", "minimum": 0 },
+          "neck": { "description": "Of a stick: its diameter under the cap.", "type": "number", "exclusiveMinimum": 0 },
+          "thick": { "description": "Of a stick: how thick the cap is.", "type": "number", "exclusiveMinimum": 0 },
+          "pivot": { "description": "Of a stick: the height above the board about which it tilts.", "type": "number", "minimum": 0 },
+          "tilt": { "description": "Of a stick: how far it tilts, in degrees.", "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 90 }
+        }
+      }
+    },
+    "cap_row": {
+      "description": "A control of a board, or several under one cap, and its opening (R-ELEC-028): an `opening`, or none because it is `off`, the `size` of its cap is missing, or the body is not over it (`none`). Heights are in mm along its axis from the face of the board on its side.",
+      "type": "object",
+      "required": ["id", "controls", "name", "state", "on", "shape", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "controls": { "type": "array", "items": { "type": "string" } },
+        "name": { "type": "string" },
+        "state": { "enum": ["opening", "off", "size", "none"] },
+        "on": { "type": "boolean" },
+        "at": { "description": "Its middle in the project.", "$ref": "#/$defs/coordinates" },
+        "shape": { "enum": ["round", "cross", "stick"] },
+        "size": { "description": "Its diameter, or the length of a cross.", "type": "number", "exclusiveMinimum": 0 },
+        "arm": { "description": "How wide the arms of a cross are.", "type": "number", "exclusiveMinimum": 0 },
+        "height": { "description": "Of the cap above the control.", "type": "number", "minimum": 0 },
+        "neck": { "description": "Of a stick: its diameter under the cap.", "type": "number", "exclusiveMinimum": 0 },
+        "thick": { "description": "Of a stick: how thick the cap is.", "type": "number", "exclusiveMinimum": 0 },
+        "pivot": { "description": "Of a stick: the height above the board about which it tilts.", "type": "number", "minimum": 0 },
+        "tilt": { "description": "Of a stick: how far it tilts, in degrees.", "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 90 },
+        "control": { "description": "The height of the control; missing when nobody knows it.", "type": "number" },
+        "inside": { "description": "Where the body begins above it.", "type": "number" },
+        "outside": { "description": "Where the body ends.", "type": "number" },
+        "above": { "description": "How far the cap stands out of the body; 0 or less when it does not.", "type": "number" },
+        "curved": { "description": "The outside is not level around the opening; the heights are for its highest place.", "type": "boolean" },
+        "beside": { "description": "The opening reaches over an edge of the body or into another hole.", "type": "boolean" },
+        "touches": { "description": "Of a stick: the angle at which it meets the body, or `tilt` when it never does.", "type": "number" },
+        "wall": { "description": "To the nearest opening, when that is less than 0.8 mm.", "type": "number" },
+        "nearest": { "description": "The name of that one.", "type": "string" },
+        "lines": { "description": "The edges of the opening, on the outside of the body.", "$ref": "#/$defs/space_lines" }
+      }
+    },
+    "case_port": {
+      "description": "A port of a board and what the case does for it (R-ELEC-027): an `opening`, or none because it is `far` from the wall, its height is `unknown`, or it faces no wall (`none`).",
+      "type": "object",
+      "required": ["id", "name", "state", "on", "notch", "card"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "state": { "enum": ["opening", "far", "unknown", "none"] },
+        "gap": { "description": "From the port to the inside of the wall; below 0 when it reaches into the wall.", "type": "number" },
+        "on": { "type": "boolean" },
+        "notch": { "type": "boolean" },
+        "card": { "description": "A card goes into it.", "type": "boolean" },
+        "width": { "description": "Of the opening.", "type": "number" },
+        "height": { "type": "number" },
+        "corners": { "description": "Of the opening, on the outside of the wall.", "$ref": "#/$defs/board_corners" }
+      }
+    },
     "plate_fixing": { "description": "What the holes of the standoffs are for: heat-set inserts, or screws that cut their thread into the plastic.", "enum": ["insert", "screw"] },
     "board_corners": { "description": "The four corners of a board in mm.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
     "board_holes": {
@@ -5837,6 +6017,61 @@
         }
       }
     },
+    "command:place_from_case": {
+      "description": "Gives a part on a milled board its place from an opening in the case (R-ELEC-029 C3): concentric with a round one, else with the middle of its outline in that of the opening. `opening` is an edge of it, as the view `board_case` has it. It replaces the opening that gave the part its place before. Refused with `drive_cycle` when the opening depends on the part.",
+      "properties": {
+        "type": { "const": "place_from_case" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "part", "opening"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "part": { "type": "string" },
+            "opening": { "$ref": "#/$defs/edge_name" }
+          }
+        }
+      }
+    },
+    "command:reverse_case_link": {
+      "description": "Turns round which one moves the other, a part on a milled board or the opening in the case that it is tied to (R-ELEC-029 C5). `opening` is needed when the part is tied to several. An opening can follow a part only when it was cut from a sketch of its own.",
+      "properties": {
+        "type": { "const": "reverse_case_link" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "part"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "part": { "type": "string" },
+            "opening": { "$ref": "#/$defs/edge_name" }
+          }
+        }
+      }
+    },
+    "command:drop_case_link": {
+      "description": "Ends the tie between a part on a milled board and an opening in the case; both stay where they are. `opening` is needed when the part is tied to several and none gives it its place.",
+      "properties": {
+        "type": { "const": "drop_case_link" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "part"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "part": { "type": "string" },
+            "opening": { "$ref": "#/$defs/edge_name" }
+          }
+        }
+      }
+    },
+    "command:settle_case_links": {
+      "description": "Lets parts on boards follow their openings in the case, and openings their parts, after shapes have changed (R-ELEC-029 C4). It belongs to the undo step before it.",
+      "properties": {
+        "type": { "const": "settle_case_links" },
+        "args": { "$ref": "#/$defs/no_arguments" }
+      }
+    },
     "command:take_off_board": {
       "description": "Takes a part off a board; it stays in the circuit.",
       "properties": {
@@ -6282,6 +6517,17 @@
     "cable_way": { "description": "How a cable travels when a joint moves one end (R-ELEC-037 C4): on its own, in a cable chain, or empty while nobody said.", "enum": ["", "free", "chain"] },
     "cable_points": { "description": "Where a cable goes between its connectors; at most 50.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
     "wire_length": { "description": "The length of a wire in mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+    "case_link": {
+      "description": "A tie between a part on a milled board and an opening in the case: `drive` says which of them moves the other. `round` takes the axis of the part, else the middle of its outline. `state` is there while the opening is not found.",
+      "type": "object",
+      "required": ["opening", "drive"],
+      "properties": {
+        "opening": { "$ref": "#/$defs/edge_name" },
+        "drive": { "enum": ["case", "part"] },
+        "round": { "type": "boolean" },
+        "state": { "enum": ["likely", "lost"] }
+      }
+    },
     "board_place": { "description": "mm from the middle of a milled board, seen from above.", "type": "number", "minimum": -2000, "maximum": 2000 },
     "board_point": { "description": "A point on a milled board: two numbers, x and y.", "type": "array", "items": { "$ref": "#/$defs/board_place" } },
     "board_bit": {
@@ -6464,7 +6710,8 @@
               "x": { "description": "Of a milled board: the middle of the footprint.", "$ref": "#/$defs/board_place" },
               "y": { "$ref": "#/$defs/board_place" },
               "side": { "enum": ["top", "bottom"] },
-              "height": { "type": "number", "exclusiveMinimum": 0 }
+              "height": { "type": "number", "exclusiveMinimum": 0 },
+              "case_links": { "description": "The openings in the case that it is tied to (R-ELEC-029).", "type": "array", "items": { "$ref": "#/$defs/case_link" } }
             }
           }
         },
@@ -7705,6 +7952,56 @@
         }
       }
     },
+    "feature:board_enclosure": {
+      "description": "The base of a case around a board, with the settings of the whole case (R-ELEC-026).",
+      "properties": {
+        "type": { "const": "board_enclosure" },
+        "params": {
+          "type": "object",
+          "required": ["board"],
+          "properties": {
+            "board": { "description": "The ID of the step of the board or mounting plate: one that is drawn here, a module of the library, a board typed from measurements, or a plate.", "$ref": "#/$defs/id" },
+            "wall": { "description": "Of the base and the lid; 2 mm when missing.", "$ref": "#/$defs/length" },
+            "clearance": { "description": "Between the board and the walls; 1 mm around a board and 0 around a mounting plate when missing (C3).", "$ref": "#/$defs/offset" },
+            "standoff": { "description": "The height of the standoffs over the floor; 5 mm when missing, and always as high as the parts below the board need (C4).", "$ref": "#/$defs/length" },
+            "fixing": { "$ref": "#/$defs/plate_fixing" },
+            "size": { "description": "Of the screws, such as `M3`; empty for the largest that goes through each hole.", "type": "string" },
+            "lid": { "$ref": "#/$defs/case_lid" },
+            "fan": { "$ref": "#/$defs/case_fan" },
+            "off": { "description": "The IDs of the ports that get no opening (R-ELEC-027 C4).", "$ref": "#/$defs/port_ids" },
+            "notches": { "description": "The IDs of the ports whose opening gets a notch for a finger (R-ELEC-027 C6).", "$ref": "#/$defs/port_ids" },
+            "vents": { "description": "Whether the lid gets slots over parts that get warm (R-ELEC-027 C7); true when missing.", "type": "boolean" }
+          }
+        }
+      }
+    },
+    "feature:board_cutouts": {
+      "description": "Openings in a body for the controls or the ports of a board (R-ELEC-027 C2, R-ELEC-028).",
+      "properties": {
+        "type": { "const": "board_cutouts" },
+        "params": {
+          "type": "object",
+          "required": ["body", "board", "from"],
+          "properties": {
+            "body": { "description": "The ID of the body that the openings go into.", "$ref": "#/$defs/id" },
+            "board": { "description": "The ID of the step of the board: one that is drawn here, a module of the library, a board typed from measurements, or a plate.", "$ref": "#/$defs/id" },
+            "from": { "$ref": "#/$defs/cutouts_from" },
+            "caps": { "$ref": "#/$defs/caps" },
+            "clearance": { "description": "Across an opening for a control, more than its cap; 0.4 mm when missing (R-ELEC-028 C1).", "$ref": "#/$defs/offset" },
+            "chamfer": { "description": "Around the outer edge of an opening for a control; 0.6 mm when missing (R-ELEC-028 C2).", "$ref": "#/$defs/offset" },
+            "off": { "description": "The IDs of the controls or ports that get no opening.", "$ref": "#/$defs/port_ids" },
+            "notches": { "description": "The IDs of the ports whose opening gets a notch for a finger (R-ELEC-027 C6).", "$ref": "#/$defs/port_ids" }
+          }
+        }
+      }
+    },
+    "feature:board_enclosure_lid": {
+      "description": "The lid of a case, which follows the step of its base.",
+      "properties": {
+        "type": { "const": "board_enclosure_lid" },
+        "params": { "type": "object", "required": ["of"], "properties": { "of": { "$ref": "#/$defs/id" } } }
+      }
+    },
     "feature:milled_board": {
       "description": "A board that is milled, from imported layers (R-CAM-035).",
       "properties": {
@@ -8171,19 +8468,19 @@
           "type": "object",
           "required": ["plane"],
           "additionalProperties": false,
-          "properties": { "plane": { "$ref": "#/$defs/origin_plane" }, "offset": { "$ref": "#/$defs/offset" } }
+          "properties": { "plane": { "$ref": "#/$defs/origin_plane" }, "offset": { "$ref": "#/$defs/offset" }, "shift": { "$ref": "#/$defs/sketch_shift" } }
         },
         {
           "type": "object",
           "required": ["datum"],
           "additionalProperties": false,
-          "properties": { "datum": { "$ref": "#/$defs/id" } }
+          "properties": { "datum": { "$ref": "#/$defs/id" }, "shift": { "$ref": "#/$defs/sketch_shift" } }
         },
         {
           "type": "object",
           "required": ["face"],
           "additionalProperties": false,
-          "properties": { "face": { "$ref": "#/$defs/face_name" }, "at": { "$ref": "#/$defs/coordinates" } }
+          "properties": { "face": { "$ref": "#/$defs/face_name" }, "at": { "$ref": "#/$defs/coordinates" }, "shift": { "$ref": "#/$defs/sketch_shift" } }
         },
         {
           "type": "object",
@@ -8198,6 +8495,11 @@
           "properties": { "joint": { "$ref": "#/$defs/id" }, "middle": { "$ref": "#/$defs/coordinates" } }
         }
       ]
+    },
+    "sketch_shift": {
+      "description": "How far a sketch is moved within its plane, in mm along the x and the y axis of it: a part on a board that positions an opening moves the sketch of the opening so (R-ELEC-029 C5). Its dimensions stay.",
+      "type": "array",
+      "items": { "type": "number" }
     },
     "face_name": {
       "description": "A face by the step that made it and its path, such as extrude-1/line-2/side (R-HIST-004). `seen` comes with it in files, and from views where others have the same name.",
@@ -8586,6 +8888,28 @@
     "query:design_check": { "description": "The arguments of the view `design_check` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:mounting_plate_preview": {
       "description": "The arguments of the view `mounting_plate_preview` of hc_query(): `args` as add_mounting_plate takes them, or with a `feature` as edit_mounting_plate does.",
+      "type": "object",
+      "required": ["args"],
+      "additionalProperties": false,
+      "properties": { "args": { "type": "object" } }
+    },
+    "query:board_case": {
+      "description": "The arguments of the view `board_case` of hc_query(): a milled board; with a `part` only the openings on its side of the board, with a `sketch` its lines as a reference.",
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": { "layout": { "$ref": "#/$defs/id" }, "part": { "type": "string" }, "sketch": { "$ref": "#/$defs/id" } }
+    },
+    "query:case_upkeep": { "description": "The arguments of the view `case_upkeep` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:board_cutouts_preview": {
+      "description": "The arguments of the view `board_cutouts_preview` of hc_query(): `args` as add_board_cutouts takes them, or with a `feature` as edit_board_cutouts does; without either only the boards that there are.",
+      "type": "object",
+      "required": ["args"],
+      "additionalProperties": false,
+      "properties": { "args": { "type": "object" } }
+    },
+    "query:board_enclosure_preview": {
+      "description": "The arguments of the view `board_enclosure_preview` of hc_query(): `args` as add_board_enclosure takes them, or with a `feature` as edit_board_enclosure does; without either only the boards that there are.",
       "type": "object",
       "required": ["args"],
       "additionalProperties": false,
@@ -15070,6 +15394,135 @@
             }
           }
         }
+      }
+    },
+    "view:board_case": {
+      "description": "What hc_query() gives for `board_case` (SCR-ELEC-02 E12, E13): the outline of the case seen from above, or one 10 mm outside the board while there is none, as lines of points; the openings that a part can take its place from; the parts that are tied to one; and the lines of the reference sketch. Everything from the middle of the board, in mm.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "from": { "enum": ["case", "stand_in"] },
+        "names": { "type": "array", "items": { "type": "string" } },
+        "outline": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/plan_point" } } },
+        "openings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["opening", "step", "name", "round", "x", "y", "width", "height", "points"],
+            "additionalProperties": false,
+            "properties": {
+              "opening": { "$ref": "#/$defs/edge_name" },
+              "step": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "round": { "type": "boolean" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "width": { "type": "number" },
+              "height": { "type": "number" },
+              "points": { "type": "array", "items": { "$ref": "#/$defs/plan_point" } }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "opening", "name", "drive", "state", "x", "y"],
+            "additionalProperties": false,
+            "properties": {
+              "part": { "type": "string" },
+              "opening": { "$ref": "#/$defs/edge_name" },
+              "name": { "type": "string" },
+              "drive": { "enum": ["case", "part"] },
+              "state": { "enum": ["", "likely", "lost"] },
+              "x": { "type": "number" },
+              "y": { "type": "number" }
+            }
+          }
+        },
+        "reference": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/plan_point" } } }
+      }
+    },
+    "plan_point": { "description": "x and y in mm, seen from above.", "type": "array", "items": { "type": "number" } },
+    "view:case_upkeep": {
+      "description": "What hc_query() gives for `case_upkeep`, which the shell reads after a change: whether `settle_case_links` has something to do.",
+      "type": "object",
+      "required": ["behind"],
+      "additionalProperties": false,
+      "properties": { "behind": { "type": "boolean" } }
+    },
+    "view:board_cutouts_preview": {
+      "description": "What hc_query() gives for `board_cutouts_preview` (DLG-ELEC-04): the boards, and with a board and a body what each control or port gets, in mm; `problem` tells why nothing can be cut.",
+      "type": "object",
+      "required": ["boards"],
+      "additionalProperties": false,
+      "properties": {
+        "boards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "name", "controls", "ports"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "controls": { "description": "How many controls of the library are on it.", "type": "integer", "minimum": 0 },
+              "ports": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "problem": { "type": "string" },
+        "controls": { "type": "array", "items": { "$ref": "#/$defs/cap_row" } },
+        "dpad": { "description": "The switches for up, down, left and right, when the board has one of each: one cap can sit on all four.", "$ref": "#/$defs/port_ids" },
+        "ports": { "type": "array", "items": { "$ref": "#/$defs/case_port" } },
+        "count": { "description": "How many openings are cut.", "type": "integer", "minimum": 0 },
+        "clearance": { "type": "number" },
+        "chamfer": { "type": "number" }
+      }
+    },
+    "view:board_enclosure_preview": {
+      "description": "What hc_query() gives for `board_enclosure_preview` (DLG-ELEC-03): the boards that can go into a case and the thinnest wall that the printer makes; with a board also the case, in mm, or `problem`, why it cannot be made.",
+      "type": "object",
+      "required": ["boards", "leastWall", "sizes"],
+      "additionalProperties": false,
+      "properties": {
+        "boards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "name", "plate"],
+            "additionalProperties": false,
+            "properties": { "feature": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "plate": { "type": "boolean" } }
+          }
+        },
+        "leastWall": { "type": "number" },
+        "sizes": { "description": "The screws that the standoffs can be for.", "type": "array", "items": { "type": "string" } },
+        "field": { "description": "The setting that the problem is about.", "enum": ["wall"] },
+        "problem": { "type": "string" },
+        "size": { "description": "Of the closed case outside, without posts for screws: length, width and height.", "$ref": "#/$defs/coordinates" },
+        "inside": { "description": "Its height inside (C4).", "type": "number" },
+        "plate": { "description": "Whether a mounting plate goes into it.", "type": "boolean" },
+        "clearance": { "type": "number" },
+        "standoff": { "description": "The height of the standoffs, which parts below the board can make higher.", "type": "number" },
+        "corners": { "description": "Whether the board has no holes and lies on supports at its corners (C5).", "type": "boolean" },
+        "screws": { "description": "The sizes of the threads in the standoffs.", "type": "array", "items": { "type": "string" } },
+        "slip": { "description": "The gap between the lid and the base, from the printer.", "type": "number" },
+        "unknown": { "description": "Parts whose height nobody knows; they count as 1 mm.", "type": "array", "items": { "type": "string" } },
+        "ports": { "type": "array", "items": { "$ref": "#/$defs/case_port" } },
+        "warm": {
+          "description": "The parts that get warm, and how many there are of each.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "count"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "count": { "type": "integer", "minimum": 1 } }
+          }
+        },
+        "slots": { "description": "How many slots the lid gets over them.", "type": "integer", "minimum": 0 },
+        "base": { "description": "Lines of the base.", "$ref": "#/$defs/space_lines" },
+        "lid": { "description": "Lines of the lid, lifted off the base.", "$ref": "#/$defs/space_lines" }
       }
     },
     "view:reference_board_preview": {

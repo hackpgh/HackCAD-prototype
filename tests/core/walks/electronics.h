@@ -81,7 +81,7 @@ inline Walk electronics() {
             {"copy_linked_board", nullptr},
         }};
         const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
-        if (*done == plan.size() || step.number <= 320 || !step.types.count(replaced) || waits(replaced))
+        if (*done == plan.size() || step.number <= 300 || !step.types.count(replaced) || waits(replaced))
             return std::nullopt;
         // The board is a part more, after which chance picks other changes: it waits for those that chance brings only
         // once in the walk.
@@ -140,11 +140,11 @@ inline Walk electronics() {
         const auto &[type, args] = plan[(*wired)++];
         return commands::make(type, args);
     });
-    // After the plate and the board of below, a battery and what a member confirms of it (R-ELEC-036).
+    // After the plate, the board and the case of below, a battery and what a member confirms of it (R-ELEC-036).
     const auto confirmed = std::make_shared<std::size_t>(0);
     walk.waiting.emplace_back([confirmed](const Step &step, const std::string &chosen) -> std::optional<std::string> {
         const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
-        if (*confirmed > 1 || !step.types.count("edit_reference_board") || step.model.parts.empty() || !step.types.count(replaced) || waits(replaced))
+        if (*confirmed > 1 || step.number <= 350 || step.model.parts.empty() || !step.types.count(replaced) || waits(replaced))
             return std::nullopt;
         if (*confirmed == 0) {
             ++*confirmed;
@@ -158,12 +158,12 @@ inline Walk electronics() {
                 }
         return std::nullopt;
     });
-    // A module of the library on a plate, and a board from measurements, each a part more (R-ELEC-024, R-ELEC-025).
+    // A module of the library on a plate, and a board from measurements with a case that gets its port later, each a part more (R-ELEC-024 to R-ELEC-027).
     const auto mounted = std::make_shared<std::size_t>(0);
     walk.waiting.emplace_back([mounted](const Step &step, const std::string &chosen) -> std::optional<std::string> {
-        static constexpr std::array<const char *, 4> LATER = {"add_mounting_plate", "edit_mounting_plate", "add_reference_board", "edit_reference_board"};
+        static constexpr std::array<const char *, 8> LATER = {"add_mounting_plate", "edit_mounting_plate", "add_reference_board", "edit_reference_board", "add_board_enclosure", "edit_board_enclosure", "add_board_cutouts", "edit_board_cutouts"};
         const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
-        if (*mounted > LATER.size() || step.number <= 330 || step.model.parts.empty() || !step.types.count(replaced) || waits(replaced))
+        if (*mounted > LATER.size() || step.number <= 280 || step.model.parts.empty() || !step.types.count(replaced) || waits(replaced))
             return std::nullopt;
         if (*mounted == 0) {
             ++*mounted;
@@ -172,21 +172,75 @@ inline Walk electronics() {
         const std::string type = LATER[*mounted - 1];
         if (type == "add_reference_board") {
             ++*mounted;
-            return commands::make(type, R"({"length":50,"width":30,"holes":[{"x":5,"y":5,"diameter":3}]})");
+            return commands::make(type, R"({"length":50,"width":30,"holes":[{"x":5,"y":5,"diameter":3}],"ports":[{"name":"USB","edge":"left","distance":15,"width":9,"height":3.5,"above":0}]})");
         }
         for (const auto &part : step.model.parts)
             for (const auto &feature : part->features) {
-                const bool is_module = feature->type == "library_part" && !feature->params.contains("into") && part->features.front() == feature;
+                const auto text = [&](const char *field) {
+                    const auto found = feature->params.find(field);
+                    const auto *value = found == feature->params.end() ? nullptr : found->second.as<std::string>();
+                    return value ? *value : std::string();
+                };
+                const bool is_module = feature->type == "library_part" && !feature->suppressed && !feature->condition && !part->marker && text("part") == "buck-converter-5v" && !feature->params.contains("into") && part->features.front() == feature;
                 if (type == "add_mounting_plate" && is_module) {
                     ++*mounted;
                     return commands::make(type, R"({"modules":[")" + feature->id + "\"]}");
                 }
+                if (type == "add_board_enclosure" && feature->type == "reference_board") {
+                    ++*mounted;
+                    return commands::make(type, R"({"board":")" + feature->id + R"(","lid":"screws","off":[")" + feature->id + R"(/USB"]})");
+                }
+                if (type == "add_board_cutouts" && feature->type == "board_enclosure") {
+                    ++*mounted;
+                    const auto board = *feature->params.at("board").as<std::string>();
+                    return commands::make(type, R"({"part":")" + part->id + R"(","body":")" + feature->id + R"(","board":")" + board + R"(","from":"ports"})");
+                }
                 if (type == "edit_" + feature->type) {
                     ++*mounted;
-                    return commands::make(type, R"({"feature":")" + feature->id + R"(","thickness":2.5})");
+                    return commands::make(type, R"({"feature":")" + feature->id + "\",\"" + (feature->type == "board_enclosure" ? "wall" : feature->type == "board_cutouts" ? "clearance" : "thickness") + "\":2.5}");
                 }
             }
         return std::nullopt;
+    });
+    // A plate with a round hole over the board of the template, from which the first part takes its place, and then the other way round (R-ELEC-029).
+    // What it draws first can lose its place to another walk, so it goes by what is there,
+    // and it leaves the steps of tolerance.h alone.
+    const auto cased = std::make_shared<int>(0);
+    walk.waiting.emplace_back([cased](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
+        if (*cased > 3 || step.number <= 300 || (step.number > 428 && step.number < 435) || !step.types.count(replaced) || waits(replaced))
+            return std::nullopt;
+        const auto plate = std::ranges::find(step.model.parts, "Front with a hole", [](const auto &part) { return part->name; });
+        if (plate == step.model.parts.end())
+            return commands::part("Front with a hole");
+        const auto &features = (*plate)->features;
+        const auto of_plate = R"({"part":")" + (*plate)->id + "\"";
+        const auto sketch = [&](const std::string &x, const std::string &radius) {
+            return commands::make("add_sketch", of_plate + R"(,"attachment":{"plane":"top","offset":9},"entities":[{"id":"circle-1","kind":"circle","center":[)" + x + R"(,0],"radius":)" + radius +
+                                                    R"(}],"constraints":[]})");
+        };
+        const auto extrude = [&](const std::string &more) { return commands::make("add_extrude", of_plate + R"(,"sketch":")" + features.back()->id + R"(","regions":["circle-1"],"distance":2)" + more + "}"); };
+        switch (features.size()) {
+        case 0:
+            return sketch("0", "150");
+        case 1:
+            return extrude("");
+        case 2:
+            return sketch("12", "5");
+        case 3:
+            return extrude(R"(,"operation":"cut","body":")" + features[1]->id + "\"");
+        default:
+            break;
+        }
+        if (!step.types.count("insert_board_template") || step.model.layouts.empty() || step.model.layouts.back()->placements.empty())
+            return std::nullopt;
+        static constexpr std::array<const char *, 4> LINKS = {"place_from_case", "reverse_case_link", "settle_case_links", "drop_case_link"};
+        const std::string type = LINKS[static_cast<std::size_t>((*cased)++)];
+        const auto on_board = R"({"layout":")" + step.model.layouts.back()->id + R"(","part":")" + step.model.layouts.back()->placements.front().part + "\"";
+        const auto &body = features[1]->id;
+        if (type == "place_from_case")
+            return commands::make(type, on_board + R"(,"opening":{"feature":")" + body + R"(","path":")" + body + "/region(circle-1)/end+" + features[3]->id + R"(/circle-1/side"}})");
+        return commands::make(type, type == "settle_case_links" ? "{}" : on_board + "}");
     });
     return walk;
 }
