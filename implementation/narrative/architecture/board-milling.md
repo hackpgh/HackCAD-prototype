@@ -169,7 +169,7 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 - **A two-sided board needs a drill for the pins** as well.
 - **Layers cannot be read again** into a board that is there. Undo and import once more, or make a new job.
 - **Gerber and drill files** are not read. Export SVG or DXF.
-- **Jumpers** are not there yet (#129), so the night light has no holes for one.
+- **A wire is not milled.** The job has the two holes and the pads of each [jumper](promote-and-jumpers.md); the wire is soldered in by hand.
 - **On a large board** one click or Update job can hold the window for about 0.3 s. The search for gaps runs in the background.
 - **A job saved before 2027-01-01** does not know for which thickness its depths were typed. Update job leaves them; a cut that does not go through is named before the files.
 - **Each machine has to be marked** for circuit boards once, in its setup. None is marked at first, and a copy of a machine does not take the mark over.
@@ -201,3 +201,4 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 | 3 | 2026-12-31 | After a second review (#100): white in every spelling, more than one colour, style rules, damaged paths, a side that no hole meets |
 | 4 | 2026-12-31 | A board drawn in HackCAD is milled with one click and stays linked to its job; openings have tabs and come after the holes (#125) |
 | 5 | 2027-01-01 | After a review (#125): an update makes pins, depths and tabs right for the new board and lists what it changed; small openings; cuts that do not go through |
+| 6 | 2027-01-01 | Holes and pads of jumpers (#129) |

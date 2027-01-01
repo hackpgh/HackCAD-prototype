@@ -9,7 +9,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   Separator()
   ToolButton("Board"); ToolButton("Place part")
   ToolButton("Route")
-  ToolButton("Promote ▾").id("E10"); Callout(10)
   ToolButton("Design check"); ToolButton("Build sheet")
 } left: {
   Label("Model tree")
@@ -34,6 +33,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
       ViewSwitcher(view: "Breadboard").id("E1"); Callout(1)
       PushButton("Fit"); PushButton("Back to 3D").id("E16"); Callout(16)
       ToolButton("Wire", checked: true).border(.separator).id("E12"); Callout(12)
+      ToolButton("Promote ▾").border(.separator).id("E10"); Callout(10)
       Spacer()
       Callout(15); ToolButton("Export circuit").border(.separator).id("E15")
       ToolButton("☰", checked: true)

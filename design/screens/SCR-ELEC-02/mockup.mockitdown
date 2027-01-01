@@ -7,7 +7,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
   ToolSets()
   Separator()
   ToolButton("Board"); ToolButton("Place part"); ToolButton("Route")
-  HBoxLayout(spacing: 0) { ToolButton("Make jumper"); ToolButton("Make trace") }.id("E14"); Callout(14)
   ToolButton("Auto layout ▾").id("E10"); Callout(10)
   ToolButton("Place from case"); ToolButton("Design check"); ToolButton("Build sheet")
 } left: {
@@ -41,6 +40,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       }
       .id("E4")
       Callout(4)
+      PushButton("Make trace").id("E14"); Callout(14)
       PushButton("Fit"); ComboBox(items: ["Case outline", "No outline"], currentText: "Case outline").id("E21"); Callout(21); PushButton("Board to 3D").id("E16"); Callout(16)
     }
     ZStack {
@@ -98,8 +98,9 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
     Separator()
     HBoxLayout { Label("J1 jumper").bold(); Callout(15) }
     VBoxLayout(spacing: 4) {
-      HBoxLayout(spacing: 4) { Label("Length:"); LineEdit("0.3 in"); Label("Pad:"); LineEdit("2.0 mm") }
-      HBoxLayout(spacing: 4) { Label("Drill:"); LineEdit("0.9 mm"); PushButton("Use 0 Ω resistor") }
+      HBoxLayout(spacing: 4) { Label("Length"); Label("0.2 in"); Label("Pad"); LineEdit("2") }
+      HBoxLayout(spacing: 4) { Label("Drill"); LineEdit("0.9"); PushButton("Use 0 Ω resistor") }
+      HBoxLayout(spacing: 4) { PushButton("Make trace"); PushButton("Delete") }
     }
     .id("E15")
     Separator()

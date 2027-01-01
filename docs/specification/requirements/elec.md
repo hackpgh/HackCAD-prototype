@@ -249,7 +249,7 @@ A component uses its library model, or a box of its size. If its height is not k
 
 On a two-layer board it may change sides through a via, but it prefers a path without one unless that is more than 1.5 times as long. The same board and net always give the same result. One net on a board like the handheld's (220 × 88 mm, 22 connections) takes at most 1 s and can be cancelled.
 
-If there is no path, the board stays exactly as it was and the message names the nets in the way, with a button that unlocks those traces and looks again, or one that adds a second copper layer. Make jumper joins them with #129. A trace drawn by hand is locked, so it makes room only after it was unlocked. A successful route is one undo step, and its bends can be moved afterwards.
+If there is no path, the board stays exactly as it was and the message names the nets in the way, with a button that unlocks those traces and looks again, one that adds a second copper layer, and Make jumper. A trace drawn by hand is locked, so it makes room only after it was unlocked. A successful route is one undo step, and its bends can be moved afterwards.
 
 **Rationale.** Routing 22 connections by hand was rated a high-severity problem for novices (UF-56, SRC-19#p27). The same push-aside routine is used later for live traces. The grid, the 1.5 factor and the times are assumed.
 
@@ -321,7 +321,7 @@ The schematic is for reading. There is no way to draw, delete or change a connec
 
 For the night light the operations are isolation, 0.9 mm drills (8 holes), 1.0 mm drills (30 holes), 1.2 mm drills (2 holes of the button), and the outline last.
 
-**As built (#125).** The counts above are those of the night light that comes with HackCAD; jumper pads follow with the jumpers (#129). Copper on a board is traces, pads and vias; there are no filled areas and no copper text. The revision mark counts what is milled: copper with its nets, holes, outline, cut-outs, thickness, rules, bit and depth, rounded to 0.00001 mm; names and silkscreen do not count, and undoing the edit makes the job current again. The gaps are worked out from the board as it is now, also before the job is updated. Update job brings back an operation that the member deleted (switching it off keeps it off). When copper comes to a side that had none, or the last copper leaves a side, the job needs other setups, so HackCAD asks before it makes the job anew. What the job leaves out is listed with its place and does not stop the job. Mill this board never makes a second job for a board that has one.
+**As built (#125).** The counts above are those of the night light that comes with HackCAD; a jumper (R-ELEC-018) adds its two holes of 0.9 mm and its two pads, which the isolation leaves whole, and makes the job out of date. Copper on a board is traces, pads and vias; there are no filled areas and no copper text. The revision mark counts what is milled: copper with its nets, holes, outline, cut-outs, thickness, rules, bit and depth, rounded to 0.00001 mm; names and silkscreen do not count, and undoing the edit makes the job current again. The gaps are worked out from the board as it is now, also before the job is updated. Update job brings back an operation that the member deleted (switching it off keeps it off). When copper comes to a side that had none, or the last copper leaves a side, the job needs other setups, so HackCAD asks before it makes the job anew. What the job leaves out is listed with its place and does not stop the job. Mill this board never makes a second job for a board that has one.
 
 A board that is linked from KiCad or a STEP file is not milled from here, as HackCAD does not know its copper. Its copper layers can be imported as files instead.
 
@@ -343,7 +343,7 @@ One dialog asks for:
 |---|---|
 | Board size | Fit to parts; or a stock blank such as 70 × 50 or 100 × 70 mm |
 | Copper sides | Single-sided |
-| Machine and bit | the project's CNC and its isolation bit; the resulting trace rules are shown |
+| Machine and bit | the CNC that is marked for circuit boards, and the finest V-bit of the space with a known tip width; the resulting trace rules are shown |
 | Parts side | Bare side, soldered on the copper side |
 | Priority | Fewest jumpers; or Smallest board |
 
@@ -353,6 +353,15 @@ Parts keep the arrangement they had on the breadboard, centred on the board. If 
 
 **Rationale.** The member tested this arrangement, so the board should still look like it (SRC-28#p13). The night light is about 74 mm long on the breadboard and the blank is 70 mm, so some drawing together is needed; how that is done is assumed, as is the 2 mm edge. Parts that end up overlapping are shown by the design check.
 
+**As built (#129).**
+
+- The machine is not stored with the board. It is only used to say when the board is larger than its travel; Mill this board asks for the machine again or takes the one that is marked.
+- Smallest board acts only together with Fit to parts: it draws the parts together as far as they do not touch. A blank is not tried turned by 90°.
+- Nets that the breadboard joins can get another name, and a wire of the breadboard then shows that name; no wire, part or hole of it changes.
+- A rail name that exists gets a number when HackCAD chose it, such as "GND 2", and is refused when the member typed it.
+- No auto layout follows yet (#131).
+- The library has no capacitor, so the test for a part beside the breadboard uses a second photoresistor.
+
 **Verification.** Core tests promote the night light to both kinds of board. A shell test does step 7 of the tutorial.
 
 ---
@@ -361,19 +370,29 @@ Parts keep the arrangement they had on the breadboard, centred on the board. If 
 
 **Requires:** R-ELEC-011, R-ELEC-012, R-ELEC-016
 
-**Requirement.** A jumper is a short wire soldered on the parts side that hops over a trace. Make jumper (J) works on a selected airwire, trace or overlap. HackCAD adds two jumper pads (a 0.9 mm hole in a 2.0 mm copper ring), joins them with a wire, and routes the rest of the connection in copper.
+**Requirement.** A jumper is a short wire soldered on the parts side that hops over a trace. Make jumper (J) works on a selected airwire or trace; overlaps follow with #132. HackCAD adds two jumper pads (a 0.9 mm hole in a 2.0 mm copper ring), joins them with a wire, and routes the rest of the connection in copper.
 
 - The pads are as close together as the rules allow, in steps of 0.1 in, so a pre-cut wire fits. The longest jumper is 2.0 in. If none fits, nothing changes and the reason is given.
-- Jumpers are parts named J1, J2 and so on, with their length shown. Their holes go to the drill job, their pads into the copper, and their wires into the parts list and build sheet.
+- Jumpers are parts named J1, J2 and so on, with their length shown. Their holes go to the drill job, their pads into the copper, and their wires into the parts list (and the build sheet, when there is one).
 - Use 0 Ω resistor swaps the wire for a resistor of that span.
 - On the breadboard and in the schematic a jumper is just a connection, because electrically it is one.
 - Make trace turns a jumper back into copper if there is a path; otherwise the jumper stays and the message says what is in the way.
-- Jumper pads can also be placed by hand before routing.
+- A jumper can also be placed by hand: light a net and right-click an empty place of the board. Its pads can have another ring and drill, for one jumper in its panel or for all new ones in the setup of the machine.
 - In 3D a jumper is a wire 1 mm above the board.
 
-For the night light's 5V connection, the result is J1 with its pads 0.3 in apart, and all 10 connections are made.
+For the night light's 5V connection, the result is J1 with its pads 0.2 in apart, and all 10 connections are made.
 
 **Rationale.** On a single copper side two crossing connections cannot both be traces. A jumper keeps the board single-sided (SRC-21#p12). Showing the length lets a member see beforehand that the wire is in stock (SRC-21#p16). The limit of 2.0 in is assumed.
+
+**As built (#129).**
+
+- The paper said 0.3 in for the night light. Two rings of 2.0 mm beside one trace of 0.6 mm, with 0.4 mm of gap on both sides, need 3.4 mm, so 0.2 in (5.08 mm) is the shortest that fits.
+- A jumper belongs to the board and not to the circuit. It is therefore not in the library: there it would be a part of the schematic (C8).
+- Swapped for a resistor it is numbered as one, such as R3, and back again J1. The resistor has the size and the lead span (0.2 to 1.2 in) of the resistor in the library.
+- The wire is drawn 0.644 mm thick, which is 22 AWG ([American wire gauge](https://en.wikipedia.org/wiki/American_wire_gauge), after ASTM B258, checked 2027-01-01). The papers name no wire; 22 AWG is a choice of our own.
+- A placed jumper cannot be dragged; delete it and place it again. Tidy routing leaves the traces of a net with a jumper as they are. A wire over a part or over another wire is an error of the design check.
+- Assist never adds a jumper by itself. Where it finds no way it offers Make jumper.
+- A board linked from KiCad takes no jumpers.
 
 **Verification.** Core tests make and undo jumpers on a fixture board. A shell test does step 10 of the tutorial.
 

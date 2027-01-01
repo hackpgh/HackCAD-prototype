@@ -87,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (43)
+## Not started (41)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -104,8 +104,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-012 | Add a view to a sheet | — | 0.21.0 |  |  |
 | R-DRW-013 | Notes on a sheet | — | 0.21.0 |  |  |
 | R-DRW-014 | Pictures of the sheets in the sheet list | — | 0.21.0 |  |  |
-| R-ELEC-017 | Promote a breadboard | — | 0.2.0 |  |  |
-| R-ELEC-018 | Jumpers | — | 0.2.0 |  |  |
 | R-ELEC-019 | Auto-placement spike: evidence before auto layout | — | 0.2.0 |  |  |
 | R-ELEC-034 | Machine config export | — | 0.2.0 |  |  |
 | R-ELEC-038 | Display picture area and Measure my display | — | 0.2.0 |  |  |
@@ -135,7 +133,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (288)
+## Implemented (290)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -232,6 +230,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-014 | Three views of one netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
 | R-ELEC-015 | First schematic from the netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
 | R-ELEC-016 | Mill this board | 0.3.0 | 0.3.0 | 2026-12-31 | #125 |
+| R-ELEC-017 | Promote a breadboard | 0.2.0 | 0.2.0 | 2027-01-01 | #129 |
+| R-ELEC-018 | Jumpers | 0.2.0 | 0.2.0 | 2027-01-01 | #129 |
 | R-ELEC-020 | Link a KiCad board | 0.2.0 | 0.2.0 | 2027-01-01 | #117 |
 | R-ELEC-021 | Reload a linked board when its file changes | 0.2.0 | 0.2.0 | 2026-12-31 | #117 |
 | R-ELEC-022 | Make a copy of a linked board | 0.2.0 | 0.2.0 | 2026-12-31 | #117 |

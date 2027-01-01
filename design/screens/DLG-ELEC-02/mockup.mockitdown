@@ -4,7 +4,7 @@ import "hackcad/elec"
 @Screen(title: "Promote", id: "DLG-ELEC-02", device: .fit, chrome: "none")
 
 VStack(alignment: .leading, spacing: 18) {
-  Framed(title: "Promote", width: 560) {
+  Framed(title: "Promote to a milled board", width: 560) {
     VBoxLayout(spacing: 12) {
       FormLayout {
         FormRow("Board size:") { ComboBox(items: ["Fit to parts", "70 × 50 mm", "100 × 70 mm"], currentText: "Fit to parts").state(.focused).id("E1"); Callout(1) }
@@ -22,8 +22,8 @@ VStack(alignment: .leading, spacing: 18) {
         FormRow("Priority:") { HBoxLayout(spacing: 12) { RadioButton("Fewest jumpers", checked: true); RadioButton("Smallest board") }.id("E5"); Callout(5) }
         FormRow("Rail names:") {
           VBoxLayout(spacing: 5) {
-            HBoxLayout(spacing: 6) { Label("Rail + (bottom):").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "5V", editable: true) }
-            HBoxLayout(spacing: 6) { Label("Rail − (bottom):").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "GND", editable: true) }
+            HBoxLayout(spacing: 6) { Label("bottom + rail").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "5V", editable: true) }
+            HBoxLayout(spacing: 6) { Label("bottom − rail").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "GND", editable: true) }
           }
           .id("E6")
           Callout(6)
@@ -38,7 +38,7 @@ VStack(alignment: .leading, spacing: 18) {
     }
     .padding(16).frame(maxWidth: .infinity)
   }
-  OtherState(when: "When Perfboard was chosen, this replaces Board size to Priority", width: 560) {
+  OtherState(when: "Promote to a perfboard: this replaces Board size to Priority", width: 560) {
     FormLayout {
       FormRow("Perfboard size:") { HBoxLayout(spacing: 8) { ComboBox(items: ["Fit to parts", "Columns × rows"], currentText: "Fit to parts"); SpinBox(value: 24).disabled(); Label("×"); SpinBox(value: 18).disabled() }.id("E8"); Callout(8) }
     }

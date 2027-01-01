@@ -3,7 +3,7 @@ id: R-ELEC-016
 title: Mill this board
 status: active
 version: pending
-rev: 3
+rev: 4
 page: REQ.ELEC
 slot: reqs
 order: 16
@@ -11,7 +11,7 @@ source: [F-ELEC-2.C8, F-ELEC-2.AC9, F-ELEC-2.AC10, F-ELEC-2.AC11, SRC-16#p26, SR
 requires: [R-ELEC-010]
 constrained_by: [A-ELEC-1, A-CAM-1, A-CAM-3, A-UI-1]
 design: [SCR-ELEC-02.E17, SCR-ELEC-02.E18, SCR-ELEC-02.S6, SCR-ELEC-02.S9]
-hash: 3df4c8d14638
+hash: 656cad70d9c9
 refs: [A-CAM-1, A-CAM-3, A-ELEC-1, A-UI-1, R-ELEC-020]
 pins: [specification@0.21.4]
 ---

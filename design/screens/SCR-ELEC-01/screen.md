@@ -3,13 +3,13 @@ id: SCR-ELEC-01
 title: Breadboard view
 status: active
 version: pending
-rev: 8
+rev: 9
 area: ELEC
 source: [SRC-21#p3, SRC-21#p4, SRC-21#p5, SRC-21#p6, SRC-21#p7, SRC-28#p10, SRC-28#p11, SRC-28#p12, SRC-16#p30]
 serves: [F-ELEC-3, F-ELEC-4 (E10)]
 satisfies: [F-ELEC-3.AC2, F-ELEC-3.AC3, F-ELEC-3.AC4, F-ELEC-3.AC5, F-ELEC-3.AC7, F-ELEC-3.AC9, F-ELEC-3.AC13]
 maturity: draft
-hash: 2c87ea6bb530
+hash: f2610d0a0622
 pins: [definition@0.12.4]
 refs: [DLG-ELEC-02]
 ---
@@ -23,7 +23,7 @@ E6: Placement panel | the selected part | value (for example 220 Ω), span ("R1 
 E7: Parts to place | parts in the netlist that are not on this layout | heading "Not on the board yet"; pick a part, then click a hole; the list empties as parts land
 E8: Wires panel | the netlist's connections | heading "Wires × 2 · 7 to go"; one row per connection, such as "D2: U1 to S1": ✓ in front of one that is made, ▸ and bold for the next one, ○ for the others; a click on one still to make makes it the next; under the list "Remove connection" for the picked row; a wire selected on the board is named with its length above "Delete the wire"
 E9: Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight, and a selected one shows its length in inches; flexible wires arch over the board
-E10: Promote | "Milled board", "Perfboard" | opens DLG-ELEC-02. Not built yet (#129)
+E10: Promote | "Milled board", "Perfboard" | a menu in the strip of the view, for boards with holes that are drawn here; opens DLG-ELEC-02
 E11: Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them
 E12: Wire, Bridge, Cut strip tools | — | small buttons in the strip of the view, in the toolbar as Route and on the key W for Wire; Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard
 E13: Underside | a toggle beside these tools | shown for perfboard, stripboard and bus-pattern boards; shows the board turned over, labelled "Underside (flipped on X)", with column 1 at the right, readable words and the parts of the top as ghosts

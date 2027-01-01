@@ -2,8 +2,8 @@
 id: R-ELEC-047
 title: Printable build sheet
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.ELEC
 slot: reqs
 order: 47
@@ -11,8 +11,9 @@ source: [F-ELEC-8.C1, F-ELEC-8.C2, F-ELEC-8.AC1, F-ELEC-8.AC2, F-ELEC-8.AC3, F-E
 requires: [R-ELEC-006, R-ELEC-018]
 constrained_by: [A-ELEC-1, A-DRW-1, A-XCH-1, A-LIB-1, A-UI-1]
 design: [SCR-ELEC-08.E1, SCR-ELEC-08.E2, SCR-ELEC-08.E3, SCR-ELEC-08.E4, SCR-ELEC-08.E5, SCR-ELEC-08.E6, SCR-ELEC-08.E7, SCR-ELEC-08.E8, SCR-ELEC-08.E9, SCR-ELEC-08.E10, SCR-ELEC-08.E11, SCR-ELEC-08.S1, SCR-ELEC-08.S2, SCR-ELEC-08.S3, SCR-ELEC-08.I1, SCR-ELEC-08.I2, SCR-ELEC-08.A1, UXR-ELEC-004]
-hash: 9af890d7fdbd
+hash: 069cdd572c9a
 pins: [specification@0.21.4]
+refs: [A-DRW-1, A-ELEC-1, A-UI-1, A-XCH-1]
 ---
 
 C1: A-DRW-1 MUST lay out for any milled board or proto board a sheet with the top view and the underside view at 1:1, the underside mirrored left to right with readable text.

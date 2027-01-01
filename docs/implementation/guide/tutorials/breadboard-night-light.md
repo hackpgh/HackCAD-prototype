@@ -134,6 +134,12 @@ Once the breadboard version works on the bench, promote it to a board. You keep 
 3. Keep the priority at **Fewest jumpers**.
 4. Click **Promote**.
 
+!!! note "Changed since this tutorial was written"
+    **Promote** is a small button in the strip above the breadboard. The dialog starts with **Fit to parts**; the
+    blank of 70 × 50 mm is in the list. The layout is not made automatically yet: the board opens with its parts
+    in the places of the breadboard and all ten connections open. Until then, draw the traces of steps 8 and 9
+    yourself, or click **Assist** for each connection.
+
 **Why:** HackCAD needs the blank size and the number of copper sides to know where traces can go. With **Fewest jumpers**, layout tries to cross as few traces as possible, so you solder as few wires as possible.
 
 **What happens:** A **Milled board** entry is added to the tree with a **CNC** tag, and the Board view opens. The breadboard is kept, so you can switch back at any time.
@@ -169,7 +175,7 @@ Once the breadboard version works on the bench, promote it to a board. You keep 
 2. Click **Make jumper** (or press **J**).
 3. Check the result card: design check passes.
 
-**Why:** A jumper is a short wire soldered on the component side. It hops over the D2 trace, so the board stays single-sided. HackCAD adds two jumper pads (a drill hole with copper around it), placed 0.3 in apart so a standard pre-cut wire fits.
+**Why:** A jumper is a short wire soldered on the component side. It hops over the D2 trace, so the board stays single-sided. HackCAD adds two jumper pads (a drill hole with copper around it), placed 0.2 in apart here. The distance is the smallest multiple of 0.1 in that leaves room for the trace between the pads, so that a pre-cut wire fits.
 
 **What happens:** **J1 jumper** appears in the tree as a part, with a dashed arc on the board. All 10 connections are made.
 
@@ -181,9 +187,13 @@ Once the breadboard version works on the bench, promote it to a board. You keep 
 2. Follow the assembly order: J1, U1, R1, R2, D1, S1, LDR1. Low parts go in first.
 3. Click **Print** at 1:1.
 
+!!! note "Not built yet"
+    HackCAD has no build sheet yet. The holes are listed in the milling job, and the bill of materials has the
+    jumper with its length.
+
 **Why:** When you turn a board over to solder, its pads are mirrored left to right. A printed underside view stops you soldering the wrong pad, and at 1:1 you can lay the board on the sheet to check.
 
-**What happens:** The sheet also lists the drill sizes (12 × 0.9 mm for parts, 30 × 1.0 mm for headers) and the bought parts.
+**What happens:** The sheet also lists the drill sizes (10 × 0.9 mm for parts, 30 × 1.0 mm for headers) and the bought parts.
 
 ### Step 12 · Make the CAM job
 
@@ -232,7 +242,7 @@ These problems came up while working through the screens. None of them blocks th
 | 5 | Placing nine wires one at a time is slow, and members have to look at the panel to find the next unmade connection. | Low | Wire tool lights the next unmade connection's two strips; Tab skips to the next (UF-113). | Fixed in step 5 |
 | 8 | The result card counts connections (9 of 10), but the tree counted trace segments (Traces × 10), so the two numbers looked like they disagree. | Medium | The tree shows **Connections 9 / 10**; segments are listed only when expanded. | Fixed |
 | 9 | The three fixes appeared only in the card, far from the red hatch. | Low | A fix chip beside the hatch: the first fix, with **more ▾** for the rest (UF-103). | Fixed in step 9 |
-| 10 | Jumper length is chosen silently (0.3 in). A member without that length of wire does not find out until assembly. | Low | Length on the J1 panel and on the build sheet's jumper list. | Covered by UF-95 |
+| 10 | Jumper length is chosen silently (0.2 in). A member without that length of wire does not find out until assembly. | Low | Length on the J1 panel and on the build sheet's jumper list. | Covered by UF-95 |
 
 ## Screens that worked well
 

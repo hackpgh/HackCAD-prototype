@@ -908,7 +908,7 @@ import "hackcad/elec"
 @Screen(title: "Promote", id: "DLG-ELEC-02", device: .fit, chrome: "none")
 
 VStack(alignment: .leading, spacing: 18) {
-  Framed(title: "Promote", width: 560) {
+  Framed(title: "Promote to a milled board", width: 560) {
     VBoxLayout(spacing: 12) {
       FormLayout {
         FormRow("Board size:") { ComboBox(items: ["Fit to parts", "70 × 50 mm", "100 × 70 mm"], currentText: "Fit to parts").state(.focused).id("E1"); Callout(1) }
@@ -926,8 +926,8 @@ VStack(alignment: .leading, spacing: 18) {
         FormRow("Priority:") { HBoxLayout(spacing: 12) { RadioButton("Fewest jumpers", checked: true); RadioButton("Smallest board") }.id("E5"); Callout(5) }
         FormRow("Rail names:") {
           VBoxLayout(spacing: 5) {
-            HBoxLayout(spacing: 6) { Label("Rail + (bottom):").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "5V", editable: true) }
-            HBoxLayout(spacing: 6) { Label("Rail − (bottom):").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "GND", editable: true) }
+            HBoxLayout(spacing: 6) { Label("bottom + rail").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "5V", editable: true) }
+            HBoxLayout(spacing: 6) { Label("bottom − rail").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "GND", editable: true) }
           }
           .id("E6")
           Callout(6)
@@ -942,7 +942,7 @@ VStack(alignment: .leading, spacing: 18) {
     }
     .padding(16).frame(maxWidth: .infinity)
   }
-  OtherState(when: "When Perfboard was chosen, this replaces Board size to Priority", width: 560) {
+  OtherState(when: "Promote to a perfboard: this replaces Board size to Priority", width: 560) {
     FormLayout {
       FormRow("Perfboard size:") { HBoxLayout(spacing: 8) { ComboBox(items: ["Fit to parts", "Columns × rows"], currentText: "Fit to parts"); SpinBox(value: 24).disabled(); Label("×"); SpinBox(value: 18).disabled() }.id("E8"); Callout(8) }
     }
@@ -953,8 +953,8 @@ VStack(alignment: .leading, spacing: 18) {
 
 **States.**
 
-- state does not fit: the parts cannot fit the blank → "These parts need at least 62 × 41 mm. Pick a larger blank." under E1
-- state unplaced parts: some netlist parts are not on the breadboard → "2 parts are not on the breadboard: C1, C2. They will be added beside the others."
+- state does not fit: the parts cannot fit the blank → "These parts need at least 62 × 41 mm. Pick a larger blank." under E1; for a perfboard in holes, under E8
+- state unplaced parts: some netlist parts are not on the breadboard → "2 parts are not on the breadboard: C1, C2. They will be added beside the others."; parts that no board takes are named in a line of their own
 - state unmade connections: the breadboard is not finished → "3 connections are not wired yet. The board will include them."
 
 **Elements.**
@@ -963,21 +963,21 @@ VStack(alignment: .leading, spacing: 18) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Board size | "Fit to parts" and the stock blanks (70 × 50 mm, 100 × 70 mm, and the space's own) | Fit to parts is the default |
+| Board size | "Fit to parts" and the stock blanks (70 × 50 mm, 100 × 70 mm, and the space's own) | Fit to parts is the default; the blanks are sorted by size |
 | Copper sides | "Single-sided", "Double-sided" | Single-sided is the default |
-| Machine and bit | the project's CNC and its isolation bits | below it, the resulting rules: "Traces 0.6 mm, gaps 0.4 mm" |
-| Parts side | "Bare side (solder on the copper side)", "Copper side" | the bare side is the default on a single-sided board |
-| Priority | "Fewest jumpers", "Smallest board" | Fewest jumpers is the default |
-| Rail names | one row per rail in use without a name | "5V", "3V3", "GND" or a typed name; shown only when a rail has no name |
-| Promote | — | creates the board and opens it; disabled while a field is not valid |
-| Perfboard size | columns × rows | replaces E1 to E5 when Perfboard was chosen; "Fit to parts" is the default |
+| Machine and bit | the CNCs of the space and its V-bits with a known tip width | the machine that is marked for circuit boards is the default, and the finest bit, or a 30° V-bit with a tip of 0.1 mm when the space has none; below it, the resulting rules: "Traces 0.6 mm, gaps 0.4 mm", and a warning when the board is larger than the travel of the machine |
+| Parts side | "Bare side (solder on the copper side)", "Copper side" | the bare side is the default; not shown for a double-sided board |
+| Priority | "Fewest jumpers", "Smallest board" | Fewest jumpers is the default; Smallest board counts only with Fit to parts |
+| Rail names | one row per rail in use whose net is not clear | "5V", "3V3", "GND" or a typed name; shown only when there is such a rail, with what is on it; a row stays after it was named |
+| Promote | — | creates the board and opens it; disabled while a field is not valid; a refusal is shown in the dialog, which stays open |
+| Perfboard size | "Fit to parts" or "Columns × rows" with two numbers | replaces E1 to E5 when Perfboard was chosen; Fit to parts is the default |
 
 </div>
 
 **Entry and exit.**
 
 - entry: Promote ▸ Milled board or Promote ▸ Perfboard in SCR-ELEC-01
-- exit: the new board opens in SCR-ELEC-02 (or SCR-ELEC-01 for a perfboard) with its chip (CNC) in the tree; when auto layout is available, its result card follows
+- exit: the new board opens in SCR-ELEC-02 (or SCR-ELEC-01 for a perfboard) with its chip (CNC) in the tree; its result card follows with auto layout (#131)
 - Esc or Cancel closes the dialog and changes nothing
 
 ### DLG-ELEC-03 Enclosure from board { #dlg-elec-03 }
@@ -1619,7 +1619,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   Separator()
   ToolButton("Board"); ToolButton("Place part")
   ToolButton("Route")
-  ToolButton("Promote ▾").id("E10"); Callout(10)
   ToolButton("Design check"); ToolButton("Build sheet")
 } left: {
   Label("Model tree")
@@ -1644,6 +1643,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
       ViewSwitcher(view: "Breadboard").id("E1"); Callout(1)
       PushButton("Fit"); PushButton("Back to 3D").id("E16"); Callout(16)
       ToolButton("Wire", checked: true).border(.separator).id("E12"); Callout(12)
+      ToolButton("Promote ▾").border(.separator).id("E10"); Callout(10)
       Spacer()
       Callout(15); ToolButton("Export circuit").border(.separator).id("E15")
       ToolButton("☰", checked: true)
@@ -1752,7 +1752,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 | Parts to place | parts in the netlist that are not on this layout | heading "Not on the board yet"; pick a part, then click a hole; the list empties as parts land |
 | Wires panel | the netlist's connections | heading "Wires × 2 · 7 to go"; one row per connection, such as "D2: U1 to S1": ✓ in front of one that is made, ▸ and bold for the next one, ○ for the others; a click on one still to make makes it the next; under the list "Remove connection" for the picked row; a wire selected on the board is named with its length above "Delete the wire" |
 | Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight, and a selected one shows its length in inches; flexible wires arch over the board |
-| Promote | "Milled board", "Perfboard" | opens DLG-ELEC-02. Not built yet (#129) |
+| Promote | "Milled board", "Perfboard" | a menu in the strip of the view, for boards with holes that are drawn here; opens DLG-ELEC-02 |
 | Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them |
 | Wire, Bridge, Cut strip tools | — | small buttons in the strip of the view, in the toolbar as Route and on the key W for Wire; Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard |
 | Underside | a toggle beside these tools | shown for perfboard, stripboard and bus-pattern boards; shows the board turned over, labelled "Underside (flipped on X)", with column 1 at the right, readable words and the parts of the top as ghosts |
@@ -1789,7 +1789,7 @@ The colours are our own: bare board green, top copper orange, bottom copper plum
 
 In the running app a part that is dragged keeps its traces where they are; stretching them is the next step (S5). Until then, delete the traces that no longer fit and click Assist, or draw them again with Delete and re-route.
 
-The picture also shows what later issues add: jumpers, overlaps and the case.
+The picture also shows what later issues add: overlaps and the case.
 
 **As built (#125).** Mill this board stands in the panel below the design check and not in the toolbar, because what it says and asks needs room: the machine, the errors, the open connections and what the job leaves out. The gaps are those of the milling job, so they show only once the board has a job; they follow every edit of the board. In the picture the button to choose a finer bit is drawn at the mark; in the app it is in the panel, below the list of the gaps.
 
@@ -1805,7 +1805,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
   ToolSets()
   Separator()
   ToolButton("Board"); ToolButton("Place part"); ToolButton("Route")
-  HBoxLayout(spacing: 0) { ToolButton("Make jumper"); ToolButton("Make trace") }.id("E14"); Callout(14)
   ToolButton("Auto layout ▾").id("E10"); Callout(10)
   ToolButton("Place from case"); ToolButton("Design check"); ToolButton("Build sheet")
 } left: {
@@ -1839,6 +1838,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       }
       .id("E4")
       Callout(4)
+      PushButton("Make trace").id("E14"); Callout(14)
       PushButton("Fit"); ComboBox(items: ["Case outline", "No outline"], currentText: "Case outline").id("E21"); Callout(21); PushButton("Board to 3D").id("E16"); Callout(16)
     }
     ZStack {
@@ -1896,8 +1896,9 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
     Separator()
     HBoxLayout { Label("J1 jumper").bold(); Callout(15) }
     VBoxLayout(spacing: 4) {
-      HBoxLayout(spacing: 4) { Label("Length:"); LineEdit("0.3 in"); Label("Pad:"); LineEdit("2.0 mm") }
-      HBoxLayout(spacing: 4) { Label("Drill:"); LineEdit("0.9 mm"); PushButton("Use 0 Ω resistor") }
+      HBoxLayout(spacing: 4) { Label("Length"); Label("0.2 in"); Label("Pad"); LineEdit("2") }
+      HBoxLayout(spacing: 4) { Label("Drill"); LineEdit("0.9"); PushButton("Use 0 Ω resistor") }
+      HBoxLayout(spacing: 4) { PushButton("Make trace"); PushButton("Delete") }
     }
     .id("E15")
     Separator()
@@ -1926,7 +1927,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 - state new board: no outline yet → millimetre grid and the hint "Drag a rectangle from the centre, or type the size", with OK and Cancel below the fields
 - state no bit chosen: the project has no machine and bit → the rules read 0.6 mm and 0.4 mm with "Not checked against a bit" and "Choose bit"
 - state all routed and no errors: → green tick and "0 errors · 0 unrouted"
-- state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Unlock them and try again where the traces in the way are locked, and Use 2 layers on a board with one copper layer. Make jumper is not built yet (#129)
+- state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Unlock them and try again where the traces in the way are locked, Use 2 layers on a board with one copper layer, and Make jumper. No jumper up to 2.0 in either: the reason is given and the board stays as it was
 - state dragging a part: its traces stretch; after a pause they are re-routed and the old place of the part stays as a faint ghost. As built the traces stay where they are; stretching and re-routing are not built yet (#132)
 - state overlap open: Mill this board is disabled, with "Clear 1 overlap first.". Not built yet (#132)
 - state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown; Board, Design check and Board to 3D stay enabled
@@ -1953,8 +1954,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 | Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132) |
 | Case outline ghost | the case, or a line 10 mm outside the board while there is no case | violet dashed outline labelled REF around the board, seen from above; not selectable, not exported and not seen by the design check, and a sketch chosen in the list is drawn inside it in the same way. The case is the body of the tool Enclosure, a body with openings of the tool Cutout for this board, and a drawn body that covers at least a third of the board in plan |
 | Drive chip | a part that took its place from an opening, and a part that an opening follows | "Case → Part" or "Part → Case" beside the part, when the board is large enough on the screen; clicking the arrow swaps the direction. An opening that the tool Cutout made for a part follows that part always and has no chip |
-| Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129) |
-| Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor". Not built yet (#129) |
+| Make jumper, Make trace | the selected trace, airwire or jumper | one button in the strip of the view, which reads Make trace while a jumper is selected, and the right-click menu; J is the shortcut for Make jumper; also offered where the design check lists an open connection or a trace at fault. An overlap is a selection of its own with #132 |
+| Jumper panel | the selected jumper | "J1 jumper", length in inches, such as 0.2 in, pad and drill size, and "Use 0 Ω resistor", or Use a wire for a resistor; "Make trace" and "Delete" |
 | Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height |
 | Mill this board | the board and its milling job | in the panel, below the design check: makes the milling job and opens the CAM tab with it; while the design check has errors it stays here and lists them, and with open connections it asks first, with "Mill it with open connections"; without exactly one machine that is marked for circuit boards it asks for the machine; once there is a job that fits the board it reads "Go to the milling job"; below it a list of what the job does not make, each with its place |
 | Gap marks | gaps the bit of the job cannot cut | an amber ring around each on the board with "0.28 mm gap, the bit needs 0.4 mm"; the same gaps as a list in the panel, where a click goes to the place, and Choose a finer bit, which opens the isolation on the CAM tab. At most eight rings have their words on the board, the list has all |
@@ -1973,7 +1974,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 - Assist routes the selected net; clicking a bend afterwards lets the member move it. It goes round locked traces, and a trace drawn by hand is locked; unlocked traces of other nets make room. A search that lasts longer says so and can be ended with Stop or Esc; a part that is not on the board yet is named, and its connection stays open
 - drag a trace segment or a bend to move it, a double-click adds a bend; right-click a net ▸ Delete and re-route, Lock, Add a via here or Delete; Tidy routing re-routes every trace that is not locked, where that makes them shorter
 - dragging a part never blocks; releasing it keeps the new place
-- J turns the selection into a jumper; right-click a jumper ▸ Make trace turns it back. Not built yet (#129)
+- J turns the selection into a jumper, drawn as a dashed arc with its name; right-click a jumper ▸ Make trace turns it back, or keeps it and names the nets in the way. With a net lit, right-click an empty place ▸ Add jumper for the net here, to the right or upwards, with its length
 - with a part selected, Place from case, then click a screen window or button hole in the case: the openings on the side of the part light up, Tab and Enter pick one with the keys, and without a part selected the first click picks it. A round opening takes the part by its centre, another by the middle of its outline. Dragging a part that follows the case moves nothing and offers Let go of the case; a pair that would depend on each other is refused with both names; when an opening is no longer found the part stays and the panel offers to pick again
 - a sketch that lies parallel to the board can be shown as a reference over it with Show as reference; the choice is not kept with the project. The outline of a single face is not offered
 

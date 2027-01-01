@@ -3,13 +3,13 @@ id: DLG-CAM-04
 title: Machine setup
 status: active
 version: pending
-rev: 9
+rev: 10
 maturity: draft
 area: CAM
 kind: Wizard
 serves: [F-CAM-6]
 satisfies: [F-CAM-6.AC1, F-CAM-6.AC2, F-CAM-6.AC3, F-CAM-6.AC4]
-hash: 5f84420aedb3
+hash: 695350f95531
 pins: [definition@0.12.4]
 ---
 
@@ -25,7 +25,7 @@ E9: What happened? | member | Once a test file is saved, also on a ready machine
 E10: Result | checks | "Ready" with a check mark, or Not ready with the list of what is missing and its step; below it who changed what and when
 E11: Save to space library | - | Shares a ready profile with every member; Replace version N when the space has another version than the one that this machine is made from, after showing who and what
 E12: Name | member | What members see in the machine list, such as "Shapeoko, back bench"; on the first step, filled with the name of the machine copied
-E13: Circuit boards | member | "Does it mill the circuit boards here? Mill this board then takes it without asking." Yes or No, on the step with the bit changes; no machine has Yes before a member says so, and a copy of a machine starts without it. It is shared with the machine, and it does not undo the air-cut test
+E13: Circuit boards | member | "Does it mill the circuit boards here? Mill this board then takes it without asking." Yes or No, on the step with the bit changes; no machine has Yes before a member says so, and a copy of a machine starts without it. It is shared with the machine, and it does not undo the air-cut test. Below it "Hole for a jumper wire" and "Ring around it", the drill and the pad of new jumpers; empty they are 0.9 mm and 2 mm
 S1: state incomplete: a required value is empty → Next unavailable; the first empty field is marked with what to measure
 S2: state correction: an axis or scale was corrected → "X has been flipped. Run the test again before using this machine."
 S3: state units: the measured size is off by more than 5% → "The square is 1.97 mm instead of 50 mm. The units are probably wrong.", with the steps per millimeter in the controller as the usual cause; also when the test was stopped because the machine went much too far

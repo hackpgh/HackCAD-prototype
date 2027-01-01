@@ -25,7 +25,7 @@ F-DRW-2 | requirements | active | 0.2.0 r0 | FEAT.DRW | Section views and model 
 F-DRW-3 | requirements | active | 0.12.1 r1 | FEAT.DRW | Hole tables and thread callouts
 F-DRW-4 | requirements | active | 0.2.0 r0 | FEAT.DRW | GD&T basics and general tolerance block
 F-ELEC-1 | requirements | active | 0.2.0 r0 | FEAT.ELEC | KiCad board link
-F-ELEC-2 | requirements | active | 0.12.4 r2 | FEAT.ELEC | In-app 1–2 layer boards and route assist
+F-ELEC-2 | requirements | active | pending r3 | FEAT.ELEC | In-app 1–2 layer boards and route assist
 F-ELEC-3 | requirements | active | 0.12.4 r2 | FEAT.ELEC | One netlist, three views; proto boards
 F-ELEC-4 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Promote and auto layout
 F-ELEC-5 | requirements | active | pending r1 | FEAT.ELEC | Enclosure from board, place from case

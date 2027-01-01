@@ -64,6 +64,7 @@ Commands: `place_from_case`, `reverse_case_link`, `drop_case_link`, `settle_case
   parts. It is made from the common form of a board, so all kinds of board look the same. Its z = 0 is the face that rests on the standoffs.
 - **A board linked from KiCad** gives its own mounting holes; a screw goes through the middle of a slot. Its parts are not looked up in the circuit of the
   project, also when they are called the same. `take_link()` in `carrier.cpp` does this.
+- **Jumpers** of a board are no parts of its circuit, but the lid leaves room for their wires and resistors (`height_of()` in `jumper_body.h`).
 - **`enclosure_of()`** works out every piece, without geometry. The dialog and the step use the same answer, so the list cannot say something else than the case.
 - **The walls** are the outline made larger by `grown_rim()`. Corners keep their middle, so their radius grows by the same amount. The pieces keep the names
   of the sides of the board, and a fillet on the case stays when the board changes its size.

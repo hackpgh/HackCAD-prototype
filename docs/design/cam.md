@@ -979,7 +979,7 @@ VStack(alignment: .leading, spacing: 16) {
     }
   }
   HStack(alignment: .top, spacing: 16) {
-    Page(step: "step 4 of 6", heading: "Bit changes and probe") {
+    Page(step: "step 4 of 6", heading: "Bit changes and probe", height: 660) {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
           Text("Bits are changed")
@@ -1014,6 +1014,8 @@ VStack(alignment: .leading, spacing: 16) {
         VStack(alignment: .leading, spacing: 6) {
           Text("Does it mill the circuit boards here? Mill this board then takes it without asking.")
           HStack(spacing: 14) { RadioButton("Yes"); RadioButton("No", checked: true) }
+          HStack(spacing: 8) { Text("Hole for a jumper wire"); LineEdit("0.9 mm").frame(width: 120) }
+          HStack(spacing: 8) { Text("Ring around it"); LineEdit("2 mm").frame(width: 120) }
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E13")
         Callout(13)
@@ -1107,7 +1109,7 @@ VStack(alignment: .leading, spacing: 16) {
 | Result | checks | "Ready" with a check mark, or Not ready with the list of what is missing and its step; below it who changed what and when |
 | Save to space library | - | Shares a ready profile with every member; Replace version N when the space has another version than the one that this machine is made from, after showing who and what |
 | Name | member | What members see in the machine list, such as "Shapeoko, back bench"; on the first step, filled with the name of the machine copied |
-| Circuit boards | member | "Does it mill the circuit boards here? Mill this board then takes it without asking." Yes or No, on the step with the bit changes; no machine has Yes before a member says so, and a copy of a machine starts without it. It is shared with the machine, and it does not undo the air-cut test |
+| Circuit boards | member | "Does it mill the circuit boards here? Mill this board then takes it without asking." Yes or No, on the step with the bit changes; no machine has Yes before a member says so, and a copy of a machine starts without it. It is shared with the machine, and it does not undo the air-cut test. Below it "Hole for a jumper wire" and "Ring around it", the drill and the pad of new jumpers; empty they are 0.9 mm and 2 mm |
 
 </div>
 

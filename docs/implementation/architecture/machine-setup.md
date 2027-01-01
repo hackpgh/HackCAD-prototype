@@ -20,6 +20,7 @@ It implements R-CAM-029 and R-CAM-030 on the screen DLG-CAM-04, and keeps the ma
 - **A travel is never suggested.** The step says how to measure it. Beside each length and feed stands the value in the other unit, so that a mix-up of inches and mm is seen.
 - **Bits** are changed during the job, with one file for each setup, or there is one file for each bit. This is the setting to change when a machine cannot set Z while it waits at a stop.
 - **Circuit boards**, on the step of the bit changes, marks the machine that mills them. [Mill this board](board-milling.md) takes it without asking when it is the only one. The mark is shared with the profile; a copy does not take it over.
+- **Hole for a jumper wire** and **Ring around it**, on the same step, are the drill and pad of new [jumpers](promote-and-jumpers.md). Empty fields mean 0.9 mm and 2 mm.
 - **Closing** keeps what was entered. A machine that is not ready can plan and simulate, but nothing can be posted for it.
 - **Save to space library** gives a ready machine to every member, with name and date. Every version before stays in the folder `machines-earlier`. When the space has another version than the one that yours was made from, the wizard shows it and asks before it replaces that.
 
@@ -160,3 +161,4 @@ What only a person can check stands in TC-M1 of R-CAM-030: the Shapeoko set up a
 | 3 | 2026-12-31 | After a second safety review (#97): stops instead of waits, a middle move, the largest errors that stay in the free room, Z over 20 mm, failed tests of shared machines, results that cannot be saved, tests that nobody reported |
 | 4 | 2026-12-31 | After a third safety review (#97): 30 mm free in every direction, paper under the pen at stop 3, a failed test also stops the own versions of other members, steps open at their top |
 | 5 | 2026-12-31 | The mark for circuit boards (#125) |
+| 6 | 2027-01-01 | Hole and ring of jumpers (#129) |

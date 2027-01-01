@@ -23,6 +23,7 @@ kept by [the project netlist](electronics.md).
 - Copper that joins what the circuit keeps apart has a red outline and "⚠ Extra connection", such as a trace whose connection was removed on the breadboard. The trace stays until
   somebody deletes it. The [switcher](circuit-views.md) at the top left shows the same circuit as a breadboard or a schematic.
 - **Assist** finds the traces of a net by itself, and **Tidy routing** draws the loose ones anew ([Route assist](route-assist.md)).
+- **Make jumper** (J) bridges a place that no trace can pass with a wire ([Promote and jumpers](promote-and-jumpers.md)).
 - **Rules** says how wide traces and gaps must be. "Change bit" asks for the kind of bit and its depth, and the smallest values are worked out from it.
 - **Design check** lists every fault in one sentence with the measured and the needed value. A click on it zooms to the place.
 - **Board to 3D** goes back to the model, where the board is a part named Board with its holes and a plain body for each component.
@@ -184,3 +185,4 @@ These values are HackCAD's own, and no paper backs them:
 | 4 | 2026-12-31 | Assist, Tidy routing and the card Game controller, on [their own page](route-assist.md) (#118) |
 | 5 | 2026-12-31 | Link a KiCad file can be picked, on [its own page](kicad-link.md) (#117) |
 | 6 | 2026-12-31 | Mill this board and the marks of narrow gaps (#125) |
+| 7 | 2027-01-01 | Jumpers, on [their own page](promote-and-jumpers.md) (#129) |

@@ -84,7 +84,7 @@ No paper backs these: the cost of a via, which is that of 1 mm of trace, and 5 m
 - **Not the best traces, only allowed ones.** One net is routed after the other, and a net that is refused may have a way with other traces elsewhere.
 - **Pushed traces stay on their layer**, and their vias do not move. Only Tidy routing draws them anew.
 - **Traces do not follow a part that is moved** (#132). Assist can make the connection again; the old trace stays until it is deleted.
-- **Jumpers** (#129) are not built.
+- **It makes no jumper by itself.** When no way is found it offers **Make jumper** ([Promote and jumpers](promote-and-jumpers.md)).
 - Boards of up to about 340 × 340 mm. A bent trace runs at 45° or along the sides.
 - It works on milled boards, not on breadboards and other [proto boards](proto-boards.md).
 
@@ -105,3 +105,4 @@ No paper backs these: the cost of a via, which is that of 1 mm of trace, and 5 m
 |---|---|---|
 | 1 | 2026-12-31 | The page: Assist, Tidy routing, the game controller and the KiCad suggestion (#118) |
 | 2 | 2026-12-31 | The suggestion of KiCad opens the card for it (#117) |
+| 3 | 2027-01-01 | Make jumper where no way is found; Tidy leaves nets with a jumper alone (#129) |

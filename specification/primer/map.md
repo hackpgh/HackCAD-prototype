@@ -179,13 +179,13 @@ R-ELEC-008 | requirements | active | 0.21.4 r1 | REQ.ELEC | Board outline, layer
 R-ELEC-009 | requirements | active | 0.21.4 r1 | REQ.ELEC | Trace rules from the milling bit
 R-ELEC-010 | requirements | active | 0.21.4 r1 | REQ.ELEC | Hand-drawn traces and the board design check
 R-ELEC-011 | requirements | active | pending r2 | REQ.ELEC | Board to 3D
-R-ELEC-012 | requirements | active | pending r1 | REQ.ELEC | Route assist
+R-ELEC-012 | requirements | active | pending r2 | REQ.ELEC | Route assist
 R-ELEC-013 | requirements | active | pending r2 | REQ.ELEC | Controller template and the KiCad suggestion
 R-ELEC-014 | requirements | active | pending r1 | REQ.ELEC | Three views of one netlist
 R-ELEC-015 | requirements | active | pending r1 | REQ.ELEC | First schematic from the netlist
-R-ELEC-016 | requirements | active | pending r3 | REQ.ELEC | Mill this board
-R-ELEC-017 | requirements | active | 0.2.0 r0 | REQ.ELEC | Promote a breadboard
-R-ELEC-018 | requirements | active | 0.2.0 r0 | REQ.ELEC | Jumpers
+R-ELEC-016 | requirements | active | pending r4 | REQ.ELEC | Mill this board
+R-ELEC-017 | requirements | active | pending r1 | REQ.ELEC | Promote a breadboard
+R-ELEC-018 | requirements | active | pending r1 | REQ.ELEC | Jumpers
 R-ELEC-019 | requirements | active | 0.2.0 r0 | REQ.ELEC | Auto-placement spike: evidence before auto layout
 R-ELEC-020 | requirements | active | pending r3 | REQ.ELEC | Link a KiCad board
 R-ELEC-021 | requirements | active | pending r1 | REQ.ELEC | Reload a linked board when its file changes
@@ -214,7 +214,7 @@ R-ELEC-043 | requirements | active | 0.2.0 r0 | REQ.ELEC | Traces follow a part 
 R-ELEC-044 | requirements | active | 0.2.0 r0 | REQ.ELEC | Overlap marks and the fix chip
 R-ELEC-045 | requirements | active | 0.2.0 r0 | REQ.ELEC | Show as breadboard
 R-ELEC-046 | requirements | active | 0.2.0 r0 | REQ.ELEC | Schematic layout, tidying and symbol styles
-R-ELEC-047 | requirements | active | 0.2.0 r0 | REQ.ELEC | Printable build sheet
+R-ELEC-047 | requirements | active | pending r1 | REQ.ELEC | Printable build sheet
 R-FAB-001 | requirements | active | 0.21.3 r2 | REQ.FAB | A process on every body
 R-FAB-002 | requirements | active | 0.21.4 r4 | REQ.FAB | Reference bodies stay out of everything that is made
 R-FAB-003 | requirements | active | pending r4 | REQ.FAB | Export by process
