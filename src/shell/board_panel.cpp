@@ -1,5 +1,6 @@
 #include "board_panel.h"
 
+#include "board_mill_box.h"
 #include "board_paper.h"
 #include "board_rules_fields.h"
 #include "board_words.h"
@@ -89,6 +90,7 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     m_hole = makeHole();
     m_route = makeRoute();
     m_size = makeSize();
+    m_milling = new BoardMillBox;
     m_checkBox = makeCheck();
     m_unplacedBox = makeUnplaced();
     m_heightsBox = makeHeights();
@@ -403,6 +405,7 @@ QWidget *BoardPanel::makeCheck() {
     layout->addWidget(result);
     m_result->hide();
     m_findings->hide();
+    layout->addWidget(m_milling);
     connect(check, &QPushButton::clicked, this, &BoardPanel::checkWanted);
     connect(m_tidy, &QPushButton::clicked, this, [this] {
         if (m_searching)

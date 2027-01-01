@@ -277,6 +277,11 @@ void BoardPaper::setFindings(const QJsonArray &findings) {
     update();
 }
 
+void BoardPaper::setGaps(const QList<Gap> &gaps) {
+    m_gaps = gaps;
+    update();
+}
+
 // The view --------------------------------------------------------------------------------------------------------------------------
 
 QPointF BoardPaper::toWidget(const QPointF &at) const { return {width() / 2.0 + (at.x() - m_middle.x()) * (m_isUnderside ? -m_zoom : m_zoom), height() / 2.0 - (at.y() - m_middle.y()) * m_zoom}; }

@@ -226,12 +226,44 @@ void cut_isolation(const Shop &shop, const Operation &operation, const Workpiece
     result.isolated = std::move(isolated);
 }
 
-// trace: R-CAM-036.C6, R-CAM-036.C9
+namespace {
+
+// trace: R-CAM-036.C7, R-CAM-036.C14
+/** Says when a hole, an opening or the outline of a board does not go through it. */
+void say_what_stays(const MilledBoard &board, const Workpiece &piece, Toolpath &result, Units units) {
+    std::size_t holes = 0;
+    const Wanted *first = nullptr;
+    for (const auto &one : result.wanted) {
+        if (one.z <= piece.bottom + 0.01 || (one.kind != Wanted::Kind::hole && one.kind != Wanted::Kind::contour && one.kind != Wanted::Kind::room))
+            continue;
+        if (!first)
+            first = &one;
+        holes += one.kind == Wanted::Kind::hole ? 1 : 0;
+    }
+    if (!first)
+        return;
+    const auto deep = length(piece.top - first->z, units) + " deep, and the board is " + length(board.form.thickness, units) + " thick. ";
+    if (holes == 0)
+        return warn(result, "The cut goes only " + deep + "It does not go through.");
+    warn(result, "The hole at " + place_text(first->at, units) + " is only " + deep + "It does not go through." + (holes > 1 ? " The same goes for " + std::to_string(holes - 1) + " more." : ""));
+}
+
+} // namespace
+
+// trace: R-CAM-036.C6, R-CAM-036.C9, R-CAM-036.C15
 void check_board(const Shop &shop, const Operation &operation, const Workpiece &piece, const Bit &bit, Toolpath &result) {
     const auto source = board_copper(shop.model, shop.job.body);
     if (!source)
         return;
     const auto units = shop.model.units;
+    if (operation.type != "spot" && operation.type != "countersink")
+        say_what_stays(*source->board, piece, result, units);
+    const auto side = copper_side(*source, piece);
+    if (!side.problem.empty()) {
+        if (!source->board->top.empty() || !source->board->bottom.empty())
+            result.blocks.push_back("Nobody knows whether this cuts into copper. " + side.problem.substr(0, side.problem.find_last_not_of('.') + 1));
+        return;
+    }
     if (operation.type == "contour") {
         if (const auto edge = near_edge(*source->board, EDGE); !edge.empty()) {
             const auto &one = edge.front();
@@ -243,9 +275,6 @@ void check_board(const Shop &shop, const Operation &operation, const Workpiece &
         }
         return;
     }
-    const auto side = copper_side(*source, piece);
-    if (!side.problem.empty())
-        return;
     for (const bool above : {true, false}) {
         const auto &copper = above ? side.copper : side.below;
         std::vector<std::size_t> nets;

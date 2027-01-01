@@ -87,6 +87,18 @@ struct CamTool {
     QString id, name, kind, drawer;
 };
 
+/** How a job stands to the board of the project that it mills (R-ELEC-016 C8, R-CAM-038 C6). */
+struct JobBoard {
+    enum class State { None, Current, OutOfDate, Gone }; ///< None: the job mills something else.
+    State state = State::None;
+    QString text;                          ///< What is wrong, as the core says it.
+    QString layout;                        ///< The ID of the board; empty when it was deleted.
+    QStringList changes;                   ///< What the last Update job changed by itself.
+    QList<QPair<QString, QString>> others; ///< The boards to choose from when it was, as ID and name.
+
+    static JobBoard from(const QJsonObject &read);
+};
+
 struct CamJob {
     QString id, name, body, bodyName, line, size, problem;
     QString machine, machineName;
@@ -99,6 +111,7 @@ struct CamJob {
     QString key;           ///< Of what a simulation looks at; it is different after anything of it changed (R-CAM-020 C11).
     QString postKey;       ///< Of what a posted file would hold now; it is different after anything of it changed.
     bool isPostOld = false; ///< The files that were posted no longer match the job.
+    JobBoard board;
     QString noSimulation, noPost; ///< Why it cannot be simulated or posted; empty when nothing of the job is in the way.
 
     static CamJob from(const QJsonObject &read);

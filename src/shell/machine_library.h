@@ -45,6 +45,8 @@ public:
 signals:
     /** machines() is different. */
     void changed();
+    /** The folders were read; machines() may be as before. */
+    void lookedUp();
 
 private:
     struct Folders {

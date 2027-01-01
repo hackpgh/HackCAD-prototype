@@ -29,7 +29,7 @@ inline Walk tolerance() {
     Walk walk{.module = "tolerance", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
         // Four steps do after the first; the others are spare, for a change of another module that waits may take the place of one.
-        static constexpr std::array<std::size_t, 9> STEPS = {429, 431, 432, 433, 434, 435, 446, 447, 448};
+        static constexpr std::array<std::size_t, 14> STEPS = {429, 431, 432, 433, 434, 435, 446, 447, 448, 530, 531, 532, 533, 534};
         const auto at = std::find(STEPS.begin(), STEPS.end(), step.number);
         if (at == STEPS.end())
             return std::nullopt;

@@ -2,6 +2,7 @@
 
 #include "core/cam/board_job.h"
 #include "core/cam/board_layers.h"
+#include "core/cam/board_update.h"
 #include "core/drawing/change_sheet.h"
 #include "core/eval/key.h"
 #include "core/eval/model_steps.h"
@@ -82,7 +83,7 @@ BoardLayers layers_in(const json::Value &args) {
 }
 
 std::vector<Command> board_commands() {
-    return {{"import_board", &import_board, &always_needs_bodies}, {"add_board_job", &add_board_job_command, &always_needs_bodies}};
+    return {{"import_board", &import_board, &always_needs_bodies}, {"add_board_job", &add_board_job_command, &always_needs_bodies}, {"mill_board", &mill_board, &always_needs_bodies}, {"update_board_job", &update_board_job, &always_needs_bodies}};
 }
 
 } // namespace core::cam

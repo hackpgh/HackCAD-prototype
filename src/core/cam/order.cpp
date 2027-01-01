@@ -33,7 +33,11 @@ int rank_of(const Operation &operation) {
     if (operation.type == "contour") {
         const auto side = operation.settings.find("side");
         const auto *word = side == operation.settings.end() ? nullptr : side->second.as<std::string>();
-        return word && *word == "inside" ? OPENING : OUTLINE;
+        if (!word || *word != "inside")
+            return OUTLINE;
+        // What is held by tabs is cut when the holes are drilled: until then the blank holds the rest better (R-CAM-036 C5).
+        const auto tabs = operation.settings.find("tabs");
+        return tabs == operation.settings.end() || !tabs->second.as<json::Object>() ? OPENING : OTHERS;
     }
     const auto found = std::ranges::find(RANKS, operation.type, &std::pair<std::string_view, int>::first);
     return found == RANKS.end() ? OTHERS : found->second;

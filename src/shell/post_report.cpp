@@ -53,6 +53,10 @@ PostReport PostReport::from(const QByteArray &report) {
 
 // trace: R-CAM-023.C12
 PostFix fixOf(const PostReason &reason) {
+    if (reason.code == "job_out_of_date"_L1)
+        return PostFix::UpdateBoard;
+    if (reason.code == "board_gone"_L1)
+        return PostFix::OtherBoard;
     if (reason.code == "no_simulation"_L1 || reason.code == "old_simulation"_L1)
         return PostFix::Simulate;
     if (reason.code == "finding"_L1 && reason.moment)
@@ -78,6 +82,10 @@ QString fixWords(PostFix fix) {
         return QCoreApplication::translate("PostReport", "Open the setup");
     case PostFix::Machine:
         return QCoreApplication::translate("PostReport", "Choose the machine");
+    case PostFix::UpdateBoard:
+        return QCoreApplication::translate("PostReport", "Update job");
+    case PostFix::OtherBoard:
+        return QCoreApplication::translate("PostReport", "Choose another board");
     case PostFix::Job:
         break;
     }

@@ -1808,9 +1808,18 @@
       "except": {
         "Shapeoko, back bench": "an example of a name"
       }
+    },
+    "E13": {
+      "state": "bits"
     }
   },
   "SCR-CAM-05": {
+    "E1": {
+      "state": "linked",
+      "except": {
+        "From the board ‹name› · linked": "with the name of the board; viewport_mill_board_test reads the line"
+      }
+    },
     "E3": {},
     "E4": {
       "except": {
@@ -1929,6 +1938,8 @@
     "E8": { "state": "routed" },
     "E9": { "in": "E19" },
     "E16": {},
+    "E17": { "state": "gap", "except": { "Mill it with open connections": "only once the click was refused; viewport_mill_board_test clicks it", "Go to the milling job": "only while the job fits the board; viewport_mill_board_test reads it" } },
+    "E18": { "state": "gap", "except": { "0.28 mm gap, the bit needs 0.4 mm": "the row adds where it is; viewport_mill_board_test reads the mark" } },
     "E19": {},
     "E20": { "state": "large" }
   },

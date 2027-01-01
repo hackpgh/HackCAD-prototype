@@ -363,6 +363,7 @@ Machine machine_of(const json::Value &value) {
     result.bitsetter = yes(value, "bitsetter", false);
     result.probe = yes(value, "probe", false);
     result.tapping = yes(value, "tapping", false);
+    result.circuit_boards = yes(value, "circuitBoards", false);
     if (const auto *axes = value.member("axes"))
         for (std::size_t i = 0; i < AXES.size(); ++i)
             if (const auto *axis = axes->member(AXES[i]))
@@ -414,6 +415,8 @@ json::Value to_json(const Machine &machine) {
                         {"blocking", blocking_json(blocking)},
                         {"short", text(short_text(blocking))}};
     put(result, "acceleration", machine.acceleration);
+    if (machine.circuit_boards)
+        result.emplace("circuitBoards", json::Value{true});
     const auto say = [&](const char *name, const std::string &value) {
         if (!value.empty())
             result.emplace(name, text(value));

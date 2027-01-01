@@ -216,6 +216,7 @@ QWidget *MachineSetupDialog::makeBits() {
     commands->addLayout(help);
     auto *probe = addPart(*rows, "DLG-CAM-04.E7"_L1, tr("Probe"));
     addField(*probe, SetupField::ChosenInRow, u"probe"_s, tr("Is there a probe? It measures how flat a blank is."));
+    addField(*addPart(*rows, "DLG-CAM-04.E13"_L1, tr("Circuit boards")), SetupField::ChosenInRow, u"circuitBoards"_s, tr("Does it mill the circuit boards here? Mill this board then takes it without asking."));
     rows->addStretch();
     return page;
 }

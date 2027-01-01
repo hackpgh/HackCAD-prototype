@@ -446,12 +446,18 @@ void ViewportBoardTest::aJobForTheBoard() {
     QVERIFY(read());
     QCOMPARE(job()[u"body"].toString(), u"board-1"_s);
 
-    // A trace is not cut by a job yet, so it does not make one out of date.
+    // The cuts go around the copper, so another trace makes the job out of date, and undoing it makes it current again (R-CAM-038 C6, C7).
+    QCOMPARE(job()[u"board"][u"state"].toString(), u"current"_s);
     const auto key = job()[u"key"].toString();
     QVERIFY(!key.isEmpty());
     QVERIFY(bench.change(u"change_trace"_s, {{u"trace"_s, u"trace-1"_s}, {u"width"_s, 0.7}}));
     QVERIFY(read());
+    QVERIFY(job()[u"key"].toString() != key);
+    QCOMPARE(job()[u"board"][u"state"].toString(), u"out_of_date"_s);
+    bench.project.undo();
+    QVERIFY(read());
     QCOMPARE(job()[u"key"].toString(), key);
+    QCOMPARE(job()[u"board"][u"state"].toString(), u"current"_s);
 
     QVERIFY(bench.window.findChild<CamBar *>()->isVisible());
     QVERIFY(bench.open());

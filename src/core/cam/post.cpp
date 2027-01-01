@@ -2,6 +2,7 @@
 
 #include "core/cam/gcode_reader.h"
 #include "core/cam/gcode_writer.h"
+#include "core/cam/milled_board.h"
 #include "core/stock/library.h"
 
 #include <algorithm>
@@ -103,6 +104,8 @@ class Writing {
             for (const auto &operation : setup.operations)
                 if (!operation.on)
                     result.push_back(operation.name + " in setup " + setup.name + " is switched off and is in no file.");
+        if (board_copper(model_, job_.body))
+            of_board(result);
         std::set<std::string> told;
         for (const auto &one : proof.unknown)
             if (told.insert(one.text).second)
@@ -111,6 +114,16 @@ class Writing {
     }
 
   private:
+    // trace: R-CAM-036.C7, R-CAM-038.C4, R-CAM-038.C13, R-CAM-036.C14
+    /** What changed in the job of a board, and what its paths leave undone. */
+    void of_board(std::vector<std::string> &result) const {
+        result.insert(result.end(), job_.board_changes.begin(), job_.board_changes.end());
+        for (const auto &setup : course_.program.setups)
+            for (const auto &operation : setup.operations)
+                for (const auto &one : operation.path.warnings)
+                    result.push_back(operation.name + ": " + one);
+    }
+
     std::vector<FittedBit> fitted(const FilePart &part) const {
         std::vector<FittedBit> result;
         for (std::size_t i = part.first; i < part.last; ++i) {

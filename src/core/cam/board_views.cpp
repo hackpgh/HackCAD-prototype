@@ -9,6 +9,7 @@
 #include "core/cam/copper.h"
 #include "core/cam/milled_board.h"
 #include "core/cam/places_json.h"
+#include "core/cam/project_board.h"
 #include "core/cam/remaining.h"
 #include "core/cutting/pieces.h"
 #include "core/document.h"
@@ -190,8 +191,20 @@ json::Value board_milling(const Model &model, const json::Value &args, const Sto
     const auto id = json_fields::text_of(args, "job");
     const auto found = std::ranges::find_if(model.jobs, [&](const auto &one) { return one->id == id; });
     const auto source = found == model.jobs.end() ? std::nullopt : board_copper(model, (*found)->body);
-    if (!source)
-        return {json::Object{{"board", {false}}}};
+    const auto state = found == model.jobs.end() ? BoardState::none : board_state(model, **found);
+    json::Object result{{"board", {source.has_value()}}};
+    if (state != BoardState::none) {
+        result.emplace("state", text(state == BoardState::current ? "current" : state == BoardState::gone ? "gone" : "out_of_date"));
+        result.emplace("stateText", text(board_state_text(state)));
+        if (const auto *layout = layout_of_body(model, (*found)->body))
+            result.emplace("layout", text(layout->id));
+    }
+    if (!source || !source->board) {
+        result.insert_or_assign("board", json::Value{state != BoardState::none});
+        if (source)
+            result.emplace("problem", text(source->problem));
+        return {std::move(result)};
+    }
     const auto &job = **found;
     const auto bits = library_in(args);
     json::Array isolations, drills;
@@ -204,7 +217,13 @@ json::Value board_milling(const Model &model, const json::Value &args, const Sto
             else if (auto missing = missing_drill(operation, bits, model.units); !missing.empty())
                 drills.push_back({json::Object{{"operation", text(operation.id)}, {"text", text(std::move(missing))}}});
         }
-    return {json::Object{{"board", {true}}, {"copper", text(copper_text(*source->board))}, {"thickness", {source->board->copper}}, {"isolations", {std::move(isolations)}}, {"drills", {std::move(drills)}}}};
+    result.emplace("copper", text(copper_text(*source->board)));
+    result.emplace("thickness", json::Value{source->board->copper});
+    result.emplace("isolations", json::Value{std::move(isolations)});
+    result.emplace("drills", json::Value{std::move(drills)});
+    if (auto left = left_json(model, job, *source, true); !left.empty())
+        result.emplace("left", json::Value{std::move(left)});
+    return {std::move(result)};
 }
 
 template <json::Value (*read)(const Model &, const json::Value &, const Stop &)> json::Value beside(const Session &session, const json::Value &args) {
@@ -213,8 +232,8 @@ template <json::Value (*read)(const Model &, const json::Value &, const Stop &)>
 
 } // namespace
 
-std::vector<NamedView> board_views() { return {{"board_import", &beside<&board_import>}, {"board_milling", &beside<&board_milling>, true}}; }
+std::vector<NamedView> board_views() { return {{"board_import", &beside<&board_import>}, {"board_milling", &beside<&board_milling>, true}, {"mill_board", &beside<&mill_board_view>, true}}; }
 
-std::vector<ApartView> board_apart_views() { return {{"board_import", &board_import}, {"board_milling", &board_milling}}; }
+std::vector<ApartView> board_apart_views() { return {{"board_import", &board_import}, {"board_milling", &board_milling}, {"mill_board", &mill_board_view}}; }
 
 } // namespace core::cam

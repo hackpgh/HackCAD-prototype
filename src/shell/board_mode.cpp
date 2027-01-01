@@ -607,6 +607,7 @@ void BoardMode::takeBoard(const QJsonObject &board) {
         if (std::ranges::none_of(parts, [](const auto &one) { return one[u"height"].isNull(); }))
             close();
     }
+    emit boardRead();
 }
 
 void BoardMode::showPanel() {

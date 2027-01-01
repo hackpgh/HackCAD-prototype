@@ -37,12 +37,12 @@ constexpr double TRIED = 0.5;
 constexpr double LEFT_TO_BORE = 0.5;
 
 // trace: R-CAM-036.C5
-/** What holds a board in its blank: four thin tabs. */
-json::Value board_tabs() { return json::Value{json::Object{{"count", json::Value{4.0}}, {"height", json::Value{0.5}}, {"width", json::Value{2.0}}}}; }
+/** What holds a board in its blank: four thin tabs, or as many as there is room for, since nobody typed them. */
+json::Value board_tabs() { return json::Value{json::Object{{"count", json::Value{4.0}}, {"height", json::Value{0.5}}, {"width", json::Value{2.0}}, {"usual", json::Value{true}}}}; }
 
-/** What two operations have in common that cut a face in the same way: their type, and for a contour its place in the order. */
+/** What two operations have in common that cut a face in the same way: their type, and for a contour its side. */
 std::string way_of(const Operation &operation) {
-    return operation.type == "contour" || operation.type == "outline" ? "contour " + std::to_string(rank_of(operation)) : operation.type;
+    return operation.type == "contour" || operation.type == "outline" ? std::string(is_outline(operation) ? "contour outside" : "contour inside") : operation.type;
 }
 
 /** Reads the faces of the body one after the other and puts them with the operation that cuts them. */
@@ -60,16 +60,14 @@ class Reading {
     void read(bool last, bool only, bool blank_is_larger) {
         for (std::uint32_t face = 1; face <= piece_.faces.size(); ++face)
             look_at(face);
-        for (const auto &round : rounds_of(piece_))
+        const auto rounds = rounds_of(piece_);
+        for (const auto &round : rounds)
             if (!round.outer)
                 opening(round);
         board_holes();
-        for (const auto &round : rounds_of(piece_))
-            if (round.outer && last && blank_is_larger && (!only || other_side_.empty())) {
-                add(nullptr, "Outline", "contour", round.walls, {.side = "outside", .need = {}});
-                if (is_board_ && !found_.empty() && is_outline(found_.back().operation))
-                    found_.back().operation.settings.emplace("tabs", board_tabs());
-            }
+        for (const auto &round : rounds)
+            if (round.outer && last && blank_is_larger && (!only || other_side_.empty()))
+                add(nullptr, "Outline", "contour", round.walls, {.side = "outside", .need = {}, .tabs = is_board_});
     }
 
     Proposals result() {
@@ -90,6 +88,7 @@ class Reading {
     struct More {
         std::string side = {};
         json::Object need = {};
+        bool tabs = false; ///< Whether tabs hold what comes free.
     };
     struct Found {
         const Feature *step;
@@ -111,6 +110,8 @@ class Reading {
         Operation operation{.id = {}, .name = step ? word + " (" + step->name + ")" : word, .type = type, .geometry = {}, .tool = {}, .settings = {}, .need = std::move(more.need)};
         if (!more.side.empty())
             operation.settings.emplace("side", json::Value{std::move(more.side)});
+        if (more.tabs)
+            operation.settings.emplace("tabs", board_tabs());
         if (std::ranges::any_of(faces, [&](std::uint32_t face) { return is_cut(operation, face); }))
             return;
         // One operation for all that a step made of one kind (R-CAM-009 C1).
@@ -249,6 +250,8 @@ class Reading {
         if (!source)
             return;
         is_board_ = true;
+        for (const auto &hole : source->board->form.holes)
+            (hole.shape.core.size() == 1 ? round_ : slots_).push_back("/" + hole.name + (hole.shape.core.size() == 1 ? "/" : "-"));
         const auto side = copper_side(*source, piece_);
         const auto is_isolated = [&](bool here) {
             return std::ranges::any_of(job.setups, [&](const Setup &one) {
@@ -270,21 +273,28 @@ class Reading {
         }
     }
 
-    bool is_board_hole(const Feature &step, std::uint32_t face) const {
-        return step.type == MILLED_BOARD && std::ranges::any_of(piece_.body->index.faces().at(face - 1), [](const std::string &path) { return path.find("/drill-") != std::string::npos; });
+    /** Whether a wall belongs to one of the holes of a board, by what their names begin with. */
+    bool is_of(const std::vector<std::string> &holes, std::uint32_t face) const {
+        return std::ranges::any_of(piece_.body->index.faces().at(face - 1), [&](const std::string &path) {
+            return path.starts_with(body_) && std::ranges::any_of(holes, [&](const std::string &hole) { return path.compare(body_.size(), hole.size(), hole) == 0; });
+        });
     }
 
     void opening(const Round &round) {
         for (const auto face : round.walls) {
             const auto [step, role] = maker_of(face);
-            if (step && is_board_hole(*step, face)) {
+            if (step && is_of(round_, face)) {
                 if (!is_made(face))
                     holes_[std::lround(rims_of(face).high * 100)].push_back(face);
                 return;
             }
             if (!step || step->type == "artwork" || (step->type == "hole" && setting(*step, "kind") != "slot"))
                 continue;
-            return add(step, "Opening", "contour", {face}, {.side = "inside", .need = {}});
+            // A wall of it that the job cuts already speaks for the whole opening.
+            if (is_board_ && std::ranges::any_of(round.walls, [&](std::uint32_t wall) { return is_cut({.id = {}, .name = {}, .type = "contour", .geometry = {}, .tool = {}, .settings = {{"side", json::Value{"inside"}}}}, wall); }))
+                return;
+            const bool slot = is_of(slots_, face);
+            return add(step, slot ? "Slots" : "Opening", "contour", {face}, {.side = "inside", .need = {}, .tabs = is_board_ && !slot});
         }
     }
 
@@ -315,6 +325,7 @@ class Reading {
     std::vector<Found> found_;
     std::vector<std::string> other_side_;
     std::map<long, std::vector<std::uint32_t>> holes_; ///< Of a board: their walls by the diameter, in hundredths of a mm.
+    std::vector<std::string> round_, slots_; ///< What the names of the walls of the holes of a board begin with, after its own name.
     Units units_;
     bool is_board_ = false;
 };

@@ -356,6 +356,32 @@ std::optional<std::vector<Ring>> exactly_around(const Copper &copper, double dis
     return rings;
 }
 
+/** Which of the gaps between two nets are one place: those that are near each other, and all along the same two traces. */
+Groups places_of(const Copper &copper, const std::vector<CopperGap> &gaps) {
+    // Two round pads have thousands of gaps, so they go by squares: whatever is in one square is nearer than ONE_PLACE.
+    constexpr double SQUARE = ONE_PLACE * 0.7;
+    Groups places(gaps.size());
+    std::map<std::pair<long, long>, std::vector<std::size_t>> squares;
+    std::map<std::pair<std::size_t, std::size_t>, std::size_t> traces;
+    for (std::size_t i = 0; i < gaps.size(); ++i) {
+        const auto &gap = gaps[i];
+        auto &square = squares[{std::lround(std::floor(gap.at.x / SQUARE)), std::lround(std::floor(gap.at.y / SQUARE))}];
+        square.push_back(i);
+        places.join(square.front(), i);
+        if (!copper[gap.one].area && !copper[gap.other].area)
+            places.join(traces.emplace(std::pair{gap.one, gap.other}, i).first->second, i);
+    }
+    const auto is_near = [&](const std::vector<std::size_t> &some, const std::vector<std::size_t> &others) {
+        return std::ranges::any_of(some, [&](std::size_t i) { return std::ranges::any_of(others, [&](std::size_t j) { return apart(gaps[i].at, gaps[j].at) < ONE_PLACE; }); });
+    };
+    for (const auto &[at, some] : squares)
+        for (long x = at.first; x <= at.first + 2; ++x)
+            for (long y = at.second - 2; y <= at.second + 2; ++y)
+                if (const auto other = squares.find({x, y}); other != squares.end() && places.of(some.front()) != places.of(other->second.front()) && is_near(some, other->second))
+                    places.join(some.front(), other->second.front());
+    return places;
+}
+
 } // namespace
 
 double distance_to(const CopperShape &shape, Point p) {
@@ -403,11 +429,7 @@ std::vector<CopperGap> narrow_gaps(const Copper &copper, double width) {
         });
     std::vector<CopperGap> result;
     for (auto &[pair, gaps] : found) {
-        Groups places(gaps.size());
-        for (std::size_t i = 0; i < gaps.size(); ++i)
-            for (std::size_t j = i + 1; j < gaps.size(); ++j)
-                if (apart(gaps[i].at, gaps[j].at) < ONE_PLACE || (gaps[i].one == gaps[j].one && gaps[i].other == gaps[j].other && !copper[gaps[i].one].area && !copper[gaps[i].other].area))
-                    places.join(i, j);
+        auto places = places_of(copper, gaps);
         std::map<std::size_t, CopperGap> narrowest;
         for (std::size_t i = 0; i < gaps.size(); ++i)
             if (const auto [at, fresh] = narrowest.emplace(places.of(i), gaps[i]); !fresh && gaps[i].width < at->second.width)

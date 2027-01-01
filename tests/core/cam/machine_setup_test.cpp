@@ -127,6 +127,10 @@ TEST(machine_setup, a_changed_value_needs_a_new_test_also_when_it_is_changed_bac
     EXPECT_EQ(set(machine, "travel.x", "300 mm"), ""); // as it is shown: nobody changed it
     EXPECT_EQ(set(machine, "feed.xy", "900"), "");
     EXPECT_TRUE(cam::open_values(machine).empty());
+    EXPECT_EQ(set(machine, "circuitBoards", "yes"), ""); // trace: R-CAM-038.C2
+    EXPECT_TRUE(machine.circuit_boards);
+    EXPECT_FALSE(cam::copy_of(machine).circuit_boards); // two marked ones would have to be asked about
+    EXPECT_TRUE(cam::open_values(machine).empty());
     EXPECT_EQ(set(machine, "travel.x", "310"), "");
     EXPECT_EQ(cam::open_values(machine).front().field, "airCut");
     EXPECT_EQ(set(machine, "travel.x", "300"), "");
@@ -490,7 +494,7 @@ TEST(machine_setup, a_test_that_nobody_reported_is_said_of_a_ready_machine) {
 TEST(machine_setup, the_c_interface_takes_a_machine_from_nothing_to_ready) {
     const Temporary member, folder;
     auto answer = ask({{"action", text("new")}});
-    for (const auto *field : {"units", "spindle.control", "fileMode", "zRemeasure", "probe"})
+    for (const auto *field : {"units", "spindle.control", "fileMode", "zRemeasure", "probe", "circuitBoards"})
         EXPECT_GE(list(*answer.member("fields")->member(field), "choices").size(), 2U) << field; // a question without answers cannot be answered
     const auto on = [&](const char *action, json::Object more) {
         more.emplace("action", text(action));

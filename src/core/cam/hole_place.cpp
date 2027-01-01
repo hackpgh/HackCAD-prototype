@@ -66,6 +66,8 @@ bool HoleReader::is_whole(const Wall &wall) const {
 }
 
 bool HoleReader::open_below(Point at, double z, double radius) const {
+    if (z <= piece_.bottom + SAME)
+        return true; // below the whole part; a board has hundreds of such holes, and a look at each takes time
     std::vector<kernel::Vec3> points;
     for (const auto spot : spots(at, radius - BESIDE))
         points.push_back(piece_.frame.in_model({spot.x, spot.y, z - BESIDE}));
@@ -83,11 +85,13 @@ std::vector<std::uint32_t> HoleReader::on_axis(Point at) const {
 }
 
 bool HoleReader::is_free(Point at, double tip, double from, double radius, double narrow, double rise) const {
+    if (from >= piece_.top - SAME)
+        return true; // nothing of the part is above its top
     constexpr int STEPS = 24;
     std::vector<kernel::Vec3> inside, above;
     const auto wide = [&](double z) { return std::min(radius, narrow + (z - tip) * rise); };
     // From where the hole ends to the top of the part the bit may only be where nothing is.
-    for (int i = 0; i <= STEPS && from < piece_.top - SAME; ++i) {
+    for (int i = 0; i <= STEPS; ++i) {
         const double z = from + BESIDE + (piece_.top - from - BESIDE) * i / STEPS;
         for (const auto spot : spots(at, wide(z) - 2 * BESIDE))
             inside.push_back(piece_.frame.in_model({spot.x, spot.y, z}));

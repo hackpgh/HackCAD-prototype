@@ -2369,6 +2369,77 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
 </context>
 <context>
+    <name>BoardMillBox</name>
+    <message>
+        <source>Narrow gaps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not milled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mill this board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mill it with open connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a finer bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machine for this board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Say in Machine setup that a machine is for circuit boards, and it is taken without asking.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go to the milling job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes the cuts again for the board as it is now. Bits, feeds, passes and tabs that you set stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The job is up to date with this board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes a job that cuts around the copper, drills the holes and cuts the board out, and shows it on the CAM tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One gap on this board is too narrow for the bit of the job. The copper on both sides stays joined.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 gaps on this board are too narrow for the bit of the job. The copper on both sides stays joined.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The job does not make this:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BoardMode</name>
     <message>
         <source>Parts go on a board. Pick how you want to make the board.</source>
@@ -3292,6 +3363,41 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Change bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BoardSource</name>
+    <message>
+        <source>Board of this job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes the cuts again for the board as it is now. Bits, feeds, passes and tabs that you set stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go to the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From a board that is no longer there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the board %1 · linked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The last update changed:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9777,9 +9883,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.
-HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.
-Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.</source>
+        <source>Not milled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9844,6 +9948,26 @@ Milling circuit board makes fine glass dust: use dust extraction and a fitting d
     </message>
     <message>
         <source>The copper on both sides of such a gap stays joined. Choose one to see it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD checks the moves against the copper of your board, not that the circuit does what you want. Test with a meter that no nets touch before you put power on the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The job does not make this:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11902,6 +12026,14 @@ Travel %3</source>
     </message>
     <message>
         <source>Is there a probe? It measures how flat a blank is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circuit boards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Does it mill the circuit boards here? Mill this board then takes it without asking.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -16491,6 +16623,14 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>Choose the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another board</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

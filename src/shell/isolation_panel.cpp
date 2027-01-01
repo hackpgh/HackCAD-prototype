@@ -1,12 +1,14 @@
 #include "isolation_panel.h"
 
 #include "bit_icon.h"
+#include "board_source.h"
 #include "cam_job.h"
 #include "cards.h"
 #include "cut_panel.h"
 #include "interface_scale.h"
 #include "length_field.h"
 #include "operation_panel_parts.h"
+#include "place_list.h"
 #include "rate_field.h"
 #include "screen_part.h"
 #include "sentence_button.h"
@@ -59,24 +61,26 @@ IsolationPanel::IsolationPanel(Project &project, QWidget *parent)
     : ToolPanel(parent), m_heading(headingOf({})), m_picture(new QLabel), m_bit(new QLabel), m_depth(new LengthField(project)), m_passes(new QSpinBox), m_overlap(new QSpinBox),
       m_speed(new RateField(RateField::Kind::speed, project)), m_feed(new RateField(RateField::Kind::feed, project)), m_plunge(new RateField(RateField::Kind::feed, project)),
       m_summary(sentence(u"isolationSummary"_s)), m_path(sentence(u"isolationPath"_s, WordsFrom::data)), m_troubles(sentence(u"isolationProblem"_s)), m_warnings(sentence(u"isolationWarnings"_s)),
-      m_gapsText(sentence(u"isolationGaps"_s)), m_drills(sentence(u"isolationDrills"_s)), m_list(rowList(u"isolationGapList"_s, tr("Narrow gaps"))), m_offered(new SentenceButton) {
+      m_gapsText(sentence(u"isolationGaps"_s)), m_drills(sentence(u"isolationDrills"_s)), m_list(rowList(u"isolationGapList"_s, tr("Narrow gaps"))), m_offered(new SentenceButton),
+      m_source(new BoardSource), m_left(new PlaceList(u"isolationLeft"_s, tr("Not milled"))), m_checks(quietLabel({}, true)) {
     auto *layout = panelLayout(*this);
     m_heading->setObjectName(u"isolationHeading"_s);
+    m_source->setObjectName("SCR-CAM-05.E1"_L1); // the job overview has one as well
     layout->addWidget(m_heading);
     auto *all = new QWidget;
     auto *column = new QVBoxLayout(all);
     setScaledMargins(*column, 0);
     setScaledSpacing(*column, 10);
-    for (auto *part : {static_cast<QWidget *>(m_troubles), static_cast<QWidget *>(m_warnings), makeGaps(), makeCut(), static_cast<QWidget *>(m_drills)})
+    for (auto *part : {static_cast<QWidget *>(m_source), static_cast<QWidget *>(m_troubles), static_cast<QWidget *>(m_warnings), makeGaps(), makeCut(), static_cast<QWidget *>(m_drills), static_cast<QWidget *>(m_left)})
         column->addWidget(part);
     // trace: R-CAM-035.C15, SCR-CAM-05.E7
-    auto *checks = quietLabel(tr("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.\n"
-                                 "HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.\n"
-                                 "Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off."),
-                              true);
-    checks->setWordWrap(true);
-    checks->setObjectName("SCR-CAM-05.E7"_L1); // no spoken name: a screen reader reads the text itself
-    column->addWidget(checks);
+    m_checks->setWordWrap(true);
+    m_checks->setObjectName("SCR-CAM-05.E7"_L1); // no spoken name: a screen reader reads the text itself
+    column->addWidget(m_checks);
+    connect(m_left, &PlaceList::chosen, this, [this](const QJsonObject &at) {
+        emit placeChosen({.at = {at["x"_L1].toDouble(), at["y"_L1].toDouble(), at["z"_L1].toDouble()}, .text = {}});
+    });
+    showSource({});
     addScrolled(*layout, all);
 
     auto *close = new QPushButton(tr("Close"));
@@ -166,6 +170,19 @@ QWidget *IsolationPanel::makeGaps() {
     m_gapPart->hide();
     return m_gapPart;
 }
+
+// trace: R-CAM-035.C15, SCR-CAM-05.E1, SCR-CAM-05.E7
+void IsolationPanel::showSource(const CamJob &job) {
+    m_source->showJob(job);
+    m_checks->setText(tr("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.") + u'\n' +
+                      (job.board.state == JobBoard::State::None
+                           ? tr("HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.")
+                           : tr("HackCAD checks the moves against the copper of your board, not that the circuit does what you want. Test with a meter that no nets touch before you put power on the board.")) +
+                      u'\n' + tr("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off."));
+}
+
+// trace: R-CAM-035.C13
+void IsolationPanel::showLeft(const QJsonArray &left) { m_left->showPlaces(tr("The job does not make this:"), left); }
 
 int IsolationPanel::gap() const { return m_list->currentRow(); }
 

@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <chrono>
 #include <numbers>
 
 namespace {
@@ -91,4 +92,17 @@ TEST(copper, a_large_board_is_quick) {
     std::mt19937 chance(7);
     const auto copper = random_copper::make(chance, 150, 1500, false);
     EXPECT_TRUE(core::cam::around(copper, 0.077));
+}
+
+/** Two traces as some programs write them to DXF: a thousand short lines each. */
+TEST(copper, a_gap_between_traces_of_many_short_lines_is_found_quickly) {
+    Copper copper;
+    for (const double y : {0.0, 1.0})
+        for (int i = 0; i < 1000; ++i)
+            copper.push_back({.lines = {{{i * 0.02, y}, {(i + 1) * 0.02, y}}}, .radius = 0.3});
+    const auto begin = std::chrono::steady_clock::now();
+    const auto gaps = core::cam::narrow_gaps(copper, 1);
+    EXPECT_LT(std::chrono::steady_clock::now() - begin, std::chrono::seconds(20)); // below 1 s alone; fails when each gap is compared with each other
+    ASSERT_EQ(gaps.size(), 1U);
+    EXPECT_NEAR(gaps.front().width, 0.4, 1e-6);
 }

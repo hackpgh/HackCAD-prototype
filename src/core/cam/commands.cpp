@@ -1,4 +1,5 @@
 #include "core/attach/body.h"
+#include "core/cam/board_job.h"
 #include "core/cam/cam.h"
 #include "core/cam/depth.h"
 #include "core/cam/feeds.h"
@@ -7,6 +8,7 @@
 #include "core/cam/job_fields.h"
 #include "core/cam/milled_board.h"
 #include "core/cam/order.h"
+#include "core/cam/project_board.h"
 #include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
 #include "core/cam/turn.h"
@@ -110,6 +112,7 @@ Outcome add_job(const Model &before, const json::Value &args) {
     take_holding(job.setups.front(), args);
     if (field_in<bool>(args, "fromModel").value_or(false))
         take_from_model(before, result.model, job, 0);
+    remember_board(before, job);
     result.name = job.name;
     result.model.jobs.push_back(std::make_shared<const Job>(std::move(job)));
     return result;

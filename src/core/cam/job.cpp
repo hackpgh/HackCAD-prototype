@@ -110,6 +110,10 @@ Zero zero_of(const json::Value &value) {
 
 json::Value to_json(const Pin &pin) { return {json::Object{{"x", {pin.x}}, {"y", {pin.y}}, {"diameter", {pin.diameter}}}}; }
 
+std::string words_of(const json::Value &value) {
+    const auto *words = value.as<std::string>();
+    return words ? *words : std::string();
+}
 Pin pin_of(const json::Value &value) { return {.x = number_of(value, "x", 0), .y = number_of(value, "y", 0), .diameter = number_of(value, "diameter", 0)}; }
 
 json::Value to_json(const Operation &operation) {
@@ -170,6 +174,16 @@ json::Value to_json(const Job &job) {
         object.emplace("material", text(job.material));
     if (!job.tools.empty())
         object.emplace("tools", list_json(job.tools));
+    if (!job.board_revision.empty())
+        object.emplace("boardRevision", text(job.board_revision));
+    if (job.board_thickness > 0)
+        object.emplace("boardThickness", json::Value{job.board_thickness});
+    if (!job.board_changes.empty()) {
+        json::Array changes;
+        for (const auto &one : job.board_changes)
+            changes.push_back(text(one));
+        object.emplace("boardChanges", json::Value{std::move(changes)});
+    }
     return joined(job.unknown, std::move(object));
 }
 
@@ -184,7 +198,10 @@ Job job_of(const json::Value &value) {
             .setups = list_of(value, "setups", &setup_of),
             .material = text_of(value, "material"),
             .tools = list_of(value, "tools", &tool_of),
-            .unknown = others(value, {"id", "name", "machine", "body", "blank", "zero", "setups", "material", "tools"})};
+            .board_revision = text_of(value, "boardRevision"),
+            .board_thickness = number_of(value, "boardThickness", 0),
+            .board_changes = list_of(value, "boardChanges", &words_of),
+            .unknown = others(value, {"id", "name", "machine", "body", "blank", "zero", "setups", "material", "tools", "boardRevision", "boardThickness", "boardChanges"})};
 }
 
 const Tool *tool_in(const Job &job, std::string_view id) {

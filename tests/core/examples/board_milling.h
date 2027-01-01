@@ -20,7 +20,11 @@ inline Set board_milling() {
     return {"board_milling",
             {{"import_board", small_board() + R"(,"name":"Night light"})"},
              {"import_board", small_board() + R"(,"thickness":1.6,"copper":0.035,"job":{)" + machine + "}}"},
-             {"add_board_job", R"({"body":"milled_board-1",)" + machine + "}"}}};
+             {"add_board_job", R"({"body":"milled_board-1",)" + machine + "}"},
+             {"insert_board_template", R"({"template":"game-controller"})"},
+             {"mill_board", R"({"layout":"layout-1","openConnections":true,"job":{)" + machine + "}}"},
+             {"update_board_job", R"({"job":"job-3","openConnections":true,"travel":{"x":812,"y":406},"bits":[],"again":true})"},
+             {"update_board_job", R"({"job":"job-3","layout":"layout-1","again":true})"}}};
 }
 
 } // namespace examples

@@ -1,12 +1,11 @@
-#include "board_milling_work.h"
+#include "project_board_work.h"
 #include "core/cam/copper_check.h"
 #include "core/cam/milled_board.h"
 #include "core/cam/simulation.h"
 #include "core/electronics/copper.h"
 #include "core/electronics/placed.h"
-#include "../board_work.h"
-#include "../night_light.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <random>
@@ -14,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-using namespace board_milling_work;
+using namespace project_board_work;
 using board_files::field;
 using board_files::files;
 using board_files::pad;
@@ -37,43 +36,23 @@ const cam::Planned &isolation_of(const cam::PlannedSetup &setup) {
     throw std::runtime_error("no isolation");
 }
 
-/** The copper of the night light on a board of 70 x 50 with a few of its traces, as the board of the project has it, from 0,0. */
-struct NightLight : board_work::Drawn {
-    NightLight() : Drawn(R"("width":70,"height":50,"copper":1)") {
-        for (const auto &command : night_light::circuit())
-            good(command);
-        part("U1", 0, 12, R"("rotation":90)");
-        part("R1", -25, -8);
-        part("R2", -10, -8);
-        part("D1", 5, -8);
-        part("S1", 18, -10);
-        part("LDR1", -20, -18);
-        const auto at = [&](const char *one, const char *pin) { return board_work::pad_of(shown(one), pin); };
-        join({at("R1", "2"), at("D1", "1")}, -14);
-        join({at("R2", "1"), at("LDR1", "2")}, -13);
-    }
-    /** A trace on the bottom that goes along a line below both. */
-    void join(std::pair<kernel::Point2, kernel::Point2> ends, double y) {
-        const auto [a, b] = ends;
-        put("add_trace", R"("layer":"bottom",)" + board_work::points({a, {a.x, y}, {b.x, y}, b}));
-    }
-    Layers layers() const {
-        Layers result{.width = 70, .height = 50};
-        Copper bottom;
-        const auto parts = core::electronics::placed_parts(model(), layout());
-        for (const auto &one : core::electronics::copper_of(layout(), parts))
-            for (const auto &shape : one.shapes) {
-                if (!one.bottom)
-                    continue;
-                cam::CopperShape copper{.lines = {{}}, .radius = shape.radius, .area = shape.core.size() > 2};
-                for (const auto &p : shape.core)
-                    copper.lines.front().push_back({p.x + 35, p.y + 25});
-                bottom.push_back(std::move(copper));
-            }
-        result.bottom = std::move(bottom);
-        return result;
-    }
-};
+/** The copper and the size of a board of the project, 0,0 at its near left corner, as its layers are saved. */
+Layers layers_of(const ProjectBoard &board) {
+    Layers result{.width = 70, .height = 50};
+    Copper bottom;
+    const auto &layout = *board.model().layouts.front();
+    for (const auto &one : core::electronics::copper_of(layout, core::electronics::placed_parts(board.model(), layout)))
+        for (const auto &shape : one.shapes) {
+            if (!one.bottom)
+                continue;
+            cam::CopperShape copper{.lines = {{}}, .radius = shape.radius, .area = shape.core.size() > 2};
+            for (const auto &p : shape.core)
+                copper.lines.front().push_back({p.x + 35, p.y + 25});
+            bottom.push_back(std::move(copper));
+        }
+    result.bottom = std::move(bottom);
+    return result;
+}
 
 } // namespace
 
@@ -112,8 +91,8 @@ TEST(board_isolation, width_of_a_cut_and_what_the_passes_clear) {
 
 // trace: R-CAM-035.TC-2, C1, C2, C5
 TEST(board_isolation, night_light_is_the_same_from_every_file) {
-    const NightLight light;
-    const auto layers = light.layers();
+    NightLight light;
+    const auto layers = layers_of(light);
     ASSERT_GT(layers.bottom->size(), 42U);
     std::vector<cam::Planned> paths;
     for (const auto &[kind, unit] : {std::pair{"svg", "mm"}, {"dxf", "mm"}, {"svg", "in"}, {"dxf", "in"}}) {
@@ -130,9 +109,15 @@ TEST(board_isolation, night_light_is_the_same_from_every_file) {
         EXPECT_TRUE(judged.joined.empty()) << judged.joined.size();
         paths.push_back(isolation);
     }
-    // From the board itself, without a file between.
-    const cam::Isolating own = cam::isolating(moved(*layers.bottom, [](Spot p) { return Spot{70 - p.x, p.y}; }), 0.1536, 3, 50);
-    EXPECT_EQ(own.problem, "");
+    // From the board itself, without a file between: the same blank, the same bit and the same copper (R-CAM-035 C1).
+    ASSERT_EQ(light.mill_board(), "");
+    const auto direct = light.program();
+    ASSERT_EQ(direct.setups.size(), 1U);
+    paths.push_back(isolation_of(direct.setups[0]));
+    EXPECT_EQ(paths.back().path.problem, "");
+    const auto nets = [](const Copper &copper) { return std::ranges::max(cam::nets_of(copper)) + 1; };
+    EXPECT_EQ(nets(cam::board_copper(light.model(), "board-1")->board->bottom), nets(*layers.bottom));
+    EXPECT_EQ(bored_at(direct.setups[0], "Holes").size(), 40U);
     // Every point of one lies on each other one: compared over distances to the copper would hide a shift, so point by point.
     std::vector<std::vector<Spot>> points(paths.size());
     for (std::size_t i = 0; i < paths.size(); ++i)

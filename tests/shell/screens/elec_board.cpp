@@ -1,6 +1,8 @@
 // The board view (SCR-ELEC-02) in the whole window: the night light on a two-layer board with one connection still open and a part
 // selected, a trace selected, everything routed (S3), a trace too close to another, a new board (S1), an empty board without a bit
-// (S2), a part without a height after Board to 3D (S8), a net without room after Assist (S4), and a board with 64 connections (E20).
+// (S2), a part without a height after Board to 3D (S8), a net without room after Assist (S4), a board with 64 connections (E20), and one with a gap that
+// the bit of its milling job does not get through (E18, S9).
+#include "linked_board.h"
 #include "screen_states.h"
 
 #include "add_board_dialog.h"
@@ -28,7 +30,7 @@ using Qt::StringLiterals::operator""_s;
 using joinery_table::run;
 
 const QString TRACE = u"trace"_s, ROUTED = u"routed"_s, FAULT = u"fault"_s, NEW_BOARD = u"new board"_s, NO_BIT = u"no bit"_s, NO_HEIGHT = u"no height"_s;
-const QString NO_ROOM = u"no room"_s, LARGE = u"large"_s;
+const QString NO_ROOM = u"no room"_s, LARGE = u"large"_s, GAP = u"gap"_s;
 
 bool change(Project &project, const QString &type, QJsonObject args) {
     args.insert(u"layout"_s, u"layout-1"_s);
@@ -114,7 +116,21 @@ bool model(Project &project, const QString &state) {
     return state != FAULT || change(project, u"change_trace"_s, {{u"trace"_s, u"trace-5"_s}, {u"segment"_s, 1}, {u"by"_s, QJsonObject{{u"x"_s, 0}, {u"y"_s, 1.8}}}});
 }
 
+/** From the job of a board back to the board, which changed since. */
+void openGap(Opened &opened) {
+    auto window = openLinkedBoard(opened);
+    if (!window || !board_mill::press(*opened.project, *window, u"sourceBoard"_s))
+        return;
+    window->findChild<BoardMode *>()->page().paper().fit();
+    settleLayout();
+    opened.window = std::move(window);
+}
+
 void openBoard(Opened &opened, const QString &state) {
+    if (state == GAP) {
+        openGap(opened);
+        return;
+    }
     opened.folder = std::make_unique<QTemporaryDir>(); // the member's own library: none
     opened.settings->setProfileFolder(opened.folder->path());
     auto &project = *opened.project;
@@ -164,7 +180,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-ELEC-02"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{TRACE, ROUTED, FAULT, NEW_BOARD, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE};
+    screen.states = QStringList{TRACE, ROUTED, FAULT, NEW_BOARD, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE, GAP};
     screen.pictureStates = QStringList{FAULT, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE};
     screen.open = openBoard;
     return screen;

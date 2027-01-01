@@ -10,6 +10,7 @@
 #include <QString>
 #include <QWidget>
 
+class BoardSource;
 class QComboBox;
 class QLabel;
 class QPushButton;
@@ -29,6 +30,8 @@ public:
     /** Says that the job changed after its last simulation, with a button to simulate it again. */
     void showSimulationOld(bool isOld);
     SetupTree &setups() const { return *m_setups; }
+    /** The board of the project that the job comes from. */
+    BoardSource &source() const { return *m_source; }
 
 signals:
     void setupWanted();
@@ -56,4 +59,5 @@ private:
     QPushButton *m_renumber, *m_fromModel, *m_simulate;
     CamJob m_shown;
     SetupTree *m_setups;
+    BoardSource *m_source;
 };

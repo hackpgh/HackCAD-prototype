@@ -50,6 +50,10 @@ public:
     bool isReading() const;
     JobPanel &panel() const;
     JobOverview &overview() const;
+    /** The job with this ID as it was read last; null for none. */
+    const CamJob *jobNamed(const QString &id) const;
+    /** Goes to the CAM tab with the isolation of this job open, or of the newest job when the ID is empty. */
+    void openJob(const QString &job);
     BlankLayer &layer() const { return *m_layer; }
     ToolpathLayer &lines() const { return *m_lines; }
     CamPaths &paths() const { return *m_paths; }
@@ -134,6 +138,7 @@ private:
     MachineDesk *m_machineDesk;
     QList<CamJob> m_jobs;
     QString m_job;             ///< The ID of the job that is shown.
+    std::optional<QString> m_wanted; ///< The job that openJob() waits for.
     QString m_refused;         ///< Why the last change was not made.
     QJsonObject m_plan;        ///< Of the job that is being set up.
     bool m_isNew = false;      ///< The job that was just made is the one to show.

@@ -1,8 +1,10 @@
 #include "core/cam/post_rules.h"
 
+#include "core/cam/board_job.h"
 #include "core/cam/grip.h"
 #include "core/cam/job_key.h"
 #include "core/cam/placement.h"
+#include "core/cam/project_board.h"
 #include "core/cam/touch_off.h"
 #include "core/cam/turn.h"
 #include "core/stock/library.h"
@@ -32,6 +34,7 @@ class Rules {
     Rules(const Checked &checked, const Stop &stop) : checked_(checked), stop_(stop) {}
 
     std::vector<Reason> all(Proof *proof) {
+        board();
         place_and_grip();
         operations();
         if (checked_.planning.program)
@@ -43,6 +46,16 @@ class Rules {
 
   private:
     void add(Reason reason) { reasons_.push_back(std::move(reason)); }
+
+    // trace: R-ELEC-016.C8, R-CAM-038.C7
+    /** Nothing is written for a board that was changed or deleted after its job was made. */
+    void board() {
+        const auto state = board_state(checked_.model, checked_.job);
+        if (state == BoardState::out_of_date || state == BoardState::gone)
+            add({.code = state == BoardState::gone ? "board_gone" : "job_out_of_date", .text = with_stop(board_state_text(state))});
+        if (const auto *layout = layout_of_body(checked_.model, checked_.job.body); layout && layout->board.link)
+            add({.code = "board_linked", .text = linked_problem(*layout)});
+    }
 
     // trace: R-CAM-023.C7, R-CAM-022.C4
     void place_and_grip() {
@@ -59,6 +72,10 @@ class Rules {
                 add({.code = "placement", .text = with_stop(fit.text)});
         if (const auto problem = pin_problem(checked_.model, job, placed); !problem.empty())
             add({.code = "pins", .text = with_stop(problem)});
+        // trace: R-CAM-036.C2, R-CAM-038.C4, R-CAM-038.C14
+        // A pin in the waste of an ordinary part is meant; a hole through a board never is, however it came there.
+        for (const auto &pin : pins_in_board(checked_.model, job))
+            add({.code = "pins", .text = "The hole for " + pin + " goes through the board. Put the pins beside it."});
         const auto left = blanks_of(checked_.model, job, placed, stop_);
         for (std::size_t i = 0; i < left.size(); ++i)
             if (const auto grip = grip_of(checked_.model, job, i, left[i], stop_); !grip.may_post())

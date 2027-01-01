@@ -19,6 +19,8 @@ inline const QColor INK(0x25, 0x2b, 0x33);     ///< Outlines and names of parts.
 inline const QColor AIRWIRE(0x1f, 0x6f, 0xd0); ///< Free, chosen or next (UXR-ELEC-002).
 inline const QColor WRONG(0xc6, 0x28, 0x28);   ///< Only for what will not work.
 
+inline const QColor DOUBT(0xb2, 0x6a, 0x00);   ///< What works otherwise than drawn, such as a gap that a bit cannot cut.
+
 inline QPointF pointOf(const QJsonValue &value) { return {value[0].toDouble(), value[1].toDouble()}; }
 
 inline QPolygonF pointsOf(const QJsonValue &value) {

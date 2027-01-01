@@ -1,5 +1,6 @@
 // Board milling (SCR-CAM-05) and Import copper layers (DLG-CAM-07), in the whole window: the isolation of a board with a gap that no bit
-// gets through, the panel before a file is chosen (S1), and files that are chosen.
+// gets through, a job from a board of the project that changed since (S2), the panel before a file is chosen (S1), and files that are chosen.
+#include "linked_board.h"
 #include "screen_states.h"
 
 #include "bit_library.h"
@@ -25,7 +26,7 @@ namespace {
 
 using namespace Qt::StringLiterals;
 
-const QString NO_FILES = u"no files"_s, MILLING = u"milling"_s;
+const QString NO_FILES = u"no files"_s, MILLING = u"milling"_s, LINKED = u"linked"_s;
 
 bool isStill(StartWindow &window) {
     auto &mode = *window.findChild<CamMode *>();
@@ -76,7 +77,13 @@ const ScreenRegistration milling([] {
     ScreenSetup screen;
     screen.id = u"SCR-CAM-05"_s;
     screen.needsGraphics = true;
-    screen.open = [](Opened &opened, const QString &) { openBoard(opened, MILLING); };
+    screen.states = QStringList{LINKED};
+    screen.open = [](Opened &opened, const QString &state) {
+        if (state == LINKED)
+            opened.window = openLinkedBoard(opened);
+        else
+            openBoard(opened, MILLING);
+    };
     return screen;
 }());
 

@@ -72,7 +72,14 @@ public:
     void projectStarted() override;
     void workspaceLeft() override { close(); }
 
+    /** Shows this board, as if somebody had opened it from the model tree. */
+    void open(const QString &layout);
+    /** Runs the design check of the open board and shows what it found. */
+    void check();
+
 signals:
+    /** The open board was read again, as after a change. */
+    void boardRead();
     /** The design check was wanted where no board is open, for what is in the view: modules, stops, batteries and cables (R-ELEC-023 C7, R-ELEC-035 C6). */
     void modulesWanted();
 
@@ -96,14 +103,12 @@ private:
     void makeReady(const QString &type, const QJsonObject &args);
     void endNew();
     bool openForTool(bool needsCopper = false);
-    void open(const QString &layout);
     void showPage();
     void close();
     void showSolid();
     void read();
     void takeBoard(const QJsonObject &board);
     void showPanel();
-    void check();
     void takeCheck(const QJsonObject &check);
     void openFinding(const QJsonObject &row);
     QList<BoardFix> fixesOf(const QJsonObject &finding);

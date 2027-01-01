@@ -8,15 +8,19 @@
 #include "vec.h"
 #include "widget_forwards.h"
 
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
 #include <QString>
 #include <QStringList>
 
+class BoardSource;
 class LengthField;
+class PlaceList;
 class Project;
 class RateField;
 class WrappedLabel;
+struct CamJob;
 struct CamOperation;
 
 /** A place where the bit does not fit between two nets, so that they stay joined. */
@@ -43,6 +47,11 @@ public:
     void showOperation(const CamOperation &operation);
     /** Shows what the core says about it. @param read one of `isolations` of the view `board_milling` @param drills what bits the holes need */
     void showIsolation(const QJsonObject &read, const QStringList &drills);
+    /** Shows from which board of the project the job comes, and the texts that belong to it. */
+    void showSource(const CamJob &job);
+    BoardSource &source() const { return *m_source; }
+    /** Shows what of the board the job does not make, each with its `text` and `at` in the model. */
+    void showLeft(const QJsonArray &left);
     /** Takes a bit of the library for it, as somebody chose it. */
     void setBit(const QJsonObject &bit);
     /** Shows why the last change was not made. */
@@ -59,6 +68,8 @@ signals:
     void otherBitWanted();
     /** Somebody went to a gap, from the list or with the keys. */
     void gapChosen(int gap);
+    /** A place where something is left out is to be shown. */
+    void placeChosen(const CopperGap &place);
     /** gaps() is different. */
     void gapsChanged();
 
@@ -84,4 +95,7 @@ private:
     QWidget *m_gapPart = nullptr;
     QListWidget *m_list;
     QPushButton *m_offered;
+    BoardSource *m_source;
+    PlaceList *m_left;
+    QLabel *m_checks;
 };

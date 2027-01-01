@@ -13,6 +13,7 @@
 
 #include <optional>
 
+class BoardMillBox;
 class BoardRulesFields;
 class LengthField;
 class Project;
@@ -55,6 +56,8 @@ public:
     void showCheck(const QJsonObject &check, bool hasMore = false);
     /** Scrolls to the result of the check, as selecting something scrolls to its fields. */
     void revealCheck();
+    /** The way to a milling job for this board. */
+    BoardMillBox &milling() const { return *m_milling; }
     /** Marks the connection of a board with holes that is made next; an empty one marks none. */
     void showNext(const QJsonObject &next);
     /** Shows the net that is lit, by its ID and its name, when no trace of it is selected; empty for none. */
@@ -140,6 +143,7 @@ private:
     QWidget *m_size;
     QPushButton *m_addHole, *m_addArea;
 
+    BoardMillBox *m_milling;
     QWidget *m_part, *m_hole, *m_route, *m_checkBox, *m_unplacedBox, *m_heightsBox, *m_kicad, *m_buttons;
     QLabel *m_partName;
     LengthField *m_x, *m_y, *m_partHeight;

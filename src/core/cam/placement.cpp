@@ -1,6 +1,7 @@
 #include "core/cam/placement.h"
 
 #include "core/cam/machine.h"
+#include "core/cam/project_board.h"
 #include "core/eval/evaluator.h"
 #include "core/stock/library.h"
 
@@ -102,6 +103,9 @@ Placed place(const Model &model, const std::string &body, const Blank &blank) {
     const auto &part = cut.box;
     result.part = part;
     result.part_key = cut.key;
+    // Copper is no part of the solid, and a simulation has to show it (R-CAM-038 C5).
+    if (const auto board = board_revision(model, body); !board.empty())
+        result.part_key = eval::Hasher{}.add(cut.key).add(std::string_view(board)).key();
     if (blank.kind == "margin") {
         if (blank.margin < 0) {
             result.problem = "The stock margin cannot be negative.";

@@ -7,6 +7,7 @@
 
 #include "walk.h"
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string>
@@ -19,6 +20,10 @@ inline Walk edge_profiles() {
     walk.waiting.emplace_back([done](const Step &step, const std::string &chosen) -> std::optional<std::string> {
         if (*done == 3 || step.number <= 410 || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
             return std::nullopt;
+        const auto is_profile = [](const auto &feature) { return feature->type == "sketch" && json::write(json::Value{feature->params}).find("\"profile-4\"") != std::string::npos; };
+        // A module after this one may have taken the step of the sketch: then it is drawn again.
+        if (*done == 1 && std::ranges::none_of(step.model.parts, [&](const auto &part) { return std::ranges::any_of(part->features, is_profile); }))
+            *done = 0;
         for (const auto &part : step.model.parts) {
             if (*done == 0) {
                 *done = 1;
@@ -30,7 +35,7 @@ inline Walk edge_profiles() {
             }
             std::string drawn, block;
             for (const auto &feature : part->features) {
-                if (feature->type == "sketch" && json::write(json::Value{feature->params}).find("\"profile-4\"") != std::string::npos)
+                if (is_profile(feature))
                     drawn = feature->id;
                 if (block.empty() && feature->type == "extrude" && !feature->params.contains("sketch"))
                     block = feature->id;

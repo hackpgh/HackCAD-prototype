@@ -5,10 +5,12 @@
 #include "core/cam/material.h"
 #include "core/cam/milled_board.h"
 #include "core/cam/order.h"
+#include "core/cam/project_board.h"
 #include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
 #include "core/cam/turn.h"
 #include "core/eval/plan.h"
+#include "core/electronics/layout.h"
 #include "core/project_commands.h"
 
 #include <algorithm>
@@ -17,6 +19,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -62,7 +65,34 @@ const Bit *finest_point(const std::vector<Bit> &bits, double depth, Units units)
 /** Wider than any cut that is worth making around a trace, in mm. */
 constexpr double WIDE = 1;
 
-/** Chooses the bits for the operations of a setup that have none; one that nothing suits stays without (R-CAM-036 C4). */
+// trace: R-ELEC-016.C1
+/** The pointed bit that a board of the project was drawn for, when somebody has it and it gets into the narrowest gap at the depth of the board. */
+const Bit *planned_point(const std::vector<Bit> &bits, const Model &model, const std::string &body, double most) {
+    const auto *layout = layout_of_body(model, body);
+    if (!layout || !layout->board.bit || !layout->board.bit->pointed)
+        return nullptr;
+    const auto &wanted = *layout->board.bit;
+    const auto found = std::ranges::find_if(bits, [&](const Bit &bit) {
+        return bit.type == "v_bit" && bit.owned() && bit.angle && std::abs(*bit.angle - wanted.angle) < 0.5 && std::abs(bit.mm(bit.tip_width.value_or(0)) - wanted.tip) < 0.005;
+    });
+    if (found == bits.end() || wanted.depth < COPPER_THICKNESS + INTO_BOARD)
+        return nullptr;
+    const auto cut = isolation_width(*found, wanted.depth, model.units);
+    return cut.problem.empty() && cut.width <= most + GAP_GIVES ? &*found : nullptr;
+}
+
+double outline_width(const Job &job) {
+    for (const auto &setup : job.setups)
+        for (const auto &operation : setup.operations)
+            if (const auto *tool = is_outline(operation) ? tool_in(job, operation.tool) : nullptr; tool && tool->bit)
+                return tool->bit->width();
+    return BOARD_OUTLINE;
+}
+
+bool is_isolation(const Operation &one) { return one.type == ISOLATE; }
+
+} // namespace
+
 void choose_bits(const Model &model, Job &job, Setup &setup, const std::vector<Bit> &bits, const BoardCopper &source) {
     const auto piece = workpiece_in(model, job, setup);
     if (!piece)
@@ -75,7 +105,11 @@ void choose_bits(const Model &model, Job &job, Setup &setup, const std::vector<B
         if (operation.type == ISOLATE) {
             const auto gaps = narrow_gaps(copper_side(source, *piece).copper, WIDE);
             const double most = gaps.empty() ? WIDE : gaps.front().width;
-            chosen = widest_point(bits, USUAL_ISOLATION_DEPTH, most, model.units);
+            chosen = operation.settings.contains("depth") ? nullptr : planned_point(bits, model, job.body, most);
+            if (chosen)
+                operation.settings.emplace("depth", json::Value{layout_of_body(model, job.body)->board.bit->depth});
+            else
+                chosen = widest_point(bits, USUAL_ISOLATION_DEPTH, most, model.units);
             if (!chosen)
                 chosen = finest_point(bits, USUAL_ISOLATION_DEPTH, model.units);
         } else {
@@ -99,34 +133,47 @@ void choose_bits(const Model &model, Job &job, Setup &setup, const std::vector<B
     }
 }
 
-double outline_width(const Job &job) {
-    for (const auto &setup : job.setups)
-        for (const auto &operation : setup.operations)
-            if (const auto *tool = is_outline(operation) ? tool_in(job, operation.tool) : nullptr; tool && tool->bit)
-                return tool->bit->width();
-    return BOARD_OUTLINE;
-}
-
 // trace: R-CAM-036.C2
-/** Two pins on the line that the board is turned around, with a margin that has room for them. */
-Problem give_pins(const Model &model, Job &job, const Reach &reach) {
-    auto found = new_pins(model, job, 1, USUAL_PIN);
-    const double needed = std::max(found.margin.value_or(0), margin_beside(USUAL_PIN, outline_width(job), model.units));
+std::optional<Refusal> give_pins(const Model &model, Job &job, const Reach &reach, double diameter, std::size_t setup) {
+    auto found = new_pins(model, job, setup, diameter);
+    const double needed = std::max(found.margin.value_or(0), margin_beside(diameter, outline_width(job), model.units));
     if (job.blank.kind == "margin" && job.blank.margin < needed) {
         job.blank.margin = needed;
         if (auto refused = check_blank(model, job, reach))
             return refused;
-        found = new_pins(model, job, 1, USUAL_PIN);
+        found = new_pins(model, job, setup, diameter);
     }
     if (!found.problem.empty())
         return Refusal{std::move(found.problem)};
-    job.setups[1].pins = std::move(found.pins);
+    job.setups[setup].pins = std::move(found.pins);
     return {};
 }
 
-bool is_isolation(const Operation &one) { return one.type == ISOLATE; }
+// trace: R-CAM-036.C2, R-CAM-038.C4
+std::vector<std::string> pins_in_board(const Model &model, const Job &job, double room) {
+    std::vector<std::string> result;
+    const auto source = std::ranges::all_of(job.setups, [](const Setup &one) { return one.pins.empty(); }) ? std::nullopt : board_copper(model, job.body);
+    const auto placed = source ? place(model, job.body, job.blank) : Placed{};
+    const auto piece = placed.blank ? workpiece_in(model, job, job.setups.front()) : std::nullopt;
+    if (!piece)
+        return result;
+    const auto side = copper_side(*source, *piece);
+    for (const auto &hole : holes_in(job, 0, *placed.blank)) {
+        const double radius = hole.diameter / 2 + room;
+        const auto hit = [&](const CopperShape &shape) { return distance_to(shape, hole.at) < radius; };
+        if (in_part(*piece, hole.at, radius) || std::ranges::any_of(side.copper, hit) || std::ranges::any_of(side.below, hit))
+            result.push_back(hole.name);
+    }
+    return result;
+}
 
-} // namespace
+double pin_room(const Job &job) { return std::max(PIN_WALL, outline_width(job) + PIN_CLEAR); }
+
+void remember_board(const Model &model, Job &job) {
+    job.board_revision = board_revision(model, job.body);
+    const auto source = job.board_revision.empty() ? std::nullopt : board_copper(model, job.body);
+    job.board_thickness = source ? source->board->form.thickness : 0;
+}
 
 // trace: R-CAM-036.C1, R-CAM-036.C2, R-CAM-036.C4, R-CAM-036.C5, R-CAM-036.C8
 std::variant<Applied, Refusal> add_board_job(Applied result, const json::Value &args) {
@@ -141,6 +188,8 @@ std::variant<Applied, Refusal> add_board_job(Applied result, const json::Value &
     const auto source = board_copper(model, job.body);
     if (!source)
         return Refusal{"This part is no board with copper on it. Import the copper layers of a board first."};
+    if (const auto *layout = layout_of_body(model, job.body); layout && layout->board.link)
+        return Refusal{linked_problem(*layout)};
     const auto &board = *source->board;
     const auto reach = reach_in(args);
     if (auto refused = check_blank(model, job, reach))
@@ -175,6 +224,7 @@ std::variant<Applied, Refusal> add_board_job(Applied result, const json::Value &
         }
     }
     sort_out_tools(job);
+    remember_board(model, job);
     result.name = job.name;
     model.jobs.push_back(std::make_shared<const Job>(std::move(job)));
     return result;

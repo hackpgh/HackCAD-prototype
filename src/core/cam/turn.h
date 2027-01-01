@@ -110,6 +110,9 @@ std::string pin_problem(const Model &model, const Job &job, const Placed &placed
 /** Why pins that somebody typed cannot be there: beside the blank, or with too little material around the hole; empty when they can. */
 std::string typed_pins_problem(const Model &model, const Job &job, std::size_t setup, const Placed &placed);
 
+/** Whether the part is somewhere over or under a disc, from the zero of its setup; a part that the kernel cannot tell counts as there. */
+bool in_part(const Workpiece &piece, cutting::Point at, double radius);
+
 /** Where a pin is, such as `1/4 in from the left edge`. */
 std::string pin_place_text(const Pin &pin, const Footprint &blank, Turn turn, Units units);
 

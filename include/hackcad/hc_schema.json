@@ -181,6 +181,8 @@
         { "$ref": "#/$defs/command:set_plan_set" },
         { "$ref": "#/$defs/command:import_board" },
         { "$ref": "#/$defs/command:add_board_job" },
+        { "$ref": "#/$defs/command:mill_board" },
+        { "$ref": "#/$defs/command:update_board_job" },
         { "$ref": "#/$defs/command:add_job" },
         { "$ref": "#/$defs/command:change_job" },
         { "$ref": "#/$defs/command:delete_job" },
@@ -4267,6 +4269,41 @@
         "args": { "$ref": "#/$defs/board_job", "required": ["machine", "body"] }
       }
     },
+    "command:mill_board": {
+      "description": "Makes the job that mills a board of the project (R-ELEC-016 C4, R-CAM-038 C1) and keeps what state of the board it was made for. Refused while the design check finds errors, and with open connections unless `openConnections` says that they are meant. Without `job`, and so without a machine, it only says what has to be settled first.",
+      "properties": {
+        "type": { "const": "mill_board" },
+        "args": {
+          "type": "object",
+          "required": ["layout"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "openConnections": { "type": "boolean" },
+            "job": { "$ref": "#/$defs/board_job" }
+          }
+        }
+      }
+    },
+    "command:update_board_job": {
+      "description": "Brings a job up to its board as that is now (R-ELEC-016 C9, R-CAM-038 C4): operations of copper, holes and edges that are gone lose them, new ones come in, and bits, feeds, passes and tabs stay. `layout` is another board for it. Refused when copper is on other sides than the job mills, unless `again` has the job made anew, without what was set by hand.",
+      "properties": {
+        "type": { "const": "update_board_job" },
+        "args": {
+          "type": "object",
+          "required": ["job"],
+          "additionalProperties": false,
+          "properties": {
+            "job": { "$ref": "#/$defs/id" },
+            "layout": { "$ref": "#/$defs/id" },
+            "openConnections": { "type": "boolean" },
+            "again": { "type": "boolean" },
+            "travel": { "$ref": "#/$defs/reach" },
+            "bits": { "type": "array", "items": { "$ref": "#/$defs/bit" } }
+          }
+        }
+      }
+    },
     "command:add_job": {
       "description": "Makes a machining job with one setup (R-CAM-001 C1). Without `blank` it is the part and the usual margin, 12.7 mm in a project in inches and otherwise 10 mm; without `zero` the front left corner on top. Refused when the blank does not hold the part or is larger than the travel.",
       "properties": {
@@ -4665,7 +4702,7 @@
       "type": "object",
       "required": ["count", "width", "height"],
       "additionalProperties": false,
-      "properties": { "count": { "type": "integer", "minimum": 0, "maximum": 1000 }, "width": { "$ref": "#/$defs/length" }, "height": { "$ref": "#/$defs/length" } }
+      "properties": { "count": { "type": "integer", "minimum": 0, "maximum": 1000 }, "width": { "$ref": "#/$defs/length" }, "height": { "$ref": "#/$defs/length" }, "usual": { "description": "HackCAD chose them for a board: where they do not fit there are fewer, and in a thin board they are lower (R-CAM-036 C5). Missing when a member typed them.", "type": "boolean" } }
     },
     "operation_settings": {
       "description": "How an operation cuts (R-CAM-001 C2). One that is missing is not set.",
@@ -4791,6 +4828,9 @@
         "blank": { "$ref": "#/$defs/blank" },
         "zero": { "$ref": "#/$defs/work_zero" },
         "setups": { "description": "At least one (R-CAM-001 C1).", "type": "array", "items": { "$ref": "#/$defs/cam_setup" } },
+        "boardRevision": { "description": "Of a board of the project: the state that the job was made for. Another one now means that the job is out of date (R-ELEC-016 C8).", "type": "string" },
+        "boardThickness": { "description": "How thick that board was, in mm.", "$ref": "#/$defs/length" },
+        "boardChanges": { "description": "What the last `update_board_job` changed by itself, such as pins at new places, each as a sentence (R-CAM-038 C4). Missing when there was nothing.", "type": "array", "items": { "type": "string" } },
         "material": { "$ref": "#/$defs/cam_material" },
         "tools": { "description": "The bits that its operations use; missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/job_tool" } }
       }
@@ -8559,6 +8599,13 @@
       "additionalProperties": false,
       "properties": { "job": { "type": "string" }, "bits": { "type": "array", "items": { "$ref": "#/$defs/bit" } } }
     },
+    "query:mill_board": {
+      "description": "The arguments of the view `mill_board` of hc_query(): a layout, the machines that somebody has, and the `job` that is to mill it from now on instead of the newest one that the board has.",
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": { "layout": { "type": "string" }, "job": { "type": "string" }, "machines": { "type": "array", "items": { "$ref": "#/$defs/machine_file" } } }
+    },
     "query:bit_choice": {
       "description": "The arguments of the view `bit_choice` of hc_query(): the bits of the library, the machine, and the operation with what somebody chose or typed for it so far: `type`, `geometry`, `need`, `settings` and `material` count over those of the `operation`. `setup` says from which side a new one is cut. `tool` is the bit whose numbers are wanted; without it that of the operation, or else the recommended one.",
       "type": "object",
@@ -11301,7 +11348,7 @@
       "required": ["code", "text", "setup", "operation", "value"],
       "additionalProperties": false,
       "properties": {
-        "code": { "enum": ["placement", "pins", "grip", "operation", "empty_setup", "number", "thickness", "tap_reversal", "z_travel", "no_simulation", "old_simulation", "finding", "copper", "zero_cut_away", "machine_missing", "machine_not_ready", "template", "read_back"] },
+        "code": { "enum": ["job_out_of_date", "board_gone", "board_linked", "placement", "pins", "grip", "operation", "empty_setup", "number", "thickness", "tap_reversal", "z_travel", "no_simulation", "old_simulation", "finding", "copper", "zero_cut_away", "machine_missing", "machine_not_ready", "template", "read_back"] },
         "text": { "type": "string", "minLength": 1 },
         "setup": { "type": "string" },
         "operation": { "type": "string" },
@@ -11762,6 +11809,7 @@
         "bitsetterStart": { "description": "Who starts the bitsetter: the block for a bit change, or the controller by itself.", "enum": ["gcode", "controller"] },
         "bitsetter": { "type": "boolean" },
         "probe": { "type": "boolean" },
+        "circuitBoards": { "description": "Whether its owner marked it for circuit boards (R-CAM-038 C2); missing when not.", "type": "boolean" },
         "tapping": { "type": "boolean" },
         "axes": { "description": "By axis `direction`, 1 or -1, and `scale`, by which a wanted way is multiplied: an axis that goes only 98 mm when it is told 100 needs 100/98.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
         "template": {
@@ -11921,6 +11969,7 @@
         "bitsetterStart": { "description": "Who starts the bitsetter: the block for a bit change, or the controller by itself.", "enum": ["gcode", "controller"] },
         "bitsetter": { "type": "boolean" },
         "probe": { "type": "boolean" },
+        "circuitBoards": { "description": "Whether its owner marked it for circuit boards (R-CAM-038 C2); missing when not.", "type": "boolean" },
         "tapping": { "type": "boolean" },
         "axes": { "description": "By axis `direction`, 1 or -1, and `scale`, by which a wanted way is multiplied: an axis that goes only 98 mm when it is told 100 needs 100/98.", "type": "object", "additionalProperties": { "type": "object", "properties": { "direction": { "enum": [1, -1] }, "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } } } },
         "template": {
@@ -15204,6 +15253,19 @@
               "name": { "$ref": "#/$defs/name" },
               "body": { "$ref": "#/$defs/id" },
               "bodyName": { "type": "string" },
+              "board": {
+                "description": "Of a job that mills a board of the project: how it stands to that board (R-ELEC-016 C8), and for one that was deleted the others to choose from (R-CAM-038 C6).",
+                "type": "object",
+                "required": ["state", "text"],
+                "additionalProperties": false,
+                "properties": {
+                  "state": { "enum": ["current", "out_of_date", "gone"] },
+                  "text": { "description": "What a member reads about it; empty while the job is up to date.", "type": "string" },
+                  "layout": { "$ref": "#/$defs/id" },
+                  "changes": { "description": "What the last Update job changed by itself (`boardChanges` of the job); missing when there was nothing.", "type": "array", "items": { "type": "string" } },
+                  "others": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } } } }
+                }
+              },
               "machine": {
                 "type": "object",
                 "required": ["id", "name", "found", "ready", "short"],
@@ -15346,6 +15408,49 @@
         }
       }
     },
+    "left_out": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "additionalProperties": false,
+        "properties": { "text": { "type": "string" }, "at": { "$ref": "#/$defs/point_xyz" } }
+      }
+    },
+    "view:mill_board": {
+      "description": "What hc_query() gives for `mill_board` (SCR-ELEC-02): what stands in the way of milling a board of the project, the machine that is marked for boards or those to choose from, its newest job and how that stands to the board, and the gaps that the bit of the job cannot cut, each in mm on the board (R-ELEC-016 C6 to C8, R-CAM-038 C2, C3).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "problem": { "type": "string" },
+        "body": { "type": "string" },
+        "errors": { "type": "integer" },
+        "open": { "description": "Connections that the board does not make.", "type": "integer" },
+        "machine": { "description": "That of its job; without one the only one that is marked for boards.", "$ref": "#/$defs/machine_ref" },
+        "choices": { "description": "Given without a job when the member has to say which machine it is: the marked ones when there are several, else all that can mill.", "type": "array", "items": { "$ref": "#/$defs/machine_ref" } },
+        "job": { "type": "string" },
+        "state": { "enum": ["none", "current", "out_of_date"] },
+        "stateText": { "type": "string" },
+        "anew": { "description": "Why the job has to be made anew instead of brought up to the board.", "type": "string" },
+        "left": { "description": "What of the board is not milled.", "$ref": "#/$defs/left_out" },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at", "top", "width", "needed", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "at": { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+              "top": { "type": "boolean" },
+              "width": { "type": "number" },
+              "needed": { "type": "number" },
+              "text": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
     "view:board_milling": {
       "description": "What hc_query() gives for `board_milling` (SCR-CAM-05): for each isolation of a job how wide it cuts and clears, the gaps between nets that are narrower than the bit, in the model, and an `offer` that gets into them, a bit or a depth (R-CAM-035 C6, C9); and the drillings that need a bit (R-CAM-036 C4). `board` is false for a job that cuts something else.",
       "type": "object",
@@ -15355,6 +15460,11 @@
         "board": { "type": "boolean" },
         "copper": { "type": "string" },
         "thickness": { "description": "Of the copper, in mm.", "type": "number" },
+        "state": { "description": "How the job stands to its board of the project; missing for a board from files.", "enum": ["current", "out_of_date", "gone"] },
+        "stateText": { "type": "string" },
+        "layout": { "description": "The board of the project.", "type": "string" },
+        "problem": { "description": "Why its copper cannot be worked out.", "type": "string" },
+        "left": { "description": "What of the board no operation makes that is switched on, and where that is in the model.", "$ref": "#/$defs/left_out" },
         "drills": {
           "type": "array",
           "items": {

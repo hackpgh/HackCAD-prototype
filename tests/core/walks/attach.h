@@ -123,7 +123,7 @@ inline Walk attach() {
     enum class Linked { placed_once, placed_again, unlinked };
     const auto linked = std::make_shared<Linked>(Linked::placed_once);
     walk.waiting.emplace_back([linked](const Step &step, const std::string &chosen) -> std::optional<std::string> {
-        if (*linked == Linked::unlinked || step.number <= 366 || step.number >= 435 || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
+        if (*linked == Linked::unlinked || step.number <= 366 || (step.number >= 435 && step.number <= 500) || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
             return std::nullopt;
         std::optional<std::string> link;
         for (const auto &part : step.model.parts)

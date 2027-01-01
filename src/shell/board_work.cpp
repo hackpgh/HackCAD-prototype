@@ -29,6 +29,7 @@ BoardWork::BoardWork(const ModeHost &host, QObject *parent)
           const auto all = read["isolations"_L1].toArray();
           const auto found = std::ranges::find_if(all, [this](const QJsonValue &one) { return one["operation"_L1].toString() == m_isolation->operation(); });
           m_isolation->showIsolation(found == all.end() ? QJsonObject() : (*found).toObject(), drills);
+          m_isolation->showLeft(read["left"_L1].toArray());
       }) {
     nameScreenPart(*m_import, "DLG-CAM-07"_L1, tr("Import copper layers"));
     m_isolation->setObjectName(u"isolationPanel"_s);
@@ -43,6 +44,7 @@ BoardWork::BoardWork(const ModeHost &host, QObject *parent)
     connect(m_isolation, &IsolationPanel::changeWanted, this, [this](const QJsonObject &args) { emit wanted(u"change_operation"_s, args); });
     connect(m_isolation, &IsolationPanel::otherBitWanted, this, &BoardWork::libraryWanted);
     connect(m_isolation, &IsolationPanel::gapsChanged, this, &BoardWork::showGaps);
+    connect(m_isolation, &IsolationPanel::placeChosen, m_gaps, &GapLayer::lookAt);
     connect(m_isolation, &IsolationPanel::gapChosen, this, [this](int gap) {
         showGaps();
         if (gap >= 0 && gap < m_isolation->gaps().size())
@@ -101,6 +103,7 @@ void BoardWork::ask(const QJsonArray &bits) {
 }
 
 void BoardWork::showJob(const CamJob &job) {
+    m_isolation->showSource(job);
     if (const auto *known = m_open == Panel::Isolation ? operationOf(job, m_isolation->operation()) : nullptr)
         m_isolation->showOperation(*known);
 }

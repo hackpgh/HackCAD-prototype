@@ -56,6 +56,7 @@ std::string key_of(Job job, const Placed &placed, const std::vector<Remaining> &
         used.shared_as.clear();
         used.version = 0;
         used.history.clear();
+        used.circuit_boards = false;
         hash.add(json::write(to_json(used)));
     } else {
         hash.add(std::string());
@@ -76,7 +77,7 @@ std::string trial_key_of(const Machine &machine) {
     const auto all = to_json(machine);
     eval::Hasher hash;
     // All but what no file shows: names, where values are from, what the profile still lacks, and what only the time is worked out with.
-    constexpr std::array<std::string_view, 16> BESIDE{"name", "origins", "owner", "file", "ready", "blocking", "short", "airCut", "airCutOf", "airCutTest", "sharedAs", "spaceFailure", "spaceFailureVersion", "version", "history", "acceleration"};
+    constexpr std::array<std::string_view, 17> BESIDE{"circuitBoards", "name", "origins", "owner", "file", "ready", "blocking", "short", "airCut", "airCutOf", "airCutTest", "sharedAs", "spaceFailure", "spaceFailureVersion", "version", "history", "acceleration"};
     for (const auto &[name, value] : *all.as<json::Object>())
         if (std::ranges::find(BESIDE, name) == BESIDE.end())
             hash.add(name).add(json::write(value));

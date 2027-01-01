@@ -1,6 +1,7 @@
 #include "core/cam/milled_board.h"
 
 #include "core/artwork/outlines.h"
+#include "core/cam/project_board.h"
 
 #include <algorithm>
 #include <array>
@@ -151,7 +152,8 @@ std::optional<BoardCopper> board_copper(const Model &model, const std::string &b
         for (const auto &feature : part->features) {
             if (feature->id != body || feature->suppressed)
                 continue;
-            // The copper of a board that was drawn in the project comes here with its own type of step.
+            if (feature->type == PROJECT_BOARD)
+                return project_copper(model, body);
             if (feature->type != MILLED_BOARD)
                 return {};
             const auto data = feature->params.find("data"), at = feature->params.find("at");
@@ -176,6 +178,8 @@ std::optional<BoardCopper> board_copper(const Model &model, const std::string &b
 }
 
 CopperSide copper_side(const BoardCopper &source, const Workpiece &piece) {
+    if (!source.problem.empty())
+        return {.problem = source.problem};
     constexpr double SAME = 0.02;
     const auto &board = *source.board;
     const auto seen = [&](Point p, double z) { return piece.frame.in_machine(kernel::applied(source.at, {p.x, p.y, z})); };

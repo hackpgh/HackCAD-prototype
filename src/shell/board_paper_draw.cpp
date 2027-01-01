@@ -7,11 +7,14 @@
 #include "interface_scale.h"
 #include "theme.h"
 
+#include <QFontMetricsF>
 #include <QPainter>
 
 #include <algorithm>
 #include <cmath>
 #include <initializer_list>
+#include <iterator>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 using namespace board_drawing;
@@ -59,6 +62,7 @@ void BoardPaper::paintBoard(QPainter &painter) const {
     drawOver(painter);
     painter.restore();
     drawLabels(painter);
+    drawGapTexts(painter);
     drawExtras(painter);
 }
 
@@ -247,6 +251,28 @@ void BoardPaper::drawOver(QPainter &painter) const {
             const double radius = 9 * pixel();
             painter.drawEllipse(QPointF(fault["x"_L1].toDouble(), fault["y"_L1].toDouble()), radius, radius);
         }
+    painter.setPen(lineOf(DOUBT, 2 * pixel()));
+    for (const auto &gap : m_gaps)
+        painter.drawEllipse(gap.at, 11 * pixel(), 11 * pixel());
+}
+
+/** What is wrong at each narrow gap, while there are few enough to read. */
+// trace: R-ELEC-016.C7, SCR-ELEC-02.E18
+void BoardPaper::drawGapTexts(QPainter &painter) const {
+    constexpr int MOST = 8;
+    QList<Gap> seen;
+    std::ranges::copy_if(m_gaps, std::back_inserter(seen), [this](const Gap &gap) { return rect().contains(toWidget(gap.at).toPoint()); });
+    if (seen.size() > MOST)
+        return;
+    painter.setFont(smallFont(font()));
+    for (const auto &gap : std::as_const(seen)) {
+        auto box = QRectF(QFontMetricsF(painter.font()).boundingRect(gap.text)).adjusted(-4, -2, 4, 2);
+        box.moveTopLeft(toWidget(gap.at) + QPointF(14, -box.height() / 2));
+        box.moveRight(std::min(box.right(), width() - 4.0));
+        painter.fillRect(box, palette().color(QPalette::ToolTipBase));
+        painter.setPen(palette().color(QPalette::ToolTipText));
+        painter.drawText(box, Qt::AlignCenter, gap.text);
+    }
 }
 
 void BoardPaper::drawLabels(QPainter &painter) const {

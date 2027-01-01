@@ -26,10 +26,11 @@ MachineLibrary::MachineLibrary(const Settings &settings, QObject *parent)
     : QObject(parent), m_settings(settings), m_machines(read({})), // without folders no file is read
       m_reading([](const Folders &from, const JobToken &) { return read(from); }, [this](const Folders &from) { return from == folders(); },
                 [this](const Folders &, QList<CamMachine> machines) {
-                    if (machines == m_machines)
-                        return;
-                    m_machines = std::move(machines);
-                    emit changed();
+                    if (machines != m_machines) {
+                        m_machines = std::move(machines);
+                        emit changed();
+                    }
+                    emit lookedUp();
                 }) {
     connect(&settings, &Settings::spaceFolderChanged, this, &MachineLibrary::readAgain);
 }

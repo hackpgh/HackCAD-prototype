@@ -223,6 +223,7 @@ Machine copy_of(const Machine &machine) {
     result.file.clear();
     result.owner = MachineOwner::member;
     result.travel = {};
+    result.circuit_boards = false; // two marked ones would have to be asked about
     result.axes = {}; // which way a motor turns and how far is only true of that one
     std::erase_if(result.origins, [](const auto &one) { return one.first.starts_with("travel"); });
     for (auto &[name, origin] : result.origins)
@@ -248,6 +249,10 @@ std::optional<std::string> set_value(Machine &machine, std::string_view field, c
     }
     if (field == "probe") {
         machine.probe = value == "yes";
+        return std::nullopt;
+    }
+    if (field == "circuitBoards") { // trace: R-CAM-038.C2
+        machine.circuit_boards = value == "yes";
         return std::nullopt;
     }
     for (const auto &number : NUMBERS) {
@@ -312,6 +317,7 @@ std::vector<std::array<std::string, 3>> differences(const Machine &old, const Ma
         say(question.name, text_for(question, old.*question.of), text_for(question, now.*question.of));
     const auto yes = [](bool is) { return std::string(is ? "Yes" : "No"); };
     say("probe", yes(old.probe), yes(now.probe));
+    say("for circuit boards", yes(old.circuit_boards), yes(now.circuit_boards));
     say("bitsetter", yes(old.bitsetter), yes(now.bitsetter));
     say("tapping", yes(old.tapping), yes(now.tapping));
     for (std::size_t i = 0; i < now.axes.size(); ++i) {
@@ -344,7 +350,8 @@ json::Value setup_json(const Machine &machine) {
             choices.push_back(choice_of(std::string(choice.id), choice.text));
         fields.emplace(std::string(question.field), json::Value{json::Object{{"text", text(machine.*question.of)}, {"choices", {std::move(choices)}}}});
     }
-    fields.emplace("probe", json::Value{json::Object{{"text", text(machine.probe ? "yes" : "no")}, {"choices", {json::Array{choice_of("yes", "Yes"), choice_of("no", "No")}}}}});
+    for (const auto &[field, is] : {std::pair{"probe", machine.probe}, std::pair{"circuitBoards", machine.circuit_boards}})
+        fields.emplace(field, json::Value{json::Object{{"text", text(is ? "yes" : "no")}, {"choices", {json::Array{choice_of("yes", "Yes"), choice_of("no", "No")}}}}});
     json::Array open;
     for (const auto &one : open_values(machine))
         open.push_back({json::Object{{"step", {static_cast<double>(one.step)}}, {"field", text(one.field)}, {"text", text(one.text)}, {"stops", {one.stops}}}});

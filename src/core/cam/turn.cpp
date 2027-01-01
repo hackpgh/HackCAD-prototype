@@ -88,11 +88,6 @@ cutting::Box part_on_blank(const Box &part, const Frame &frame, const Footprint 
 /** How far a point is from a box; 0 in it. */
 double away(const cutting::Box &box, Point p) { return std::hypot(std::max({box.low.x - p.x, 0.0, p.x - box.high.x}), std::max({box.low.y - p.y, 0.0, p.y - box.high.y})); }
 
-/** Whether the part is somewhere over or under a disc; a part that the kernel cannot tell counts as there. */
-bool in_part(const Workpiece &piece, Point at, double radius) {
-    return blocked(piece, Space({{cutting::arc(at, radius, 0, 2 * std::numbers::pi)}}), piece.bottom - 1, piece.top + 1).value_or(true);
-}
-
 /** Two pins that are far enough apart to hold a blank. */
 bool are_two(const std::vector<Pin> &pins) {
     for (std::size_t i = 0; i < pins.size(); ++i)
@@ -335,6 +330,10 @@ std::string pin_problem(const Model &model, const Job &job, const Placed &placed
         if (const auto check = check_pins(model, job, i, placed, nullptr); !check.problem.empty())
             return "Setup " + job.setups[i].name + ": " + check.problem;
     return {};
+}
+
+bool in_part(const Workpiece &piece, Point at, double radius) {
+    return blocked(piece, Space({{cutting::arc(at, radius, 0, 2 * std::numbers::pi)}}), piece.bottom - 1, piece.top + 1).value_or(true);
 }
 
 // trace: R-CAM-017.C9, C10

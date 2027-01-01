@@ -5,6 +5,7 @@
 #include "board_files.h"
 #include "cam_work.h"
 #include "core/cam/board_commands.h"
+#include "core/cam/cam.h"
 #include "core/cam/isolate.h"
 #include "core/cam/program.h"
 #include "post_work.h"
@@ -12,6 +13,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <set>
@@ -59,7 +61,9 @@ struct BoardMill : Mill {
     /** A view of the core, checked against the schema. */
     json::Value view(const std::string &name, const json::Value &args) const {
         EXPECT_EQ(schema::check(args, *schema::definition("query:" + name)).value_or(""), "");
-        for (const auto &one : cam::board_views())
+        auto views = cam::board_views();
+        std::ranges::copy(cam::views(), std::back_inserter(views));
+        for (const auto &one : views)
             if (one.name == name) {
                 auto result = one.read(*this, args);
                 EXPECT_EQ(schema::check(result, *schema::definition("view:" + name)).value_or(""), "") << json::write(result);
@@ -102,7 +106,7 @@ struct BoardMill : Mill {
         const auto machine = known_machine();
         const auto model = document().snapshot();
         const auto left = cam::blanks_of(*model, work, cam::place(*model, work.body, work.blank), &cam::never_stop);
-        for (std::size_t i = 0; i < work.setups.size(); ++i)
+        for (std::size_t i = 0; i < left.size(); ++i) // none when the body is gone
             work.setups[i].holding.confirmed = cam::grip_of(*model, work, i, left[i]).key;
         auto proof = given ? *given : prove(*model, work, machine);
         return cam::post(*model, work, {machine}, &proof, {.written = {.project = "Board", .date = "2026-12-31", .version = "0.1"}}, &cam::never_stop);

@@ -38,6 +38,7 @@ std::shared_ptr<const MilledBoard> milled_board_from(const std::string &text);
 struct BoardCopper {
     std::shared_ptr<const MilledBoard> board;
     kernel::Motion at;
+    std::string problem = {}; ///< Why its copper does not lie where the board shows it.
 };
 /** Nothing for a body that is no board. */
 std::optional<BoardCopper> board_copper(const Model &model, const std::string &body);

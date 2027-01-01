@@ -1,6 +1,7 @@
 #include "job_overview.h"
 
 #include "bit_words.h"
+#include "board_source.h"
 #include "cards.h"
 #include "interface_scale.h"
 #include "screen_part.h"
@@ -52,7 +53,7 @@ JobOverview::JobOverview(QWidget *parent)
       m_tools(noteOf(u"camTools"_s, WordsFrom::data)), m_gap(noteOf(u"camToolGap"_s, WordsFrom::core)), m_posted(new QLabel),
       m_notes(noteOf(u"camSetupNotes"_s, WordsFrom::core)), m_cut(noteOf(u"camCut"_s, WordsFrom::core)), m_trouble(noteOf(u"camCutTrouble"_s, WordsFrom::core)), m_changed(new QLabel(tr("Changed since the last simulation"))),
       m_renumber(buttonOf(tr("Renumber tools"), u"camRenumber"_s)),
-      m_fromModel(buttonOf(tr("Cuts from the model"), u"camFromModel"_s)), m_simulate(buttonOf(tr("Simulate"), u"camSimulateAgain"_s)), m_setups(new SetupTree) {
+      m_fromModel(buttonOf(tr("Cuts from the model"), u"camFromModel"_s)), m_simulate(buttonOf(tr("Simulate"), u"camSimulateAgain"_s)), m_setups(new SetupTree), m_source(new BoardSource) {
     auto *both = columnIn(*this);
     both->addWidget(m_empty);
     both->addWidget(m_job);
@@ -81,6 +82,7 @@ JobOverview::JobOverview(QWidget *parent)
     m_note->setWordWrap(true);
     showsWordsFrom(*m_note, WordsFrom::core);
     column->addWidget(m_note);
+    column->addWidget(m_source);
     nameScreenPart(*m_setups, "SCR-CAM-01.E3"_L1, tr("Setups"));
     column->addWidget(m_setups);
     column->addWidget(m_notes);
@@ -148,6 +150,7 @@ void JobOverview::showJobs(const QList<CamJob> &jobs, const QString &shown) {
     }
     m_jobs->setVisible(jobs.size() > 1);
     m_line->setText(job->line);
+    m_source->showJob(*job);
     m_line->setToolTip(job->name);
     const bool isWrong = !job->problem.isEmpty() || !job->isFound;
     m_note->setText(!job->problem.isEmpty()  ? job->problem

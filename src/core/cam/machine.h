@@ -84,6 +84,7 @@ struct Machine {
     std::string z_remeasure = {};     ///< How the height is found again after a bit change: `bitsetter`, `probe` or `hand`; empty when nobody said.
     std::string bitsetter_start = {}; ///< Who starts the bitsetter: the block for a bit change (`gcode`) or the `controller`; empty when nobody said.
     bool bitsetter = false, probe = false, tapping = false;
+    bool circuit_boards = false; ///< Its owner marked it for circuit boards (R-CAM-038 C2).
     std::array<Axis, 3> axes = {};
     Template dialect = {};
     std::map<std::string, Origin, std::less<>> origins = {};

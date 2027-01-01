@@ -3,6 +3,7 @@
 #include "bit_words.h"
 #include "bit_library.h"
 #include "blank_layer.h"
+#include "board_source.h"
 #include "board_work.h"
 #include "cam_bar.h"
 #include "cam_paths.h"
@@ -233,6 +234,18 @@ bool CamMode::isPanelOpen() const { return m_isSettingUp || m_isCutting || m_isS
 
 bool CamMode::isPlaying() const { return m_isSimulating && m_desk->canPlay(); }
 
+const CamJob *CamMode::jobNamed(const QString &id) const {
+    const auto found = std::ranges::find(m_jobs, id, &CamJob::id);
+    return found == m_jobs.end() ? nullptr : &*found;
+}
+
+// trace: R-ELEC-016.C4
+void CamMode::openJob(const QString &job) {
+    m_host.workspaces.go(WorkspaceSwitch::Cam);
+    m_wanted = job;
+    read();
+}
+
 const CamJob *CamMode::job() const {
     const auto found = std::ranges::find(m_jobs, m_job, &CamJob::id);
     return found == m_jobs.end() ? nullptr : &*found;
@@ -252,6 +265,7 @@ void CamMode::workspaceLeft() {
     m_reader.cancel();
     m_paths->outdate();
     m_soon.stop();
+    m_wanted.reset();
     close();
 }
 
@@ -305,6 +319,11 @@ void CamMode::take(const QJsonObject &answer) {
         m_job = m_jobs.last().id;
         if (m_boards->takeNew()) // its narrow gaps are the first thing to know
             openCut(BoardWork::firstIsolation(*job()));
+    }
+    if (const auto *wanted = !m_wanted || m_jobs.isEmpty() ? nullptr : m_wanted->isEmpty() ? &m_jobs.last() : jobNamed(*m_wanted)) {
+        m_wanted.reset();
+        m_job = wanted->id;
+        openCut(BoardWork::firstIsolation(*wanted));
     }
     if (m_library)
         m_library->showTools(job() ? job()->tools : QList<CamTool>(), job() ? job()->gap : QString());
@@ -656,6 +675,11 @@ void CamMode::fix(const PostReason &reason) {
         if (!reason.setup.isEmpty())
             m_overview->setups().choose(reason.setup);
         return open(false);
+    case PostFix::UpdateBoard:
+        return m_overview->source().bringUp();
+    case PostFix::OtherBoard:
+        close();
+        return m_overview->source().chooseOther();
     }
 }
 

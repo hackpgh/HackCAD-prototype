@@ -1,4 +1,5 @@
 #include "core/bodies.h"
+#include "core/cam/board_commands.h"
 #include "core/cam/cam.h"
 #include "core/cam/choice.h"
 #include "core/cam/grip.h"
@@ -6,6 +7,7 @@
 #include "core/cam/machine.h"
 #include "core/cam/material.h"
 #include "core/cam/places_json.h"
+#include "core/cam/project_board.h"
 #include "core/cam/remaining.h"
 #include "core/cam/side_export.h"
 #include "core/cam/toolpath.h"
@@ -152,7 +154,12 @@ json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job,
 
     // A machine that is not ready can still be planned for and simulated; its files cannot be written (DLG-CAM-01 S3).
     const std::string no_simulation = !machine ? "machine missing" : !problem.empty() ? problem : fit.text;
-    std::string no_post = no_simulation;
+    // trace: R-ELEC-016.C8, R-CAM-038.C7
+    std::string no_post = board_state_text(board_state(model, job));
+    if (no_post.ends_with('.')) // the sentence around it has its own
+        no_post.pop_back();
+    if (no_post.empty())
+        no_post = no_simulation;
     for (const auto &one : no_post.empty() ? blocking : std::vector<Blocker>{})
         no_post += (no_post.empty() ? "not ready: " : ", ") + one.name + " " + one.reason;
 
@@ -197,6 +204,8 @@ json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job,
         {"postKey", text(post_key)},
         {"posted", text(state_of(args.member("posted"), job.id, post_key))},
         {"refusals", {json::Object{{"simulate", text(no_simulation)}, {"post", text(no_post)}}}}};
+    if (board_state(model, job) != BoardState::none)
+        result.emplace("board", source_json(model, job));
     if (placed.blank)
         result.emplace("box", box_json(*placed.blank));
     return {std::move(result)};

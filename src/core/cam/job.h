@@ -93,6 +93,9 @@ struct Job {
     std::vector<Setup> setups; ///< In the order they are cut; at least one.
     std::string material = {}; ///< One of MATERIALS; empty to go by the stock.
     std::vector<Tool> tools = {}; ///< The bits that its operations use, each once, by number.
+    std::string board_revision = {}; ///< Of a board of the project: the state that it was made for, by project_board.h (R-ELEC-016 C8).
+    double board_thickness = 0;      ///< And how thick it was then, in mm; 0 when nobody knows.
+    std::vector<std::string> board_changes = {}; ///< What the last Update job changed by itself, for a member to read (R-CAM-038 C4).
     json::Object unknown = {};
 
     bool operator==(const Job &other) const;

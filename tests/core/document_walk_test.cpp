@@ -30,12 +30,13 @@ void keep(std::vector<std::string> &texts, const Document &document, const std::
 
 } // namespace
 
-// R-APP-002 TC-1
+// R-APP-002 TC-1: 500 changes, and some more so that the changes of every module that wait for a step get one.
+constexpr std::size_t STEPS = 540;
 TEST(document, five_hundred_mixed_changes_there_and_back) {
     walks::Walker walker(walks::all(), 1);
     Document document;
     std::vector<std::string> texts{text(document)};
-    for (std::size_t number = 1; number <= 500; ++number) {
+    for (std::size_t number = 1; number <= STEPS; ++number) {
         const auto model = document.snapshot();
         const auto command = walker.next(*model, number);
         run(document, command);
@@ -45,7 +46,7 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
     for (const auto &module : core::modules())
         for (const auto &command : module.commands)
             EXPECT_TRUE(types.count(command.name)) << "the walk of the module " << module.name << " leaves out the command " << command.name;
-    EXPECT_EQ(document.log().size(), 500u);
+    EXPECT_EQ(document.log().size(), STEPS);
 
     const auto steps = texts.size() - 1;
     for (std::size_t i = steps; i-- > 0;) {

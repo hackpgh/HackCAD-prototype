@@ -80,6 +80,14 @@ public:
     void setTraceWidth(double width) { m_traceWidth = width; }
     /** Marks these findings of the check on the board (A2). */
     void setFindings(const QJsonArray &findings);
+    /** A place between two nets that the bit of the milling job is too wide for. */
+    struct Gap {
+        QPointF at;
+        QString text; ///< How wide it is, and what the bit needs.
+    };
+    /** Marks these gaps on the board (SCR-ELEC-02 E18). */
+    void setGaps(const QList<Gap> &gaps);
+    const QList<Gap> &gaps() const { return m_gaps; }
     /** Brings a place into the middle, close enough to see it. */
     void showPlace(const QPointF &at);
     /** Shows the whole board. */
@@ -288,6 +296,7 @@ private:
     void drawGrid(QPainter &painter) const;
     void drawBoard(QPainter &painter) const;
     void drawLabels(QPainter &painter) const;
+    void drawGapTexts(QPainter &painter) const;
     void drawCopper(QPainter &painter, bool top) const;
     void drawPart(QPainter &painter, const QJsonObject &part, bool isGhost) const;
     void drawTrace(QPainter &painter, const QJsonArray &points, double width, const QColor &colour) const;
@@ -296,6 +305,7 @@ private:
 
     QJsonObject m_board, m_preview, m_held;
     QJsonArray m_findings;
+    QList<Gap> m_gaps;
     QString m_selected, m_said;
     CircuitMark m_mark;       ///< What is lit.
     bool m_looksOnly = false;

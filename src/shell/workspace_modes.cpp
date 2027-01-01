@@ -36,6 +36,7 @@
 #include "measure_mode.h"
 #include "metal_bar_mode.h"
 #include "model_selection_mode.h"
+#include "mill_work.h"
 #include "module_check_mode.h"
 #include "mounting_plate_mode.h"
 #include "parameters_mode.h"
@@ -138,13 +139,14 @@ void buildModes(const ModeHost &host) {
     new ArtworkMode(host); // after ImportMode, whose filter of the view would take the drawings that are dropped
     new InlayMode(host);
     new CutListMode(host);
-    new CamMode(host);
-    const auto *boards = new BoardMode(host); // after StepEdit, which opens the step of a board
+    auto *cam = new CamMode(host);
+    auto *boards = new BoardMode(host); // after StepEdit, which opens the step of a board
     new WiringMode(host);
     new PinMapMode(host);
     new MountingPlateMode(host);
     new ReferenceBoardMode(host);
     new ModuleCheckMode(host, *boards);
+    new MillWork(host, *boards, *cam);
     new TutorialMode(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }

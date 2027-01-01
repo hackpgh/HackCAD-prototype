@@ -75,12 +75,24 @@ std::optional<CamGrip> CamGrip::from(const QJsonObject &read) {
     return grip;
 }
 
+JobBoard JobBoard::from(const QJsonObject &read) {
+    const auto state = read["state"_L1].toString();
+    JobBoard board{.state = state == "current"_L1 ? State::Current : state == "out_of_date"_L1 ? State::OutOfDate : state == "gone"_L1 ? State::Gone : State::None,
+                   .text = read["text"_L1].toString(), .layout = read["layout"_L1].toString(), .changes = {}, .others = {}};
+    for (const auto &one : read["changes"_L1].toArray())
+        board.changes << one.toString();
+    for (const auto &one : read["others"_L1].toArray())
+        board.others.append({one["id"_L1].toString(), one["name"_L1].toString()});
+    return board;
+}
+
 CamJob CamJob::from(const QJsonObject &read) {
     CamJob job;
     job.id = read["id"_L1].toString();
     job.name = read["name"_L1].toString();
     job.body = read["body"_L1].toString();
     job.bodyName = read["bodyName"_L1].toString();
+    job.board = JobBoard::from(read["board"_L1].toObject());
     job.line = read["line"_L1].toString();
     job.size = read["size"_L1].toString();
     job.problem = read["problem"_L1].toString();

@@ -61,7 +61,7 @@ struct PostReport {
 };
 
 /** What the button beside a reason does. */
-enum class PostFix { Simulate, Finding, Operation, Setup, Job, Machine };
+enum class PostFix { Simulate, Finding, Operation, Setup, Job, Machine, UpdateBoard, OtherBoard };
 PostFix fixOf(const PostReason &reason);
 /** The words of that button. */
 QString fixWords(PostFix fix);

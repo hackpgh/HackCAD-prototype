@@ -145,7 +145,7 @@ class Work {
         return {};
     }
 
-    // trace: R-CAM-011.C2, R-CAM-011.C4, R-CAM-011.C6
+    // trace: R-CAM-011.C2, R-CAM-011.C4, R-CAM-011.C6, R-CAM-036.C13
     std::vector<Tabs> tabs_for(const Floor &floor, const std::vector<Ring> &ways) {
         std::vector<Tabs> result(ways.size());
         if (!floor.through)
@@ -172,13 +172,20 @@ class Work {
             if (result[i].all.empty() && wish.typed)
                 return fail(std::to_string(wish.count) + " tabs of " + length(wish.width) + " do not fit along this outline. Use fewer or narrower ones."), result;
             if (result[i].all.empty())
-                warn("There is no room for tabs here. The piece comes loose at the end of the cut.");
+                warn("There is no room for tabs here. The piece at " + place_of(ways[i]) + " comes loose at the end of the cut.");
             result_.tabs += static_cast<int>(result[i].all.size());
         }
         return result;
     }
 
     void warn(std::string text) { cam::warn(result_, std::move(text)); }
+    /** The middle of a way, from the zero. */
+    std::string place_of(const Ring &way) const {
+        cutting::Box box;
+        for (const auto &one : way)
+            box.add(one.from);
+        return length((box.low.x + box.high.x) / 2) + ", " + length((box.low.y + box.high.y) / 2);
+    }
     std::string length(double mm) const { return stock::length_text(mm, shop_.model.units); }
 
     // trace: R-CAM-010.C7, R-CAM-010.C8, R-CAM-012.C6
@@ -322,11 +329,14 @@ TabWish tabs_in(const json::Object &settings, double thickness) {
     TabWish wish;
     const auto found = settings.find("tabs");
     if (const auto *tabs = found == settings.end() ? nullptr : found->second.as<json::Object>()) {
-        wish.typed = true;
+        const auto usual = tabs->find("usual");
+        const auto *is_usual = usual == tabs->end() ? nullptr : usual->second.as<bool>();
+        wish.typed = !is_usual || !*is_usual;
         wish.count = static_cast<int>(number_in(*tabs, "count").value_or(wish.count));
         wish.width = number_in(*tabs, "width").value_or(wish.width);
         wish.height = number_in(*tabs, "height").value_or(wish.height);
-        return wish;
+        if (wish.typed)
+            return wish;
     }
     // In a thin sheet the usual tabs would be the whole sheet.
     wish.height = std::min(wish.height, thickness / 2);
