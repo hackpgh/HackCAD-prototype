@@ -25,6 +25,7 @@
 #include <STEPCAFControl_Reader.hxx>
 #include <STEPConstruct_ExternRefs.hxx>
 #include <STEPControl_Reader.hxx>
+#include <StepBasic_ConversionBasedUnit.hxx>
 #include <StepBasic_ProductDefinition.hxx>
 #include <StepData_StepModel.hxx>
 #include <StepGeom_Pcurve.hxx>
@@ -293,6 +294,15 @@ enum class Damage {
 };
 
 /**
+ * Whether all that is wrong with an entity is that a unit made from another one, such as the degree, does not name its dimensions.
+ * Files of connector makers have a `*` there; its kind and its factor say what the kernel asks for.
+ */
+bool only_lacks_dimensions(const occ::handle<Standard_Transient> &entity, const Interface_Check &check) {
+    const auto unit = occ::down_cast<StepBasic_ConversionBasedUnit>(entity);
+    return !unit.IsNull() && check.NbFails() == 1 && unit->Dimensions().IsNull() && !unit->ConversionFactor().IsNull();
+}
+
+/**
  * Keeps the kernel away from entities that were not read completely: it takes for granted that what they name is there, and ends the
  * program where it is not. A face that needs one loses its surface, which the kernel passes over and which counts it as failed.
  */
@@ -305,7 +315,7 @@ Damage set_aside(const Interface_InterfaceModel &model, const References &refere
     std::vector<bool> seen(references.size());
     Damage damage = Damage::none;
     for (int i = 1; i <= model.NbEntities(); ++i)
-        if (model.Check(i, true)->HasFailed()) {
+        if (const auto check = model.Check(i, true); check->HasFailed() && !only_lacks_dimensions(model.Value(i), *check)) {
             waiting.push_back(i);
             seen[static_cast<std::size_t>(i)] = true;
         }

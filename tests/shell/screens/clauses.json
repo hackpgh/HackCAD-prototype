@@ -100,7 +100,7 @@
     "clauses": {
       "E1": "Route cards | fixed list: \"Draw a board here\", \"Link a KiCad file\", \"Proto board\", \"Reference board\", \"Game controller\" | pick one; each card has a picture and one line: \"Mill it in the space\", \"Made by a fab house\", \"Plan and test on a breadboard or perfboard\", \"Type the size of a board you have\", \"Buttons, stick and Pi, already connected\"",
       "E2": "Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active; for the game controller it reads \"Add board\"; with Proto board picked the same button is E7",
-      "E3": "File picker | `.kicad_pcb`, `.step`, `.stp` | shown for \"Link a KiCad file\"; picking a file links it at once. Not built yet (#117)",
+      "E3": "File picker | `.kicad_pcb`, `.step`, `.stp` | shown under the cards once the card for KiCad is picked: the line \"Pick a .kicad_pcb, .step or .stp file\" and Browse…; Continue and a double click on the card open the same file window; the file is read at once in the background, while the line names the file, and the board is linked when it is read; Cancel stops the reading",
       "E4": "Proto board types | \"Breadboard\" (\"Full\", \"Half\", \"Mini\"), \"Perfboard\", \"Stripboard\", \"Bus-pattern board\" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line \"5-hole rows, power rails\", \"Every pad is separate\", \"Copper strips\", or \"Rows and rails, soldered\"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too",
       "E5": "Size fields | \"Columns\" and \"Rows\" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18",
       "E6": "Reference board routes | \"Type measurements\", \"Board from photo\" | opens DLG-ELEC-07 on the matching page. A board from a photo is not built yet (#124)",
@@ -690,7 +690,7 @@
       "E17": "Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125)",
       "E18": "Gap marks | gaps the bit cannot cut | amber outline with \"0.28 mm gap, the bit needs 0.40 mm\", and Choose a finer bit. Not built yet (#125)",
       "E19": "Connections made | connections made of the total | \"9 / 10\" in the panel of the board",
-      "E20": "KiCad suggestion | boards over 50 connections | \"This board has 64 connections. KiCad is a better tool for it.\" with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file is disabled, as linking is not built yet (#117)"
+      "E20": "KiCad suggestion | boards over 50 connections | \"This board has 64 connections. KiCad is a better tool for it.\" with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file opens DLG-ELEC-01 with that card picked; the board that is drawn stays"
     },
     "not_in_mockup": []
   },
@@ -703,6 +703,18 @@
       "E4": "Symbol style | \"ANSI\", \"IEC\" | in the view's menu; kept with the project. Not built yet (#133)",
       "E5": "Tidy layout | — | lays out every symbol again after \"This moves symbols you placed.\" is confirmed. Not built yet (#133)",
       "E6": "Read-only note | — | \"Read-only in this version. Change connections on the breadboard or board.\""
+    },
+    "not_in_mockup": []
+  },
+  "SCR-ELEC-04": {
+    "title": "Linked board panel",
+    "clauses": {
+      "E1": "Linked chip | \"Linked · KiCad\" | violet with a small lock, on the panel and in the tree on a row of its own under the board; hovering shows the path of the file, when it was saved and the last change",
+      "E2": "Reload banner | the changes found | above the viewport: \"Controller board reloaded from KiCad: 2 parts moved, 1 hole added.\" with Show changes and Dismiss; with nothing moved it says \"no part and no hole changed\"",
+      "E3": "Last changes | added, removed and moved parts, holes and connectors, another height or size, and another outline or thickness | a list with one row for each, such as \"Moved · SW1\", \"Moved · connector J1\" and \"Added · hole H5\"; clicking a row zooms to it; Show changes in the banner brings it into view",
+      "E4": "Make a copy | — | asks \"The copy can be edited here and will no longer follow KiCad.\" with Make a copy and Cancel, in the line above the board",
+      "E5": "Locate file | — | shown when the file is missing; picks the file's new place",
+      "E6": "Parts | designator and height from the file | read-only; a height that nobody gave is marked, such as \"U1 · 2 mm estimated\"; clicking a row selects the part; below the list, under \"Not taken from the file:\", one sentence for everything that was left out or simplified, with its place in the file"
     },
     "not_in_mockup": []
   },

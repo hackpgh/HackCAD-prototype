@@ -6,6 +6,9 @@
 #include "example.h"
 #include "library.h"
 
+#include "../kicad/kicad_board.h"
+#include "../kicad/linked_text.h"
+
 namespace examples {
 
 inline Set electronics() {
@@ -70,7 +73,10 @@ inline Set electronics() {
              {"edit_reference_board", R"({"feature":"reference_board-1","length":60})"},
              {"insert_part", inserted("lipo-battery", R"("as":"part")")},
              {"confirm_battery", R"({"feature":"library_part-2","points":["protected","fuse"]})"},
-             {"insert_board_template", R"({"template":"game-controller"})"}}};
+             {"insert_board_template", R"({"template":"game-controller"})"},
+             {"link_board", R"({"file":)" + linked_work::kicad(kicad_board::pocket_arcade()) + "}"},
+             {"reload_board", R"({"layout":"layout-6","file":)" + linked_work::kicad(kicad_board::pocket_arcade(9)) + "}"},
+             {"copy_linked_board", R"({"layout":"layout-6"})"}}};
 }
 
 } // namespace examples

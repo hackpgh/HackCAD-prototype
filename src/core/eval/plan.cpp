@@ -4,6 +4,7 @@
  */
 #include "core/eval/plan.h"
 
+#include "core/electronics/linked_gone.h"
 #include "core/params/conditions.h"
 #include "core/params/parameters.h"
 
@@ -148,6 +149,7 @@ Plan plan_of(const core::Model &model, std::string_view only) {
         return *names;
     };
     const auto &types = registry();
+    const core::electronics::GoneItems gone(model);
     for (const auto &part : model.parts)
         for (std::size_t i = 0; i < part->features.size(); ++i) {
             if (part->marker && i >= *part->marker)
@@ -170,6 +172,8 @@ Plan plan_of(const core::Model &model, std::string_view only) {
                 add_number(step, *feature, *part, names_of, name);
             if (how.read)
                 how.read(step, *feature, model, plan, part->id);
+            if (!gone.empty())
+                step.missing = gone.named_in(json::write(json::Value{feature->params}));
             how.place(plan, std::move(step), part->id);
         }
     if (only.empty())

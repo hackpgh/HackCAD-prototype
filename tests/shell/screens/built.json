@@ -1896,6 +1896,7 @@
   "DLG-ELEC-01": {
     "E1": {},
     "E2": { "except": { "Add board": "the words while the game controller is picked; viewport_route_assist_test reads them" } },
+    "E3": { "state": "kicad" },
     "E4": { "state": "proto" },
     "E5": { "state": "perfboard" },
     "E7": { "state": "perfboard" }
@@ -1936,6 +1937,14 @@
     "E2": {},
     "E3": { "in": "E2" },
     "E6": { "state": "read-only" }
+  },
+  "SCR-ELEC-04": {
+    "E1": {},
+    "E2": { "except": { "no part and no hole changed": "the words after a save that moved nothing; viewport_linked_board_test reads them" } },
+    "E3": {},
+    "E4": { "except": { "The copy can be edited here and will no longer follow KiCad.": "asked in the line above the board; viewport_linked_board_test reads it" } },
+    "E5": { "state": "missing" },
+    "E6": { "except": { "Not taken from the file:": "the line under the list; viewport_linked_board_test reads it" } }
   },
   "SCR-ELEC-06": {
     "E1": { "except": { "with spare": "the heading of a column; viewport_wiring_test reads the table" } },

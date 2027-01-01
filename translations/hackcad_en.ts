@@ -119,7 +119,31 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Boards from KiCad are not built yet</source>
+        <source>KiCad file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a .kicad_pcb, .step or .stp file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In KiCad, choose File ▸ Export ▸ STEP and link that file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD couldn&apos;t read a board in this file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -128,6 +152,10 @@
     </message>
     <message>
         <source>Its parts and traces are on it. You can change them all.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You pick the file next.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2503,6 +2531,10 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>KiCad checks the copper of this board. Run its design rules checker there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Type the heights that are missing, or go on without them</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2520,6 +2552,10 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Point at a hole to see what it is joined to. Drag a part to move it, or one of its legs to stretch it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a part, a trace or a hole to light it up. Drag the paper with the right button to move it, turn the wheel to zoom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2648,6 +2684,26 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Unlock them and try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link a KiCad file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>KiCad boards and STEP files (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The copy can be edited here and will no longer follow KiCad.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2990,10 +3046,6 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Link a KiCad file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Boards from KiCad are not built yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11032,6 +11084,13 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>LinkChip</name>
+    <message>
+        <source>Linked · KiCad</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LinkList</name>
     <message>
         <source>%1 per turn</source>
@@ -11261,6 +11320,301 @@ Travel %3</source>
     </message>
     <message>
         <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkTexts</name>
+    <message>
+        <source>d MMM</source>
+        <comment>a day of this year</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>d MMM yyyy</source>
+        <comment>a day of another year</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Showing the last version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Showing the version from %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n parts moved</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 part moved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n parts added</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 part added</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n parts removed</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 part removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n parts with another height</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 part with another height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n holes moved</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 hole moved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n holes added</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 hole added</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n holes removed</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 hole removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n holes with another size</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 hole with another size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>another outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>another thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 reloaded from KiCad: no part and no hole changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 reloaded from KiCad: %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changed · thickness of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changed · outline of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>connector %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hole %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Added · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removed · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moved · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another height · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another size · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <comment>a step and what it lost</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n steps lost what they used: %1.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 step lost what it used: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up to date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up to date · saved %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The KiCad file is not the one shown, as a reload was undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t find %1. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The KiCad file changed but can&apos;t be read. Still showing the last good version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is on another computer, which is asked only when you click Reload. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing has changed since it was linked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last change: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This board comes from KiCad. Change it there, or click Make a copy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkedBanner</name>
+    <message>
+        <source>A board from KiCad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locate file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkedPanel</name>
+    <message>
+        <source>Linked board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locate file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts and their heights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 estimated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not taken from the file:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reload</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

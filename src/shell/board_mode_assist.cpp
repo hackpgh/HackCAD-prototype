@@ -72,7 +72,7 @@ BoardFix BoardMode::assistFix(const QString &net) {
 /** Looks for a way for the open connections of a net; for an empty one, for shorter ways for all traces that are not locked. */
 // trace: R-ELEC-012.C1, C8, SCR-ELEC-02.I5, I6
 void BoardMode::assist(const QString &net) {
-    if (m_assisted || m_isNew || isProto() || !isShown())
+    if (m_assisted || m_isNew || isProto() || isLinked() || !isShown())
         return; // a second click is not a wish to begin again
     m_page->paper().giveUp();
     m_page->say({});

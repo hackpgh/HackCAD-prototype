@@ -23,7 +23,10 @@ namespace core::electronics {
 /** Which boards a command is for. */
 enum class Boards { any, milled, proto };
 
-/** Changes the layout that `args.layout` names; `change(result, layout)` returns why not. */
+/** Why nothing on a board from KiCad can be changed here (R-ELEC-020 C7). */
+inline Refusal linked_read_only() { return {"linked_read_only: This board comes from KiCad. Change it there, or click Make a copy."}; }
+
+/** Changes the layout that `args.layout` names, unless it is linked; `change(result, layout)` returns why not. */
 template <typename Change> std::variant<Applied, Refusal> change_layout(const Model &before, const json::Value &args, Boards boards, std::string_view name, Change change) {
     const auto id = json_fields::text_of(args, "layout");
     const auto place = project_commands::place(before.layouts, id);
@@ -32,6 +35,8 @@ template <typename Change> std::variant<Applied, Refusal> change_layout(const Mo
     const auto &type = before.layouts[place]->type;
     if (boards != Boards::any && is_proto_board(type) != (boards == Boards::proto))
         return Refusal{"The " + type_name(type) + (boards == Boards::proto ? " has no holes for parts." : " is not a milled board.")};
+    if (before.layouts[place]->board.link)
+        return linked_read_only();
     Applied result{before, std::string(name)};
     Layout layout = *before.layouts[place];
     if (std::optional<Refusal> refused = change(result, layout))

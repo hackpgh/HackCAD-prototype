@@ -1,6 +1,7 @@
 #include "core/electronics/board_shape.h"
 
 #include "core/artwork/outlines.h"
+#include "core/electronics/linked.h"
 #include "core/eval/model_steps.h"
 #include "core/sketch/args.h"
 #include "core/sketch/regions.h"
@@ -10,6 +11,7 @@
 #include <cmath>
 #include <cstddef>
 #include <numbers>
+#include <optional>
 #include <string>
 #include <utility>
 #include <variant>
@@ -23,12 +25,31 @@ constexpr int PER_CURVE = 128;
 
 Refusal not_valid(const std::string &why) { return Refusal{"outline_not_valid: " + why}; }
 
+} // namespace
+
 Rim rim_of(kernel::Outline line, std::vector<std::string> names) {
     auto corners = artwork::points_of(line, PER_CURVE);
     return {std::move(line), std::move(names), std::move(corners)};
 }
 
-} // namespace
+json::Value rim_json(const Rim &rim) {
+    json::Array names;
+    for (const auto &name : rim.names)
+        names.push_back({name});
+    return {json::Object{{"line", artwork::outlines_json(rim.line)}, {"names", {std::move(names)}}}};
+}
+
+std::optional<Rim> rim_from(const json::Value &value) {
+    const auto *line = value.member("line");
+    const auto *names = value.member("names") ? value.member("names")->as<json::Array>() : nullptr;
+    auto read = line ? artwork::outline_from(*line) : std::nullopt;
+    if (!read || !names || names->size() != read->size())
+        return std::nullopt;
+    std::vector<std::string> named;
+    for (const auto &name : *names)
+        named.push_back(name.as<std::string>() ? *name.as<std::string>() : std::string());
+    return rim_of(std::move(*read), std::move(named));
+}
 
 double area_of(const BoardShape &shape) {
     double area = std::abs(artwork::area_of(shape.outer.line));
@@ -111,6 +132,8 @@ std::variant<BoardShape, Refusal> shape_of_sketch(const Feature &sketch) {
 }
 
 std::variant<BoardShape, Refusal> shape_of(const Model &model, const Layout &layout) {
+    if (layout.board.link)
+        return shape_of(*layout.board.link);
     if (layout.board.outline.empty())
         return rectangle(layout.width, layout.height, layout.board.corner);
     const auto [sketch, part] = sketch_args::find_sketch(model, layout.board.outline);

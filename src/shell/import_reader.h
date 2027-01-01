@@ -11,6 +11,7 @@
 
 #include "scene.h"
 
+#include <QJsonObject>
 #include <QString>
 
 #include <functional>
@@ -40,6 +41,12 @@ struct ImportRead {
     QString problem;                          ///< Why it was not read; empty when it was, or was stopped.
 };
 
+/** How reading the file of a circuit board ended (R-ELEC-020). */
+struct BoardRead {
+    QJsonObject file; ///< The argument `file` of `link_board` and `reload_board` in hc_schema.json; empty when it was not read.
+    QString problem;  ///< As in ImportRead.
+};
+
 /** Hears how much of the file is read, from 0 to 1; true stops it. On the thread that reads. */
 using ImportProgress = std::function<bool(double done)>;
 
@@ -58,6 +65,9 @@ int serveImport();
  * @param program the app, or another that calls serveImport()
  */
 ImportRead readImport(const QString &path, const QString &program, const ImportProgress &progress);
+
+/** The same for a board, a `.kicad_pcb` file or a STEP file that stands for one. */
+BoardRead readBoard(const QString &path, const QString &program, const ImportProgress &progress);
 
 /** Reads what hc_read_import() gave, in this process. For readImport() and for tests. */
 ImportRead importOf(const std::shared_ptr<hc_import> &import);

@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -76,6 +77,23 @@ TEST(step_file, inches_become_millimetres) {
     ASSERT_TRUE(file) << file.failure().reason;
     ASSERT_EQ(file->bodies.size(), 1u);
     expect_box(file->bodies[0].shape, 25.4, 50.8, 76.2);
+}
+
+// Files of connector makers write a `*` where a unit made from another one has to name its dimensions. Its factor says all that is needed.
+TEST(step_file, a_unit_without_its_dimensions_is_read) {
+    const auto good = written({alone(made(kernel::box(1, 2, 3)))});
+    const auto inches = replaced(in_inches(good), R"(NAMED_UNIT\(#900003\))", "NAMED_UNIT(*)");
+    const auto degrees = added(replaced(good, R"(\( NAMED_UNIT\(\*\) PLANE_ANGLE_UNIT\(\) SI_UNIT\(\$,\.RADIAN\.\) \))", "( CONVERSION_BASED_UNIT('DEGREE',#900001) NAMED_UNIT(*) PLANE_ANGLE_UNIT() )"),
+                               "#900001=PLANE_ANGLE_MEASURE_WITH_UNIT(PLANE_ANGLE_MEASURE(0.0174532925199433),#900002);\n"
+                               "#900002=( NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.) );\n");
+    for (const auto &[bytes, size] : {std::pair(inches, 25.4), std::pair(degrees, 1.0)}) {
+        const auto file = kernel::read_step(bytes);
+        ASSERT_TRUE(file) << file.failure().reason;
+        ASSERT_EQ(file->bodies.size(), 1u);
+        EXPECT_TRUE(file->bodies[0].closed);
+        expect_box(file->bodies[0].shape, size, 2 * size, 3 * size);
+    }
+    EXPECT_NE(reason_of(replaced(inches, R"('INCH',#900001)", "'INCH',$")), "(read)") << "without its factor the size is not known";
 }
 
 // R-XCH-006 TC-2, R-XCH-007 C3: a part once, at each of its places, with names and colours.

@@ -11,6 +11,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QPixmap>
+#include <QPoint>
 #include <QPointF>
 #include <QPolygonF>
 #include <QSet>
@@ -101,6 +102,8 @@ public:
 
     /** Whether the board has holes in a grid, for wires and legs, instead of copper to mill. */
     bool isProto() const { return !m_sheet.isEmpty(); }
+    /** Whether the board is linked from KiCad, so that it is only looked at. */
+    bool isLinked() const { return m_board.contains(u"link"); }
     const HoleSheet &sheet() const { return m_sheet; }
     /** The joined holes that are lit; -1 for none. */
     int litGroup() const;
@@ -152,6 +155,8 @@ public:
     QSize sizeHint() const override;
 
 signals:
+    /** Somebody tried to change a board that is linked from KiCad (R-ELEC-020 C9). */
+    void readOnlyTried();
     /** A command for this board; `layout` is still to be added. */
     void commandWanted(const QString &type, const QJsonObject &args);
     /** Asks for the view `view` ("spot_preview", "hole_preview" or "trace_preview") with these arguments. */
@@ -294,6 +299,7 @@ private:
     QString m_selected, m_said;
     CircuitMark m_mark;       ///< What is lit.
     bool m_looksOnly = false;
+    std::optional<QPoint> m_tries; ///< Where the button went down on something of a linked board, which a drag does not move.
     Tool m_tool = Tool::Select;
     bool m_isTopActive = false;
     QSet<int> m_hidden;

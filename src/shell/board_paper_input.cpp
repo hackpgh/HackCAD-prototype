@@ -238,7 +238,11 @@ void BoardPaper::mousePressEvent(QMouseEvent *event) {
         select(hit.id);
         if (hit.id.isEmpty())
             emit markPicked(markAt(at));
-        if (hit.drags != Dragged::None && !m_looksOnly)
+        if (hit.drags == Dragged::None || m_looksOnly)
+            break;
+        if (isLinked())
+            m_tries = event->pos();
+        else
             startDrag(hit, at, event->pos());
         break;
     }
@@ -249,6 +253,13 @@ void BoardPaper::mousePressEvent(QMouseEvent *event) {
 void BoardPaper::mouseMoveEvent(QMouseEvent *event) {
     if (m_waits != Waits::Nothing)
         return;
+    if (m_tries) {
+        if ((event->pos() - *m_tries).manhattanLength() >= 4) {
+            m_tries.reset();
+            emit readOnlyTried();
+        }
+        return;
+    }
     const auto at = toBoard(event->position());
     if (m_drag.what == Dragged::View) {
         if (!m_drag.started && (event->pos() - m_drag.pressed).manhattanLength() < 4)
@@ -306,6 +317,7 @@ void BoardPaper::mouseMoveEvent(QMouseEvent *event) {
 }
 
 void BoardPaper::mouseReleaseEvent(QMouseEvent *event) {
+    m_tries.reset();
     if (m_isTrailing && event->button() == Qt::LeftButton) {
         m_isTrailing = false;
         if (!m_trail.isEmpty()) // Esc gave it up
@@ -354,8 +366,12 @@ void BoardPaper::mouseDoubleClickEvent(QMouseEvent *event) {
     }
     const auto at = toBoard(event->position());
     const auto hit = hitAt(at);
-    if (hit.drags != Dragged::Segment)
+    if (hit.drags != Dragged::Segment || m_looksOnly)
         return;
+    if (isLinked()) {
+        emit readOnlyTried();
+        return;
+    }
     auto points = pointsOf(trace(hit.id)[u"points"]);
     points.insert(hit.index + 1, exact(nearestOn(points[hit.index], points[hit.index + 1], at)));
     emit commandWanted(u"change_trace"_s, {{u"trace"_s, hit.id}, {u"points"_s, jsonOf(points)}});
@@ -433,6 +449,10 @@ void BoardPaper::keyPressEvent(QKeyEvent *event) {
     }
     if (isProto()) {
         pressHoleKey(*event);
+        return;
+    }
+    if (isLinked() && event->key() != Qt::Key_X) {
+        emit readOnlyTried();
         return;
     }
     const double step = event->modifiers().testFlag(Qt::ShiftModifier) ? 0.1 : 1.0;

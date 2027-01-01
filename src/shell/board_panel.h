@@ -73,6 +73,8 @@ public:
     void showOnlyHeights(bool only);
 
 signals:
+    /** A KiCad file shall be linked instead (R-ELEC-013 C4). */
+    void linkWanted();
     /** One of the connections that are still to make was picked to be the next, by its place among them. */
     void nextWanted(int place);
     /** The next wires are flexible ones, or flat jumpers. */

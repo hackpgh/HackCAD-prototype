@@ -709,6 +709,17 @@ typedef int (*hc_import_progress)(void *user, double done);
  */
 hc_status hc_read_import(const char *path, hc_import_progress progress, void *user, hc_import **import);
 
+/**
+ * Reads a board from KiCad, a `.kicad_pcb` or a STEP file (R-ELEC-020), and the 3D models that it names; otherwise as hc_read_import().
+ * The text that hc_pack_import() gives of it is `file` of the commands `link_board` and `reload_board`; the other functions for an
+ * import do not take a board.
+ * @param path whole, in UTF-8; the project remembers it
+ * @param saved when the file was last changed, as `2026-12-31T14:32:05` in the time of the place, or empty
+ * @param board receives what was read, or null when the call fails: HC_BAD_FILE with the reason, or HC_STOPPED when `progress` said so.
+ * Free it with hc_free_import()
+ */
+hc_status hc_read_board(const char *path, const char *saved, hc_import_progress progress, void *user, hc_import **board);
+
 /** Gives an import as a text for hc_open_import(). It belongs to the import until the next call. */
 hc_status hc_pack_import(hc_import *import, const char **text);
 

@@ -42,6 +42,8 @@ struct Step {
      * stands on two bodies, as a split does, is named `id@body`.
      */
     std::vector<std::string> after = {};
+    /** What it was built on that is not in a file of KiCad any longer, as a sentence; its failure says it too (R-ELEC-021 C6). */
+    std::string missing = {};
     /** A shape that the project keeps, for a body that came from a file. The key has its hash, which `references` gives. */
     std::shared_ptr<const std::string> data = {};
 

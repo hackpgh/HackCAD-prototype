@@ -12,6 +12,7 @@
 #include "core/assembly/solver.h"
 #include "core/assembly/touching.h"
 #include "core/attach/body.h"
+#include "core/electronics/linked_gone.h"
 #include "core/kernel/motion.h"
 #include "core/params/names.h"
 #include "core/params/parameters.h"
@@ -38,6 +39,8 @@ using solver::Type;
 
 /** Why the pick of an end was not found again. */
 std::string lost(const Model &model, const End &end) {
+    if (const auto gone = core::electronics::GoneItems(model).named_in(end.name.path); !gone.empty())
+        return gone + " This joint holds the place where it was. Pick another place.";
     return "What was picked on " + name_at(model, end.place) + " is no longer there, so this joint holds the place where it was. Pick it again.";
 }
 

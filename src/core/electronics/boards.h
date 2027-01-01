@@ -71,6 +71,12 @@ std::vector<ApartView> route_apart_views();
 /** The command that puts a board on the project that is ready to use (R-ELEC-013). */
 std::vector<Command> template_commands();
 std::vector<Command> proto_commands();
+/** The commands of a board that comes from KiCad (R-ELEC-020 to R-ELEC-022). */
+std::vector<Command> linked_commands();
+
+/** The view `linked_boards`, which can be read apart. */
+std::vector<NamedView> linked_views();
+std::vector<ApartView> linked_apart_views();
 
 /** The commands that connect on a proto board: wires, solder bridges, cuts, and taking a connection out of the circuit. */
 std::vector<Command> wire_commands();

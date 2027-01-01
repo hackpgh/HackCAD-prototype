@@ -11,6 +11,7 @@
 #include "core/refusal.h"
 
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <string>
 #include <variant>
@@ -71,6 +72,8 @@ struct Bit {
     double depth = 0.1;                  ///< How deep it goes into the copper.
 };
 
+struct Linked;
+
 /** What only a milled board has. */
 struct Board {
     double corner = 0;       ///< The radius of its corners, when it is a rectangle.
@@ -84,6 +87,7 @@ struct Board {
     std::optional<Bit> bit;                 ///< Nothing until one is chosen (R-ELEC-009 C6).
     std::optional<double> width, clearance; ///< Typed by the member; nothing when they come from the bit.
     bool stays_here = false;                ///< The member said "Not now" to KiCad (R-ELEC-013 C4).
+    std::shared_ptr<const Linked> link = {}; ///< The file of KiCad it comes from (linked.h); such a board has nothing of its own, and nothing edits it.
     json::Object unknown = {};
 };
 

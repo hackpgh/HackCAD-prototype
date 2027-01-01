@@ -6,10 +6,12 @@
 #pragma once
 
 #include "core/electronics/layout.h"
+#include "core/json.h"
 #include "core/kernel/kernel.h"
 #include "core/model.h"
 #include "core/refusal.h"
 
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -29,6 +31,13 @@ struct BoardShape {
     std::vector<Rim> cut_outs;
     double width = 0, height = 0; ///< Of the upright rectangle round it.
 };
+
+/** A closed line with the points for measuring it, close enough for a corner of 25 mm to be off by less than 0.002 mm. */
+Rim rim_of(kernel::Outline line, std::vector<std::string> names);
+
+/** A closed line as `{line, names}`, and back; nothing for what is none. */
+json::Value rim_json(const Rim &rim);
+std::optional<Rim> rim_from(const json::Value &value);
 
 /** The area of the board, without its cut-outs, in mm². */
 double area_of(const BoardShape &shape);

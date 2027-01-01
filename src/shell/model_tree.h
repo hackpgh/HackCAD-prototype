@@ -67,6 +67,7 @@ public:
     struct Board {
         QString id, name;
         int wires = 0;
+        QString linked; ///< What the chip of a board that is linked from KiCad tells; empty for the others.
         bool operator==(const Board &) const = default;
     };
     struct Cable {
@@ -76,6 +77,8 @@ public:
     };
     /** Lists the circuit with its `parts`, by designator, its cables and its boards below the parts of the model; the circuit's tooltip is `circuit`. */
     void showBoards(const QList<Board> &boards, const QStringList &parts, const QList<Cable> &cables, const QString &circuit);
+    /** Selects a part of the model in the list, as a click does. */
+    void choosePart(const QString &part);
     /** Selects the rows of these parts of the circuit, which are lit in the views of the circuit (R-ELEC-014 C3). */
     void showCircuitMark(const QStringList &parts);
 

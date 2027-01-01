@@ -1,7 +1,9 @@
 #include "core/electronics/board.h"
 
+#include "core/electronics/linked.h"
 #include "core/json_fields.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -97,6 +99,8 @@ json::Value to_json(const Board &board) {
         fields.emplace("clearance", json::Value{*board.clearance});
     if (board.stays_here)
         fields.emplace("stays_here", json::Value{true});
+    if (board.link)
+        fields.emplace("link", to_json(*board.link));
     return joined(board.unknown, std::move(fields));
 }
 
@@ -115,7 +119,13 @@ std::variant<Board, Refusal> board_of(const json::Value *value) {
     board.clearance = number_in(value, "clearance");
     board.stays_here = yes(*value, "stays_here", false);
     board.unknown = others(*value, {"corner", "outline", "copper", "thickness", "traces", "vias", "holes", "keep_outs", "bit", "width",
-                                    "clearance", "stays_here"});
+                                    "clearance", "stays_here", "link"});
+    if (const auto *link = value->member("link")) {
+        auto read = linked_of(*link);
+        if (auto *refused = std::get_if<Refusal>(&read))
+            return std::move(*refused);
+        board.link = std::make_shared<const Linked>(std::get<Linked>(std::move(read)));
+    }
     if (const auto *bit = value->member("bit"); bit && bit->as<json::Object>())
         board.bit = Bit{.pointed = text_of(*bit, "kind") != "end",
                         .angle = number_of(*bit, "angle", 30),

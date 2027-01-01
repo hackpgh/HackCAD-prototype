@@ -1,6 +1,7 @@
 #include "core/eval/model_board.h"
 
 #include "core/electronics/board_form.h"
+#include "core/electronics/linked.h"
 #include "core/electronics/mounting_plate.h"
 #include "core/electronics/netlist.h"
 #include "core/electronics/placed.h"
@@ -10,6 +11,7 @@
 #include "core/eval/model_steps.h"
 #include "core/json.h"
 #include "core/kernel/motion.h"
+#include "core/kernel/step.h"
 #include "core/library/build.h"
 #include "core/library/view.h"
 
@@ -30,6 +32,54 @@ using kernel::Error;
 using kernel::Failure;
 using model_steps::reference;
 using model_steps::value;
+
+/** A kernel::Motion from the frame of a part on a board to its place there. */
+kernel::Motion place_of(const Step &step) {
+    // One on the bottom hangs below the board: half a turn about y mirrors its footprint as the bottom side shows it.
+    const kernel::Axis upright{{0, 0, 0}, {0, 0, 1}}, across{{0, 0, 0}, {0, 1, 0}};
+    auto at = kernel::turned(upright, value(step, "rotation"));
+    if (reference(step, "side") == "bottom")
+        at = kernel::then(kernel::turned(across, 180), at);
+    at.shift = {value(step, "x"), value(step, "y"), value(step, "z")};
+    return at;
+}
+
+/** A part of a board from KiCad: its 3D model, or a block when none was found (R-ELEC-020 C3). */
+void read_linked(Step &step, const core::electronics::Linked &link, const std::string &id, const core::Model &model) {
+    const auto part = std::ranges::find(link.parts, id, &core::electronics::LinkedPart::id);
+    if (part == link.parts.end())
+        return model_steps::refuse(step, Error::lost_reference, "The part is not on the board from KiCad any longer.");
+    step.values["x"] = part->at.x;
+    step.values["y"] = part->at.y;
+    step.values["z"] = part->top ? link.thickness : 0;
+    step.values["rotation"] = part->rotation;
+    step.references["side"] = part->top ? "top" : "bottom";
+    if (part->shape.empty()) {
+        step.values["height"] = part->height;
+        step.references["outline"] = json::write(core::electronics::points_json(part->outline));
+        return;
+    }
+    step.references["shape"] = part->shape;
+    if (const auto kept = model.geometry.find(part->shape); kept != model.geometry.end())
+        step.data = kept->second;
+}
+
+/** The body of a part of a board from KiCad in its own frame. */
+kernel::Result<kernel::Shape> linked_body(const Step &step) {
+    if (const auto hash = reference(step, "shape"); !hash.empty()) {
+        if (!step.data || text_of(sha256(*step.data)) != hash)
+            return Failure{Error::bad_input, "Its 3D model is missing or damaged in the project file. Open the board in KiCad, save it, and it is read again."};
+        auto kept = kernel::kept_shape(*step.data);
+        if (!kept)
+            return kept.failure();
+        return std::move(kept->shape);
+    }
+    const auto outline = json::parse(reference(step, "outline"));
+    auto block = core::electronics::block_of(core::electronics::points_of(outline ? &*outline : nullptr), value(step, "height"), step.id);
+    if (!block)
+        return block.failure();
+    return std::move(block->shape);
+}
 
 /** The layout that the feature names; null, and a problem, when it is not there. */
 const core::electronics::Layout *layout_of(Step &step, const core::Feature &feature, const core::Model &model) {
@@ -52,8 +102,11 @@ void take_place(Step &step, const core::Feature &feature) {
 } // namespace
 
 void read_board(Step &step, const core::Feature &feature, const core::Model &model, const Plan & /*plan*/, std::string_view /*part*/) {
-    step.references["process"] = "cnc"; // R-ELEC-008 C9; R-FAB-001 asks the first step of a body
     const auto *layout = layout_of(step, feature, model);
+    if (layout && layout->board.link)
+        step.references["bought"] = "yes"; // it is made from the files of KiCad, not here
+    else
+        step.references["process"] = "cnc"; // R-ELEC-008 C9; R-FAB-001 asks the first step of a body
     if (!layout)
         return;
     const auto form = core::electronics::form_of(model, *layout);
@@ -78,6 +131,8 @@ void read_component(Step &step, const core::Feature &feature, const core::Model 
     if (!layout)
         return;
     const auto *part = model_steps::text_of(feature.params, "part");
+    if (layout->board.link)
+        return read_linked(step, *layout->board.link, part ? *part : std::string(), model);
     const auto placement = std::find_if(layout->placements.begin(), layout->placements.end(), [&](const auto &one) { return part && one.part == *part; });
     const auto *listed = part && model.netlist ? core::electronics::part_named(*model.netlist, *part) : nullptr;
     if (placement == layout->placements.end() || !placement->spot || !listed)
@@ -101,11 +156,19 @@ void read_component(Step &step, const core::Feature &feature, const core::Model 
 
 kernel::Result<Solid> component(const Inputs &inputs) {
     const auto &step = inputs.step;
-    const auto part = model_library::part_of(step);
+    std::optional<kernel::Shape> shape;
+    const bool linked = step.references.contains("shape") || step.references.contains("outline");
+    if (linked) {
+        auto body = linked_body(step);
+        if (!body)
+            return body.failure();
+        shape = std::move(*body);
+    }
+    const auto part = linked ? kernel::Result<library::Part>(library::Part{}) : model_library::part_of(step);
     if (!part)
         return part.failure();
-    std::optional<kernel::Shape> shape;
-    if (const double height = value(step, "height"); height > 0) {
+    if (linked) {
+    } else if (const double height = value(step, "height"); height > 0) {
         const auto block = core::electronics::block_of(part->electronic->outline, height, step.id);
         if (!block)
             return block.failure();
@@ -116,13 +179,7 @@ kernel::Result<Solid> component(const Inputs &inputs) {
             return Failure{Error::bad_input, refused->reason};
         shape = std::get<kernel::Shape>(std::move(built));
     }
-    // One on the bottom hangs below the board: half a turn about y mirrors its footprint as the bottom side shows it.
-    const kernel::Axis upright{{0, 0, 0}, {0, 0, 1}}, across{{0, 0, 0}, {0, 1, 0}};
-    auto at = kernel::turned(upright, value(step, "rotation"));
-    if (reference(step, "side") == "bottom")
-        at = kernel::then(kernel::turned(across, 180), at);
-    at.shift = {value(step, "x"), value(step, "y"), value(step, "z")};
-    auto made = kernel::placed(*shape, at);
+    auto made = kernel::placed(*shape, place_of(step));
     if (!made)
         return made.failure();
     Solid solid{made->shape, {}};

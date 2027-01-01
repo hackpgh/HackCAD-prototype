@@ -214,6 +214,10 @@ void BoardMode::reroute(const QJsonObject &what) {
 }
 
 void BoardMode::hold(const QJsonObject &what) {
+    if (isLinked()) {
+        tellReadOnly();
+        return;
+    }
     if (m_host.tools.active() != "place_part"_L1)
         m_host.tools.endActive();
     auto &paper = m_page->paper();
@@ -228,6 +232,8 @@ void BoardMode::showMenu(const QString &id, const QPoint &at, const QPointF &pla
         showProtoMenu(id, at, place);
         return;
     }
+    if (isLinked()) // nothing in the menu could be done
+        return;
     auto &paper = m_page->paper();
     auto *menu = new QMenu(m_page);
     menu->setAttribute(Qt::WA_DeleteOnClose);

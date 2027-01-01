@@ -26,7 +26,7 @@ using fields::unknown_entry;
 using kernel::Point2;
 using Known = std::set<std::string, std::less<>>;
 
-const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol", "board", "rules"};
+const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol", "board", "rules", "bare"};
 const Known LEADS = {"shortest", "longest"};
 const Known PIN = {"number", "name", "role", "can", "called", "note", "reserved", "needs", "signal", "power"};
 const Known WIRE_END = {"pin", "at"};
@@ -179,7 +179,7 @@ std::optional<Refusal> read_pins(const json::Value &value, Electronic &part) {
         if (!numbers.insert(pin.number).second)
             return Refusal{"Two pins have the number \"" + pin.number + "\"."};
     }
-    if (part.pins.empty())
+    if (part.pins.empty() && !part.bare)
         return Refusal{"An electronic part needs \"pins\"."};
     return std::nullopt;
 }
@@ -288,6 +288,7 @@ std::variant<Electronic, Refusal> read_electronic(const json::Value &value) {
     part.ratings = core::electronics::ratings_of(value.member("ratings"));
     part.at_edge = json_fields::yes(value, "edge", false);
     part.warm = json_fields::yes(value, "warm", false);
+    part.bare = json_fields::yes(value, "bare", false);
     if (auto refusal = read_pins(value, part))
         return *refusal;
     if (auto refusal = each(value, "pads", PAD, [&](const json::Value &item) { return take_pad(item, part); }))

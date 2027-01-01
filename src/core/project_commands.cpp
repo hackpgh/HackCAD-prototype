@@ -1,6 +1,8 @@
 #include "core/project_commands.h"
 
 #include "core/electronics/boards.h"
+#include "core/electronics/change_layout.h"
+#include "core/electronics/linked_change.h"
 #include "core/params/commands.h"
 #include "core/print/process.h"
 #include "core/sketch/args.h"
@@ -134,6 +136,8 @@ Outcome rename_feature(const Model &before, const json::Value &args) {
 /** Deletes one feature; a library part with the footprints it cuts into its hosts (R-LIB-006 C3), its mount turned off. */
 Outcome delete_feature(const Model &before, const json::Value &args) {
     const auto &id = text(args, "feature");
+    if (electronics::is_linked_part(before, id))
+        return electronics::linked_read_only();
     auto outcome = erase_feature(before, id);
     if (auto *done = std::get_if<Applied>(&outcome)) {
         let_go(done->model, id);

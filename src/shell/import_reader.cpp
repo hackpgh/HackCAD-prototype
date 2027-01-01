@@ -108,18 +108,54 @@ ImportReport reportOf(const QJsonObject &json) {
 
 ImportRead refused(const QString &problem) { return {.import = nullptr, .report = {}, .mesh = nullptr, .problem = problem}; }
 
+/** What the other process gave back: the packed file, or why there is none; neither when it was stopped. */
+struct Answer {
+    QByteArray packed;
+    QString problem;
+};
+
 /** The answer that the other process wrote. */
-ImportRead answerIn(const QString &path) {
+Answer answerIn(const QString &path) {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
-        return refused(Texts::tr("Its text is damaged."));
-    const auto answer = file.readAll(); // it ends with a zero byte that is not counted, as the core needs it
+        return {.packed = {}, .problem = Texts::tr("Its text is damaged.")};
+    const auto answer = file.readAll();
     if (answer.startsWith(READ_BADLY))
-        return refused(QString::fromUtf8(answer.sliced(READ_BADLY.size())));
-    hc_import *opened = nullptr;
-    if (!answer.startsWith(READ_WELL) || hc_open_import(answer.constData() + READ_WELL.size(), &opened) != HC_OK)
-        return refused(Texts::tr("Its text is damaged."));
-    return importOf(std::shared_ptr<hc_import>(opened, &hc_free_import));
+        return {.packed = {}, .problem = QString::fromUtf8(answer.sliced(READ_BADLY.size()))};
+    if (!answer.startsWith(READ_WELL))
+        return {.packed = {}, .problem = Texts::tr("Its text is damaged.")};
+    return {.packed = answer.sliced(READ_WELL.size()), .problem = {}}; // it ends with a zero byte that is not counted, as the core needs it
+}
+
+/** Has a process of its own read the file; `more` is what it gets to know beside the path, each after a zero byte. */
+Answer askProcess(const QString &path, const QByteArray &more, const QString &program, const ImportProgress &progress) {
+    const QTemporaryDir folder;
+    if (!folder.isValid())
+        return {.packed = {}, .problem = Texts::tr("There is no room for temporary files.")};
+    const auto answer = folder.filePath(QStringLiteral("answer"));
+    QProcess reader;
+    reader.setWorkingDirectory(folder.path());
+    reader.setStandardErrorFile(QProcess::nullDevice());
+    reader.start(program, {QLatin1StringView(IMPORT_ARGUMENT)});
+    if (!reader.waitForStarted(START_WITHIN))
+        return {.packed = {}, .problem = Texts::tr("HackCAD could not start reading it.")};
+    reader.write(QFileInfo(path).absoluteFilePath().toUtf8() + '\0' + answer.toUtf8() + more);
+    reader.closeWriteChannel();
+    double done = 0;
+    while (reader.state() != QProcess::NotRunning) {
+        reader.waitForReadyRead(LOOK_EVERY);
+        while (reader.canReadLine())
+            if (const auto line = reader.readLine().trimmed(); line.startsWith(PROGRESS))
+                done = std::clamp(line.sliced(PROGRESS.size()).toDouble(), 0.0, 1.0);
+        if (progress && progress(done)) {
+            reader.kill();
+            reader.waitForFinished();
+            return {};
+        }
+    }
+    if (reader.exitStatus() != QProcess::NormalExit || reader.exitCode() != EXIT_SUCCESS)
+        return {.packed = {}, .problem = Texts::tr("Its text is damaged.")};
+    return answerIn(answer);
 }
 
 } // namespace
@@ -130,11 +166,12 @@ int serveImport() {
     if (!asked.open(stdin, QIODevice::ReadOnly))
         return EXIT_FAILURE;
     const auto paths = asked.readAll().split('\0');
-    if (paths.size() != 2)
+    const bool isBoard = paths.size() == 3; // with the time it was saved
+    if (paths.size() != 2 && !isBoard)
         return EXIT_FAILURE;
     Teller teller;
     hc_import *read = nullptr;
-    const auto status = hc_read_import(paths[0].constData(), &tell, &teller, &read);
+    const auto status = isBoard ? hc_read_board(paths[0].constData(), paths[2].constData(), &tell, &teller, &read) : hc_read_import(paths[0].constData(), &tell, &teller, &read);
     const Import owned(read, &hc_free_import);
     const char *text = nullptr;
     const bool isRead = status == HC_OK && hc_pack_import(read, &text) == HC_OK;
@@ -147,36 +184,23 @@ int serveImport() {
 }
 
 ImportRead readImport(const QString &path, const QString &program, const ImportProgress &progress) {
-    const QTemporaryDir folder;
-    if (!folder.isValid())
-        return refused(Texts::tr("There is no room for temporary files."));
-    const auto answer = folder.filePath(QStringLiteral("answer"));
-    QProcess reader;
-    reader.setWorkingDirectory(folder.path());
-    reader.setStandardErrorFile(QProcess::nullDevice());
-    reader.start(program, {QLatin1StringView(IMPORT_ARGUMENT)});
-    if (!reader.waitForStarted(START_WITHIN))
-        return refused(Texts::tr("HackCAD could not start reading it."));
-    reader.write(QFileInfo(path).absoluteFilePath().toUtf8() + '\0' + answer.toUtf8());
-    reader.closeWriteChannel();
-    const auto end = [&reader] {
-        reader.kill();
-        reader.waitForFinished();
-    };
-    double done = 0;
-    while (reader.state() != QProcess::NotRunning) {
-        reader.waitForReadyRead(LOOK_EVERY);
-        while (reader.canReadLine())
-            if (const auto line = reader.readLine().trimmed(); line.startsWith(PROGRESS))
-                done = std::clamp(line.sliced(PROGRESS.size()).toDouble(), 0.0, 1.0);
-        if (progress && progress(done)) {
-            end();
-            return {};
-        }
-    }
-    if (reader.exitStatus() != QProcess::NormalExit || reader.exitCode() != EXIT_SUCCESS)
+    const auto answer = askProcess(path, {}, program, progress);
+    if (answer.packed.isEmpty())
+        return refused(answer.problem);
+    hc_import *opened = nullptr;
+    if (hc_open_import(answer.packed.constData(), &opened) != HC_OK)
         return refused(Texts::tr("Its text is damaged."));
-    return answerIn(answer);
+    return importOf(std::shared_ptr<hc_import>(opened, &hc_free_import));
+}
+
+// trace: A-XCH-1.K6, R-ELEC-020.C1
+BoardRead readBoard(const QString &path, const QString &program, const ImportProgress &progress) {
+    const auto saved = QFileInfo(path).lastModified().toLocalTime().toString(QStringLiteral("yyyy-MM-ddTHH:mm:ss"));
+    const auto answer = askProcess(path, '\0' + saved.toUtf8(), program, progress);
+    BoardRead read{.file = QJsonDocument::fromJson(answer.packed).object(), .problem = answer.problem};
+    if (read.file.isEmpty() && read.problem.isEmpty() && !answer.packed.isEmpty())
+        read.problem = Texts::tr("Its text is damaged.");
+    return read;
 }
 
 ImportRead importOf(const std::shared_ptr<hc_import> &import) {

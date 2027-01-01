@@ -8,6 +8,8 @@
 #include "core/modules.h"
 
 #include "../examples/library.h"
+#include "../kicad/kicad_board.h"
+#include "../kicad/linked_text.h"
 #include "walk.h"
 
 #include <algorithm>
@@ -39,7 +41,7 @@ inline Walk electronics() {
     Walk walk{.module = "electronics", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     const auto done = std::make_shared<std::size_t>(0);
     walk.waiting.emplace_back([done](const Step &step, const std::string &chosen) -> std::optional<std::string> {
-        static const std::array<std::pair<const char *, const char *>, 34> plan{{
+        static const std::array<std::pair<const char *, const char *>, 37> plan{{
             {"add_layout", R"({"type":"stripboard","columns":24,"rows":10})"},
             {"add_electronic_part", R"({"library":"resistor","prefix":"R","value":"10 kΩ","pins":[{"number":"1"},{"number":"2"}]})"},
             {"add_electronic_part", R"({"library":"button","prefix":"S","pins":[{"number":"1"},{"number":"2"}]})"},
@@ -74,6 +76,9 @@ inline Walk electronics() {
             {"take_off_board", R"("part":"R1")"},
             {"decline_kicad", nullptr},
             {"insert_board_template", R"({"template":"game-controller"})"},
+            {"link_board", nullptr},
+            {"reload_board", nullptr},
+            {"copy_linked_board", nullptr},
         }};
         const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
         if (*done == plan.size() || step.number <= 320 || !step.types.count(replaced) || waits(replaced))
@@ -93,7 +98,14 @@ inline Walk electronics() {
             const auto earth = std::ranges::find_if(nets, [](const auto &net) { return net.name == "EARTH"; });
             return of_board(R"("rail":"+","net":")" + earth->id + "\"");
         }
-        if (std::string_view(type) == "delete_layout" || std::string_view(type) == "decline_kicad")
+        if (std::string_view(type) == "link_board")
+            return commands::make(type, R"({"file":)" + linked_work::kicad(kicad_board::pocket_arcade()) + "}");
+        if (std::string_view(type) == "reload_board") {
+            auto moved = kicad_board::pocket_arcade();
+            moved.part("J1").x += 1;
+            return of_board(R"("file":)" + linked_work::kicad(moved));
+        }
+        if (std::string_view(type) == "delete_layout" || std::string_view(type) == "decline_kicad" || std::string_view(type) == "copy_linked_board")
             return commands::make(type, R"({"layout":")" + step.model.layouts.back()->id + "\"}");
         if (args)
             return *args == '{' ? commands::make(type, args) : of_board(args);

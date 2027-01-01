@@ -2,6 +2,7 @@
 
 #include "body_processes.h"
 #include "interface_scale.h"
+#include "link_chip.h"
 #include "lock.h"
 #include "name_field.h"
 #include "process_chips.h"
@@ -230,6 +231,15 @@ void ModelTree::addBoards(const QSet<QString> &closed) {
         auto *row = new QTreeWidgetItem(m_tree, {board.name});
         row->setData(0, TYPE, LAYOUT);
         row->setData(0, FEATURE, board.id);
+        if (!board.linked.isEmpty()) { // trace: SCR-ELEC-04.E1, R-ELEC-020.C9
+            auto *chip = new LinkChip; // on a row of its own, as it is longer than the names have room for
+            chip->showTip(board.linked);
+            auto *linked = new QTreeWidgetItem(row);
+            linked->setData(0, TYPE, LAYOUT);
+            linked->setData(0, FEATURE, board.id);
+            linked->setData(0, Qt::AccessibleTextRole, chip->text());
+            m_tree->setItemWidget(linked, 0, chip);
+        }
         if (board.wires > 0) { // which opens the board too
             auto *wires = new QTreeWidgetItem(row, {tr("Wires × %1").arg(board.wires)});
             wires->setData(0, TYPE, LAYOUT);
@@ -580,6 +590,16 @@ bool ModelTree::eventFilter(QObject *watched, QEvent *event) {
                 return true;
             }
     return QTabWidget::eventFilter(watched, event);
+}
+
+void ModelTree::choosePart(const QString &part) {
+    for (int i = 0; i < m_tree->topLevelItemCount(); ++i)
+        if (auto *row = m_tree->topLevelItem(i); row->data(0, FEATURE).toString() == part) {
+            m_tree->clearSelection();
+            row->setSelected(true); // which selects it everywhere, through select()
+            m_tree->setCurrentItem(row, 0, QItemSelectionModel::NoUpdate);
+            return;
+        }
 }
 
 /** Selects the bodies of the marked rows of a list; those of all its features for a part. */

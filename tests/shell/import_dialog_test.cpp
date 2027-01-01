@@ -13,6 +13,7 @@
 #include "viewport.h"
 #include "waiting.h"
 
+#include "../core/kicad/kicad_board.h"
 #include "../core/mesh_text.h"
 #include "../core/step_text.h"
 
@@ -119,6 +120,7 @@ class ImportDialogTest : public QObject {
     void damagedFiles();
     void someFacesFail();
     void theReaderFails();
+    void aBoardIsReadToo();
     void cancelEndsTheReading();
     void aMeshMadeAndLargeNumbers();
     void menuSearchAndDrop();
@@ -268,6 +270,25 @@ void ImportDialogTest::theReaderFails() {
     QVERIFY2(right.import, qPrintable(right.problem));
     QCOMPARE(right.report.triangles, 12);
     QCOMPARE(right.report.file, u"a.stl"_s);
+}
+
+// A board from KiCad goes the same way, as it is foreign too (A-XCH-1.K6, R-ELEC-020).
+void ImportDialogTest::aBoardIsReadToo() {
+    const QTemporaryDir folder;
+    const auto path = folder.filePath(u"arcade.kicad_pcb"_s);
+    const auto text = kicad_board::pocket_arcade().text();
+    QVERIFY(putFile(path, QByteArray::fromStdString(text)));
+    const auto read = readBoard(path, APP, {});
+    QVERIFY2(read.problem.isEmpty(), qPrintable(read.problem));
+    QCOMPARE(read.file[u"board"][u"file"].toString(), u"arcade.kicad_pcb"_s);
+    QVERIFY(putFile(path, QByteArray::fromStdString(text.substr(0, text.size() / 2))));
+    const auto half = readBoard(path, APP, {});
+    QVERIFY(half.file.isEmpty());
+    QVERIFY2(half.problem.startsWith(u"Line "_s), qPrintable(half.problem));
+    const auto wrong = readBoard(path, QCoreApplication::applicationFilePath(), {}); // it does not know the argument
+    QVERIFY(wrong.file.isEmpty() && !wrong.problem.isEmpty());
+    const auto stopped = readBoard(path, APP, [](double) { return true; });
+    QVERIFY(stopped.file.isEmpty() && stopped.problem.isEmpty());
 }
 
 // S1 and R-XCH-006 TC-3 step 4: Cancel in a large file takes 2 s at most, and nothing changes.

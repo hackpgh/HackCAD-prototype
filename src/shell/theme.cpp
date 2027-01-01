@@ -75,6 +75,8 @@ QColor checkColour(const QPalette &palette) {
     return palette.window().color().lightness() < 128 ? QColor(0xffb74d) : QColor(0x9a5b00);
 }
 
+QColor linkColour(const QPalette &palette) { return viewColours(palette).overlay; }
+
 QFont smallFont(QFont font, double smallest) {
     font.setPointSizeF(std::max(font.pointSizeF() - scaled(1.5), smallest));
     return font;

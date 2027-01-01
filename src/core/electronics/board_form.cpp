@@ -1,5 +1,6 @@
 #include "core/electronics/board_form.h"
 
+#include "core/electronics/linked.h"
 #include "core/artwork/outlines.h"
 #include "core/eval/model_steps.h"
 #include "core/json_fields.h"
@@ -51,29 +52,48 @@ features::Region region_of(std::string name, const Rim &outer, const std::vector
     return region;
 }
 
-json::Value rim_json(const Rim &rim) {
-    json::Array names;
-    for (const auto &name : rim.names)
-        names.push_back({name});
-    return {json::Object{{"line", artwork::outlines_json(rim.line)}, {"names", {std::move(names)}}}};
+/** What stands on the board where `part` lies; its outline and ports move over. */
+FormBody body_of(PlacedPart &part, bool warm) {
+    return {.part = part.part,
+            .name = part.library->name,
+            .outline = std::move(part.outline),
+            .at = part.spot.at,
+            .rotation = part.rotation,
+            .top = part.spot.top,
+            .height = part.height(),
+            .ports = std::move(part.ports),
+            .warm = warm};
 }
 
-std::optional<Rim> rim_from(const json::Value &value) {
-    const auto *line = value.member("line");
-    const auto *names = value.member("names") ? value.member("names")->as<json::Array>() : nullptr;
-    auto read = line ? artwork::outline_from(*line) : std::nullopt;
-    if (!read || !names || names->size() != read->size())
-        return std::nullopt;
-    Rim rim{std::move(*read), {}};
-    for (const auto &name : *names)
-        rim.names.push_back(name.as<std::string>() ? *name.as<std::string>() : std::string());
-    rim.corners = artwork::points_of(rim.line);
-    return rim;
+/** The form of a linked board: its holes have the IDs that stay when the file is read again. */
+BoardForm form_of(const Linked &link) {
+    BoardForm form;
+    form.shape = shape_of(link);
+    form.thickness = link.thickness;
+    for (const auto &hole : link.holes) {
+        const bool slot = std::hypot(hole.to.x - hole.at.x, hole.to.y - hole.at.y) > 1e-6;
+        form.holes.push_back({hole.id, {slot ? std::vector{hole.at, hole.to} : std::vector{hole.at}, hole.diameter / 2}});
+    }
+    const bool pads = cuts_pads(link);
+    auto placed = placed_parts(link);
+    for (std::size_t i = 0; i < placed.size(); ++i) {
+        auto &part = placed[i];
+        const auto &from = link.parts[i];
+        for (std::size_t n = 0; pads && n < part.pads.size(); ++n)
+            if (part.pads[n].hole)
+                form.holes.push_back({from.pads[n].id, *part.pads[n].hole});
+        for (std::size_t n = 0; n < part.holes.size(); ++n)
+            form.holes.push_back({from.holes[n].id, part.holes[n]});
+        form.bodies.push_back(body_of(part, false));
+    }
+    return form;
 }
 
 } // namespace
 
 std::variant<BoardForm, Refusal> form_of(const Model &model, const Layout &layout) {
+    if (layout.board.link)
+        return form_of(*layout.board.link);
     auto shape = shape_of(model, layout);
     if (auto *refused = std::get_if<Refusal>(&shape))
         return std::move(*refused);
@@ -90,15 +110,7 @@ std::variant<BoardForm, Refusal> form_of(const Model &model, const Layout &layou
                 form.holes.push_back({part.part + "-pad-" + std::to_string(i + 1), *part.pads[i].hole});
         for (std::size_t i = 0; i < part.holes.size(); ++i)
             form.holes.push_back({part.part + "-hole-" + std::to_string(i + 1), part.holes[i]});
-        form.bodies.push_back({.part = part.part,
-                               .name = part.library->name,
-                               .outline = std::move(part.outline),
-                               .at = part.spot.at,
-                               .rotation = part.rotation,
-                               .top = part.spot.top,
-                               .height = part.height(),
-                               .ports = std::move(part.ports),
-                               .warm = part.library->electronic->warm});
+        form.bodies.push_back(body_of(part, part.library->electronic->warm));
     }
     return form;
 }

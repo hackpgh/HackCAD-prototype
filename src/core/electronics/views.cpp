@@ -6,6 +6,7 @@
 #include "core/electronics/module.h"
 
 #include "core/session.h"
+#include "core/electronics/board_features.h"
 #include "core/electronics/boards.h"
 #include "core/electronics/layout.h"
 #include "core/electronics/module_commands.h"
@@ -49,15 +50,18 @@ json::Value read_netlist(const Model &model) {
                                          {"pins", text_list(net.pins)},
                                          {"connections", {double(connections(net))}}}});
     }
-    for (const auto &layout : model.layouts)
+    for (const auto &layout : model.layouts) {
+        const auto *part = part_of_board(model, layout->id);
         layouts.push_back({json::Object{{"id", {layout->id}},
                                         {"type", {layout->type}},
                                         {"name", {type_name(layout->type)}},
+                                        {"part", {part ? part->name : std::string()}},
                                         {"columns", {double(layout->columns)}},
                                         {"rows", {double(layout->rows)}},
                                         {"width", {layout->width}},
                                         {"height", {layout->height}},
                                         {"wires", {double(layout->wires.size())}}}});
+    }
     json::Array cables;
     if (model.netlist)
         for (const auto &cable : model.netlist->cables)
@@ -74,14 +78,14 @@ json::Value read_netlist(const Model &model) {
 std::vector<NamedView> views() {
     auto all = board_views();
     all.insert(all.begin(), {"netlist", &read_now});
-    for (const auto &more : {route_views(), proto_views(), wiring_views(), schematic_views(), module_views()})
+    for (const auto &more : {linked_views(), route_views(), proto_views(), wiring_views(), schematic_views(), module_views()})
         all.insert(all.end(), more.begin(), more.end());
     return all;
 }
 
 std::vector<ApartView> apart_views() {
     auto all = board_apart_views();
-    for (const auto &more : {route_apart_views(), proto_apart_views(), wiring_apart_views(), schematic_apart_views(), module_apart_views()})
+    for (const auto &more : {linked_apart_views(), route_apart_views(), proto_apart_views(), wiring_apart_views(), schematic_apart_views(), module_apart_views()})
         all.insert(all.end(), more.begin(), more.end());
     return all;
 }

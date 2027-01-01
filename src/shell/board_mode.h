@@ -8,6 +8,9 @@
 #include "board_page.h"
 #include "board_panel.h"
 #include "circuit_mark.h"
+#include "linked_banner.h"
+#include "linked_boards.h"
+#include "linked_panel.h"
 #include "status_block.h"
 #include "workspace_mode.h"
 
@@ -20,6 +23,7 @@
 #include <QString>
 #include <QTimer>
 
+#include <functional>
 #include <optional>
 
 class AddBoardDialog;
@@ -47,6 +51,12 @@ public:
     const QString &layout() const { return m_layout; }
     /** Whether the status block counts the connections of the open board, so that nobody else has to. */
     bool countsConnections() const { return !openConnections().isEmpty(); }
+    /** The boards that are linked from KiCad, and how their files stand. */
+    LinkedBoards &links() const { return *m_links; }
+    LinkedPanel &linkedPanel() const { return *m_linkedPanel; }
+    LinkedBanner &banner() const { return *m_banner; }
+    /** Asks for the file of a link in this way instead of with the file dialog, for tests. */
+    void setAskFile(std::function<QString()> ask) { m_askFile = std::move(ask); }
     /** Whether an answer of the core is awaited. */
     bool isReading() const;
 
@@ -67,6 +77,7 @@ signals:
     void modulesWanted();
 
 private:
+    static bool isBoardTool(const QString &tool);
     bool hasModules() const;
     /** What the page draws next, and with which arguments. */
     struct Question {
@@ -79,7 +90,7 @@ private:
     void buildTools();
     void joinPage();
     void joinPanel();
-    void ask(const QString &why);
+    void ask(const QString &why, bool isLink = false);
     void beginNew();
     void make();
     void makeReady(const QString &type, const QJsonObject &args);
@@ -110,7 +121,10 @@ private:
     void hold(const QJsonObject &what);
     /** The boards of the project, as ID and name; only those to mill, or all. */
     QList<QPair<QString, QString>> boards(bool onlyMilled = false) const;
+    /** The boards that a tool can change: all but those that are linked from KiCad. */
+    QList<QPair<QString, QString>> ownBoards() const;
     bool isProto() const { return m_board.contains(u"joined"); }
+    bool isLinked() const { return m_board.contains(u"link"); }
     /** What kind of board is open: "Perfboard". */
     QString kindName() const;
     void readNow();
@@ -139,6 +153,20 @@ private:
     void showProtoMenu(const QString &id, const QPoint &at, const QPointF &place);
     void followProject();
 
+    // Boards that are linked from KiCad, in board_mode_linked.cpp
+    void joinLinks();
+    bool holdsReload() const;
+    QString askKicadFile() const;
+    void pickLink();
+    void locate(const QString &layout);
+    void showLinks();
+    void showInTree();
+    void holdLinked();
+    void tellReadOnly();
+    void askCopy();
+    void makeCopy();
+    void showChanges(const QString &layout);
+
     // The views of the circuit, in board_mode_views.cpp
     void joinViews();
     void setViews(CircuitView main, std::optional<CircuitView> beside);
@@ -164,6 +192,10 @@ private:
     QPointer<BoardPanel> m_panel;
     QPointer<AddBoardDialog> m_dialog;
     QPointer<CircuitPanel> m_circuitPanel;
+    QPointer<LinkedPanel> m_linkedPanel;
+    QPointer<LinkedBanner> m_banner;
+    LinkedBoards *m_links;
+    std::function<QString()> m_askFile;
     QJsonObject m_circuit; ///< The last answer about the netlist: what there is to light, and the boards.
     CircuitView m_main = CircuitView::Board; ///< The first view that is open.
     std::optional<CircuitView> m_beside;     ///< The view beside it.

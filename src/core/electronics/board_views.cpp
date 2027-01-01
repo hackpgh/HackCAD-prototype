@@ -8,7 +8,9 @@
 #include "core/electronics/board_json.h"
 #include "core/electronics/board_shape.h"
 #include "core/electronics/boards.h"
+#include "core/electronics/change_layout.h"
 #include "core/electronics/copper.h"
+#include "core/electronics/linked_views.h"
 #include "core/electronics/placed.h"
 #include "core/electronics/rules.h"
 #include "core/json_fields.h"
@@ -56,24 +58,6 @@ json::Value finding_json(const Model &model, const Finding &finding) {
                          {"nets", text_list(names)},
                          {"measured", optional_json(finding.measured)},
                          {"required", optional_json(finding.required)}}};
-}
-
-json::Value rules_json(const Board &board) {
-    const auto rules = rules_of(board);
-    json::Value bit;
-    if (board.bit)
-        bit = {json::Object{{"kind", {board.bit->pointed ? "v" : "end"}},
-                            {"angle", {board.bit->angle}},
-                            {"tip", {board.bit->tip}},
-                            {"diameter", {board.bit->diameter}},
-                            {"depth", {board.bit->depth}}}};
-    return {json::Object{{"width", {rules.width}},
-                         {"clearance", {rules.clearance}},
-                         {"least_width", {rules.least_width}},
-                         {"least_clearance", {rules.least_clearance}},
-                         {"cut", {rules.cut}},
-                         {"checked", {rules.checked}},
-                         {"bit", std::move(bit)}}};
 }
 
 /** Traces or vias; the copper says the net of one that was drawn for a net that is gone. */
@@ -130,6 +114,8 @@ json::Value read_board(const Model &model, const json::Value &args) {
     const auto *layout = milled(model, args);
     if (!layout)
         return unknown_layout(args);
+    if (layout->board.link)
+        return linked_board_json(model, *layout);
     const auto &board = layout->board;
     const auto shape = shape_of(model, *layout);
     const auto *form = std::get_if<BoardShape>(&shape);
@@ -180,6 +166,8 @@ json::Value read_check(const Model &model, const json::Value &args, const Stop &
     const auto *layout = milled(model, args);
     if (!layout)
         return unknown_layout(args);
+    if (layout->board.link) // KiCad checks it
+        return {json::Object{{"layout", {layout->id}}, {"problem", {""}}, {"errors", {json::Array{}}}, {"unrouted", {json::Array{}}}}};
     const auto checked = check_board(model, *layout, stop);
     json::Array errors, unrouted;
     if (const auto *found = std::get_if<Checked>(&checked)) {
@@ -223,6 +211,8 @@ json::Value read_trace(const Model &model, const json::Value &args, const Stop &
     const auto *layout = milled(model, args);
     if (!layout)
         return unknown_layout(args);
+    if (layout->board.link)
+        return {json::Object{{"problem", {linked_read_only().reason}}}};
     if (const auto id = text_of(args, "trace"); !id.empty()) {
         const auto changed = change_trace(model, args);
         const auto *done = std::get_if<Applied>(&changed);
@@ -260,6 +250,8 @@ json::Value read_spot(const Model &model, const json::Value &args, const Stop &s
     const auto *layout = milled(model, args);
     if (!layout)
         return unknown_layout(args);
+    if (layout->board.link)
+        return {json::Object{{"problem", {linked_read_only().reason}}}};
     auto wanted = *args.as<json::Object>();
     const auto designator = text_of(args, "part");
     Point2 at{number_of(args, "x", 0), number_of(args, "y", 0)};

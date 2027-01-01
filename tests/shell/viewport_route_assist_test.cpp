@@ -272,6 +272,18 @@ void ViewportRouteAssistTest::aLargeBoardSuggestsKicad() {
     QVERIFY(suggested());
     QCOMPARE(bench.in<QLabel>(u"kicadWords"_s)->text(), u"This board has 51 connections. KiCad is a better tool for it."_s);
     QCOMPARE(bench.in<QPushButton>(u"boardLinkKicad"_s)->text(), u"Link a KiCad file"_s);
+    bool isAsked = false;
+    bench.mode().setAskFile([&isAsked] {
+        isAsked = true;
+        return QString();
+    });
+    bench.click(u"boardLinkKicad"_s); // leads to the card of the dialog, and from there to the file
+    QTRY_VERIFY(bench.mode().dialog());
+    QVERIFY(bench.mode().dialog()->findChild<QAbstractButton *>(u"boardKicad"_s)->isChecked());
+    bench.mode().dialog()->findChild<QPushButton *>(u"linkBrowse"_s)->click();
+    QVERIFY(isAsked);
+    bench.mode().dialog()->reject();
+    QTRY_VERIFY(!bench.mode().dialog());
     bench.click(u"boardStayHere"_s);
     QVERIFY(bench.ready());
     QVERIFY(!suggested());

@@ -28,6 +28,9 @@ QColor rightColour(const QPalette &palette);
 /** The colour of what is to be checked: amber, readable on the window, in a field and on the model. */
 QColor checkColour(const QPalette &palette);
 
+/** The colour of what is linked from another program, such as a board from KiCad: violet, readable on the window and in a list. */
+QColor linkColour(const QPalette &palette);
+
 /** The font for what is less important, such as the description of a tool: 1.5 pt at 100 % smaller, but not below `smallest`. */
 QFont smallFont(QFont font, double smallest = smallestText());
 
@@ -50,7 +53,7 @@ struct ViewColours {
     QColor ghost, ghostFailed;   ///< The ghost of a step before it is added, and of one that cannot be built (R-FEAT-009 C2, C6).
     QColor ghostCheck;           ///< The ghost of a step that can be built but is worth a look, in amber (SCR-MODEL-08 S3, S4).
     QColor reference;            ///< A reference part, neutral grey and seen through (R-XCH-008 C4).
-    QColor overlay;              ///< Another sketch that is shown in the open one; violet is for nothing else (R-SKT-041 C1).
+    QColor overlay;              ///< Another sketch that is shown in the open one; violet is for nothing else in the view (R-SKT-041 C1).
 };
 
 /** The colours of the 3D view that go with a palette: those of the theme it is from. */

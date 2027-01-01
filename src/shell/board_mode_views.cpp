@@ -31,10 +31,13 @@ void BoardMode::joinViews() {
         m_host.tools.endActive();
         open(m_looked);
     });
-    connect(&m_page->paper(), &BoardPaper::markPicked, this, &BoardMode::setMark);
+    connect(&m_page->paper(), &BoardPaper::markPicked, this, [this](const CircuitMark &mark) {
+        if (!isLinked())
+            setMark(mark);
+    });
     connect(&views.looked(), &BoardPaper::markPicked, this, &BoardMode::setMark);
     connect(&views.looked(), &BoardPaper::selectedChanged, this, [this] {
-        if (!m_isMarking)
+        if (!m_isMarking && !m_page->views().looked().isLinked())
             setMark(m_page->views().looked().markOfSelected());
     });
     connect(&views.schematic(), &SchematicPaper::markPicked, this, &BoardMode::setMark);
@@ -128,6 +131,7 @@ void BoardMode::placeViews() {
     m_looked = looked;
     m_page->showViews(panes);
     m_host.tools.holdOne(u"route"_s, isInView(CircuitView::Board) || isInView(CircuitView::Breadboard) ? QString() : tr("Read-only in this version. Change connections on the breadboard or board."));
+    holdLinked();
     readViews();
 }
 
@@ -148,7 +152,7 @@ void BoardMode::takeLooked(const QJsonObject &board) {
         paper.setBoard(board);
         if (isOther)
             paper.fit();
-        m_page->views().looked().setMark(m_mark);
+        paper.setMark(paper.isLinked() ? CircuitMark() : m_mark);
     }
     showSides();
 }
@@ -169,11 +173,13 @@ void BoardMode::showSides() {
         return;
     const bool isOpen = isShown() && !isUnderMap();
     if (!m_asksHeights)
-        m_panel->setVisible(isOpen && (m_isNew || isBoardInView()));
+        m_panel->setVisible(isOpen && (m_isNew || (isBoardInView() && !isLinked())));
+    if (m_linkedPanel)
+        m_linkedPanel->setVisible(isOpen && isBoardInView() && isLinked());
     QList<QPair<QString, QJsonObject>> boards;
-    if (const auto view = viewOf(m_layout); view && !m_board.isEmpty()) // also while only the schematic is shown
+    if (const auto view = viewOf(m_layout); view && !m_board.isEmpty() && !isLinked()) // also while only the schematic is shown
         boards.append({CircuitViews::nameOf(*view), m_board});
-    if (const auto view = viewOf(m_looked))
+    if (const auto view = viewOf(m_looked); view && !m_page->views().looked().isLinked())
         boards.append({CircuitViews::nameOf(*view), m_page->views().looked().board()});
     m_circuitPanel->tell(m_mark, m_circuit, boards);
     m_circuitPanel->setVisible(isOpen && !m_isNew && (isInView(CircuitView::Schematic) || !m_mark.isEmpty()));
@@ -214,8 +220,8 @@ void BoardMode::setMark(CircuitMark mark) {
 void BoardMode::applyMark() {
     if (m_page) {
         const QScopedValueRollback marking(m_isMarking, true);
-        m_page->paper().setMark(m_mark);
-        m_page->views().looked().setMark(m_mark);
+        m_page->paper().setMark(isLinked() ? CircuitMark() : m_mark); // its parts can have the names of parts of the circuit
+        m_page->views().looked().setMark(m_page->views().looked().isLinked() ? CircuitMark() : m_mark);
         m_page->views().schematic().setMark(m_mark);
     }
     if (m_panel)

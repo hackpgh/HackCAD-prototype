@@ -135,6 +135,7 @@ struct Electronic {
     std::vector<Port> ports;
     bool at_edge = false; ///< A connector: near the edge of a board it turns outward and sits on it (R-ELEC-008 C6).
     bool warm = false;
+    bool bare = false; ///< On a board without being connected, as a heat sink; such a part may have neither pins nor pads.
     std::optional<Leads> leads; ///< Nothing for a part whose legs are stiff.
     std::vector<PinFacts> facts; ///< One for each of `pins`, in their order.
     std::vector<WireEnd> offboard; ///< Of a part that is wired to the board (M-ELEC-1 F6), which has no pads then; empty for all others.

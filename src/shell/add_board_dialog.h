@@ -8,14 +8,17 @@
 #include <QJsonObject>
 #include <QString>
 
+#include <functional>
+
 class QLabel;
 class QPushButton;
 class ProtoTypes;
 class TypeCard;
+class WrappedLabel;
 
 /**
- * Shows the five ways to a board as cards: drawing one here, one with holes, one that was measured and one that is ready to change; the
- * link to KiCad is not built so far and says so.
+ * Shows the five ways to a board as cards: drawing one here, linking one from KiCad, one with holes, one that was measured and one that is
+ * ready to change. Who opens it picks the KiCad file and reads it; the dialog stays open until that has worked.
  */
 class AddBoardDialog : public QDialog {
     Q_OBJECT
@@ -30,11 +33,27 @@ public:
     /** Whether a board that people have is typed instead, with the tool of that name. */
     bool isReferenceWanted() const;
 
+    /** Picks the card "Link a KiCad file", as the member asked for it elsewhere. */
+    void chooseKicad();
+    /** A file is being read: only Cancel can be used. */
+    void showReading(const QString &file);
+    /** The file could not be linked, for a reason that the core gives; another one can be picked. */
+    void showRefusal(const QString &problem);
+
+signals:
+    /** A file shall be picked for the link. */
+    void fileWanted();
+
 private:
     void showChoice();
+    QWidget *makeFileRow();
+    void tellFile(const QString &words, const QString &reason, const QString &advice);
 
-    TypeCard *m_draw = nullptr, *m_proto = nullptr, *m_reference = nullptr, *m_controller = nullptr;
+    TypeCard *m_draw = nullptr, *m_kicad = nullptr, *m_proto = nullptr, *m_reference = nullptr, *m_controller = nullptr;
     ProtoTypes *m_types = nullptr;
-    QPushButton *m_continue = nullptr;
+    QWidget *m_cards = nullptr, *m_file = nullptr;
+    WrappedLabel *m_fileWords = nullptr, *m_fileReason = nullptr, *m_fileAdvice = nullptr;
+    QPushButton *m_continue = nullptr, *m_browse = nullptr;
     QLabel *m_hint = nullptr;
+    std::function<void()> m_grow; ///< Gives the dialog the room that it needs by now.
 };

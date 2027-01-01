@@ -274,6 +274,9 @@
         { "$ref": "#/$defs/command:add_keep_out" },
         { "$ref": "#/$defs/command:set_board_rules" },
         { "$ref": "#/$defs/command:decline_kicad" },
+        { "$ref": "#/$defs/command:link_board" },
+        { "$ref": "#/$defs/command:reload_board" },
+        { "$ref": "#/$defs/command:copy_linked_board" },
         { "$ref": "#/$defs/command:insert_board_template" },
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" },
@@ -5842,6 +5845,27 @@
         "args": { "type": "object", "required": ["layout"], "additionalProperties": false, "properties": { "layout": { "$ref": "#/$defs/id" } } }
       }
     },
+    "command:link_board": {
+      "description": "Adds a board that comes from KiCad, with a part of its own (R-ELEC-020). `path` and `saved` of the board are set by who read it.",
+      "properties": {
+        "type": { "const": "link_board" },
+        "args": { "type": "object", "required": ["file"], "additionalProperties": false, "properties": { "file": { "$ref": "#/$defs/linked_file" } } }
+      }
+    },
+    "command:reload_board": {
+      "description": "Puts the file of a board from KiCad in place of what was read before (R-ELEC-021). Each part, hole and edge that is still there keeps its ID. Refused with `unchanged` when the file is the same.",
+      "properties": {
+        "type": { "const": "reload_board" },
+        "args": { "type": "object", "required": ["layout", "file"], "additionalProperties": false, "properties": { "layout": { "$ref": "#/$defs/id" }, "file": { "$ref": "#/$defs/linked_file" } } }
+      }
+    },
+    "command:copy_linked_board": {
+      "description": "Adds a board that can be edited, as the one from KiCad is now (R-ELEC-022). Refused with `too_many_layers` above two copper layers.",
+      "properties": {
+        "type": { "const": "copy_linked_board" },
+        "args": { "type": "object", "required": ["layout"], "additionalProperties": false, "properties": { "layout": { "$ref": "#/$defs/id" } } }
+      }
+    },
     "command:insert_board_template": {
       "description": "Adds a board of data/board_templates with its parts, nets and traces (R-ELEC-013 C3). Its ground joins the net of the project with the same name; every other net is new, and gets a number when its name is taken.",
       "properties": {
@@ -6199,6 +6223,7 @@
       "type": "object",
       "required": [],
       "properties": {
+        "link": { "description": "The file of KiCad that the board comes from; it has nothing else of its own then.", "$ref": "#/$defs/linked_board" },
         "corner": { "type": "number", "minimum": 0 },
         "outline": { "type": "string" },
         "copper": { "type": "integer", "minimum": 1, "maximum": 2 },
@@ -9885,6 +9910,33 @@
         }
       }
     },
+    "query:linked_boards": { "description": "The arguments of the view `linked_boards`: none.", "$ref": "#/$defs/no_arguments" },
+    "view:linked_boards": {
+      "description": "The boards from KiCad in the project (SCR-ELEC-04): the part that each is, where its file lies, the SHA-256 of the file as it was last read, and what was different then.",
+      "type": "object",
+      "required": ["boards"],
+      "additionalProperties": false,
+      "properties": {
+        "boards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["layout", "part", "name", "file", "path", "hash", "saved", "changes"],
+            "additionalProperties": false,
+            "properties": {
+              "layout": { "$ref": "#/$defs/id" },
+              "part": { "type": "string" },
+              "name": { "type": "string" },
+              "file": { "type": "string" },
+              "path": { "type": "string" },
+              "hash": { "type": "string" },
+              "saved": { "type": "string" },
+              "changes": { "type": "array", "items": { "$ref": "#/$defs/linked_change" } }
+            }
+          }
+        }
+      }
+    },
     "query:board": {
       "description": "The arguments of the view `board`.",
       "type": "object",
@@ -9998,7 +10050,33 @@
         },
         "connections": { "type": "integer", "minimum": 0 },
         "open": { "type": "integer", "minimum": 0 },
-        "too_many": { "description": "How many connections the parts on this board have, when they are more than 50 and the member did not say no to KiCad yet; else 0 (R-ELEC-013 C4).", "type": "integer", "minimum": 0 }
+        "too_many": { "description": "How many connections the parts on this board have, when they are more than 50 and the member did not say no to KiCad yet; else 0 (R-ELEC-013 C4).", "type": "integer", "minimum": 0 },
+        "link": {
+          "description": "Only for a board from KiCad (SCR-ELEC-04), which nothing edits: its file, its parts with the IDs of their bodies, what was different when the file was last read, what was not read, as sentences, and why it cannot be copied (empty when it can). Its nets have their names as IDs.",
+          "type": "object",
+          "required": ["file", "path", "format", "saved", "major", "layers", "parts", "changes", "left_out", "no_copy"],
+          "additionalProperties": false,
+          "properties": {
+            "file": { "type": "string" },
+            "path": { "type": "string" },
+            "format": { "enum": ["kicad_pcb", "step"] },
+            "saved": { "type": "string" },
+            "major": { "type": "integer" },
+            "layers": { "description": "Copper layers; 0 when the file does not say it.", "type": "integer" },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "part", "height", "estimated"],
+                "additionalProperties": false,
+                "properties": { "id": { "$ref": "#/$defs/id" }, "part": { "type": "string" }, "height": { "type": "number" }, "estimated": { "type": "boolean" } }
+              }
+            },
+            "changes": { "type": "array", "items": { "$ref": "#/$defs/linked_change" } },
+            "left_out": { "type": "array", "items": { "type": "string" } },
+            "no_copy": { "type": "string" }
+          }
+        }
       }
     },
     "shown_nets": {
@@ -10612,12 +10690,13 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "type", "name", "columns", "rows", "width", "height", "wires"],
+            "required": ["id", "type", "name", "part", "columns", "rows", "width", "height", "wires"],
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "type": { "type": "string" },
               "name": { "type": "string" },
+              "part": { "type": "string", "description": "The name of the part that the board is in the model; empty for a board with holes." },
               "columns": { "type": "integer", "minimum": 0 },
               "rows": { "type": "integer", "minimum": 0 },
               "width": { "type": "number" },
@@ -11419,6 +11498,110 @@
         "changing": { "type": "boolean" },
         "tiles": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
       }
+    },
+    "linked_rim": {
+      "description": "A closed line of a board from KiCad with a name and the identifier in its file for each piece.",
+      "type": "object",
+      "required": ["line", "names", "keys"],
+      "properties": {
+        "line": { "type": "array" },
+        "names": { "type": "array", "items": { "type": "string" } },
+        "keys": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "linked_board": {
+      "description": "A board that was made in KiCad, as it was when its file was last read (R-ELEC-020, R-ELEC-021): in mm from the middle of the outline as it was first read, seen from above, y up. `last` is the last number given to a hole or a piece of the outline. Nothing edits it. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["file", "path", "format", "hash", "width", "height", "thickness", "copper", "outer", "cut_outs", "holes", "parts", "tracks", "vias", "left_out"],
+      "properties": {
+        "file": { "description": "Its name without the folder.", "type": "string" },
+        "path": { "description": "Where the file lies; in a project file relative to that file when they share a folder, with `/`.", "type": "string" },
+        "format": { "enum": ["kicad_pcb", "step"] },
+        "hash": { "description": "The SHA-256 of the file as it was read.", "type": "string" },
+        "saved": { "description": "When the file was last changed, as `2026-12-31T14:32:05`; empty when nobody said it.", "type": "string" },
+        "major": { "description": "The version of KiCad that saved it; 0 for a STEP file.", "type": "integer", "minimum": 0 },
+        "origin": { "$ref": "#/$defs/board_point" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "thickness": { "type": "number", "exclusiveMinimum": 0 },
+        "copper": { "description": "Copper layers; 0 for a STEP file, which does not say it.", "type": "integer", "minimum": 0 },
+        "outer": { "$ref": "#/$defs/linked_rim" },
+        "cut_outs": { "type": "array", "items": { "$ref": "#/$defs/linked_rim" } },
+        "holes": {
+          "description": "Mounting holes; `to` is the other end of a slot.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "at", "diameter"],
+            "properties": {
+              "id": { "type": "string" },
+              "key": { "type": "string" },
+              "name": { "type": "string" },
+              "at": { "$ref": "#/$defs/board_point" },
+              "to": { "$ref": "#/$defs/board_point" },
+              "diameter": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        },
+        "parts": {
+          "description": "`key` is the identifier that KiCad gives it. Without a `shape`, which names a 3D model in the geometry, its body is a block over the outline.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "at", "rotation", "side", "pads", "holes", "outline", "height", "estimated", "connector"],
+            "properties": {
+              "id": { "type": "string" },
+              "key": { "type": "string" },
+              "name": { "type": "string" },
+              "value": { "type": "string" },
+              "footprint": { "type": "string" },
+              "at": { "$ref": "#/$defs/board_point" },
+              "rotation": { "type": "number" },
+              "side": { "enum": ["top", "bottom"] },
+              "pads": { "type": "array", "items": { "type": "object" } },
+              "holes": { "type": "array", "items": { "type": "object" } },
+              "outline": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
+              "height": { "type": "number", "exclusiveMinimum": 0 },
+              "estimated": { "type": "boolean" },
+              "connector": { "type": "boolean" },
+              "shape": { "type": "string" }
+            }
+          }
+        },
+        "tracks": { "type": "array", "items": { "type": "object", "required": ["net", "layer", "width", "points"] } },
+        "vias": { "type": "array", "items": { "type": "object", "required": ["net", "at", "drill", "size"] } },
+        "left_out": {
+          "description": "What the file has and the board here has not, or simpler.",
+          "type": "array",
+          "items": { "type": "object", "required": ["kind"] }
+        },
+        "changes": {
+          "description": "What was different when the file was last read.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/linked_change" }
+        },
+        "gone": { "description": "Parts and holes that are not in the file any longer.", "type": "array", "items": { "type": "object" } },
+        "last": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "linked_change": {
+      "description": "One difference between a board from KiCad and what it was before (R-ELEC-021 C5). For the outline, `height` is the thickness of the board.",
+      "type": "object",
+      "required": ["what", "how", "id", "name"],
+      "properties": {
+        "what": { "enum": ["part", "connector", "hole", "outline"] },
+        "how": { "enum": ["added", "removed", "moved", "height", "changed"] },
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "at": { "$ref": "#/$defs/board_point" }
+      }
+    },
+    "linked_file": {
+      "description": "What hc_pack_import() gives for a board of hc_read_board(), which is what the commands `link_board` and `reload_board` take.",
+      "type": "object",
+      "required": ["board", "geometry"],
+      "additionalProperties": false,
+      "properties": { "board": { "$ref": "#/$defs/linked_board" }, "geometry": { "$ref": "#/$defs/geometry" } }
     },
     "import_file": {
       "description": "The text of hc_pack_import(): the parts and shapes as the command `import` takes them, and the triangles of a STEP file to draw.",

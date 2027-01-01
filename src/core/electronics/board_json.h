@@ -23,9 +23,14 @@ std::string shown(const Model &model, const std::string &net);
 
 /** A part where it lies. */
 json::Value part_json(const Model &model, const PlacedPart &part);
+/** The same for a part of a board from KiCad, whose nets are given by their names. */
+json::Value part_json(const PlacedPart &part, const std::string &value);
 
 /** The parts of the circuit that are not on the board, with their names from the library. */
 json::Value unplaced_json(const Model &model, const Layout &layout);
+
+/** The widths and clearances of a board. */
+json::Value rules_json(const Board &board);
 
 /** All nets of the circuit. */
 json::Value nets_json(const Model &model);

@@ -4,6 +4,7 @@
  * areas and rules. Each is one step of undo. A refusal names the part or the net and gives the reason in a sentence (UXR-ELEC-003).
  */
 #include "core/electronics/board.h"
+#include "core/electronics/board_features.h"
 #include "core/electronics/board_shape.h"
 #include "core/electronics/boards.h"
 #include "core/electronics/change_layout.h"
@@ -53,40 +54,6 @@ bool taken_away(const json::Value &args, std::string_view name) {
 /** Changes the milled board that `args.layout` names; `change(result, layout)` returns why not. */
 template <typename Change> Outcome with_board(const Model &before, const json::Value &args, Change change) {
     return change_layout(before, args, Boards::milled, "Board", change);
-}
-
-/** Whether a feature is of a type and belongs to a layout, and to a part on it when one is named. */
-bool belongs(const Feature &feature, std::string_view type, std::string_view layout, std::string_view part = {}) {
-    const auto is = [&](const char *name, std::string_view wanted) {
-        const auto found = feature.params.find(name);
-        const auto *text = found == feature.params.end() ? nullptr : found->second.as<std::string>();
-        return text && *text == wanted;
-    };
-    return feature.type == type && is("layout", layout) && (part.empty() || is("part", part));
-}
-
-template <typename Wanted> bool has_feature(const Model &model, Wanted wanted) {
-    return std::any_of(model.parts.begin(), model.parts.end(), [&](const auto &part) {
-        return std::any_of(part->features.begin(), part->features.end(), [&](const auto &feature) { return wanted(*feature); });
-    });
-}
-
-/** Deletes the features that `wanted` takes; the rollback bar stays after the same step (R-HIST-008 C3). */
-template <typename Wanted> void erase_features(Model &model, Wanted wanted) {
-    for (auto &part : model.parts) {
-        if (std::none_of(part->features.begin(), part->features.end(), [&](const auto &feature) { return wanted(*feature); }))
-            continue;
-        project_commands::replace(part, [&](core::Part &changed) {
-            for (std::size_t i = changed.features.size(); i-- > 0;)
-                if (wanted(*changed.features[i])) {
-                    changed.features.erase(changed.features.begin() + static_cast<std::ptrdiff_t>(i));
-                    if (changed.marker && i < *changed.marker)
-                        --*changed.marker;
-                }
-            if (changed.marker && *changed.marker >= changed.features.size())
-                changed.marker.reset();
-        });
-    }
 }
 
 /** Takes the form and the layers of a board from the arguments (R-ELEC-008 C1, C2). */
@@ -142,7 +109,7 @@ void add_body(Applied &result, const Layout &layout, const std::string &designat
 
 /** Why a part has no place on a board: it is wired to one, as a motor is. */
 std::optional<Refusal> stays_off(const library::Part &part) {
-    if (part.electronic->pads.empty())
+    if (part.electronic->pads.empty() && !part.electronic->bare)
         return Refusal{part.name + " is not mounted on a board. Insert it into the model and connect it by wires."};
     return std::nullopt;
 }

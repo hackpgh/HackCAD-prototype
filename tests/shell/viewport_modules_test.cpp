@@ -252,7 +252,7 @@ void ViewportModulesTest::addBoardLeadsToTheMeasuredBoard() {
     auto *dialog = bench.window.findChild<AddBoardDialog *>();
     auto *card = dialog->findChild<TypeCard *>(u"boardReference"_s);
     QVERIFY(card->isEnabled());
-    QVERIFY(!dialog->findChild<TypeCard *>(u"boardKicad"_s)->isEnabled());
+    QVERIFY(dialog->findChild<TypeCard *>(u"boardKicad"_s)->isEnabled());
     card->click();
     dialog->accept();
     QTRY_COMPARE(bench.tools().active(), u"reference_board"_s);

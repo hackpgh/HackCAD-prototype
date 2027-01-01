@@ -1,6 +1,7 @@
 #include "core/session.h"
 
 #include "core/attach/attachment.h"
+#include "core/electronics/linked_paths.h"
 #include "core/naming/scheme.h"
 #include "core/title.h"
 
@@ -112,7 +113,9 @@ std::variant<std::unique_ptr<Session>, Refusal, NewerFile> Session::open(const s
     // Absolute, because after a crash HackCAD may be started in another folder.
     std::error_code error;
     const auto absolute = std::filesystem::absolute(disk::native(path), error);
-    auto result = std::make_unique<Session>(std::get<Project>(std::move(project)), error ? path : disk::utf8(absolute),
+    auto &found = std::get<Project>(project);
+    found.model = electronics::with_whole_paths(std::move(found.model), path);
+    auto result = std::make_unique<Session>(std::move(found), error ? path : disk::utf8(absolute),
                                             recovery);
     if (text)
         result->file_ = {text->size(), zip::crc32(*text)};
@@ -166,7 +169,7 @@ json::Value Session::first_line() const {
 
 std::optional<Refusal> Session::save(const std::string &path) {
     const auto model = document_.snapshot();
-    const auto bytes = pack(*model, extras_.get());
+    const auto bytes = pack(electronics::with_near_paths(*model, path), extras_.get());
     if (auto refusal = core::save(bytes, path, *recovery_.disk))
         return refusal;
     finish_copy();
@@ -299,8 +302,9 @@ std::variant<Session::Restored, Refusal> Session::restore(const std::string &id,
         if (text && static_cast<double>(text->size()) == number(*file, "size") &&
             zip::crc32(*text) == number(*file, "crc32")) {
             auto project = open_bytes(*text, path, how);
-            if (std::holds_alternative<Project>(project)) {
-                result.session = std::make_unique<Session>(std::get<Project>(std::move(project)), path, recovery);
+            if (auto *found = std::get_if<Project>(&project)) {
+                found->model = electronics::with_whole_paths(std::move(found->model), path);
+                result.session = std::make_unique<Session>(std::move(*found), path, recovery);
                 result.session->file_ = {text->size(), zip::crc32(*text)};
             }
         }

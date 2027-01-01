@@ -454,13 +454,12 @@ QWidget *BoardPanel::makeKicad() {
     m_kicadWords->setObjectName(u"kicadWords"_s);
     layout->addWidget(m_kicadWords);
     auto *link = button(u"boardLinkKicad"_s, tr("Link a KiCad file"));
-    link->setEnabled(false);
-    link->setToolTip(tr("Boards from KiCad are not built yet"));
     auto *stay = button(u"boardStayHere"_s, tr("Not now"));
     auto *buttons = new QHBoxLayout;
     buttons->addWidget(link);
     buttons->addWidget(stay);
     layout->addLayout(buttons);
+    connect(link, &QPushButton::clicked, this, &BoardPanel::linkWanted);
     connect(stay, &QPushButton::clicked, this, [this] { emit commandWanted(u"decline_kicad"_s, {}); });
     return box;
 }

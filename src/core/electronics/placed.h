@@ -56,11 +56,27 @@ kernel::Point2 on_board(const Spot &spot, double rotation, kernel::Point2 point)
 /** The library part with an ID: the copy that the project keeps, else the one that HackCAD has; null when neither has a footprint. */
 std::shared_ptr<const library::Part> electronic_part(const Model &model, const std::string &id);
 
+/** The way of a footprint on the board: mirrored for the bottom, then turned, without a shift. */
+kernel::Point2 turned_way(bool top, double rotation, kernel::Point2 way);
+
+/** The middle line, or the corners, of a flat shape of a pad about its middle; `radius` is what is round of it. */
+Flat flat_of(const std::string &shape, double width, double height);
+
+/** A flat shape of a footprint at a place in it, and points of a footprint, where they lie on the board. */
+Flat placed_flat(const Spot &spot, double rotation, Flat flat, kernel::Point2 at);
+std::vector<kernel::Point2> placed_points(const Spot &spot, double rotation, std::vector<kernel::Point2> points);
+
 /** One part where it lies; nothing when its footprint is not there. */
 std::optional<PlacedPart> placed_part(const Model &model, const Placement &placement);
 
-/** All parts of a milled board whose footprints are there. */
+/** All parts of a milled board whose footprints are there; those of a linked board are in the order of its link. */
 std::vector<PlacedPart> placed_parts(const Model &model, const Layout &layout);
+
+/**
+ * The parts of a board from KiCad. A net is given by its name, for the nets of the file are not those of the project. A connector
+ * whose outline is within 3 mm of the outline of the board has a port (R-ELEC-020 C4).
+ */
+std::vector<PlacedPart> placed_parts(const Linked &link);
 
 /**
  * Where a connector goes that is dropped with its middle within 3 mm of the outline (R-ELEC-008 C6): its opening faces outward and

@@ -103,6 +103,12 @@ target_include_directories(circuit_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${
 target_link_libraries(circuit_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(circuit_tests)
 
+# Boards of KiCad that a project links to (R-ELEC-020 to R-ELEC-022), on files written by the tests themselves.
+add_executable(kicad_tests core/kicad/kicad_board.h core/kicad/kicad_read_test.cpp core/kicad/linked_board_test.cpp core/kicad/linked_file_test.cpp core/kicad/linked_text.h core/kicad/linked_work.h core/kicad/step_board_test.cpp)
+target_include_directories(kicad_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
+target_link_libraries(kicad_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(kicad_tests)
+
 # Names of faces and edges, with steps that HackCAD does not have yet, and the corpus of models that they are tried on
 # (R-HIST-004 to R-HIST-007). How to add a model: tests/naming/models.cpp.
 add_executable(naming_tests naming/corpus.cpp naming/corpus.h naming/corpus_test.cpp naming/export_test.cpp naming/models.cpp naming/names_test.cpp naming/resolver_test.cpp naming/steps.cpp naming/steps.h)
@@ -649,6 +655,13 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_route_assist_test)
     add_test(NAME shell.viewport_route_assist_test_at_200_percent COMMAND viewport_route_assist_test)
     hackcad_set_shell_environment(shell.viewport_route_assist_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_linked_board_test core/kicad/kicad_board.h shell/app_window.h shell/board_bench.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_linked_board_test.cpp)
+    add_dependencies(viewport_linked_board_test HackCAD) # which reads the files in a process of its own
+    target_compile_definitions(viewport_linked_board_test PRIVATE "HACKCAD_APP=\"$<TARGET_FILE:HackCAD>\"")
+    target_link_libraries(viewport_linked_board_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_linked_board_test)
+    add_test(NAME shell.viewport_linked_board_test_at_200_percent COMMAND viewport_linked_board_test)
+    hackcad_set_shell_environment(shell.viewport_linked_board_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_wiring_test shell/app_window.h shell/board_bench.h shell/circuit_bench.h shell/exported.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_wiring_test.cpp)
     target_compile_definitions(viewport_wiring_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(viewport_wiring_test PRIVATE hackcad_shell hackcad_warnings)

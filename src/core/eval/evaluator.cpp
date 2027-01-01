@@ -426,6 +426,8 @@ class Run {
                 } else {
                     now.state = State::failed;
                     now.failure = result.failure();
+                    if (!step.missing.empty())
+                        now.failure->reason = step.missing + " " + now.failure->reason;
                     fail(step.name);
                     waiting = true;
                 }

@@ -28,7 +28,8 @@ inline std::optional<std::string> size_for_tolerance(const core::Model &model) {
 inline Walk tolerance() {
     Walk walk{.module = "tolerance", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     walk.scheduled.emplace_back([](const Step &step) -> std::optional<std::string> {
-        static constexpr std::array<std::size_t, 5> STEPS = {429, 431, 432, 433, 434};
+        // Four steps do after the first; the others are spare, for a change of another module that waits may take the place of one.
+        static constexpr std::array<std::size_t, 9> STEPS = {429, 431, 432, 433, 434, 435, 446, 447, 448};
         const auto at = std::find(STEPS.begin(), STEPS.end(), step.number);
         if (at == STEPS.end())
             return std::nullopt;
@@ -36,11 +37,16 @@ inline Walk tolerance() {
             const auto size = size_for_tolerance(step.model);
             return size ? std::optional(commands::make("set_tolerance", *size + R"(,"type":"deviations","upper":"0.02","lower":"-0.01"})")) : std::nullopt;
         }
+        const bool is_done = step.types.count("set_sheet_tolerance") > 0;
         if (step.model.sheets.empty()) {
+            if (is_done)
+                return std::nullopt;
             const auto part = part_to_draw(step.model);
             return part ? std::optional(sheet_of(*part)) : std::nullopt;
         }
         const auto &sheet = *step.model.sheets.front();
+        if (is_done && (sheet.dimensions.empty() || !sheet.dimensions.front().last.tolerance))
+            return std::nullopt; // the sheet of another module
         if (sheet.dimensions.empty())
             return dimension_of_front(step.model, sheet.id);
         if (!sheet.dimensions.front().last.tolerance)

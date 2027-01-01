@@ -5,6 +5,7 @@
 #include "core/assembly/placing.h"
 #include "core/assembly/motion_link.h"
 #include "core/cam/job.h"
+#include "core/electronics/linked.h"
 #include "core/exchange/import_commands.h"
 #include "core/params/names.h"
 #include "core/params/parameters.h"
@@ -109,6 +110,11 @@ std::set<std::string> shapes_used(const Model &model) {
                 data != feature->params.end())
                 if (const auto *hash = data->second.as<std::string>())
                     used.insert(*hash);
+    for (const auto &layout : model.layouts)
+        if (layout->board.link)
+            for (const auto &part : layout->board.link->parts)
+                if (!part.shape.empty())
+                    used.insert(part.shape);
     return used;
 }
 

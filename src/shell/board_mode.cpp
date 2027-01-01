@@ -7,6 +7,9 @@
 #include "circuit_views.h"
 #include "library_details.h"
 #include "library_rail.h"
+#include "link_texts.h"
+#include "linked_banner.h"
+#include "linked_panel.h"
 #include "model_tree.h"
 #include "project.h"
 #include "schematic_paper.h"
@@ -16,9 +19,11 @@
 #include "viewport.h"
 
 #include <QBoxLayout>
+#include <QDateTime>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QRegularExpression>
 #include <QScopedValueRollback>
 
 #include <algorithm>
@@ -32,16 +37,23 @@ namespace {
 
 constexpr int SOON = 60; ///< In ms.
 
-bool isBoardTool(const QString &tool) { return tool == "board"_L1 || tool == "place_part"_L1 || tool == "route"_L1 || tool == "design_check"_L1; }
-
 QJsonObject answerOf(const Project &project, const QString &view, const QJsonObject &args) {
     const auto text = project.isClosed() ? std::nullopt : project.query(view, QJsonDocument(args).toJson(QJsonDocument::Compact));
     return text ? QJsonDocument::fromJson(*text).object() : QJsonObject();
 }
+
+/** What the chip of a linked board tells in the tree; empty for other boards. */
+QString linkedTip(const LinkedBoards &links, const QString &layout) {
+    const auto *link = links.find(layout);
+    return link ? link_texts::chipTip(*link, QDateTime::currentDateTime()) : QString();
+}
+
 } // namespace
 
 BoardMode::BoardMode(const ModeHost &host)
     : m_host(host), m_page(new BoardPage(host.viewport, host.viewport.drawsIntoWindow())), m_panel(new BoardPanel(host.project)), m_circuitPanel(new CircuitPanel),
+      m_linkedPanel(new LinkedPanel(host.project)), m_banner(new LinkedBanner),
+      m_links(new LinkedBoards(host.project, [this] { return holdsReload(); }, this)),
       m_reader(host.project, u"board"_s, [this](const QJsonObject &board) { takeBoard(board); }),
       m_protoReader(host.project, u"proto_board"_s, [this](const QJsonObject &board) { takeBoard(board); }),
       m_checker(host.project, u"board_check"_s, [this](const QJsonObject &check) { takeCheck(check); }),
@@ -55,7 +67,9 @@ BoardMode::BoardMode(const ModeHost &host)
     setParent(&host.owner);
     host.properties.insertWidget(host.properties.count() - 1, m_panel, 1); // above the free space
     host.properties.insertWidget(host.properties.count() - 2, m_circuitPanel); // above that of the board
+    host.properties.insertWidget(host.properties.count() - 1, m_linkedPanel, 1);
     m_panel->hide();
+    m_linkedPanel->hide();
     m_circuitPanel->hide();
     m_soon.setSingleShot(true);
     m_soon.setInterval(SOON);
@@ -78,6 +92,7 @@ BoardMode::BoardMode(const ModeHost &host)
     joinWires();
     joinViews();
     joinAssist();
+    joinLinks();
     // The panels over the view close when the window becomes narrow or wide, also with larger letters: this one comes back.
     host.onNarrowChanged([this] { m_opened = (isShown() || m_asksHeights) && m_host.openProperties(true); });
     host.library.setTaker([this](const LibraryInsertion &insertion) {
@@ -89,7 +104,10 @@ BoardMode::BoardMode(const ModeHost &host)
                 return false;
             open(viewOf(m_layout) ? m_layout : all.last().first);
         }
-        hold({{u"library"_s, insertion.part}});
+        if (isLinked())
+            tellReadOnly();
+        else
+            hold({{u"library"_s, insertion.part}});
         return true;
     });
     if (auto *steps = host.modes.find<StepEdit>())
@@ -111,17 +129,21 @@ BoardMode::~BoardMode() {
     delete m_page;
     delete m_panel;
     delete m_circuitPanel;
+    delete m_linkedPanel;
+    delete m_banner;
 }
 
 AddBoardDialog *BoardMode::dialog() const { return m_dialog; }
 
 bool BoardMode::isShown() const { return m_page && !m_page->isHidden(); }
 
+bool BoardMode::isBoardTool(const QString &tool) { return tool == "board"_L1 || tool == "place_part"_L1 || tool == "route"_L1 || tool == "design_check"_L1; }
+
 bool BoardMode::hasModules() const { return answerOf(m_host.project, u"modules"_s, {})["checks"_L1].toBool(); }
 
 bool BoardMode::isUnderMap() const { return m_host.tools.active() == "pin_map"_L1; }
 
-bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning() || m_drawer.isRunning() || m_lookedReader.isRunning() || m_lookedProtoReader.isRunning() || m_assist.isRunning(); }
+bool BoardMode::isReading() const { return m_soon.isActive() || m_next || m_reader.isRunning() || m_protoReader.isRunning() || m_checker.isRunning() || m_trace.isRunning() || m_spot.isRunning() || m_legs.isRunning() || m_drawer.isRunning() || m_lookedReader.isRunning() || m_lookedProtoReader.isRunning() || m_assist.isRunning() || m_links->isBusy(); }
 
 // The tools -------------------------------------------------------------------------------------------------------------------------
 
@@ -181,7 +203,7 @@ void BoardMode::buildTools() {
 }
 
 // trace: DLG-ELEC-01.I2
-void BoardMode::ask(const QString &why) {
+void BoardMode::ask(const QString &why, bool isLink) {
     m_host.showModel();
     delete m_dialog;
     m_dialog = new AddBoardDialog(why, m_host.viewport.window());
@@ -211,11 +233,17 @@ void BoardMode::ask(const QString &why) {
             m_host.tools.start(u"board"_s);
         }
     });
+    connect(m_dialog, &AddBoardDialog::fileWanted, this, &BoardMode::pickLink);
     connect(m_dialog, &QDialog::rejected, this, [this] {
+        m_links->stopLinking();
         m_dialog = nullptr;
         m_host.tools.endActive();
     });
     m_dialog->open();
+    if (isLink) {
+        m_dialog->chooseKicad();
+        pickLink();
+    }
 }
 
 // trace: R-ELEC-008.C9, SCR-ELEC-02.S1
@@ -309,7 +337,7 @@ bool BoardMode::openForTool(bool needsCopper) {
         m_page->say(tr("The design check is for boards that are milled. The holes of this board join its parts."), fixes);
         return false;
     }
-    const auto all = boards(needsCopper);
+    const auto all = needsCopper ? boards(true) : ownBoards();
     if (all.isEmpty()) {
         ask(tr("Parts go on a board. Pick how you want to make the board."));
         return false;
@@ -325,12 +353,21 @@ QList<QPair<QString, QString>> BoardMode::boards(bool onlyMilled) const {
     const auto layouts = answerOf(m_host.project, u"netlist"_s, {})[u"layouts"].toArray();
     for (const auto &one : layouts) {
         const auto type = one[u"type"].toString();
-        auto name = type.startsWith("breadboard"_L1) ? tr("Breadboard layout") : board_words::typeText(type);
+        static const QRegularExpression unnamed(u"^Board( \\d+)?$"_s); // as a new board is called, which the kind says better
+        const auto part = one[u"part"].toString();
+        auto name = type.startsWith("breadboard"_L1) ? tr("Breadboard layout")
+                    : part.isEmpty() || unnamed.match(part).hasMatch() ? board_words::typeText(type) : part;
         if (const int number = ++count[name]; number > 1)
             name = tr("%1 %2").arg(name).arg(number);
         if (!onlyMilled || type == "milled"_L1)
             all.append({one[u"id"].toString(), name});
     }
+    return all;
+}
+
+QList<QPair<QString, QString>> BoardMode::ownBoards() const {
+    auto all = boards();
+    all.removeIf([this](const auto &one) { return m_links->find(one.first); });
     return all;
 }
 
@@ -352,7 +389,7 @@ void BoardMode::joinPage() {
     connect(&paper, &BoardPaper::selectedChanged, this, [this] {
         if (!m_isNew && isShown()) {
             showPanel();
-            if (!m_isMarking)
+            if (!m_isMarking && !isLinked()) // its parts are not those of the circuit
                 setMark(m_page->paper().markOfSelected());
         }
         announce();
@@ -382,11 +419,13 @@ void BoardMode::joinPage() {
     connect(m_page, &BoardPage::solidWanted, this, &BoardMode::showSolid);
     connect(m_page, &BoardPage::topMissing, this, [this] {
         if (!m_isNew)
-            m_page->say(tr("This board has copper on the bottom only."), {twoLayers()});
+            m_page->say(tr("This board has copper on the bottom only."), isLinked() ? QList<BoardFix>() : QList<BoardFix>{twoLayers()});
     });
     connect(m_page, &BoardPage::boardChosen, this, &BoardMode::open);
     connect(m_page, &BoardPage::carried, this, [this](const LibraryInsertion &insertion) {
-        if (!m_isNew)
+        if (isLinked())
+            tellReadOnly();
+        else if (!m_isNew)
             hold({{u"library"_s, insertion.part}});
     });
 }
@@ -401,6 +440,7 @@ void BoardMode::joinPanel() {
         if (m_isNew)
             make();
     });
+    connect(m_panel, &BoardPanel::linkWanted, this, [this] { ask({}, true); });
     connect(m_panel, &BoardPanel::cancelWanted, &m_host.tools, &ToolRegister::endActive);
     connect(m_panel, &BoardPanel::checkWanted, this, &BoardMode::check);
     connect(m_panel, &BoardPanel::rowChosen, this, &BoardMode::openFinding);
@@ -423,6 +463,7 @@ void BoardMode::showPage() {
     m_host.showModel();
     placeViews();
     m_page->showPage(true);
+    holdLinked(); // once it is shown
     m_panel->showOnlyHeights(false);
     showSides();
     m_opened = m_host.openProperties(true) || m_opened;
@@ -459,6 +500,8 @@ void BoardMode::open(const QString &layout) {
             m_beside.reset();
         }
     }
+    if (isLinked())
+        m_page->paper().setTool(BoardPaper::Tool::Select);
     m_page->showKind(isProto(), kindName());
     m_page->showBoards(boards(), layout);
     showPage();
@@ -486,6 +529,7 @@ void BoardMode::close() {
     m_page->paper().setTool(BoardPaper::Tool::Select);
     m_page->showPage(false);
     m_host.tools.holdOne(u"route"_s, {});
+    holdLinked();
     setMark({});
     m_panel->hide();
     showSides();
@@ -500,7 +544,7 @@ void BoardMode::close() {
 // trace: R-ELEC-011.C6, SCR-ELEC-02.S8
 void BoardMode::showSolid() {
     const auto parts = m_board[u"parts"].toArray();
-    const bool asks = isBoardInView() && !isProto() && std::ranges::any_of(parts, [](const auto &one) { return one[u"height"].isNull(); });
+    const bool asks = isBoardInView() && !isProto() && !isLinked() && std::ranges::any_of(parts, [](const auto &one) { return one[u"height"].isNull(); });
     close();
     m_asksHeights = asks;
     m_panel->setAsksHeights(asks);
@@ -566,7 +610,10 @@ void BoardMode::takeBoard(const QJsonObject &board) {
 }
 
 void BoardMode::showPanel() {
-    m_panel->showBoard(m_board, m_page->paper().selected(), sketches());
+    if (const auto *link = isLinked() ? m_links->find(m_layout) : nullptr)
+        m_linkedPanel->showBoard(m_board, *link);
+    else if (!isLinked())
+        m_panel->showBoard(m_board, m_page->paper().selected(), sketches());
     showSides();
 }
 
@@ -574,6 +621,10 @@ void BoardMode::showPanel() {
 void BoardMode::check() {
     if (m_layout.isEmpty())
         return;
+    if (isLinked()) {
+        m_page->say(tr("KiCad checks the copper of this board. Run its design rules checker there."));
+        return;
+    }
     m_checks = true;
     m_revealsCheck = true;
     m_checker.read({{u"layout"_s, m_layout}});
@@ -591,6 +642,11 @@ void BoardMode::takeCheck(const QJsonObject &check) {
 /** Tells the model tree which boards there are (DLG-ELEC-01 I3). */
 void BoardMode::followProject() {
     m_circuit = answerOf(m_host.project, u"netlist"_s, {});
+    showInTree();
+    setMark(m_mark); // of which a part or the net can be gone
+}
+
+void BoardMode::showInTree() {
     const auto &netlist = m_circuit;
     QList<ModelTree::Board> rows;
     QHash<QString, int> wires;
@@ -599,7 +655,7 @@ void BoardMode::followProject() {
         wires[one[u"id"].toString()] = one[u"wires"].toInt();
     const auto all = boards();
     for (const auto &[id, name] : all)
-        rows.append({.id = id, .name = name, .wires = wires.value(id)});
+        rows.append({.id = id, .name = name, .wires = wires.value(id), .linked = linkedTip(*m_links, id)});
     QStringList parts;
     const auto listed = netlist[u"parts"].toArray();
     for (const auto &part : listed)
@@ -609,7 +665,6 @@ void BoardMode::followProject() {
     for (const auto &cable : allCables)
         cables.append({.name = cable[u"name"].toString(), .isInChain = cable[u"way"].toString() == "chain"_L1});
     m_host.tree.showBoards(rows, parts, cables, tr("%1 parts, %2 nets").arg(parts.size()).arg(netlist[u"nets"].toArray().size()));
-    setMark(m_mark); // of which a part or the net can be gone
 }
 
 // What the window shows -------------------------------------------------------------------------------------------------------------
@@ -633,6 +688,8 @@ std::optional<QString> BoardMode::hint() const {
             return tr("Drag a part from the Parts shelf onto the holes");
         return tr("Point at a hole to see what it is joined to. Drag a part to move it, or one of its legs to stretch it");
     }
+    if (isLinked())
+        return tr("Click a part, a trace or a hole to light it up. Drag the paper with the right button to move it, turn the wheel to zoom");
     if (paper.isHolding())
         return tr("Click to put the part down · R turns it · F puts it on the other side");
     if (paper.isRouting())
