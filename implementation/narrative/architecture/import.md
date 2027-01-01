@@ -34,6 +34,7 @@ that failed its own check. So:
 
 - **`step_read.cpp` looks first.** It reads the text into a table of entities, refuses circles, references deeper than 200, brackets deeper than 100,
   assemblies deeper than 100 and more than 10,000 bodies, all with a reason, and sets entities aside that the kernel's own check refuses.
+  A unit that only lacks its dimensions stays: makers of connectors write the degree with `NAMED_UNIT(*)`, and the kernel does not need them.
 - **What still goes wrong ends another process.** The app starts itself with `--read-import`; `main()` calls `serveImport()` before anything
   else. A crash there is the message "Can't read ‹file›: its text is damaged", and nothing is lost. **Cancel** ends that process, so it
   takes effect at once, also inside the kernel.
@@ -132,3 +133,4 @@ deleted.
 | 1 | 2026-12-21 | The page: import of STEP, STL, OBJ and 3MF, and references (#53) |
 | 2 | 2026-12-21 | Kept geometry is read by a checked reader, not trusted because of its hash (#306) |
 | 3 | 2026-12-26 | References are left out of 3MF files and the parts list by the rule for the process of a body (#74) |
+| 4 | 2027-01-01 | Units without dimensions are read (#117) |

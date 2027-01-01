@@ -87,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (54)
+## Not started (51)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -109,9 +109,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-017 | Promote a breadboard | — | 0.2.0 |  |  |
 | R-ELEC-018 | Jumpers | — | 0.2.0 |  |  |
 | R-ELEC-019 | Auto-placement spike: evidence before auto layout | — | 0.2.0 |  |  |
-| R-ELEC-020 | Link a KiCad board | — | 0.2.0 |  |  |
-| R-ELEC-021 | Reload a linked board when its file changes | — | 0.2.0 |  |  |
-| R-ELEC-022 | Make a copy of a linked board | — | 0.2.0 |  |  |
 | R-ELEC-026 | Enclosure from a board | — | 0.2.0 |  |  |
 | R-ELEC-027 | Port openings, finger notch and vents | — | 0.2.0 |  |  |
 | R-ELEC-028 | Openings for buttons and sticks, with the stack-up section | — | 0.2.0 |  |  |
@@ -146,7 +143,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (277)
+## Implemented (280)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -241,6 +238,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-013 | Controller template and the KiCad suggestion | 0.2.0 | 0.2.0 | 2026-12-31 | #118 |
 | R-ELEC-014 | Three views of one netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
 | R-ELEC-015 | First schematic from the netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
+| R-ELEC-020 | Link a KiCad board | 0.2.0 | 0.2.0 | 2027-01-01 | #117 |
+| R-ELEC-021 | Reload a linked board when its file changes | 0.2.0 | 0.2.0 | 2026-12-31 | #117 |
+| R-ELEC-022 | Make a copy of a linked board | 0.2.0 | 0.2.0 | 2026-12-31 | #117 |
 | R-ELEC-023 | Electronics modules and their standoffs | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
 | R-ELEC-024 | Mounting plate for several modules | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
 | R-ELEC-025 | Reference board typed from measurements | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
@@ -421,7 +421,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-001 | Write STL files | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-002 | Check that meshes are closed | 0.20.5 | 0.20.5 | 2026-12-21 | #51 |
 | R-XCH-003 | Export sheet: choose, name and save | 0.21.1 | 0.21.1 | 2026-12-30 | #361 |
-| R-XCH-006 | Bring in STEP files | 0.20.8 | 0.20.8 | 2026-12-21 | #306 |
+| R-XCH-006 | Bring in STEP files | 0.20.8 | 0.20.8 | 2027-01-01 | #117 |
 | R-XCH-007 | Send out STEP files | 0.2.0 | 0.2.0 | 2026-12-21 | #53 |
 | R-XCH-008 | Meshes as references | 0.21.2 | 0.21.2 | 2026-12-27 | #74 |
 | R-XCH-009 | Drawing sheets to PDF | 0.21.1 | 0.21.1 | 2026-12-25 | #70 |

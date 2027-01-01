@@ -47,6 +47,7 @@ title: "Helpers: assembly and electronics"
 | Board you draw | Board | Size, one or two copper layers, parts from the library, traces, vias and holes on a page over the 3D view; a connector dropped by the edge turns outward |
 | Bit rules | Rules of a board | The kind of bit and its depth give the smallest trace and gap; a smaller value is refused with the one that works |
 | Design check | Board | Each fault in one sentence with the measured and the needed value; a click zooms to it. Open connections are counted apart |
+| Link to KiCad | Board | A board from KiCad 9 or 10, or from a STEP file, follows its file each time it is saved. A banner says what changed; **Not taken from the file** says what is missing. **Make a copy** gives a board that can be changed here |
 | Proto board | Board | Breadboard (full, half, mini), perfboard, stripboard or bus-pattern board. Parts snap to holes; a green ring with a tick or a red ring with a cross shows where the legs go, and one line says why a part cannot stay there; pointing at a hole marks every hole joined to it and names what is in them (UF-92, UF-93) |
 | Power rails | Panel of a breadboard | Gives each rail a net of the circuit, such as 5V or GND |
 | Wire (W) | Proto board | Click two holes. Flat jumper (snapped to 0.1 in) or flexible lead; colour follows the net (UF-94) |

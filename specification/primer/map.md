@@ -42,10 +42,10 @@ M-BODY-1 | model | active | 0.21.2 r2 | ARCH.2 | Body
 M-CAM-1 | model | active | 0.21.4 r2 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | 0.21.4 r2 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.21.4 r1 | ARCH.2 | Cutting tool
-M-DOC-1 | model | active | 0.21.4 r9 | ARCH.2 | Document
+M-DOC-1 | model | active | pending r10 | ARCH.2 | Document
 M-DRW-1 | model | active | 0.21.4 r3 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | pending r2 | ARCH.2 | Electronic part and net
-M-ELEC-2 | model | active | 0.21.4 r3 | ARCH.2 | Board and breadboard layout
+M-ELEC-2 | model | active | pending r4 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | 0.21.4 r4 | ARCH.2 | Feature
 M-LIB-1 | model | active | 0.21.4 r7 | ARCH.2 | Library component
 M-LIB-2 | model | active | 0.21.1 r0 | ARCH.2 | Space library records
@@ -178,18 +178,18 @@ R-ELEC-007 | requirements | active | 0.2.0 r0 | REQ.ELEC | Open connections and 
 R-ELEC-008 | requirements | active | 0.21.4 r1 | REQ.ELEC | Board outline, layers and parts
 R-ELEC-009 | requirements | active | 0.21.4 r1 | REQ.ELEC | Trace rules from the milling bit
 R-ELEC-010 | requirements | active | 0.21.4 r1 | REQ.ELEC | Hand-drawn traces and the board design check
-R-ELEC-011 | requirements | active | 0.21.4 r1 | REQ.ELEC | Board to 3D
+R-ELEC-011 | requirements | active | pending r2 | REQ.ELEC | Board to 3D
 R-ELEC-012 | requirements | active | pending r1 | REQ.ELEC | Route assist
-R-ELEC-013 | requirements | active | pending r1 | REQ.ELEC | Controller template and the KiCad suggestion
+R-ELEC-013 | requirements | active | pending r2 | REQ.ELEC | Controller template and the KiCad suggestion
 R-ELEC-014 | requirements | active | pending r1 | REQ.ELEC | Three views of one netlist
 R-ELEC-015 | requirements | active | pending r1 | REQ.ELEC | First schematic from the netlist
 R-ELEC-016 | requirements | active | 0.3.0 r1 | REQ.ELEC | Mill this board
 R-ELEC-017 | requirements | active | 0.2.0 r0 | REQ.ELEC | Promote a breadboard
 R-ELEC-018 | requirements | active | 0.2.0 r0 | REQ.ELEC | Jumpers
 R-ELEC-019 | requirements | active | 0.2.0 r0 | REQ.ELEC | Auto-placement spike: evidence before auto layout
-R-ELEC-020 | requirements | active | 0.2.0 r0 | REQ.ELEC | Link a KiCad board
-R-ELEC-021 | requirements | active | 0.2.0 r0 | REQ.ELEC | Reload a linked board when its file changes
-R-ELEC-022 | requirements | active | 0.2.0 r0 | REQ.ELEC | Make a copy of a linked board
+R-ELEC-020 | requirements | active | pending r3 | REQ.ELEC | Link a KiCad board
+R-ELEC-021 | requirements | active | pending r1 | REQ.ELEC | Reload a linked board when its file changes
+R-ELEC-022 | requirements | active | pending r1 | REQ.ELEC | Make a copy of a linked board
 R-ELEC-023 | requirements | active | pending r1 | REQ.ELEC | Electronics modules and their standoffs
 R-ELEC-024 | requirements | active | pending r1 | REQ.ELEC | Mounting plate for several modules
 R-ELEC-025 | requirements | active | pending r1 | REQ.ELEC | Reference board typed from measurements
@@ -458,7 +458,7 @@ R-XCH-002 | requirements | active | 0.20.5 r1 | REQ.XCH | Check that meshes are 
 R-XCH-003 | requirements | active | 0.21.1 r2 | REQ.XCH | Export sheet: choose, name and save
 R-XCH-004 | requirements | active | 0.21.1 r2 | REQ.XCH | Write 3MF with colours and slots
 R-XCH-005 | requirements | active | 0.21.0 r1 | REQ.XCH | 3MF plates and opening the slicer
-R-XCH-006 | requirements | active | 0.20.8 r2 | REQ.XCH | Bring in STEP files
+R-XCH-006 | requirements | active | pending r3 | REQ.XCH | Bring in STEP files
 R-XCH-007 | requirements | active | 0.2.0 r0 | REQ.XCH | Send out STEP files
 R-XCH-008 | requirements | active | 0.21.2 r2 | REQ.XCH | Meshes as references
 R-XCH-009 | requirements | active | 0.21.1 r2 | REQ.XCH | Drawing sheets to PDF

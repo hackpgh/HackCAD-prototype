@@ -6,4 +6,4 @@ The colours are our own: bare board green, top copper orange, bottom copper plum
 
 In the running app a part that is dragged keeps its traces where they are; stretching them is the next step (S5). Until then, delete the traces that no longer fit and click Assist, or draw them again with Delete and re-route.
 
-The picture also shows what later issues add: jumpers, overlaps, gaps, the case and KiCad.
+The picture also shows what later issues add: jumpers, overlaps, gaps and the case.

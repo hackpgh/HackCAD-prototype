@@ -231,7 +231,7 @@ Open connections are counted separately. A finished board reads "0 errors · 0 u
 
 **Requirement.** Board to 3D turns a board into a part of the project: one solid for the board with its holes, and one body for each component at its real height, on the right side.
 
-This works the same for every kind of board: drawn here, linked from KiCad, a proto board, or a reference board described by measurements. All of them are first put in one common form (outline, thickness, holes, components with height, ports and whether they run warm). Enclosures use that same form. For now it is made of a board that is drawn here and of one that is typed by its size and mounting holes; proto boards and boards from KiCad join when they are built.
+This works the same for every kind of board: drawn here, linked from KiCad, a proto board, or a reference board described by measurements. All of them are first put in one common form (outline, thickness, holes, components with height, ports and whether they run warm). Enclosures use that same form. It is made of a board that is drawn here, of one that is linked from KiCad and of one that is typed by its size and mounting holes; proto boards are still to come.
 
 A component uses its library model, or a box of its size. If its height is not known, it becomes a flat box of 1 mm and is listed so that the member can type the height. After the board is edited, its solid follows, and joints, sketches and openings on its holes and ports stay attached.
 
@@ -263,7 +263,7 @@ If there is no path, the board stays exactly as it was and the message names the
 
 **Requirement.** The library has a ready-made controller board: D-pad, ABXY, Start, Select, an analog stick with its ADC, and a Raspberry Pi Zero 2 W. Its pins are mapped and its two copper layers are routed at 0.6 mm width and 0.4 mm clearance, with no errors and nothing open. Inserting it gives the member an own board to change, and its nets do not collide with nets already in the project.
 
-HackCAD's board tool is meant for small boards. When a board has more than 50 connections, the panel suggests KiCad once. The member can carry on; linking a KiCad file comes with #117. The template is inserted from the card Game controller of Add board.
+HackCAD's board tool is meant for small boards. When a board has more than 50 connections, the panel suggests KiCad once. The member can carry on; Link a KiCad file opens Add board with that card chosen. The template is inserted from the card Game controller of Add board.
 
 **Rationale.** Pin mapping and routing are the hardest part of the handheld for novices; starting from a finished board avoids both (UF-56). The sources say only "a board with many more nets" than the handheld's 22, so 50 is assumed.
 
@@ -402,17 +402,21 @@ The result is written on the issue: each target met or not, the chosen method an
 
 **Requirement.** Choosing Link a KiCad file reads a `.kicad_pcb` file and adds it as a read-only board: outline, thickness, holes, parts with position, rotation and side, and the connectors at the edge as ports. It uses the same common form as a drawn board, so cases and assemblies treat them alike.
 
-- Files of the current and the previous major KiCad version are read. Other versions are refused with the version found and the advice to link a STEP export.
+- Files of the current and the previous major KiCad version are read: 10 and 9 when this was built. Other versions are refused with the version found and the advice to link a STEP export.
 - A part's body is its STEP model if that file is on the computer. Otherwise it is a box from its courtyard, with a height from HackCAD's library or 2 mm, marked "estimated".
 - From a STEP export, the largest flat solid is the board, its through holes are the holes and the other solids are the parts.
 - The project remembers the path, a content hash and the last loaded board. It therefore opens on a computer that does not have the KiCad file.
-- A damaged file is refused and nothing is added.
+- A damaged file, or one whose board outline is not closed, is refused with the place, and nothing is added.
+- What is in the file but not taken over is named with its kind and its place, for example a loose line on the outline layer, an unknown layer, a copper area or a 3D model that is not on this computer. Missing 3D models come last, for the list ends after 200 things and a large board can miss a model for every part.
+- The file is read by a process of its own with limits on size, depth and counts. Above 400 pad holes none of them is cut into the 3D board, and above 20,000 pieces the traces are left out; both are said.
+- The parts of a linked board do not join the project's netlist, so they cannot be wired here. Make a copy (R-ELEC-022) brings them in.
+- Like a drawn board, a linked one is not offered on a mounting plate.
 
-The board has a lock and a violet chip "Linked · KiCad". Any attempt to edit it answers "This board comes from KiCad. Change it there, or click Make a copy."
+The board has a violet chip "Linked · KiCad" with a lock. Any attempt to edit it answers "This board comes from KiCad. Change it there, or click Make a copy."
 
 **Rationale.** Members who order factory boards use KiCad, and its file format changes between versions, so support is limited to two and STEP is the fallback (SRC-15#p61). The reader is written in the project: the format is plain text, and only a small part of it is needed. The chip is violet as in SRC-19#p5, although SRC-16#p9 keeps violet for reference overlays only. The 2 mm height and 3 mm edge distance are assumed.
 
-**Verification.** Core tests read sample files of both versions, a STEP export and broken files. A shell test links the handheld board as in step 2b.
+**Verification.** Core tests read sample files of both versions, a STEP export and broken files. A shell test links the handheld board as in step 2b. The sample files were written for the tests from the public description of the format; the repository holds no file of somebody else. By hand, 39 demo boards that KiCad itself saved (branches 9.0 and 10.0 of its source, 2027-01-01) were compared with what an independent script finds in them: 38 are read, with the same outline, holes, pads and sides; one is damaged as published and is refused.
 
 ---
 
@@ -422,6 +426,8 @@ The board has a lock and a violet chip "Linked · KiCad". Any attempt to edit it
 
 **Requirement.** While the project is open, HackCAD watches the linked file. Within 2 s of a finished save it loads the board again and updates everything that is built on it. The same check is made when the project is opened. If the content is the same, nothing happens.
 
+A reload starts only at these two moments and by the Reload button. The system tells the app that the file changed; there is no regular check, so on a network drive that reports no changes the reload comes when the project is opened again. A changed 3D model file alone starts none. While another tool or a sketch is open, the new board waits until it is closed. A reload is one undo step; undoing it does not load the file again, and steps that could be redone are gone after it. A path that came from another computer is not opened until Reload is clicked.
+
 Parts, pads, holes and connectors keep their identity, through KiCad's own identifiers or, for STEP files, by position and size. Joints therefore stay attached, and an opening in the case moves as far as its connector did.
 
 A banner says what changed: "Controller board reloaded from KiCad: 2 parts moved, 1 hole added." Show changes lists the items. If something the case relied on was removed, the feature that used it turns red and the banner names it.
@@ -430,7 +436,7 @@ If the file is missing or half written, the last good board stays. The banner th
 
 **Rationale.** The link is only worth having if a board revision does not break the case (SRC-15#p45). Saying what changed lets the member look at the right place. The 2 s and the matching distance are assumed.
 
-**Verification.** Core tests compare two versions of a board and check joints and openings. A shell test overwrites the linked file while the app is open.
+**Verification.** Core tests compare two versions of a board and check joints and openings; until openings for ports are built (R-ELEC-027), a cut with the connector's body stands for the opening. A shell test overwrites the linked file while the app is open.
 
 ---
 
@@ -441,6 +447,8 @@ If the file is missing or half written, the last good board stays. The banner th
 **Requirement.** Make a copy turns a linked KiCad board into an ordinary HackCAD board that can be edited. It brings the outline, holes, parts, nets, traces and vias. A short question first says that the copy no longer follows KiCad. The linked board stays in the project, and later changes in KiCad reach only that one.
 
 A board with more than two copper layers cannot be copied, and the message says how many it has. A board linked as a STEP file has no connections in it, so its copy has only the outline, holes and parts.
+
+The copied parts join the project's netlist. Each is a block of the same height; the 3D model from KiCad is not taken over. The copy lies around its own centre, like a drawn board. A board whose traces were left out because there are too many cannot be copied, and the message says so.
 
 **Rationale.** The link is read-only so that there is one master. A copy is the deliberate way out (SRC-19#p5). Two copper layers are the limit of HackCAD's board tool.
 

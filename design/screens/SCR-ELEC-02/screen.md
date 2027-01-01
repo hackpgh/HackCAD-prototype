@@ -3,15 +3,15 @@ id: SCR-ELEC-02
 title: Board view
 status: active
 version: pending
-rev: 7
+rev: 8
 area: ELEC
 source: [SRC-19#p6, SRC-19#p7, SRC-19#p8, SRC-19#p10, SRC-19#p11, SRC-19#p25, SRC-21#p10, SRC-21#p12, SRC-28#p14, SRC-28#p19, SRC-16#p26]
 serves: [F-ELEC-2, F-ELEC-4 (E9 E10 E11 I7 S5 S6), F-ELEC-5 (E12 E13 I9)]
 satisfies: [F-ELEC-2.AC1, F-ELEC-2.AC2, F-ELEC-2.AC3, F-ELEC-2.AC4, F-ELEC-2.AC5, F-ELEC-2.AC6, F-ELEC-2.AC7, F-ELEC-2.AC8, F-ELEC-2.AC9, F-ELEC-2.AC10, F-ELEC-2.AC11, F-ELEC-2.AC12, F-ELEC-4.AC7, F-ELEC-4.AC9, F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9]
 maturity: draft
-hash: 2aa667067318
+hash: bdc06f093ba0
 pins: [definition@0.12.4]
-refs: [SCR-ELEC-01, SCR-ELEC-04, SCR-ELEC-05]
+refs: [DLG-ELEC-01, SCR-ELEC-01, SCR-ELEC-04, SCR-ELEC-05]
 ---
 
 E1: View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01; without a milled board the view reads "There is no circuit board to mill yet." with the button "Add board"
@@ -33,14 +33,14 @@ E16: Board to 3D | at the right of the view switcher | shows the board as a soli
 E17: Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125)
 E18: Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit. Not built yet (#125)
 E19: Connections made | connections made of the total | "9 / 10" in the panel of the board
-E20: KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file is disabled, as linking is not built yet (#117)
+E20: KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file opens DLG-ELEC-01 with that card picked; the board that is drawn stays
 S1: state new board: no outline yet → millimetre grid and the hint "Drag a rectangle from the centre, or type the size", with OK and Cancel below the fields
 S2: state no bit chosen: the project has no machine and bit → the rules read 0.6 mm and 0.4 mm with "Not checked against a bit" and "Choose bit"
 S3: state all routed and no errors: → green tick and "0 errors · 0 unrouted"
 S4: state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Unlock them and try again where the traces in the way are locked, and Use 2 layers on a board with one copper layer. Make jumper is not built yet (#129)
 S5: state dragging a part: its traces stretch; after a pause they are re-routed and the old place of the part stays as a faint ghost. As built the traces stay where they are; stretching and re-routing are not built yet (#132)
 S6: state overlap open: Mill this board is disabled, with "Clear 1 overlap first.". Not built yet (#132)
-S7: state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown. Not built yet (#117)
+S7: state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown; Board, Design check and Board to 3D stay enabled
 S8: state part without height: after Board to 3D → "2 parts have no height: C3, J2. Type a height."
 S9: state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board.". Not built yet (#125)
 S10: state extra copper: a trace or a via joins pins that the netlist keeps apart → it has a red outline and the marker "Extra connection"; nothing is removed

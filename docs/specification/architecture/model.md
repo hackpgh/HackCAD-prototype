@@ -163,7 +163,7 @@ erDiagram
     list_HolePair_ bridges
     list_Hole_ cuts
     map rules
-    string file
+    map link
     map size
     string netlist
     number thickness
@@ -351,7 +351,7 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F7 | units: enum — mm, in_fractions or in_decimals, the default for typing and display |
 | F8 | properties: map · optional — author, material note, revision and other title-block fields |
 | F9 | printerProfile: string · optional — the printer whose values fill the printer scope; its ID and name with a copy of the values, so that the project opens alike elsewhere |
-| F10 | linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or step), content hash and mapped IDs of each linked file |
+| F10 | linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or step), content hash and mapped IDs of each linked file; kept with the layout of the board it belongs to (M-ELEC-2.F11), not in a list of its own |
 | F11 | basedOn: string — the built-in type that projectType is based on, used when this computer does not know projectType |
 | F12 | namingVersion: int — the version of the rules by which faces and edges are named (`naming` in the manifest); stored names of an older rule are upgraded on open |
 | F13 | geometry: map<string, string> · optional — the shapes and meshes that came from files, each as text under the SHA-256 of its content and kept once however many steps use it; only those a step still names are saved, and a step that names one that is not there or cannot be read says so (R-XCH-006 C8) |
@@ -860,16 +860,16 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | | Statement |
 |---|---|
 | F1 | id: string · key — for example board-1 |
-| F2 | type: enum — breadboard-full, breadboard-half, breadboard-mini, perfboard, stripboard, buspattern or milled; linked and measured boards are to come |
+| F2 | type: enum — breadboard-full, breadboard-half, breadboard-mini, perfboard, stripboard, buspattern or milled; a linked board is milled with a link, a measured one is to come |
 | F3 | outline: OutlineRef — of a milled board a rectangle with a corner radius around the board's centre, or the ID of a closed sketch; for others the standard size, or a linked outline |
-| F4 | layers: int — 1 or 2 copper layers; one is on the bottom |
+| F4 | layers: int — 1 or 2 copper layers; one is on the bottom; a board linked from KiCad keeps the number in its file |
 | F5 | placements: list<Placement> — part designator, rotation, and the hole of each pin on a proto board ("a18", "+3", "bottom-3"), or X and Y from the board's centre, the side and a typed height on a milled one |
 | F6 | traces: list<Trace> · optional — net, layer, width, points and locked flag; also vias with net, place, hole and ring |
 | F7 | wires: list<BoardWire> · optional — from hole to hole, with the holes it bends over, flat or flexible, colour and net |
 | F8 | bridges: list<HolePair> · optional — solder bridges on perfboard |
 | F9 | cuts: list<Hole> · optional — strip cuts on stripboard |
 | F10 | rules: map — the milling bit (kind, angle and tip or diameter, depth) and a typed width and clearance; the values in force are worked out from them and not kept |
-| F11 | file: string · optional — linked file entry, for a KiCad board |
+| F11 | link: map · optional — of a linked board: path, format (kicad_pcb or step), SHA-256 hash and major version of the file, the last loaded board (outline, holes, parts, traces, vias), what was not taken over, what the last reload changed, and the items that are gone |
 | F12 | size: map — columns and rows of a proto board, or width and height of a milled one |
 | F13 | netlist: string — the ID of the project's netlist |
 | F14 | thickness: number · optional — of a milled board in mm, 1.6 unless typed |

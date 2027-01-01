@@ -8,12 +8,14 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Controller board 
   ToolSets()
   Separator()
   ToolButton("Board")
-  ToolButton("Place part").disabled(); ToolButton("Pin map").disabled(); ToolButton("Route").disabled(); ToolButton("Make jumper").disabled(); ToolButton("Auto layout ▾").disabled()
+  ToolButton("Place part").disabled(); ToolButton("Pin map").disabled(); ToolButton("Route").disabled()
   ToolButton("Enclosure"); ToolButton("Design check"); ToolButton("Board to 3D")
 } left: {
   Label("Model tree")
   TreeWidget {
-    TreeWidgetItem("Controller board") { Chip2(text: "Linked · KiCad", color: .purple, width: 94) }.selected()
+    TreeWidgetItem("Controller board", expanded: true) {
+      TreeWidgetItem("") { Chip2(text: "Linked · KiCad", color: .purple, width: 94) }
+    }.selected()
     TreeWidgetItem("Enclosure base") { ProcessChip(process: "print") }
     TreeWidgetItem("Enclosure lid") { ProcessChip(process: "print") }
   }
@@ -39,16 +41,22 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Controller board 
   VBoxLayout(spacing: 8) {
     HBoxLayout { Label("Linked board").bold(); Spacer(); Chip2(text: "Linked · KiCad", color: .purple).id("E1"); Callout(1) }
     Label("pocket-arcade.kicad_pcb")
+    Text("✓ Up to date · saved 14:32").foregroundStyle(.green)
     HBoxLayout { PushButton("Make a copy").id("E4"); Callout(4); Spacer() }
     Separator()
-    HBoxLayout { Label("Show changes").bold(); Callout(3) }
+    HBoxLayout { Label("Last changes").bold(); Callout(3) }
     ListWidget {
-      ListWidgetItem("Moved · SW9 Start").selected(); ListWidgetItem("Moved · SW10 Select"); ListWidgetItem("Added · hole H5, 3.2 mm")
+      ListWidgetItem("Moved · SW9").selected(); ListWidgetItem("Moved · SW10"); ListWidgetItem("Added · hole H5")
     }
     .id("E3")
     Separator()
     HBoxLayout { Label("Parts").bold(); Callout(6) }
-    TableView(columns: ["Part", "Height"], rows: [["U1 Pi Zero 2 W", "5.0 mm"], ["U2 ADC", "1.8 mm"], ["J1 USB-C", "3.2 mm"], ["J2 microSD", "1.9 mm"], ["SW1–4 D-pad", "4.3 mm"], ["SW5–8 A, B, X, Y", "4.3 mm"], ["SW9 Start", "4.3 mm"], ["SW10 Select", "4.3 mm"], ["SW11 Power", "4 mm estimated"], ["JS1 Thumbstick", "12 mm estimated"]], rowHeaders: false).id("E6")
+    ListWidget {
+      ListWidgetItem("J1 · 3.2 mm"); ListWidgetItem("J2 · 1.9 mm"); ListWidgetItem("JS1 · 2 mm estimated"); ListWidgetItem("SW1 · 4.3 mm"); ListWidgetItem("SW9 · 4.3 mm"); ListWidgetItem("SW10 · 4.3 mm"); ListWidgetItem("U1 · 5 mm"); ListWidgetItem("U2 · 1.8 mm")
+    }
+    .id("E6")
+    Label("Not taken from the file:").foregroundStyle(.secondary)
+    Label("2 copper areas are not shown.").foregroundStyle(.secondary)
     Spacer()
   }
   .padding(.horizontal, 6)
@@ -62,11 +70,29 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Controller board 
       Text("⚠").foregroundStyle(.orange)
       Label("Can't find pocket-arcade.kicad_pcb. Showing the version from 7 Dec.").bold()
       Spacer()
-      PushButton("Locate file").id("E5"); Callout(5)
+      PushButton("Locate file").id("E5"); Callout(5); PushButton("Dismiss")
     }
     .padding(8).border(.orange)
   }
-  OtherState(when: "The panel with no change to report", width: 300) {
-    HBoxLayout { Text("✓ Up to date · saved 14:32").foregroundStyle(.green); Spacer() }
+  OtherState(when: "The banner when the changed file cannot be read", width: 700) {
+    HBoxLayout(spacing: 10) {
+      Text("⚠").foregroundStyle(.orange)
+      Label("The KiCad file changed but can't be read. Still showing the last good version.").bold()
+      Spacer()
+      PushButton("Try again"); PushButton("Dismiss")
+    }
+    .padding(8).border(.orange)
+  }
+  OtherState(when: "The panel after a reload was undone", width: 300) {
+    VBoxLayout(spacing: 6) {
+      Text("The KiCad file is not the one shown, as a reload was undone.").foregroundStyle(.orange)
+      HBoxLayout { PushButton("Reload"); Spacer() }
+    }
+  }
+  OtherState(when: "Make a copy is disabled on a board with more than two copper layers", width: 300) {
+    VBoxLayout(spacing: 6) {
+      HBoxLayout { PushButton("Make a copy").disabled(); Spacer() }
+      Text("This board has 4 copper layers. HackCAD boards have one or two.").foregroundStyle(.secondary)
+    }
   }
 }

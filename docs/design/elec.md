@@ -828,11 +828,30 @@ VStack(alignment: .leading, spacing: 18) {
       HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Continue", default: true).id("E2"); Callout(2) }
     }
     OtherState(when: "Link a KiCad file is picked", width: 310) {
-      Label("Pick a .kicad_pcb, .step or .stp file").foregroundStyle(.secondary)
-      HBoxLayout(spacing: 6) { LineEdit("pocket-arcade.kicad_pcb"); PushButton("Browse…"); Callout(3) }.id("E3")
+      HBoxLayout(spacing: 6) { Label("Pick a .kicad_pcb, .step or .stp file"); Spacer(); PushButton("Browse…"); Callout(3) }.id("E3")
     }
     OtherState(when: "Breadboard is picked", width: 230) {
       HBoxLayout(spacing: 6) { PushButton("Full"); PushButton("Half", default: true); PushButton("Mini") }
+    }
+  }
+  HStack(alignment: .top, spacing: 14) {
+    OtherState(when: "The file is from another KiCad version", width: 440) {
+      HBoxLayout(spacing: 8) {
+        VBoxLayout(spacing: 4) {
+          Text("This file was saved by KiCad 7. HackCAD reads KiCad 9 and 10.")
+          Text("In KiCad, choose File ▸ Export ▸ STEP and link that file.")
+        }
+        PushButton("Choose another file")
+      }
+    }
+    OtherState(when: "The file is damaged", width: 440) {
+      HBoxLayout(spacing: 8) {
+        VBoxLayout(spacing: 4) {
+          Text("HackCAD couldn't read a board in this file.")
+          Text("Line 412: the file ends here, but the bracket opened in line 1 is not closed. It was not saved completely.")
+        }
+        PushButton("Choose another file")
+      }
     }
   }
   OtherState(when: "Reference board is picked", width: 340) {
@@ -846,8 +865,8 @@ VStack(alignment: .leading, spacing: 18) {
 
 - state start: nothing picked → Continue is disabled and the line beside it reads "Pick how you want to make the board."
 - state size not valid: a size outside 1 to 100 holes → the field is outlined in red with "Use 1 to 100 holes."
-- state file not supported: the file is from another KiCad version → "This file was saved by KiCad 7. HackCAD reads KiCad 9 and 10. In KiCad, choose File ▸ Export ▸ STEP and link that file." with Choose another file (the numbers come from the file and the app). Not built yet (#117)
-- state file not readable: the file is damaged or is not a board → "HackCAD couldn't read a board in this file." with the first problem found and Choose another file. Not built yet (#117)
+- state file not supported: the file is from another KiCad version → "This file was saved by KiCad 7. HackCAD reads KiCad 9 and 10. In KiCad, choose File ▸ Export ▸ STEP and link that file." with Choose another file (the numbers come from the file and the app)
+- state file not readable: the file is damaged or is not a board → "HackCAD couldn't read a board in this file." with the first problem found and its line, and Choose another file; nothing is added to the project
 
 **Elements.**
 
@@ -857,7 +876,7 @@ VStack(alignment: .leading, spacing: 18) {
 |---|---|---|
 | Route cards | fixed list: "Draw a board here", "Link a KiCad file", "Proto board", "Reference board", "Game controller" | pick one; each card has a picture and one line: "Mill it in the space", "Made by a fab house", "Plan and test on a breadboard or perfboard", "Type the size of a board you have", "Buttons, stick and Pi, already connected" |
 | Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active; for the game controller it reads "Add board"; with Proto board picked the same button is E7 |
-| File picker | `.kicad_pcb`, `.step`, `.stp` | shown for "Link a KiCad file"; picking a file links it at once. Not built yet (#117) |
+| File picker | `.kicad_pcb`, `.step`, `.stp` | shown under the cards once the card for KiCad is picked: the line "Pick a .kicad_pcb, .step or .stp file" and Browse…; Continue and a double click on the card open the same file window; the file is read at once in the background, while the line names the file, and the board is linked when it is read; Cancel stops the reading |
 | Proto board types | "Breadboard" ("Full", "Half", "Mini"), "Perfboard", "Stripboard", "Bus-pattern board" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too |
 | Size fields | "Columns" and "Rows" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18 |
 | Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page. A board from a photo is not built yet (#124) |
@@ -1736,7 +1755,7 @@ The colours are our own: bare board green, top copper orange, bottom copper plum
 
 In the running app a part that is dragged keeps its traces where they are; stretching them is the next step (S5). Until then, delete the traces that no longer fit and click Assist, or draw them again with Delete and re-route.
 
-The picture also shows what later issues add: jumpers, overlaps, gaps, the case and KiCad.
+The picture also shows what later issues add: jumpers, overlaps, gaps and the case.
 
 **Mockup.**
 
@@ -1871,7 +1890,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 - state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Unlock them and try again where the traces in the way are locked, and Use 2 layers on a board with one copper layer. Make jumper is not built yet (#129)
 - state dragging a part: its traces stretch; after a pause they are re-routed and the old place of the part stays as a faint ghost. As built the traces stay where they are; stretching and re-routing are not built yet (#132)
 - state overlap open: Mill this board is disabled, with "Clear 1 overlap first.". Not built yet (#132)
-- state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown. Not built yet (#117)
+- state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown; Board, Design check and Board to 3D stay enabled
 - state part without height: after Board to 3D → "2 parts have no height: C3, J2. Type a height."
 - state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board.". Not built yet (#125)
 - state extra copper: a trace or a via joins pins that the netlist keeps apart → it has a red outline and the marker "Extra connection"; nothing is removed
@@ -1901,7 +1920,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 | Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125) |
 | Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit. Not built yet (#125) |
 | Connections made | connections made of the total | "9 / 10" in the panel of the board |
-| KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file is disabled, as linking is not built yet (#117) |
+| KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file opens DLG-ELEC-01 with that card picked; the board that is drawn stays |
 
 </div>
 
@@ -2022,7 +2041,15 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
 
 **Kind:** — · **Use cases:** [UC-ELEC-02](#uc-elec-02), [UC-ELEC-08](#uc-elec-08) · **Status:** draft
 
-**Purpose.** This panel and its banner belong to a board that is linked from KiCad. They show where the board comes from, what the last reload changed, and how to take an editable copy.
+**Purpose.**
+
+This panel and its banner belong to a board that is linked from KiCad. They show where the board comes from, what the last reload changed, and how to take an editable copy.
+
+A board from KiCad uses the page of SCR-ELEC-02, with its editing tools disabled. The panel takes the place of the settings of the board. Design check stays enabled, but only says that KiCad checks this board.
+
+HackCAD never guesses in silence: what it cannot read in the file is listed under the parts, such as copper areas, traces on inner layers or a part without a 3D model. The sentences give the place as KiCad shows it, with y pointing down.
+
+The banner and the amber states are kept by the window and not by the project. They are worked out again when the project is opened.
 
 **Mockup.**
 
@@ -2037,12 +2064,14 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Controller board 
   ToolSets()
   Separator()
   ToolButton("Board")
-  ToolButton("Place part").disabled(); ToolButton("Pin map").disabled(); ToolButton("Route").disabled(); ToolButton("Make jumper").disabled(); ToolButton("Auto layout ▾").disabled()
+  ToolButton("Place part").disabled(); ToolButton("Pin map").disabled(); ToolButton("Route").disabled()
   ToolButton("Enclosure"); ToolButton("Design check"); ToolButton("Board to 3D")
 } left: {
   Label("Model tree")
   TreeWidget {
-    TreeWidgetItem("Controller board") { Chip2(text: "Linked · KiCad", color: .purple, width: 94) }.selected()
+    TreeWidgetItem("Controller board", expanded: true) {
+      TreeWidgetItem("") { Chip2(text: "Linked · KiCad", color: .purple, width: 94) }
+    }.selected()
     TreeWidgetItem("Enclosure base") { ProcessChip(process: "print") }
     TreeWidgetItem("Enclosure lid") { ProcessChip(process: "print") }
   }
@@ -2068,16 +2097,22 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Controller board 
   VBoxLayout(spacing: 8) {
     HBoxLayout { Label("Linked board").bold(); Spacer(); Chip2(text: "Linked · KiCad", color: .purple).id("E1"); Callout(1) }
     Label("pocket-arcade.kicad_pcb")
+    Text("✓ Up to date · saved 14:32").foregroundStyle(.green)
     HBoxLayout { PushButton("Make a copy").id("E4"); Callout(4); Spacer() }
     Separator()
-    HBoxLayout { Label("Show changes").bold(); Callout(3) }
+    HBoxLayout { Label("Last changes").bold(); Callout(3) }
     ListWidget {
-      ListWidgetItem("Moved · SW9 Start").selected(); ListWidgetItem("Moved · SW10 Select"); ListWidgetItem("Added · hole H5, 3.2 mm")
+      ListWidgetItem("Moved · SW9").selected(); ListWidgetItem("Moved · SW10"); ListWidgetItem("Added · hole H5")
     }
     .id("E3")
     Separator()
     HBoxLayout { Label("Parts").bold(); Callout(6) }
-    TableView(columns: ["Part", "Height"], rows: [["U1 Pi Zero 2 W", "5.0 mm"], ["U2 ADC", "1.8 mm"], ["J1 USB-C", "3.2 mm"], ["J2 microSD", "1.9 mm"], ["SW1–4 D-pad", "4.3 mm"], ["SW5–8 A, B, X, Y", "4.3 mm"], ["SW9 Start", "4.3 mm"], ["SW10 Select", "4.3 mm"], ["SW11 Power", "4 mm estimated"], ["JS1 Thumbstick", "12 mm estimated"]], rowHeaders: false).id("E6")
+    ListWidget {
+      ListWidgetItem("J1 · 3.2 mm"); ListWidgetItem("J2 · 1.9 mm"); ListWidgetItem("JS1 · 2 mm estimated"); ListWidgetItem("SW1 · 4.3 mm"); ListWidgetItem("SW9 · 4.3 mm"); ListWidgetItem("SW10 · 4.3 mm"); ListWidgetItem("U1 · 5 mm"); ListWidgetItem("U2 · 1.8 mm")
+    }
+    .id("E6")
+    Label("Not taken from the file:").foregroundStyle(.secondary)
+    Label("2 copper areas are not shown.").foregroundStyle(.secondary)
     Spacer()
   }
   .padding(.horizontal, 6)
@@ -2091,23 +2126,43 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Controller board 
       Text("⚠").foregroundStyle(.orange)
       Label("Can't find pocket-arcade.kicad_pcb. Showing the version from 7 Dec.").bold()
       Spacer()
-      PushButton("Locate file").id("E5"); Callout(5)
+      PushButton("Locate file").id("E5"); Callout(5); PushButton("Dismiss")
     }
     .padding(8).border(.orange)
   }
-  OtherState(when: "The panel with no change to report", width: 300) {
-    HBoxLayout { Text("✓ Up to date · saved 14:32").foregroundStyle(.green); Spacer() }
+  OtherState(when: "The banner when the changed file cannot be read", width: 700) {
+    HBoxLayout(spacing: 10) {
+      Text("⚠").foregroundStyle(.orange)
+      Label("The KiCad file changed but can't be read. Still showing the last good version.").bold()
+      Spacer()
+      PushButton("Try again"); PushButton("Dismiss")
+    }
+    .padding(8).border(.orange)
+  }
+  OtherState(when: "The panel after a reload was undone", width: 300) {
+    VBoxLayout(spacing: 6) {
+      Text("The KiCad file is not the one shown, as a reload was undone.").foregroundStyle(.orange)
+      HBoxLayout { PushButton("Reload"); Spacer() }
+    }
+  }
+  OtherState(when: "Make a copy is disabled on a board with more than two copper layers", width: 300) {
+    VBoxLayout(spacing: 6) {
+      HBoxLayout { PushButton("Make a copy").disabled(); Spacer() }
+      Text("This board has 4 copper layers. HackCAD boards have one or two.").foregroundStyle(.secondary)
+    }
   }
 }
 ```
 
 **States.**
 
-- state up to date: no banner; the panel reads "Up to date · saved 14:32"
+- state up to date: no banner; the panel reads "✓ Up to date · saved 14:32", or the day when it was not saved today
 - state missing: the file cannot be found → amber banner "Can't find pocket-arcade.kicad_pcb. Showing the version from 7 Dec." with Locate file
-- state cannot reload: the changed file does not read → amber banner "The KiCad file changed but can't be read. Still showing the last good version." with Try again
-- state broken references: something the case relied on is gone → the banner adds "1 opening lost its connector: USB-C." and the feature turns red in History
+- state cannot reload: the changed file does not read → amber banner "The KiCad file changed but can't be read. Still showing the last good version." with Try again; the panel adds the first problem that was found; the next change of the file is read without a click
+- state broken references: something that a step used is gone → the banner adds "1 step lost what it used: NAME (ITEM)." with the names of the step and of the item, and the step turns red in History
 - state too many layers: the file has more than two copper layers → Make a copy is disabled with "This board has 4 copper layers. HackCAD boards have one or two."
+- state reload undone: the board was put back with Undo → the panel reads "The KiCad file is not the one shown, as a reload was undone." with Reload; nothing is reloaded until the file changes again or Reload is clicked
+- state on another computer: the path leads to another computer → "pocket-arcade.kicad_pcb is on another computer, which is asked only when you click Reload." with the version that is shown, and Reload
 
 **Elements.**
 
@@ -2115,12 +2170,12 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Controller board 
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Linked chip | "Linked · KiCad" | violet, on the panel and beside the board in the tree; hovering shows the file's path and its last change |
-| Reload banner | the changes found | above the viewport: "Controller board reloaded from KiCad: 2 parts moved, 1 hole added." with Show changes and Dismiss |
-| Show changes | added, removed and moved parts, holes and connectors | a list; clicking a row zooms to it |
-| Make a copy | — | asks "The copy can be edited here and will no longer follow KiCad." with Make a copy and Cancel |
+| Linked chip | "Linked · KiCad" | violet with a small lock, on the panel and in the tree on a row of its own under the board; hovering shows the path of the file, when it was saved and the last change |
+| Reload banner | the changes found | above the viewport: "Controller board reloaded from KiCad: 2 parts moved, 1 hole added." with Show changes and Dismiss; with nothing moved it says "no part and no hole changed" |
+| Last changes | added, removed and moved parts, holes and connectors, another height or size, and another outline or thickness | a list with one row for each, such as "Moved · SW1", "Moved · connector J1" and "Added · hole H5"; clicking a row zooms to it; Show changes in the banner brings it into view |
+| Make a copy | — | asks "The copy can be edited here and will no longer follow KiCad." with Make a copy and Cancel, in the line above the board |
 | Locate file | — | shown when the file is missing; picks the file's new place |
-| Parts list | designator, part and height from the file | read-only; a height that was estimated is marked "estimated" |
+| Parts | designator and height from the file | read-only; a height that nobody gave is marked, such as "U1 · 2 mm estimated"; clicking a row selects the part; below the list, under "Not taken from the file:", one sentence for everything that was left out or simplified, with its place in the file |
 
 </div>
 

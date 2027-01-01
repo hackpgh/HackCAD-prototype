@@ -2,17 +2,18 @@
 id: R-ELEC-021
 title: Reload a linked board when its file changes
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.ELEC
 slot: reqs
 order: 21
 source: [F-ELEC-1.C2, F-ELEC-1.C3, F-ELEC-1.AC3, F-ELEC-1.AC4, F-ELEC-1.AC7, SRC-15#p45, SRC-16#p22, SRC-19#p5]
 requires: [R-ELEC-020]
 constrained_by: [A-XCH-1, A-ELEC-1, A-NAME-1, A-EVAL-1, A-UI-1]
-design: [SCR-ELEC-04.E2, SCR-ELEC-04.E3, SCR-ELEC-04.E5, SCR-ELEC-04.S2, SCR-ELEC-04.S3, SCR-ELEC-04.S4, SCR-ELEC-04.A1]
-hash: 64d4825dc136
+design: [SCR-ELEC-04.E2, SCR-ELEC-04.E3, SCR-ELEC-04.E5, SCR-ELEC-04.S2, SCR-ELEC-04.S3, SCR-ELEC-04.S4, SCR-ELEC-04.S6, SCR-ELEC-04.S7, SCR-ELEC-04.A1]
+hash: d8ef89c0a911
 pins: [specification@0.21.4]
+refs: [A-ELEC-1, A-EVAL-1, A-NAME-1, A-UI-1]
 ---
 
 C1: A-UI-1 MUST watch the linked file while the project is open and compare its hash when the project is opened, and start a reload within 2 s after the file has stopped changing.

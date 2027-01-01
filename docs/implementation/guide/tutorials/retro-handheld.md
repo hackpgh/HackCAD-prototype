@@ -78,10 +78,10 @@ Use this route if your board is designed in KiCad and made by a fab house. The r
 
 ![Step 2b: Link a KiCad board instead](img/retro-handheld/step-02b.jpg)
 
-1. Click Board, choose Link a KiCad file and pick pocket-arcade.kicad_pcb.
-2. Check the violet Linked · KiCad chip: the outline, parts and holes come from KiCad and are read-only here.
+1. Click Board, choose Link a KiCad file and pick your board file, here pocket-arcade.kicad_pcb. It must be saved by KiCad 9 or 10; from another version, export a STEP file and pick that.
+2. Check the violet Linked · KiCad chip: the outline, parts and holes come from KiCad and are read-only here. Read what stands under Not taken from the file.
 3. Change the board in KiCad and save. HackCAD reloads it and a banner says what changed, such as two parts moved.
-4. Click Make a copy only if you want to edit the board in HackCAD. The copy stops reloading.
+4. Click Make a copy only if you want to edit the board in HackCAD. The copy does not follow KiCad.
 
 **Why:** Keeping the link means the case and its cut-outs follow the board as it changes in KiCad. You never re-import or copy it by hand.
 

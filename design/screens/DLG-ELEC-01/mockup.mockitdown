@@ -42,11 +42,30 @@ VStack(alignment: .leading, spacing: 18) {
       HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Continue", default: true).id("E2"); Callout(2) }
     }
     OtherState(when: "Link a KiCad file is picked", width: 310) {
-      Label("Pick a .kicad_pcb, .step or .stp file").foregroundStyle(.secondary)
-      HBoxLayout(spacing: 6) { LineEdit("pocket-arcade.kicad_pcb"); PushButton("Browse…"); Callout(3) }.id("E3")
+      HBoxLayout(spacing: 6) { Label("Pick a .kicad_pcb, .step or .stp file"); Spacer(); PushButton("Browse…"); Callout(3) }.id("E3")
     }
     OtherState(when: "Breadboard is picked", width: 230) {
       HBoxLayout(spacing: 6) { PushButton("Full"); PushButton("Half", default: true); PushButton("Mini") }
+    }
+  }
+  HStack(alignment: .top, spacing: 14) {
+    OtherState(when: "The file is from another KiCad version", width: 440) {
+      HBoxLayout(spacing: 8) {
+        VBoxLayout(spacing: 4) {
+          Text("This file was saved by KiCad 7. HackCAD reads KiCad 9 and 10.")
+          Text("In KiCad, choose File ▸ Export ▸ STEP and link that file.")
+        }
+        PushButton("Choose another file")
+      }
+    }
+    OtherState(when: "The file is damaged", width: 440) {
+      HBoxLayout(spacing: 8) {
+        VBoxLayout(spacing: 4) {
+          Text("HackCAD couldn't read a board in this file.")
+          Text("Line 412: the file ends here, but the bracket opened in line 1 is not closed. It was not saved completely.")
+        }
+        PushButton("Choose another file")
+      }
     }
   }
   OtherState(when: "Reference board is picked", width: 340) {

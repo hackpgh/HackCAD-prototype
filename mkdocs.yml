@@ -179,6 +179,7 @@ nav:
       - Files for the laser cutter: implementation/architecture/cutting.md
       - The project netlist and the circuit file: implementation/architecture/electronics.md
       - Circuit boards: implementation/architecture/circuit-boards.md
+      - Boards linked from KiCad: implementation/architecture/kicad-link.md
       - Route assist and the ready game controller: implementation/architecture/route-assist.md
       - Breadboards and other proto boards: implementation/architecture/proto-boards.md
       - The wiring list and the pin map: implementation/architecture/wiring.md

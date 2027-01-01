@@ -2,8 +2,8 @@
 id: R-ELEC-011
 title: Board to 3D
 status: active
-version: 0.21.4
-rev: 1
+version: pending
+rev: 2
 page: REQ.ELEC
 slot: reqs
 order: 11
@@ -11,7 +11,7 @@ source: [F-ELEC-2.C7, F-ELEC-2.AC6, SRC-15#p8, SRC-19#p11]
 requires: [R-ELEC-008]
 constrained_by: [A-ELEC-1, A-EVAL-1, A-KERN-1, A-UI-1]
 design: [SCR-ELEC-02.E16, SCR-ELEC-02.S8]
-hash: 593e8c208bfc
+hash: cd6a2fd36886
 pins: [specification@0.21.3]
 refs: [A-ELEC-1, A-EVAL-1, A-UI-1]
 ---

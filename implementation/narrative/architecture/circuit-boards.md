@@ -11,7 +11,7 @@ kept by [the project netlist](electronics.md).
 
 ## What a member can do
 
-- **Board** in the toolbar of an electronics project asks how the board is to be made. "Draw a board here" is described on this page, **Proto board** on [its own](proto-boards.md). **Game controller** is a [ready board](route-assist.md#the-game-controller). The card for KiCad is grey and says so.
+- **Board** in the toolbar of an electronics project asks how the board is to be made. "Draw a board here" is described on this page, **Proto board** on [its own](proto-boards.md). **Game controller** is a [ready board](route-assist.md#the-game-controller). **Link a KiCad file** takes a board [from KiCad](kicad-link.md).
 - The page of the board lies over the 3D view. The properties beside it start with width, height, corner radius, thickness and the number of
   copper layers. The outline may also be a closed profile of a sketch; what is cut out of it is cut out of the board. What is
   selected, and the result of the check, is scrolled into view there.
@@ -118,7 +118,7 @@ Open connections are counted on their own and are no errors. The check works in 
 
 The body is made from one common form (R-ELEC-011 C1): outline, thickness, holes, and for each component its outline, height, ports and whether it
 gets warm. It has no traces, so drawing one does not work the model out again. `typed_form()` makes the same form for a board that somebody has;
-no window uses it yet. Imported boards are to give this form too.
+no window uses it yet. A board [linked from KiCad](kicad-link.md) gives this form too.
 
 The plate is the step `board`, each component a `board_component`, a plain block in its outline. Faces are named after the piece of the outline
 or the hole, such as `board-1/drill-2/side`, so a joint or a sketch on them stays when the board changes. A component whose height
@@ -163,7 +163,7 @@ These values are HackCAD's own, and no paper backs them:
 - **Two heights are unknown**, those of the Pico and the Pi Zero, because they depend on the headers. The panel asks.
 - **Keep-out areas are rectangles in the window**, and a via is moved by deleting it and setting it again.
 - The maker of the analog stick does not say which contacts of its switch are joined. Check them with a meter.
-- Import from KiCad and the outline of a bought board wait on their cards in the dialog.
+- The outline of a bought board waits on its card in the dialog.
 
 ## Tests
 
@@ -182,3 +182,4 @@ These values are HackCAD's own, and no paper backs them:
 | 2 | 2026-12-28 | Proto board can be picked in the dialog and has its own page (#119) |
 | 3 | 2026-12-30 | Extra connections of copper; the switcher over the board (#128) |
 | 4 | 2026-12-31 | Assist, Tidy routing and the card Game controller, on [their own page](route-assist.md) (#118) |
+| 5 | 2026-12-31 | Link a KiCad file can be picked, on [its own page](kicad-link.md) (#117) |

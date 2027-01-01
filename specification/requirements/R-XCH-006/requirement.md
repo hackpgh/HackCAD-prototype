@@ -2,8 +2,8 @@
 id: R-XCH-006
 title: Bring in STEP files
 status: active
-version: 0.20.8
-rev: 2
+version: pending
+rev: 3
 page: REQ.XCH
 slot: reqs
 order: 6
@@ -11,7 +11,7 @@ source: [F-XCH-3.AC1, F-XCH-3.AC2, F-XCH-3.AC3, F-XCH-3.AC5, F-XCH-3.C1, F-XCH-3
 constrained_by: [A-XCH-1, A-KERN-1, A-DOC-1]
 design: [DLG-EXPORT-04, UC-EXPORT-05, FL-EXPORT-03]
 requires: [R-APP-004]
-hash: a57879029a4c
+hash: 5c8a6745da98
 pins: [specification@0.21.4]
 refs: [A-DOC-1, A-EVAL-1, A-KERN-1, A-XCH-1, R-XCH-007]
 ---

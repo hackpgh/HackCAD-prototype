@@ -2,28 +2,28 @@
 id: M-ELEC-2
 title: Board and breadboard layout
 status: active
-version: 0.21.4
-rev: 3
+version: pending
+rev: 4
 page: ARCH.2
 slot: entities
 order: 19
 level: entity
 realizes: [F-ELEC-1, F-ELEC-2, F-ELEC-3, F-ELEC-4, F-ELEC-9]
-hash: 5fd4e4b83c66
+hash: b85199929c62
 refs: [M-ELEC-1, M-PART-1]
 ---
 
 F1: id: string · key — for example board-1
-F2: type: enum — breadboard-full, breadboard-half, breadboard-mini, perfboard, stripboard, buspattern or milled; linked and measured boards are to come
+F2: type: enum — breadboard-full, breadboard-half, breadboard-mini, perfboard, stripboard, buspattern or milled; a linked board is milled with a link, a measured one is to come
 F3: outline: OutlineRef — of a milled board a rectangle with a corner radius around the board's centre, or the ID of a closed sketch; for others the standard size, or a linked outline
-F4: layers: int — 1 or 2 copper layers; one is on the bottom
+F4: layers: int — 1 or 2 copper layers; one is on the bottom; a board linked from KiCad keeps the number in its file
 F5: placements: list<Placement> — part designator, rotation, and the hole of each pin on a proto board ("a18", "+3", "bottom-3"), or X and Y from the board's centre, the side and a typed height on a milled one
 F6: traces: list<Trace> · optional — net, layer, width, points and locked flag; also vias with net, place, hole and ring
 F7: wires: list<BoardWire> · optional — from hole to hole, with the holes it bends over, flat or flexible, colour and net
 F8: bridges: list<HolePair> · optional — solder bridges on perfboard
 F9: cuts: list<Hole> · optional — strip cuts on stripboard
 F10: rules: map — the milling bit (kind, angle and tip or diameter, depth) and a typed width and clearance; the values in force are worked out from them and not kept
-F11: file: string · optional — linked file entry, for a KiCad board
+F11: link: map · optional — of a linked board: path, format (kicad_pcb or step), SHA-256 hash and major version of the file, the last loaded board (outline, holes, parts, traces, vias), what was not taken over, what the last reload changed, and the items that are gone
 F12: size: map — columns and rows of a proto board, or width and height of a milled one
 F13: netlist: string — the ID of the project's netlist
 F14: thickness: number · optional — of a milled board in mm, 1.6 unless typed

@@ -19,7 +19,7 @@ Boards, their rules and the design check are described in [Circuit boards](circu
 - **Tidy routing** draws all traces anew that are not locked, and keeps the result only when they are shorter in all.
 - A search that takes longer than a moment says so, with **Stop** beside it; Esc stops it too. The window goes on working. When the board was changed meanwhile, nothing is added and "Look again" is offered.
 - **Board**, **Game controller** makes a finished board: ten buttons, an analog stick with its ADC and a Raspberry Pi Zero 2 W. It can be changed like any other.
-- With more than 50 connections on a board, the panel suggests KiCad once. **Not now** is kept with the board. **Link a KiCad file** is grey until #117.
+- With more than 50 connections on a board, the panel suggests KiCad once. **Not now** is kept with the board. **Link a KiCad file** opens Add board with that card chosen ([Boards linked from KiCad](kicad-link.md)).
 
 ## How it works
 
@@ -84,7 +84,7 @@ No paper backs these: the cost of a via, which is that of 1 mm of trace, and 5 m
 - **Not the best traces, only allowed ones.** One net is routed after the other, and a net that is refused may have a way with other traces elsewhere.
 - **Pushed traces stay on their layer**, and their vias do not move. Only Tidy routing draws them anew.
 - **Traces do not follow a part that is moved** (#132). Assist can make the connection again; the old trace stays until it is deleted.
-- **Jumpers** (#129) and **links to KiCad files** (#117) are not built.
+- **Jumpers** (#129) are not built.
 - Boards of up to about 340 × 340 mm. A bent trace runs at 45° or along the sides.
 - It works on milled boards, not on breadboards and other [proto boards](proto-boards.md).
 
@@ -104,3 +104,4 @@ No paper backs these: the cost of a via, which is that of 1 mm of trace, and 5 m
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-31 | The page: Assist, Tidy routing, the game controller and the KiCad suggestion (#118) |
+| 2 | 2026-12-31 | The suggestion of KiCad opens the card for it (#117) |
