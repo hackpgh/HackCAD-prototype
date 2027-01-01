@@ -985,7 +985,7 @@ That the height is measured on a capital letter, and the handling of missing fon
 
 **Requires:** R-SKT-039
 
-**Requirement.** Use here ▸ Linked places a sketch like a copy, but the lines stay those of the source. A chain chip names the source and leads to it. The instance itself cannot be edited, only moved, turned or mirrored.
+**Requirement.** Use here ▸ Linked places a sketch like a copy, but the lines stay those of the source. A chain chip names the source and leads to it. The instance itself cannot be edited, only moved, turned or mirrored, with Place again… in its menu.
 
 Double-clicking it opens the source, under a banner such as "Changes affect 3 parts", which counts the parts that hold a linked instance. After Finish sketch, all of them rebuild. Unlink turns an instance into an ordinary copy in the same place, so nothing changes at that moment and it can then go its own way. If the source is broken, the instances keep their last good shape and say so.
 
@@ -1004,9 +1004,9 @@ Double-clicking it opens the source, under a banner such as "Changes affect 3 pa
 
 **Requires:** R-SKT-043
 
-**Requirement.** A linked sketch may not depend on the place where it is used. Sketches that would make such a loop are grey for Linked in the Sketches panel, and hovering one says why: "This would make a loop: Sketch 4 is built from Plate". An independent copy is still possible. Moving a step in the history so that a link would loop is refused in the same way.
+**Requirement.** A linked sketch may not depend on the place where it is used. Sketches that would make such a loop are grey for Linked in the Sketches panel, and hovering one says why: "This would make a loop: Sketch 4 is built from Extrude 1 in Plate". An independent copy is still possible. Moving a step in the history so that a link would loop is refused in the same way.
 
-Deleting a sketch that others link to asks first: "3 parts link to this sketch". Unlink all and delete turns each instance into an ordinary copy, so no part changes, and then removes the source. One undo brings everything back.
+Deleting a sketch that others link to asks first: "3 parts link to this sketch". Unlink all and delete turns each instance into an ordinary copy, so no part changes, and then removes the source. What the source's own part has built from the sketch goes with it, and the question names that too. One undo brings everything back. The question also comes when the sketch goes together with something else: with its part, or, for an interface sketch, with its joint or one of the two parts of it in the assembly. Then it says, for example, "3 parts link to a sketch that is deleted with Plate", and names the sketch.
 
 **Rationale.** Guard rails from SRC-28. A loop has no right answer, so it is better greyed out beforehand than reported afterwards.
 
@@ -1024,7 +1024,7 @@ Deleting a sketch that others link to asks first: "3 parts link to this sketch".
 
 **Requirement.** For a join between two parts (a dovetail, a peg and socket, a lid's lip), select the joint and choose Interface sketch. The sketch lies on the plane where the parts meet and belongs to the joint. Draw the shape once and say which part adds it; the other has it cut. The two can be swapped.
 
-The cut is larger than the shape by the fit clearance on every side, and deeper by the same amount (the extra depth is assumed). The fit is picked as Clearance, Running, Slip or Press, with the number from the printer or machine profile, or typed. Change the shape, the depth or the fit, and both parts follow. Each part's history shows the join as a step of its own.
+The cut is larger than the shape by the fit clearance on every side, and deeper by the same amount (the extra depth is assumed). The fit is picked as Clearance, Running, Slip or Press, with the number from the printer or machine profile, or typed in the field Per side. Change the shape, the depth or the fit, and both parts follow. Each part's history shows the join as a step of its own.
 
 If one side cannot be built, for example because the cut would break through, the preview is red with the reason and nothing is applied.
 

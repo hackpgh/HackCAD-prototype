@@ -1949,8 +1949,8 @@ SketchWindow() tools: {
 
 - state empty: no sketches → "No sketches yet · Click a face and press S to draw one"
 - state no match: filters hide everything → "No sketch matches" and the button Clear filters
-- state would loop: a link would point back to its own part's later steps → the card is grey for Linked, with the hover text "This would make a loop: Sketch 4 is built from Plate"
-- state linked elsewhere: deleting a sketch that others link to → "3 parts link to this sketch", with Unlink all and delete, and Cancel
+- state would loop: the sketch is built, through any chain, from the step where it would go → Linked is grey for this card, with the hover text "This would make a loop: Sketch 4 is built from Extrude 1 in Plate"; Copy stays
+- state linked elsewhere: deleting a sketch that others link to → "3 parts link to this sketch" with the names of the parts and what else is not built without it, and the buttons Unlink all and delete, and Cancel; when the sketch goes with its part or its joint → "3 parts link to a sketch that is deleted with Plate", with the same names and buttons
 - state reference refused: the selected sketch is built from the open one, or shows it as a reference already and that has not been moved → Show as reference is grey with the reason, such as "Case openings is built from this sketch"; Add to this sketch stays
 
 **Elements.**
@@ -1963,8 +1963,8 @@ SketchWindow() tools: {
 | Filter row | part, tag, and Used / Not used | filters combine |
 | Sketch card | a thumbnail (the sketch seen straight on, drawn at 160 × 110 and shown at half that size), the name, the part and "Used 3 times", "Used once" or "Not used" | a row of a list; a click selects it |
 | Choices with a sketch open | Add to this sketch, Show as reference | under the list, for the selected card, while a sketch is open; not for the open sketch itself; hovering one shows in the canvas what it would do; a choice that cannot be made is grey with the reason as its hover text (S5) |
-| Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | under the list while a card is selected and no sketch is open; Linked is grey with the hover text "Linked copies are not built yet"; Copy asks for a face in the hint row, then places the copy as E6 says |
-| Placement handles | the list Anchor (Centre of the outline, Centre of circle n, Point n, Origin), a Rotate 90° button, a Mirror button, OK | in the hint row while the copy is placed; the ghost follows the pointer by its anchor and snaps to the face's edges, their ends, its centre and its origin |
+| Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | under the list while a card is selected and no sketch is open; both ask for a face in the hint row, then place the sketch as E6 says; Linked keeps following its source (SCR-SKETCH-07) |
+| Placement handles | the list Anchor (Centre of the outline, Centre of circle n, Point n, Origin), a Rotate 90° button, a Mirror button, OK | in the hint row while the copy is placed; the ghost follows the pointer by its anchor and snaps to the face's edges, their ends, its centre and its origin; a linked sketch that is placed again keeps its anchor, and the list is hidden |
 
 </div>
 
@@ -2012,10 +2012,10 @@ SketchWindow() tools: {
     .position(x: 380, y: 34)
     HStack(spacing: 6) { LinkChip().id("E1"); Callout(1) }.position(x: 660, y: 180)
     HStack(spacing: 6) {
-      VStack(spacing: 0) { MenuRow(text: "Unlink", on: true) }.frame(width: 110).background(.surface).border(.separator).shadow(radius: 3).id("E2")
+      VStack(spacing: 0) { MenuRow(text: "Go to its source"); MenuRow(text: "Place again…"); MenuRow(text: "Unlink", on: true) }.frame(width: 150).background(.surface).border(.separator).shadow(radius: 3).id("E2")
       Callout(2)
     }
-    .position(x: 634, y: 210)
+    .position(x: 654, y: 236)
   }
 } hint: {
   Label("")
@@ -2036,7 +2036,7 @@ SketchWindow() tools: {
 **States.**
 
 - state in step: → the instance draws in the part's normal sketch style with a small chain icon and no handles
-- state source broken: the source cannot be solved → the instance keeps its last shape; the chip turns red with the reason
+- state source broken: the source cannot be solved → the instance keeps its last shape; the chip and the chains turn red, with the reason after the words
 
 **Elements.**
 
@@ -2044,8 +2044,8 @@ SketchWindow() tools: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Chain chip | "Linked · Hole pattern in Plate" | on the instance, in the tree and in the history; a click goes to the source |
-| Unlink | on the chip's menu and the instance's right-click menu | turns the instance into a normal copy |
+| Chain chip | "Linked · Hole pattern in Plate" | beside the drawing of the selected instance in the view; in the tree and in the history a small chain on its row and its step, with the same words on hover; a click goes to the source |
+| Unlink | Unlink, Go to its source, Place again… | on the right-click menu of the instance in the tree, in the history and in the view; Unlink turns the instance into a normal copy, Place again… moves, turns or mirrors it |
 | Source banner | "Changes affect 3 parts" with the part names on hover | above the canvas while a linked-to sketch is being edited |
 
 </div>
@@ -2095,12 +2095,12 @@ SketchWindow() tools: {
   Label("Interface sketch").bold()
   VStack(alignment: .leading, spacing: 10) {
     HStack(spacing: 6) { Label("Adds it:").frame(width: 56); ComboBox(items: ["Front half", "Back half"], currentText: "Front half").frame(maxWidth: .infinity).id("E2"); Callout(2) }
-    HStack { Spacer(); PushButton("⇅"); Spacer() }
-    HStack(spacing: 6) { Label("Cuts it:").frame(width: 56); ComboBox(items: ["Front half", "Back half"], currentText: "Back half").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+    HStack(spacing: 6) { Label("Cuts it:").frame(width: 56); HStack(spacing: 6) { Label("Back half"); Spacer(); PushButton("⇅") }.frame(maxWidth: .infinity).id("E3"); Callout(3) }
     Divider()
     HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 6) {
-        HStack(spacing: 6) { Label("Fit:").frame(width: 56); ComboBox(items: ["Clearance", "Running", "Slip", "Press"], currentText: "Slip · 0.25 mm").frame(maxWidth: .infinity) }
+        HStack(spacing: 6) { Label("Fit:").frame(width: 56); ComboBox(items: ["Clearance", "Running", "Slip", "Press"], currentText: "Slip").frame(maxWidth: .infinity) }
+        HStack(spacing: 6) { Label("Per side:").frame(width: 56); LineEdit("0.25 mm").frame(maxWidth: .infinity) }
         Image("SCR-SKETCH-08/gap.svg").resizable().frame(width: 222, height: 108)
       }
       .id("E4")
@@ -2121,7 +2121,7 @@ SketchWindow() tools: {
 **States.**
 
 - state no shape: nothing closed is drawn → OK is disabled; "Draw the shape of the join"
-- state does not fit: the cut would break through the part → red ghost with the one-line reason
+- state does not fit: a side cannot be built, or the cut would break through the part → red ghost with the reason, such as "The cut goes through Lid, which is only 2 mm thick."; OK is disabled
 
 **Elements.**
 
@@ -2129,18 +2129,18 @@ SketchWindow() tools: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Interface sketch command | on a selected joint's right-click menu | opens sketch mode on the plane where the parts meet |
+| Interface sketch command | on a selected joint's right-click menu in the list of joints | opens a sketch on the face of the still part where the parts meet; for a joint that has one, opens that again |
 | Adds it | the part that gets the shape added | a dropdown of the joint's two parts |
-| Cuts it | the other part | follows E2; a swap arrow between them exchanges the two |
-| Fit | Clearance, Running, Slip or Press, with the number shown, or a typed clearance per side | a magnified section shows the gap |
+| Cuts it | the other part | a text that follows E2; a swap arrow beside it exchanges the two |
+| Fit | Clearance, Running, Slip or Press | under it the field Per side with the number of the fit, which can be typed over, the profile that the number comes from, and a magnified section that shows the gap |
 | Depth | how far the shape stands out of one part and into the other (SCR-PARAM-02) | one value for both |
 
 </div>
 
 **Entry and exit.**
 
-- entry: select a joint ▸ Interface sketch
-- the panel stays open beside the sketch; Finish sketch applies both sides together
+- entry: right-click a joint ▸ Interface sketch; editing the step in the history of either part opens the same panel
+- the panel stays open beside the sketch; Finish sketch applies both sides together as one undo step, as OK does; Cancel takes a new sketch back; leaving for another tab closes the panel and keeps the sketch
 
 ## UX requirements
 

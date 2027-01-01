@@ -76,6 +76,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Sketch solver](architecture/sketch-solver.md)
 - [Sketches on planes and faces](architecture/sketches.md)
 - [The Sketches panel and copies of a sketch](architecture/sketch-copies.md)
+- [Linked and interface sketches](architecture/linked-sketches.md)
 - [Another sketch in the open one](architecture/reference-overlays.md)
 - [The status block](architecture/status-block.md)
 - [The section view](architecture/section-view.md)

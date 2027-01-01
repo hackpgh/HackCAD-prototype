@@ -210,9 +210,9 @@ SCR-SKETCH-02 | screens | active | 0.17.4 r10 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.12.5 r6 | - | Dimension tool and labels
 SCR-SKETCH-05 | screens | active | 0.17.4 r2 | - | Text panel
-SCR-SKETCH-06 | screens | active | 0.17.1 r5 | - | Sketches panel
-SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
-SCR-SKETCH-08 | screens | active | 0.4.0 r1 | - | Interface sketch panel
+SCR-SKETCH-06 | screens | active | pending r7 | - | Sketches panel
+SCR-SKETCH-07 | screens | active | pending r2 | - | Linked sketch chip and banner
+SCR-SKETCH-08 | screens | active | pending r2 | - | Interface sketch panel
 SCR-WOOD-01 | screens | active | 0.17.3 r3 | - | Lumber and sheet shelves, and the Stock list
 SCR-WOOD-02 | screens | active | 0.17.3 r3 | - | Cut from stock
 SCR-WOOD-03 | screens | active | 0.17.3 r4 | - | Joinery

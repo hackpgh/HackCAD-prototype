@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (79)
+## Partly implemented (78)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -71,7 +71,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-024 | Three ways out of a clash | 0.12.6 | 0.12.6 | 2026-12-18 | #220 |
 | R-SKT-033 | Guided and Standard dimension labels | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
 | R-SKT-037 | Pick a part's named features to project | 0.17.2 | 0.17.2 | 2026-12-26 | #364 |
-| R-SKT-038 | The Sketches panel lists every sketch | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.21.2 | 0.21.2 | 2026-12-27 | #74 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -88,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (57)
+## Not started (54)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -142,15 +141,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
 | R-MOT-014 | Cam, bevel and worm generators | — | 0.2.0 |  |  |
 | R-MOT-015 | Moving weight against the spring range | — | 0.2.0 |  |  |
-| R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
-| R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
-| R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (273)
+## Implemented (277)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -362,10 +358,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-034 | Corner groups: one value for many corners | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
 | R-SKT-035 | The Corners panel and the corner badges | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
 | R-SKT-036 | A corner that is too large names the largest that fits | 0.10.36 | 0.10.36 | 2026-12-21 | #307 |
+| R-SKT-038 | The Sketches panel lists every sketch | 0.20.12 | 0.20.12 | 2026-12-31 | #106 |
 | R-SKT-039 | Use a sketch again as an independent copy | 0.20.12 | 0.20.12 | 2026-12-21 | #61 |
 | R-SKT-040 | Add to this sketch, or show as reference: always asked | 0.21.0 | 0.21.0 | 2026-12-25 | #62 |
 | R-SKT-041 | Reference overlays line up but never join in | 0.21.1 | 0.21.1 | 2026-12-25 | #62 |
 | R-SKT-042 | Text in a sketch becomes outlines | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-SKT-043 | Linked sketches follow their source | 0.2.0 | 0.2.0 | 2026-12-31 | #106 |
+| R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | 0.2.0 | 0.2.0 | 2026-12-31 | #106 |
+| R-SKT-045 | One interface sketch shapes both sides of a join | 0.2.0 | 0.2.0 | 2026-12-31 | #106 |
 | R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.7 | 0.12.7 | 2026-12-21 | #307 |
 | R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |

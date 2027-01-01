@@ -25,10 +25,10 @@ SketchWindow() tools: {
     .position(x: 380, y: 34)
     HStack(spacing: 6) { LinkChip().id("E1"); Callout(1) }.position(x: 660, y: 180)
     HStack(spacing: 6) {
-      VStack(spacing: 0) { MenuRow(text: "Unlink", on: true) }.frame(width: 110).background(.surface).border(.separator).shadow(radius: 3).id("E2")
+      VStack(spacing: 0) { MenuRow(text: "Go to its source"); MenuRow(text: "Place again…"); MenuRow(text: "Unlink", on: true) }.frame(width: 150).background(.surface).border(.separator).shadow(radius: 3).id("E2")
       Callout(2)
     }
-    .position(x: 634, y: 210)
+    .position(x: 654, y: 236)
   }
 } hint: {
   Label("")

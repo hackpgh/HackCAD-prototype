@@ -189,6 +189,7 @@ nav:
       - Sketch solver: implementation/architecture/sketch-solver.md
       - Sketches on planes and faces: implementation/architecture/sketches.md
       - The Sketches panel and copies of a sketch: implementation/architecture/sketch-copies.md
+      - Linked and interface sketches: implementation/architecture/linked-sketches.md
       - Another sketch in the open one: implementation/architecture/reference-overlays.md
       - The status block: implementation/architecture/status-block.md
       - The section view: implementation/architecture/section-view.md

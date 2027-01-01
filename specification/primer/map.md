@@ -383,9 +383,9 @@ R-SKT-039 | requirements | active | 0.20.12 r1 | REQ.SKT | Use a sketch again as
 R-SKT-040 | requirements | active | 0.21.0 r1 | REQ.SKT | Add to this sketch, or show as reference: always asked
 R-SKT-041 | requirements | active | 0.21.1 r2 | REQ.SKT | Reference overlays line up but never join in
 R-SKT-042 | requirements | active | 0.21.4 r1 | REQ.SKT | Text in a sketch becomes outlines
-R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow their source
-R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
-R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch shapes both sides of a join
+R-SKT-043 | requirements | active | pending r1 | REQ.SKT | Linked sketches follow their source
+R-SKT-044 | requirements | active | pending r2 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
+R-SKT-045 | requirements | active | pending r1 | REQ.SKT | One interface sketch shapes both sides of a join
 R-SKT-046 | requirements | active | 0.12.7 r2 | REQ.SKT | Marks and size labels give way where the sketch is too small to read
 R-SKT-047 | requirements | active | 0.18.0 r8 | REQ.SKT | A selected sketch is drawn in place in the 3D view
 R-SKT-048 | requirements | active | 0.12.1 r1 | REQ.SKT | Bodies can be hidden while a sketch is open
