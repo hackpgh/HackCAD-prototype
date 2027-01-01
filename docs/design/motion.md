@@ -170,19 +170,21 @@
 
 1. The moving panel has a material.
 
-**Trigger.** The member drags Lift-top mechanism, spring assist (pair) onto the panel.
+**Trigger.** The member inserts two of Lift-top mechanism, spring assist in Assembly.
 
 **Main success scenario.**
 
-1. The member snaps the base plates to the frame; the mounting rules are shown (DLG-MOTION-06).
+1. The member joins each mechanism to the frame and to the panel; the mounting rules are shown (DLG-MOTION-06).
 2. The member reads the weight bar, which is amber: 10.2 lb against 14 to 22 lb.
-3. The member clicks Use the light-duty mechanism, and the bar turns green.
+3. The member clicks Use Lift-top mechanism, light-duty; both are replaced, and the result is green.
 4. The member drags the panel up and checks the clearance.
 
 **Alternatives and exceptions.**
 
-- **2a** the panel has no material → "Weight unknown. Set a material for Lift panel."
+- **2a** the panel has no material → "Weight unknown" and "Set a material for Lift panel.", without a colour; the member sets it or types the weight.
 - **3a** no model in the library suits → the bar stays as it is, and the dialog says what range to look for.
+- **2b** one mechanism is in use and the range is stated for a pair → "Not clear", without a colour, and the panel says that one is missing.
+- **3b** the other model has another mounting pattern → the new ones stand in the old place without joints, and the panel says to place and join them again.
 
 **Postconditions and record.** The chosen mechanism is in the assembly and on the BOM.
 
@@ -369,25 +371,34 @@ Use case [UC-MOTION-05](#uc-motion-05) · screens [DLG-MOTION-06](#dlg-motion-06
 
 ```mermaid
 flowchart TD
-  N1(["The member drags Lift-top mechanism, spring assist (pair) onto the panel"])
-  N2["The member snaps the base plates to the frame; the mounting rules are shown…"]
+  N1(["The member inserts two of Lift-top mechanism, spring assist in Assembly"])
+  N2["The member joins each mechanism to the frame and to the panel; the mounting rules are shown"]
   N3["The member reads the weight bar, which is amber: 10.2 lb against 14 to 22 lb"]
   N4{"the panel has no material?"}
-  N5["The member clicks Use the light-duty mechanism, and the bar turns green"]
+  N5["The member clicks Use Lift-top mechanism, light-duty; both are replaced, and the result is green"]
   N6{"no model in the library suits?"}
   N7["The member drags the panel up and checks the clearance"]
   N8(["The chosen mechanism is in the assembly and on the BOM"]):::done
-  N9(["'Weight unknown. Set a material for Lift panel.'"]):::done
+  N9(["No colour: 'Weight unknown', 'Set a material for Lift panel.'"]):::done
   N10(["the bar stays as it is, and the dialog says what range to look for"]):::done
+  N11{"the range is stated for a pair and one is in use?"}
+  N12(["No colour: 'Not clear', and the panel says that one is missing"]):::done
+  N13{"the other model has another mounting pattern?"}
+  N14["The member places and joins the new mechanisms again, as the panel says"]
   N1 --> N2
   N2 --> N3
   N3 --> N4
   N4 -- "yes" --> N9
-  N4 -- "no" --> N5
-  N5 --> N6
+  N4 -- "no" --> N11
+  N5 --> N13
   N6 -- "yes" --> N10
-  N6 -- "no" --> N7
+  N6 -- "no" --> N5
   N7 --> N8
+  N11 -- "yes" --> N12
+  N11 -- "no" --> N6
+  N13 -- "yes" --> N14
+  N13 -- "no" --> N7
+  N14 --> N7
   classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
   classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
   classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
@@ -855,7 +866,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", 
 
 **Kind:** Panel · **Use cases:** [UC-MOTION-05](#uc-motion-05) · **Status:** draft
 
-**Purpose.** Compares the part on the screen with the hardware to be bought.
+**Purpose.**
+
+Compares the part on the screen with the hardware to be bought.
+
+The panel stays open beside the model and follows every change of it. It shows a colour only when nothing of the weight is unknown, left out or older than the model on the screen, because a wrong green can let a heavy top fall on a hand. A mechanism of the library is one piece, while makers state the range for a pair, so the panel always says both numbers. The two lift-top mechanisms of the library are examples with made-up figures.
 
 **Mockup.**
 
@@ -865,60 +880,70 @@ import "hackcad/shell"
 import "hackcad/motion"
 @Screen(title: "coffee table — HackCAD", id: "DLG-MOTION-06", device: .wide)
 
-AppWindow(type: "Woodworking", selected: "Lift mechanism (pair)", hint: "The top is see-through while you place hardware underneath") tools: {
-  ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part", checked: true)
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "Woodworking", selected: "Lift-top mechanism, spring assist × 2", hint: "Weigh what the mechanism lifts before you trust it") tools: {
+  AssemblyTools(on: "")
 } left: {
-  Label("Model tree")
+  Label("Assembly tree")
   TreeWidget {
     TreeWidgetItem("Leg × 4") { ProcessChip(process: "cut") }
     TreeWidgetItem("Apron × 4") { ProcessChip(process: "cut") }
     TreeWidgetItem("Lift panel") { ProcessChip(process: "cut") }
     TreeWidgetItem("Fixed panel") { ProcessChip(process: "cut") }
-    TreeWidgetItem("Lift mechanism") { ProcessChip(process: "bought", on: true) }.selected()
+    TreeWidgetItem("Lift-top mechanism × 2") { ProcessChip(process: "bought", on: true) }.selected()
   }
   .frame(maxHeight: .infinity)
-  Label("Library")
-  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware").selected() }
+  Label("Joints of the assembly")
+  VStack(alignment: .leading, spacing: 2) {
+    JointRow(mark: "fixed", name: "Lift-top mechanism to Apron", detail: "Fixed")
+    JointRow(mark: "fixed", name: "Lift panel to Lift-top mechanism", detail: "Fixed")
+  }
+  .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
 } viewport: {
   Viewport(picture: "DLG-MOTION-06/viewport.svg", cube: "shared/cube-iso.svg")
 } right: {
   VBoxLayout(alignment: .leading, spacing: 12) {
     Text("Lift mechanism").bold()
-    Text("Lift-top mechanism, spring assist (pair)").foregroundStyle(.secondary)
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 8) { Text("Weight of Lift panel"); Callout(1); Spacer() }
-      VStack(alignment: .leading, spacing: 6) {
-        Image("DLG-MOTION-06/weight.svg").resizable().frame(width: 234, height: 58)
-        Text("10.2 lb · range 14 to 22 lb").bold()
-      }
-      .id("E1")
-      HStack(alignment: .top, spacing: 6) {
-        Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
-        Text("The panel is lighter than the spring range, so it would rise a little on its own.").id("E2")
-        Callout(2)
-      }
+    Text("Lift-top mechanism, spring assist · 2 in use,\nrange for 2").foregroundStyle(.secondary)
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 8) { Text("Weight of Lift panel").bold(); Callout(1); Spacer() }
+      Image("DLG-MOTION-06/weight.svg").resizable().frame(width: 250, height: 36)
+      Text("10.2 lb · range 14 to 22 lb").bold()
     }
-    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.orange, width: 2).cornerRadius(4)
+    .id("E1")
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 6) { Image(systemName: "exclamationmark.circle").foregroundStyle(.orange); Text("Too light").bold(); Callout(2); Spacer() }
+      Text("Lift panel is lighter than the spring range, so it would rise a little on its own.")
+      Text("Calculated. What will stand on it isn't counted. The range is made up, as an example: use the one of your maker.")
+    }
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.orange, width: 2).cornerRadius(4).id("E2")
     HStack(spacing: 8) { Text("Suggestion").bold(); Callout(3) }
-    PushButton("Use the light-duty mechanism\n(its range includes 10.2 lb)", default: true).frame(width: 256, height: 42).id("E3")
-    Separator()
+    PushButton("Use Lift-top mechanism, light-duty\n(its range includes 10.2 lb)").frame(width: 256, height: 42).id("E3")
     HStack(spacing: 8) { Text("Mounting rules").bold(); Callout(4) }
-    VStack(alignment: .leading, spacing: 5) { Text("Set back 1 1/2 in from the front edge"); Text("Base plates on the inside of the side aprons") }.id("E4")
+    VStack(alignment: .leading, spacing: 3) { Text("Set back 1 1/2 in from the front edge"); Text("Base plates on the inside of the side aprons") }.id("E4")
+    HStack(spacing: 8) { Text("What was counted").bold(); Callout(5) }
+    Text("Lift panel: 10.2 lb, typed density").id("E5")
+    HStack(spacing: 8) { Text("Type a weight").bold(); Callout(6) }
+    VStack(alignment: .leading, spacing: 4) { ComboBox(items: ["Lift panel"], currentText: "Lift panel"); HStack(spacing: 6) { LineEdit("0.00 lb"); PushButton("Set") } }.id("E6")
+    HStack(spacing: 8) { Text("Good to know").bold(); Callout(7) }
+    Text("This mechanism is an example with made-up figures, not a product. …").id("E7")
     Spacer()
+    HStack { Spacer(); PushButton("Close") }
     PanelEnd()
   }
   .padding(6).frame(maxHeight: .infinity)
 } history: {
-  Step(label: "Legs"); Step(label: "Aprons"); Step(label: "Top"); Step(label: "Split"); Step(label: "Lift mechanism · preview", state: "active"); RollbackBar()
+  Step(label: "Legs"); Step(label: "Aprons"); Step(label: "Top"); Step(label: "Split"); Step(label: "Lift-top mechanism × 2"); RollbackBar()
 }
 ```
 
 **States.**
 
-- state good: the weight is in range → green band, check mark and "Good match"
-- state poor: outside the range, but not dangerous → amber with an exclamation circle
-- state bad: too heavy, or far too light → red with a warning triangle
-- state unknown: no material → "Weight unknown. Set a material for Lift panel."
+- state good: every weight that it may have is in range → green frame, check mark and "Good match"
+- state poor: lighter than the range, but at least half of its lower end → amber frame, exclamation circle and "Too light"
+- state bad: heavier than the range, or lighter than half of its lower end → red frame, warning triangle and "Too heavy" or "Much too light"
+- state unknown: a lifted part has no material or no density → no colour, "Weight unknown" and "Set a material for Lift panel."
+- state not clear: the range is stated for another number of mechanisms than are in use, a part rests on something else too, or the weight is not exact enough → no colour, "Not clear" and the reason
+- state working out: the parts are being rebuilt or looked at → no colour and no weight, "Working out the weight…"
 
 **Elements.**
 
@@ -926,16 +951,20 @@ AppWindow(type: "Woodworking", selected: "Lift mechanism (pair)", hint: "The top
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Weight bar | moving part and spring range | The range drawn as a band with the weight as a marker, and the numbers "10.2 lb · range 14 to 22 lb" |
-| What it means | result | "The panel is lighter than the spring range, so it would rise a little on its own." |
-| Suggestion | library | "Use the light-duty mechanism (its range includes 10.2 lb)" as a button |
-| Mounting rules | library part | The maker's rules, such as "Set back 1 1/2 in from the front edge" |
+| Weight bar | moving part and spring range | "Weight of Lift panel", a bar with the range in green, amber from half of its lower end, red below and above, the weight as a black marker, and the numbers "10.2 lb · range 14 to 22 lb". Above it the mechanism, how many of it are in use and for how many its range is stated: "Lift-top mechanism, spring assist · 2 in use, range for 2" |
+| What it means | result | In a frame of the result's colour: the result in two or three words, "Lift panel is lighter than the spring range, so it would rise a little on its own.", then "Calculated. What will stand on it isn't counted." and, for a mechanism with made-up figures, "The range is made up, as an example: use the one of your maker." |
+| Suggestion | library | "Use Lift-top mechanism, light-duty (its range includes 10.2 lb)" as a button, or which range to look for when nothing in the library fits; shown while the result is not green |
+| Mounting rules | library part | The rules of the library part, such as "Set back 1 1/2 in from the front edge" |
+| What was counted | lifted parts | Each part with its weight and its material, such as "Lift panel: 10.2 lb, typed density" |
+| Type a weight | member | A lifted part from a list, a field for what the scales say of one of them, and "Set"; 0 takes the weight from the material again |
+| Good to know | result | What the figures rest on and what was left out: an example or not, average densities, references by name, screws, glue and finish, and what will stand on it |
 
 </div>
 
 **Entry and exit.**
 
-- entry: opens when a part with a spring range is inserted, and from its right-click menu
+- entry: opens when a part with a spring range is inserted in Assembly and no other panel is in use, from "Lift mechanism…" in its right-click menu in the tree, and by a click on its warning in the Joints list
+- The suggestion takes the place of every mechanism that lifts the same part, as one step of Undo; where the mounting pattern is another one, the new ones stay where the old ones were, without joints, and the panel says to place and join them again
 
 ### SCR-MOTION-01 Motion panel { #scr-motion-01 }
 

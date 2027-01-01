@@ -36,7 +36,7 @@ DLG-MOTION-02 | screens | active | pending r3 | - | Belt drive
 DLG-MOTION-03 | screens | active | 0.4.0 r1 | - | Linkage
 DLG-MOTION-04 | screens | active | 0.4.0 r1 | - | Make links
 DLG-MOTION-05 | screens | active | 0.4.0 r1 | - | Mirror mechanism
-DLG-MOTION-06 | screens | active | 0.4.0 r1 | - | Lift mechanism
+DLG-MOTION-06 | screens | active | pending r2 | - | Lift mechanism
 DLG-PARAM-01 | screens | active | 0.8.6 r2 | - | New parameter
 DLG-PARAM-02 | screens | active | 0.6.1 r2 | - | Delete a parameter in use
 DLG-PARAM-03 | screens | active | 0.17.0 r3 | - | Paste a parameter set
@@ -108,7 +108,7 @@ FL-MOTION-01 | flows | active | 0.1.0 r0 | - | Finding a gear pair that fits
 FL-MOTION-02 | flows | active | 0.16.7 r0 | - | Lay out a belt drive
 FL-MOTION-03 | flows | active | 0.16.7 r0 | - | Test and tune a mechanism
 FL-MOTION-04 | flows | active | 0.16.7 r0 | - | Design a linkage and mirror it
-FL-MOTION-05 | flows | active | 0.16.7 r0 | - | Check a lift against its spring
+FL-MOTION-05 | flows | active | pending r1 | - | Check a lift against its spring
 FL-PARAM-01 | flows | active | 0.1.0 r0 | - | What typing a name in a value field does
 FL-PARAM-02 | flows | active | 0.17.3 r1 | - | Change one value and let the model follow
 FL-PARAM-03 | flows | active | 0.16.7 r0 | - | Copy a set of parameters to another project
@@ -140,7 +140,7 @@ FL-WOOD-03 | flows | active | 0.16.7 r0 | - | Design a turned leg and print its 
 FL-WOOD-04 | flows | active | 0.16.7 r0 | - | Inlay a compass rose
 FL-WOOD-05 | flows | active | 0.16.7 r0 | - | Cut list, shopping and plans
 FL-WOOD-06 | flows | active | 0.17.2 r1 | - | One project, several shops
-SCR-ASM-01 | screens | active | pending r8 | - | Assembly workspace
+SCR-ASM-01 | screens | active | pending r9 | - | Assembly workspace
 SCR-ASM-02 | screens | active | pending r2 | - | Explode and interference
 SCR-ASM-03 | screens | active | pending r4 | - | Bill of materials
 SCR-ASM-04 | screens | active | pending r2 | - | Position panel
@@ -279,7 +279,7 @@ UC-MOTION-01 | usecases | active | 0.1.0 r0 | - | Make a matched gear pair
 UC-MOTION-02 | usecases | active | 0.16.7 r1 | - | Lay out a belt drive
 UC-MOTION-03 | usecases | active | 0.16.7 r1 | - | Test and tune a mechanism
 UC-MOTION-04 | usecases | active | 0.16.7 r1 | - | Design a linkage and mirror it
-UC-MOTION-05 | usecases | active | 0.16.7 r1 | - | Check a lift against its spring
+UC-MOTION-05 | usecases | active | pending r2 | - | Check a lift against its spring
 UC-PARAM-01 | usecases | active | 0.17.3 r2 | - | Change one value and let the model follow
 UC-PARAM-02 | usecases | active | 0.1.0 r0 | - | Name a number while typing it
 UC-PARAM-03 | usecases | active | 0.17.1 r3 | - | Copy a set of parameters to another project

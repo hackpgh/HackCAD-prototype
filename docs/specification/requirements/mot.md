@@ -289,17 +289,20 @@ page_id: REQ.MOT
 
 **Requirement.** The weight of everything that moves with the mechanism is compared with the range that its maker states, and the result is said in words.
 
-- The motion engine must work out the moving weight as volume x density over the moving part and everything fixed to it, without reference bodies, within 1%.
+- The motion engine must work out the moving weight as volume x density over the moving part and everything fixed to it, without reference bodies, within 1%. Where a material has a range of densities, it keeps the lowest and the highest weight. A weight that the member typed for a part counts instead, until the shape of that part changes.
 - The motion engine must show green when the weight is within the range including its ends, amber when it is below the range but at least half of its lower end, and red when it is above the range or less than half of its lower end.
+- The motion engine must give a colour only when it is sure: all of the lifted weight is known, no bought part among it is only shown as a reference, every weight that it may have gives the same result, each mechanism is held by the frame, and nothing that is lifted rests on something else.
+- The motion engine must compare the weight with the range only when as many mechanisms are used as the range is stated for, or a whole multiple of that. Otherwise it says how many are used and for how many the range is stated.
 - The motion engine must state the effect: below the range, "would rise a little on its own"; far below, "would spring up by itself"; above, "may fall when you let go".
-- The motion engine must suggest, when the result is not green, the library mechanism of the same kind whose range includes the weight and has its middle nearest to it, or say which range to look for when there is none.
-- The motion engine must update the result within 200 ms of a rebuild while the dialog is open, and must warn in the Joints list when a mechanism in use stops being green after the dialog was closed.
+- The motion engine must say which parts were counted and which references were left out, that the weight is calculated, and that what will stand on the part is not counted.
+- The motion engine must suggest, when the result is not green, the library mechanism of the same kind whose range includes the weight and has its middle nearest to it, or say which range to look for when there is none. A mechanism with made-up figures is called an example.
+- The motion engine must update the result within 200 ms of a rebuild while the dialog is open, must show no colour and no weight until then, and must warn in the Joints list for every mechanism in use whose result is not green, also after the dialog was closed.
 - The motion engine must report "weight unknown", without a colour, when any moving part has no material or no density, and name that part.
-- The motion engine must replace the mechanism by the suggestion with one click, keeping its joints where the mounting pattern is the same, and otherwise asking for its place.
+- The motion engine must replace the mechanism by the suggestion with one click, keeping its joints where the mounting pattern is the same, and otherwise leaving the new one in the old place without joints and asking to place and join it.
 
-**Rationale.** UF-47 asks for the live check, and SRC-26#p13 gives the numbers and wording. **Assumed:** the limits of amber and red; a panel that is too heavy is red because it can fall on someone. A weight worked out without one part's material would look right and be wrong.
+**Rationale.** UF-47 asks for the live check, and SRC-26#p13 gives the numbers and wording. **Assumed:** the limits of amber and red; a panel that is too heavy is red because it can fall on someone. A weight worked out without one part's material would look right and be wrong, and so would a range for a pair that is used for one. No maker's sheet with a weight range could be confirmed on 2027-01-01, so the two mechanisms of the library, 14 to 22 lb and 8 to 14 lb for a pair, have the figures of SRC-26 and are marked as examples in the library, in the panel and here; a member needs the range of their own maker. The densities are averages from the sources that the implementation page names; a single board can differ. A mechanism is one rigid part: that the panel follows its arms is not part of this check.
 
-**Verification.** GoogleTest with weights at and around each limit; Qt Test for the wording. 10.2 lb on a 14 to 22 lb mechanism shows amber and suggests the light-duty model.
+**Verification.** GoogleTest with weights at and around each limit, and with parts that are unknown, loose or only references; Qt Test for the wording. 10.2 lb on a 14 to 22 lb mechanism shows amber and suggests the light-duty mechanism.
 
 ## Revision history
 

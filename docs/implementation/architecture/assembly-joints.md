@@ -36,7 +36,7 @@ One of the two picks has to suit the type; the other may be the whole part.
 - **Automatic joints:** a loose part that touches another one is fixed to it, marked "added automatically".
 - **Make it move**, in the properties and the menu of a part in Model, goes to Assembly and opens the panel with that part. An empty assembly gets every part first, where it stands in Model.
 - **Stays still** in the properties chooses the part that never moves; otherwise it is the first one.
-- The list **Joints of the assembly** under the tree changes and deletes joints. It says "not needed" and "cannot be held" where that is so.
+- The list **Joints of the assembly** under the tree changes and deletes joints. It says "not needed" and "cannot be held" where that is so. Above the joints stands a warning for each [lift mechanism](lift-check.md) whose springs do not fit.
 
 ## How the parts fit together
 
@@ -143,6 +143,7 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 | Version | Date | Change |
 |---|---|---|
+| 6 | 2027-01-01 | A warning for lift mechanisms in the list (#114) |
 | 5 | 2026-12-31 | The solver also holds positioning constraints, which have a page of their own (#105) |
 | 4 | 2026-12-30 | Belts have a page of their own (#110) |
 | 3 | 2026-12-30 | Printed gears have a page of their own (#109) |

@@ -3,20 +3,20 @@ id: SCR-ASM-01
 title: Assembly workspace
 status: active
 version: pending
-rev: 8
+rev: 9
 maturity: draft
 area: ASM
 kind: Workspace
 serves: [F-ASM-1, F-ASM-2 (E3 E5 E7 I3), F-ASM-3 (E6), F-ASM-4 (E8)]
 satisfies: [F-ASM-1.AC1, F-ASM-1.AC2, F-ASM-1.AC3, F-ASM-1.AC4, F-ASM-2.AC1, F-ASM-2.AC2, F-ASM-2.AC5, F-ASM-3.AC5, F-ASM-4.AC3, F-ASM-4.AC4]
-hash: 2bbd7704d944
+hash: ff14ed40bfb7
 pins: [definition@0.12.4]
-refs: [SCR-ASM-04]
+refs: [DLG-MOTION-06, SCR-ASM-04]
 ---
 
 E1: Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Position, Links, Explode, Interference, Print BOM; later also Motion
 E2: Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show "Gantry · 24 parts"
-E3: Joints list | joints and links | Under the tree while there are joints, "Joints of the assembly": type mark, the two part names and limits; "added automatically" on joints made for touching parts, "not needed" on one that others make up for, "cannot be held" on one that does not fit any longer; links stand under them with their kind and ratio, "incomplete" on one that has lost a joint; double-click changes one, Delete takes it away
+E3: Joints list | joints and links | Under the tree while there are joints, "Joints of the assembly": type mark, the two part names and limits; "added automatically" on joints made for touching parts, "not needed" on one that others make up for, "cannot be held" on one that does not fit any longer; links stand under them with their kind and ratio, "incomplete" on one that has lost a joint; double-click changes one, Delete takes it away. Above them a warning for each lift mechanism whose result is not green, with its name, the result and the range, "Too light · range 14 to 22 lb"; a click opens DLG-MOTION-06
 E4: Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited
 E5: Joint suggestion | connectors | A part dropped from the library is shown in place with "Enter to accept · Tab for next (1 of 4)"; Esc leaves it where it was dropped; what is offered is always a fixed joint
 E6: Process filter | chips | "Show" and a chip for each process that a placed part has, above the tree; several can be on, and "Showing 12 of 31" appears beside them while one is; a sub-assembly with such parts is unfolded in the tree and says "Frame · 6 of 6 parts"; the view and the choice stay as they are

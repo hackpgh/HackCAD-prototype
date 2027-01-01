@@ -1,7 +1,7 @@
 ---
 id: TC-3
 title: What counts
-verifies: [C1, C7]
+verifies: [C1, C7, C11]
 ---
 
 **Runner.** GoogleTest (core)
@@ -10,4 +10,4 @@ verifies: [C1, C7]
 
 **When** the weight is worked out.
 
-**Then** it is 2.995 kg within 1%, and then "weight unknown: Handle".
+**Then** it is 2.995 kg within 1%, the panel and the handle are listed as counted and the reference as left out, and then "weight unknown: Handle".

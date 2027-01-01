@@ -15,7 +15,7 @@ title: "Helpers: assembly and electronics"
 | Mirror mechanism | Mirror, with a mechanism selected | Copies bodies, joints and drive together, with a shared input (UF-74) |
 | Test full travel | Motion | Runs each joint to both limits, then all together (UF-19) |
 | Plot scrubber | Under a motion plot | Moves the model to that moment (UF-75) |
-| Weight against spring range | Mechanism dialog | Shows the moving part's weight live in green, amber or red and suggests a model (UF-47) |
+| Weight against spring range | Inserting a lift mechanism in Assembly, **Lift mechanism…** in its menu in the tree, or its warning above the joints | Shows the calculated weight of the moving part against the range of the springs, live in green, amber or red, lists what was counted and suggests a better mechanism. No colour while anything about the weight is unknown. What will stand on the panel is not counted, and the ranges of the built-in mechanisms are examples (UF-47) |
 | Button-press check | Interference | Checks with buttons pressed, not only at rest (UF-65) |
 | See-through parts | Model, Assembly, Motion | Parts in front of the selection turn faded with dashed edges so the selected part and its motion stay visible; clear the selection to restore shading |
 | Hints | Idler slots and eccentric spacers | A tension note with the twang test; an animation of the spacer closing the gap (UF-21, UF-22) |

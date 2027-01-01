@@ -44,6 +44,9 @@ Three things let a part follow a length that people set (#66):
 `top` with the value `below` says that the part's working side points down in its own frame, as the shaft of a motor does; its
 [shape from the top](part-shapes.md) is then seen from below. Any other value is refused (#339).
 
+`spring` makes it a [mechanism with springs](lift-check.md) (#114): `kind`, the range `least` to `most` in a `unit` (`lb` or `kg`), for how many `pieces` it is stated, the `pattern` of its holes, its
+mounting `rules`, and `example` when the figures are made up. Its connector `panel` is the face that carries the weight.
+
 `process` is `cut` for a part that is sawn to length (R-LIB-014 C4) or `print`; a part without one is bought when `bought` says so.
 
 `library::read_part()` checks a file before anything is worked out (R-LIB-001 C2 to C4):
@@ -73,6 +76,7 @@ The starter set (R-LIB-003): socket, button and flat head cap screws, metric (M2
 hex nuts, nyloc nuts and flat washers for the same sizes; hex standoffs for M2.5 and M3; heat-set inserts for M2 to M5 and 1/4-20; a
 6 × 2 mm disc magnet (Hardware); the ball bearings 625, 608 and 688 (Motion). Each names its standard as its source. The shelf Machines holds
 the Shapeoko 3 XL, a [machine](inserting-parts.md) drawn from its maker's published sizes (#65).
+The two lift-top mechanisms on the shelf Hardware (#114) are **examples with made-up sizes and ranges**, not products; the details and the panel say so.
 The side-mount drawer slide, in eleven lengths, came with the [drawers](cabinets.md#the-slides) (#77).
 
 ### Motion and Profiles (R-LIB-014)
@@ -275,3 +279,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 17 | 2026-12-30 | The symbol of an electronic part (#128) |
 | 18 | 2026-12-30 | Closed GT2 loops, a belt clamp and the pulley with 40 teeth (#110) |
 | 19 | 2026-12-30 | Modules with the measures of their boards; seven more of them (#121) |
+| 20 | 2027-01-01 | Two lift-top mechanisms as examples, and `spring` in a part file (#114) |

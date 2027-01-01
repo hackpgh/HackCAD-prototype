@@ -315,7 +315,7 @@ R-MOT-011 | requirements | active | 0.2.0 r0 | REQ.MOT | Linkage sketch with a l
 R-MOT-012 | requirements | active | 0.2.0 r0 | REQ.MOT | Suggest lengths and Make links
 R-MOT-013 | requirements | active | 0.2.0 r0 | REQ.MOT | Mirror a mechanism
 R-MOT-014 | requirements | active | 0.2.0 r0 | REQ.MOT | Cam, bevel and worm generators
-R-MOT-015 | requirements | active | 0.2.0 r0 | REQ.MOT | Moving weight against the spring range
+R-MOT-015 | requirements | active | pending r1 | REQ.MOT | Moving weight against the spring range
 R-PRM-001 | requirements | active | 0.10.35 r2 | REQ.PRM | Names, values and formulas
 R-PRM-002 | requirements | active | 0.2.0 r0 | REQ.PRM | Units mix freely
 R-PRM-003 | requirements | active | 0.8.6 r3 | REQ.PRM | Values follow each other, and loops are refused

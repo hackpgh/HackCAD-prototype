@@ -87,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (49)
+## Not started (48)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -135,13 +135,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-012 | Suggest lengths and Make links | — | 0.2.0 |  |  |
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
 | R-MOT-014 | Cam, bevel and worm generators | — | 0.2.0 |  |  |
-| R-MOT-015 | Moving weight against the spring range | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (282)
+## Implemented (283)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -311,6 +310,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-005 | Drive this gear | 0.2.0 | 0.2.0 | 2026-12-30 | #109 |
 | R-MOT-006 | Belt drive with real lengths | 0.2.0 | 0.2.0 | 2026-12-30 | #110 |
 | R-MOT-007 | Snap a motor to a rail end | 0.2.0 | 0.2.0 | 2026-12-30 | #110 |
+| R-MOT-015 | Moving weight against the spring range | 0.2.0 | 0.2.0 | 2027-01-01 | #114 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |

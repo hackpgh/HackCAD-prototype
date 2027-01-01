@@ -155,6 +155,7 @@ nav:
       - Links and motors: implementation/architecture/assembly-links.md
       - Printed gears: implementation/architecture/gears.md
       - Belts and pulleys: implementation/architecture/belts.md
+      - Lift mechanisms and their springs: implementation/architecture/lift-check.md
       - Explode and interference: implementation/architecture/assembly-explode.md
       - Bill of materials: implementation/architecture/bill-of-materials.md
       - Joinery: implementation/architecture/joinery.md

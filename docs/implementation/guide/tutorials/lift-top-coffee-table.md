@@ -19,7 +19,7 @@ You start from a blank project. The tutorial covers the woodworking side of Hack
 - Lumber, not just shapes: rough boards milled to size, with board feet for the lumber yard.
 - Turning: a leg drawn as a half-profile, revolved, and printed as a 1:1 template you hold against the spinning blank.
 - Joinery: mortise and tenon joints cut into both parts from one command.
-- Bought mechanisms: a lift-top hardware set from the library, with its own motion.
+- Bought mechanisms: lift-top hardware from the library, with a check of its springs.
 - Decoration: an SVG inlay with a matching pocket and insert, and a realistic wood preview.
 - Plans: dimensioned drawings, a cut list and a shopping list.
 
@@ -184,13 +184,14 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 ![Step 12: Insert the lift-top hardware](img/lift-top-coffee-table/step-12.jpg)
 
-1. From the Hardware shelf, drag Lift-top mechanism, spring assist (pair) onto the underside of the lift panel.
-2. Snap its base plates to the inside of the side aprons; HackCAD shows the mounting rules from the maker's sheet: set back 1 1/2 from the front edge.
-3. Read the weight bar in the dialog: the lift panel's 10.2 lb is below the 14–22 lb spring range, so the bar is amber.
+1. Click the Assembly tab and insert Lift-top mechanism, spring assist from the Hardware shelf twice, one for each side.
+2. Join the plate of each to the inside of a side apron, and its upper face to the underside of the lift panel. The panel Lift mechanism shows the mounting rules: set back 1 1/2 in from the front edge.
+3. Read the weight bar in the panel: the lift panel's 10.2 lb is below the 14 to 22 lb spring range, so the result is amber, Too light.
+4. Click Use Lift-top mechanism, light-duty. Both mechanisms are replaced, and the result turns green.
 
-**Why:** a lift mechanism is bought, not built, but it decides how much room you need inside the frame. The library part carries its mounting rules, its spring range and its motion.
+**Why:** a lift mechanism is bought, not built, but it decides how much room you need inside the frame. The library part carries its mounting rules and its spring range. The two mechanisms in the library are examples with made-up figures: before you buy, compare the weight with the range that the maker of your mechanism states.
 
-**What happens:** two mechanisms sit inside the frame. The amber bar means the panel is lighter than the spring range, so it would rise a little on its own. The dialog suggests the light-duty mechanism, whose range includes the panel's weight; a heavier inlay would also work.
+**What happens:** two mechanisms sit inside the frame. Amber means the panel is lighter than the spring range, so it would rise a little on its own. The panel suggests the light-duty mechanism, whose range includes the weight; a heavier inlay would also work. The weight is calculated, and what you put on the table later is not counted.
 
 ### Step 13 · Lift the top and check clearances
 
@@ -199,6 +200,8 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 1. Click the Assembly tab and drag the lift panel up; it follows the mechanism's own path.
 2. Click Interference with the panel fully up.
 3. Read the lifted height: 25 1/4 from the floor.
+
+*Not built yet: a lift mechanism is one rigid part for now, so the panel cannot be dragged along its path. Lift the panel by hand in the shop, with your hands clear, to check the room.*
 
 **Why:** the mechanism's arms swing through the frame. Checking at full lift finds a knee, an apron or a screw in the way before you drill anything.
 

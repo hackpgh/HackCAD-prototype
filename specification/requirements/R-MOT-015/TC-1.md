@@ -6,7 +6,7 @@ verifies: [C2, C3, C4]
 
 **Runner.** GoogleTest (core)
 
-**Given** a panel of 10.2 lb, a mechanism for 14 to 22 lb, and a light-duty one in the library for 8 to 14 lb.
+**Given** a panel of 10.2 lb on two mechanisms whose range, stated for a pair, is 14 to 22 lb, and a light-duty one in the library for 8 to 14 lb.
 
 **When** the check is made.
 
