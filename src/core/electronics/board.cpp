@@ -95,6 +95,8 @@ json::Value to_json(const Board &board) {
         fields.emplace("width", json::Value{*board.width});
     if (board.clearance)
         fields.emplace("clearance", json::Value{*board.clearance});
+    if (board.stays_here)
+        fields.emplace("stays_here", json::Value{true});
     return joined(board.unknown, std::move(fields));
 }
 
@@ -111,8 +113,9 @@ std::variant<Board, Refusal> board_of(const json::Value *value) {
     board.thickness = number_of(*value, "thickness", BOARD_THICKNESS);
     board.width = number_in(value, "width");
     board.clearance = number_in(value, "clearance");
+    board.stays_here = yes(*value, "stays_here", false);
     board.unknown = others(*value, {"corner", "outline", "copper", "thickness", "traces", "vias", "holes", "keep_outs", "bit", "width",
-                                    "clearance"});
+                                    "clearance", "stays_here"});
     if (const auto *bit = value->member("bit"); bit && bit->as<json::Object>())
         board.bit = Bit{.pointed = text_of(*bit, "kind") != "end",
                         .angle = number_of(*bit, "angle", 30),

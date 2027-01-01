@@ -1,6 +1,6 @@
 // The board view (SCR-ELEC-02) in the whole window: the night light on a two-layer board with one connection still open and a part
 // selected, a trace selected, everything routed (S3), a trace too close to another, a new board (S1), an empty board without a bit
-// (S2), and a part without a height after Board to 3D (S8).
+// (S2), a part without a height after Board to 3D (S8), a net without room after Assist (S4), and a board with 64 connections (E20).
 #include "screen_states.h"
 
 #include "add_board_dialog.h"
@@ -28,6 +28,7 @@ using Qt::StringLiterals::operator""_s;
 using joinery_table::run;
 
 const QString TRACE = u"trace"_s, ROUTED = u"routed"_s, FAULT = u"fault"_s, NEW_BOARD = u"new board"_s, NO_BIT = u"no bit"_s, NO_HEIGHT = u"no height"_s;
+const QString NO_ROOM = u"no room"_s, LARGE = u"large"_s;
 
 bool change(Project &project, const QString &type, QJsonObject args) {
     args.insert(u"layout"_s, u"layout-1"_s);
@@ -71,6 +72,29 @@ bool nightLight(Project &project) {
            trace(project, u"top"_s, {{-14, -3.08}, {-14, -15.24}, {-7.62, -15.24}});
 }
 
+/** One copper layer, where locked traces of 5V and GND from edge to edge part the two pads of SDA. */
+bool walledOff(Project &project) {
+    const auto resistor = u"resistor"_s, signal = u"signal"_s, bottom = u"bottom"_s;
+    return run(project, u"add_layout"_s, {{u"type"_s, u"milled"_s}, {u"width"_s, 60}, {u"height"_s, 13.2}, {u"copper"_s, 1}}) && place(project, resistor, -20, 0) &&
+           place(project, resistor, 22, 0) && place(project, resistor, -2, 0, 90) && place(project, resistor, 6, 0, 90) &&
+           net(project, u"SDA"_s, signal, {u"R1.2"_s, u"R2.1"_s}) && net(project, u"GND"_s, u"ground"_s, {u"R3.1"_s, u"R3.2"_s}) &&
+           net(project, u"5V"_s, u"supply"_s, {u"R4.1"_s, u"R4.2"_s}) && trace(project, bottom, {{-2, -5.08}, {-2, 5.08}}) && trace(project, bottom, {{6, -5.08}, {6, 5.08}});
+}
+
+/** 33 resistors side by side: 32 connections on each of their two nets. */
+bool large(Project &project) {
+    QStringList first, second;
+    if (!board(project, 200, 100))
+        return false;
+    for (int i = 0; i < 33; ++i) {
+        if (!place(project, u"resistor"_s, -75 + (25 * (i % 7)), 30 - (15 * (i / 7))))
+            return false;
+        first << u"R%1.1"_s.arg(i + 1);
+        second << u"R%1.2"_s.arg(i + 1);
+    }
+    return net(project, u"5V"_s, u"supply"_s, first) && net(project, u"GND"_s, u"ground"_s, second);
+}
+
 bool model(Project &project, const QString &state) {
     if (state == NEW_BOARD)
         return true;
@@ -78,6 +102,10 @@ bool model(Project &project, const QString &state) {
         return board(project, 100, 60);
     if (state == NO_HEIGHT)
         return board(project, 80, 60) && place(project, u"raspberry-pi-pico"_s, 0, 0);
+    if (state == NO_ROOM)
+        return walledOff(project);
+    if (state == LARGE)
+        return large(project);
     if (!nightLight(project))
         return false;
     if (state == ROUTED)
@@ -118,6 +146,14 @@ void openBoard(Opened &opened, const QString &state) {
         return;
     if (state.isEmpty() || state == TRACE)
         mode.page().paper().select(state == TRACE ? u"trace-5"_s : u"R1"_s);
+    if (state == NO_ROOM) {
+        auto &paper = mode.page().paper();
+        QTest::mouseClick(&paper, Qt::LeftButton, {}, paper.toWidget({-11, 0}).toPoint()); // the open connection of SDA
+        settleLayout();
+        window->findChild<QAbstractButton *>(u"routeAssist"_s)->click();
+        if (!isRead())
+            return;
+    }
     settleLayout();
     mode.page().paper().fit();
     settleLayout();
@@ -128,8 +164,8 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-ELEC-02"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{TRACE, ROUTED, FAULT, NEW_BOARD, NO_BIT, NO_HEIGHT};
-    screen.pictureStates = QStringList{FAULT, NO_BIT, NO_HEIGHT};
+    screen.states = QStringList{TRACE, ROUTED, FAULT, NEW_BOARD, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE};
+    screen.pictureStates = QStringList{FAULT, NO_BIT, NO_HEIGHT, NO_ROOM, LARGE};
     screen.open = openBoard;
     return screen;
 }());

@@ -54,7 +54,10 @@ void BoardMode::openFinding(const QJsonObject &row) {
     const auto start = row[u"start"].toArray(), end = row[u"end"].toArray();
     if (start.size() == 2 && end.size() == 2)
         paper.showPlace({(start[0].toDouble() + end[0].toDouble()) / 2, (start[1].toDouble() + end[1].toDouble()) / 2});
-    m_page->say(board_words::airwireText(row), {{tr("Route it"), [this] { m_host.tools.start(u"route"_s); }}});
+    QList<BoardFix> fixes{{tr("Route it"), [this] { m_host.tools.start(u"route"_s); }}};
+    if (const auto net = row[u"net"].toString(); hasOpenConnection(net))
+        fixes.append(assistFix(net));
+    m_page->say(board_words::airwireText(row), fixes);
 }
 
 QList<BoardFix> BoardMode::fixesOf(const QJsonObject &finding) {
@@ -234,6 +237,8 @@ void BoardMode::showMenu(const QString &id, const QPoint &at, const QPointF &pla
     if (!copper.isEmpty()) {
         const auto net = copper[u"net"].toString();
         menu->addAction(tr("Delete and re-route %1").arg(copper[u"shown"].toString()), this, [this, net] { reroute({{u"net"_s, net}}); });
+        if (hasOpenConnection(net) && !m_assisted)
+            menu->addAction(tr("Assist: route the rest of %1").arg(copper[u"shown"].toString()), this, [this, net] { assist(net); });
         const bool locked = copper[u"locked"].toBool();
         menu->addAction(locked ? tr("Unlock") : tr("Lock"), this,
                         [this, id, locked] { change(u"lock_traces"_s, {{u"traces"_s, QJsonArray{id}}, {u"locked"_s, !locked}}); });

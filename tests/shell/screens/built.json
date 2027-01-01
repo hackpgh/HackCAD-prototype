@@ -1816,7 +1816,7 @@
   },
   "DLG-ELEC-01": {
     "E1": {},
-    "E2": {},
+    "E2": { "except": { "Add board": "the words while the game controller is picked; viewport_route_assist_test reads them" } },
     "E4": { "state": "proto" },
     "E5": { "state": "perfboard" },
     "E7": { "state": "perfboard" }
@@ -1849,7 +1849,8 @@
     "E8": { "state": "routed" },
     "E9": { "in": "E19" },
     "E16": {},
-    "E19": {}
+    "E19": {},
+    "E20": { "state": "large" }
   },
   "SCR-ELEC-03": {
     "E1": {},

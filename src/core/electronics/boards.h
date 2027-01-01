@@ -55,12 +55,21 @@ std::variant<std::string, Refusal> part_to_place(Applied &result, const json::Va
 /** Fills in a new proto board from the arguments of `add_layout` (R-ELEC-003 C1, C5, C7). */
 std::optional<Refusal> begin_proto(const Model &model, Layout &layout, const json::Value &args);
 
+/** The command `add_layout`, which a board template begins with. */
+std::variant<Applied, Refusal> add_layout(const Model &before, const json::Value &args);
+
 /** The commands `place_on_board` and `change_trace`, which the previews try on a copy of the model. */
 std::variant<Applied, Refusal> place_on_board(const Model &before, const json::Value &args);
 std::variant<Applied, Refusal> change_trace(const Model &before, const json::Value &args);
 
 /** The commands of a milled board, and those of a proto board. */
 std::vector<Command> board_commands();
+/** The command that puts what route assist suggests on a board, and the view that suggests it. */
+std::vector<Command> route_commands();
+std::vector<NamedView> route_views();
+std::vector<ApartView> route_apart_views();
+/** The command that puts a board on the project that is ready to use (R-ELEC-013). */
+std::vector<Command> template_commands();
 std::vector<Command> proto_commands();
 
 /** The commands that connect on a proto board: wires, solder bridges, cuts, and taking a connection out of the circuit. */

@@ -1,0 +1,494 @@
+#include "core/electronics/route_assist.h"
+
+#include "core/electronics/board_check.h"
+#include "core/electronics/copper.h"
+#include "core/electronics/links.h"
+#include "core/electronics/make_room.h"
+#include "core/electronics/route_map.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <functional>
+#include <iterator>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <tuple>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace core::electronics {
+namespace {
+
+using kernel::Point2;
+using Stop = std::function<bool()>;
+
+constexpr double MOST_CELLS = 12e6;  ///< Points on one layer: a board of about 340 x 340 mm.
+constexpr double WITHOUT_VIAS = 1.5; ///< A way without vias may be so many times as long (C4).
+constexpr double ACROSS = 0.004;     ///< How much closer a step across comes than its two ends.
+constexpr int ATTEMPTS = 30;         ///< At pushing traces aside for one connection.
+constexpr int ORDERS = 4;            ///< In which the connections of a net, or the nets of a board, are tried.
+constexpr double CLOSE = 0.0005; ///< Less than this is a matter of rounding for the design check.
+constexpr double EXACT = 1e-7;   ///< What only the arithmetic makes of it: what is suggested does not use the other.
+constexpr std::string_view NEW = "new-"; ///< Begins the ID of new copper until the command gives it one.
+
+bool is_new(const std::string &item) { return item.starts_with(NEW); }
+
+double apart(const Airwire &wire) {
+    return wire.start && wire.end ? std::hypot(wire.start->x - wire.end->x, wire.start->y - wire.end->y) : 0;
+}
+
+/** The faults of a board, each by what it is and between which items, with what was measured. */
+using Faults = std::map<std::tuple<std::string, std::vector<std::string>>, double>;
+
+struct State {
+    Faults faults;
+    std::map<std::string, std::size_t> open; ///< By net.
+    std::size_t joined = 0;
+    std::size_t tight = 0; ///< Pairs of copper that are too close, however little it is.
+};
+
+State state_of(const Model &model, const Layout &layout) {
+    State state;
+    const auto checked = check_board(model, layout);
+    const auto *found = std::get_if<Checked>(&checked);
+    if (!found)
+        return state;
+    for (const auto &one : found->errors) {
+        auto items = one.items;
+        std::sort(items.begin(), items.end());
+        state.faults.emplace(std::tuple(one.kind, items), one.measured.value_or(0));
+    }
+    for (const auto &one : found->unrouted)
+        ++state.open[one.net];
+    const auto parts = placed_parts(model, layout);
+    const auto copper = copper_of(layout, parts);
+    state.joined = differences(model, parts, copper).extras.size();
+    const auto clearance = rules_of(layout.board).clearance;
+    const auto pairs = couples_within(copper, clearance);
+    state.tight = std::size_t(std::count_if(pairs.begin(), pairs.end(), [&](const Couple &one) {
+        return !same_net(copper[one.first], copper[one.second]) && gap_between(copper[one.first], copper[one.second]).distance < clearance - EXACT;
+    }));
+    return state;
+}
+
+std::optional<std::string> worse(const State &before, const State &after) {
+    for (const auto &[what, measured] : after.faults)
+        if (const auto old = before.faults.find(what); old == before.faults.end() || measured < old->second - CLOSE)
+            return "The design check would find a new fault at " + std::get<1>(what).front() + ".";
+    for (const auto &[net, count] : after.open)
+        if (const auto old = before.open.find(net); old == before.open.end() || count > old->second)
+            return "A connection that is made now would be open.";
+    if (after.tight > before.tight)
+        return "Copper would be closer than the bit can mill.";
+    if (after.joined > before.joined)
+        return "Nets that are apart now would be joined.";
+    return std::nullopt;
+}
+
+/** What a finished board has that the board before had not. */
+RouteChange change_between(const Board &before, const Board &after) {
+    RouteChange change;
+    const auto gone = [&](const auto &olds, const auto &news) {
+        for (const auto &old : olds)
+            if (std::none_of(news.begin(), news.end(), [&](const auto &one) { return one.id == old.id; }))
+                change.remove.push_back(old.id);
+    };
+    gone(before.traces, after.traces);
+    gone(before.vias, after.vias);
+    for (const auto &trace : after.traces) {
+        const auto old = std::find_if(before.traces.begin(), before.traces.end(), [&](const Trace &one) { return one.id == trace.id; });
+        const auto same = [](Point2 a, Point2 b) { return a.x == b.x && a.y == b.y; };
+        if (old == before.traces.end())
+            change.traces.push_back(trace);
+        else if (!std::equal(old->points.begin(), old->points.end(), trace.points.begin(), trace.points.end(), same))
+            change.moved.push_back({trace.id, trace.points});
+    }
+    std::copy_if(after.vias.begin(), after.vias.end(), std::back_inserter(change.vias), [](const Via &one) { return is_new(one.id); });
+    return change;
+}
+
+class Assist {
+public:
+    Assist(const Model &model, const Layout &layout, BoardShape shape, const Stop &stop)
+        : m_model(model), m_before(layout), m_ground{std::move(shape), placed_parts(model, layout), rules_of(layout.board)}, m_stop(stop) {}
+
+    RouteSuggestion one_net(const std::string &net) {
+        RouteSuggestion result;
+        std::set<std::string> first; // the connections that found no way before go first
+        for (int order = 0; order < ORDERS; ++order) {
+            Layout now = m_before;
+            const auto routed = all_of(now, net, first);
+            if (stopped())
+                return {.change = {}, .stopped = true};
+            if (!m_open) {
+                result.open = m_absent;
+                result.routed = routed;
+                result.change = change_between(m_before.board, now.board);
+                return result;
+            }
+            if (order == 0)
+                result.open = {*m_open};
+            if (m_open->reason == "no_copper" || routed == 0 || !first.insert(m_open->from + " " + m_open->to).second)
+                return result;
+        }
+        return result;
+    }
+
+    RouteSuggestion tidy() {
+        Layout bare = m_before;
+        std::map<std::string, double> nets; // those that have a trace to draw anew, and how long they are
+        for (const auto &trace : bare.board.traces)
+            if (!trace.locked)
+                nets[trace.net] = 0;
+        std::erase_if(bare.board.traces, [](const Trace &one) { return !one.locked; });
+        std::erase_if(bare.board.vias, [&](const Via &one) { return !one.locked && nets.contains(one.net); });
+        for (const auto &wire : opens(bare))
+            if (const auto net = nets.find(wire.net); net != nets.end())
+                net->second += apart(wire);
+        std::vector<std::string> order;
+        for (const auto &[net, length] : nets)
+            order.push_back(net);
+        std::stable_sort(order.begin(), order.end(), [&](const auto &a, const auto &b) { return nets[a] < nets[b]; });
+        const auto before = state_of(m_model, m_before);
+        RouteSuggestion result;
+        double best = weight_of(m_before.board);
+        for (int attempt = 0; attempt < ORDERS && !nets.empty(); ++attempt) {
+            Layout now = bare;
+            std::size_t routed = 0;
+            std::optional<std::string> failed;
+            for (const auto &net : order) {
+                routed += all_of(now, net, {});
+                if (stopped())
+                    return {.change = {}, .stopped = true};
+                if (m_open && !failed)
+                    failed = net;
+            }
+            if (const double weight = weight_of(now.board); weight < best - RouteGrid::STEP && !worse(before, state_of(m_model, now))) {
+                best = weight;
+                result.routed = routed;
+                result.change = change_between(m_before.board, now.board);
+            }
+            if (!failed || *failed == order.front())
+                break;
+            const auto place = std::find(order.begin(), order.end(), *failed);
+            std::rotate(order.begin(), place, place + 1);
+        }
+        return result;
+    }
+
+private:
+    [[nodiscard]] bool stopped() const { return m_stop && m_stop(); }
+
+    /** Millimetres of trace that is not locked; a via counts as 5. */
+    static double weight_of(const Board &board) {
+        double sum = 0;
+        for (const auto &trace : board.traces)
+            for (std::size_t i = 1; i < trace.points.size() && !trace.locked; ++i)
+                sum += std::hypot(trace.points[i].x - trace.points[i - 1].x, trace.points[i].y - trace.points[i - 1].y);
+        for (const auto &via : board.vias)
+            sum += via.locked ? 0 : 5;
+        return sum;
+    }
+
+    [[nodiscard]] std::vector<Airwire> opens(const Layout &layout) const { return differences(m_model, m_ground.parts, copper_of(layout, m_ground.parts)).open; }
+
+    /**
+     * Makes the open connections of a net one by one; returns how many, and leaves the first that has no way in `m_open`. Those to a
+     * part that is not on this board stay, in `m_absent`.
+     */
+    std::size_t all_of(Layout &now, const std::string &net, const std::set<std::string> &first) {
+        m_open.reset();
+        m_absent.clear();
+        std::size_t made = 0;
+        while (!stopped()) {
+            auto wires = opens(now);
+            std::erase_if(wires, [&](const Airwire &one) { return one.net != net; });
+            const auto absent = std::stable_partition(wires.begin(), wires.end(), [](const Airwire &one) { return one.start && one.end; });
+            m_absent.clear();
+            for (auto one = absent; one != wires.end(); ++one)
+                m_absent.push_back({.from = one->from, .to = one->to, .reason = "unplaced", .nets = {}, .pins = {}});
+            wires.erase(absent, wires.end());
+            if (wires.empty())
+                break;
+            const auto rank = [&](const Airwire &one) { return std::tuple(first.contains(one.from + " " + one.to) ? 0 : 1, apart(one), one.from, one.to); };
+            const auto next = std::min_element(wires.begin(), wires.end(), [&](const Airwire &a, const Airwire &b) { return rank(a) < rank(b); });
+            if (!connect(now, *next))
+                break;
+            ++made;
+        }
+        return made;
+    }
+
+    /** Where a way can start or end: the middle of each pad and via, and along each trace, of some pieces of copper. */
+    static std::vector<RouteSpot> spots(const RouteMap &map, const std::vector<const Copper *> &copper, std::map<std::pair<std::size_t, bool>, Point2> &middles) {
+        std::vector<RouteSpot> result;
+        for (const auto *one : copper)
+            for (const bool top : {false, true}) {
+                if (!(top ? one->top : one->bottom) || !map.layers[top])
+                    continue;
+                const auto add = [&](std::size_t cell) {
+                    if (!map.layers[top]->blocked(cell))
+                        result.push_back({cell, top});
+                };
+                if (one->kind == Copper::Kind::trace) {
+                    for (const auto &piece : one->shapes)
+                        map.grid.each_near({piece.core, 0}, RouteGrid::STEP * 0.7072, [&](std::size_t cell, double) { add(cell); });
+                    continue;
+                }
+                const auto box = box_of(one->shapes.front());
+                const Point2 middle{(box.low.x + box.high.x) / 2, (box.low.y + box.high.y) / 2};
+                if (const auto cell = map.grid.nearest(middle); !map.layers[top]->blocked(cell)) {
+                    add(cell);
+                    middles.emplace(std::pair(cell, top), middle);
+                } else
+                    map.grid.each_near(one->shapes.front(), 1e-6, [&](std::size_t inside, double) { add(inside); });
+            }
+        return result;
+    }
+
+    struct Ends {
+        std::vector<const Copper *> start, end;
+    };
+
+    /** The copper that is joined to one pin of a connection, and that of the other pieces of its net that have a pin. */
+    static Ends ends_of(const std::vector<Copper> &copper, const Airwire &wire) {
+        std::vector<const Copper *> own;
+        for (const auto &one : copper)
+            if (one.net == wire.net)
+                own.push_back(&one);
+        Sets sets(own.size());
+        for (std::size_t i = 0; i < own.size(); ++i)
+            for (std::size_t k = i + 1; k < own.size(); ++k)
+                if (same_layer(*own[i], *own[k]) && gap_between(*own[i], *own[k]).distance <= 0)
+                    sets.join(i, k);
+        std::set<std::size_t> starts, pinned;
+        for (std::size_t i = 0; i < own.size(); ++i)
+            if (own[i]->kind == Copper::Kind::pad) {
+                pinned.insert(sets.of(i));
+                if (own[i]->item == wire.from)
+                    starts.insert(sets.of(i));
+            }
+        Ends ends;
+        for (std::size_t i = 0; i < own.size(); ++i)
+            if (starts.contains(sets.of(i)))
+                ends.start.push_back(own[i]);
+            else if (pinned.contains(sets.of(i)))
+                ends.end.push_back(own[i]);
+        return ends;
+    }
+
+    /** The cheapest way, with vias only when one without is much longer (C4). */
+    std::optional<RouteWay> way_for(const RouteMap &map, const Ends &ends, std::map<std::pair<std::size_t, bool>, Point2> &middles) const {
+        const auto starts = spots(map, ends.start, middles), targets = spots(map, ends.end, middles);
+        auto flat = find_way(map, starts, targets, {}, m_stop);
+        if (!map.vias || stopped())
+            return flat;
+        RouteLimits limits{.vias = true};
+        if (flat)
+            limits.longest = flat->length / WITHOUT_VIAS + 1;
+        auto through = find_way(map, starts, targets, limits, m_stop);
+        return through && (!flat || flat->length > WITHOUT_VIAS * through->length) ? through : flat;
+    }
+
+    /** Puts a way on a board as traces and vias that are not locked; returns their IDs. */
+    std::set<std::string> lay(Layout &now, const RouteMap &map, const RouteWay &way, const std::string &net, const std::map<std::pair<std::size_t, bool>, Point2> &middles) {
+        std::set<std::string> made;
+        const auto id = [&] { return *made.insert(std::string(NEW) + std::to_string(++m_count)).first; };
+        std::vector<Point2> points;
+        const auto middle = [&](const RouteSpot &spot) {
+            const auto found = middles.find({spot.cell, spot.top});
+            if (found != middles.end() && (points.empty() || std::hypot(points.back().x - found->second.x, points.back().y - found->second.y) > 1e-6))
+                points.push_back(found->second);
+        };
+        const auto finish = [&](bool top) {
+            if (points.size() > 1)
+                now.board.traces.push_back({.id = id(), .net = net, .top = top, .width = m_ground.rules.width, .points = points, .locked = false});
+            points.clear();
+        };
+        middle(way.corners.front());
+        for (std::size_t i = 0; i < way.corners.size(); ++i) {
+            const auto &corner = way.corners[i];
+            const auto at = map.grid.at(corner.cell);
+            if (i > 0 && way.corners[i - 1].top != corner.top) {
+                finish(way.corners[i - 1].top);
+                now.board.vias.push_back({.id = id(), .net = net, .at = at, .drill = VIA_DRILL, .size = VIA_SIZE, .locked = false});
+            }
+            if (points.empty() || std::hypot(points.back().x - at.x, points.back().y - at.y) > 1e-6)
+                points.push_back(at);
+        }
+        middle(way.corners.back());
+        finish(way.corners.back().top);
+        return made;
+    }
+
+    RouteWish wish_for(const Layout &now, const Airwire &wire) const {
+        const bool two = now.board.copper > 1;
+        return {.net = wire.net, .width = m_ground.rules.width, .bottom = true, .top = two, .vias = two, .through = wire.start.value_or(Point2{})};
+    }
+
+    bool connect(Layout &now, const Airwire &wire) {
+        const auto copper = copper_of(now, m_ground.parts);
+        const auto ends = ends_of(copper, wire);
+        if (ends.start.empty() || ends.end.empty()) {
+            m_open = NotRouted{.from = wire.from, .to = wire.to, .reason = "no_copper", .nets = {}, .pins = {}};
+            return false;
+        }
+        const auto before = state_of(m_model, now);
+        if (straight(now, wire, copper, ends, before) || (!stopped() && pushing(now, wire, copper, ends, before)))
+            return true;
+        if (!stopped())
+            m_open = in_the_way(now, wire, copper, ends);
+        return false;
+    }
+
+    /** Keeps a board on which the connection is made and nothing is worse. */
+    bool keep(Layout &now, Layout tried, const State &before, const std::string &net) const {
+        const auto after = state_of(m_model, tried);
+        const auto open = after.open.find(net);
+        if (worse(before, after) || (open != after.open.end() && open->second >= before.open.at(net)))
+            return false;
+        now = std::move(tried);
+        return true;
+    }
+
+    /** A way that leaves all other copper where it is. */
+    bool straight(Layout &now, const Airwire &wire, const std::vector<Copper> &copper, const Ends &ends, const State &before) {
+        for (const double margin : {0.0, ACROSS}) {
+            auto wish = wish_for(now, wire);
+            wish.margin = margin;
+            const auto map = map_of(m_ground, now, copper, wish);
+            std::map<std::pair<std::size_t, bool>, Point2> middles;
+            const auto way = way_for(map, ends, middles);
+            if (!way || stopped())
+                return false;
+            Layout tried = now;
+            lay(tried, map, *way, wire.net, middles);
+            if (keep(now, std::move(tried), before, wire.net))
+                return true;
+        }
+        return false;
+    }
+
+    /** A way for which unlocked traces make room (C2). A trace that cannot give way costs more the next time, and then blocks. */
+    bool pushing(Layout &now, const Airwire &wire, const std::vector<Copper> &copper, const Ends &ends, const State &before) {
+        if (std::none_of(now.board.traces.begin(), now.board.traces.end(), [&](const Trace &one) { return !one.locked && one.net != wire.net; }))
+            return false;
+        auto wish = wish_for(now, wire);
+        wish.others = RouteWish::Others::push;
+        wish.margin = ACROSS;
+        for (int attempt = 0; attempt < ATTEMPTS && !stopped(); ++attempt) {
+            const auto map = map_of(m_ground, now, copper, wish);
+            std::map<std::pair<std::size_t, bool>, Point2> middles;
+            const auto way = way_for(map, ends, middles);
+            if (!way)
+                return false;
+            Layout tried = now;
+            auto making = wish;
+            making.settled = lay(tried, map, *way, wire.net, middles);
+            const auto crossed = pushed_by(tried, making.settled);
+            if (const auto failed = make_room(m_ground, tried, making, m_stop)) {
+                ++wish.burdens[*failed];
+                // One that failed for a trace pushed by another is not the only one to blame.
+                if (!crossed.contains(*failed))
+                    for (const auto &one : crossed)
+                        ++wish.burdens[one];
+                continue;
+            }
+            if (keep(now, std::move(tried), before, wire.net))
+                return true;
+            for (const auto &one : crossed)
+                ++wish.burdens[one];
+            if (crossed.empty())
+                return false;
+        }
+        return false;
+    }
+
+    /** The unlocked traces that are too close to some copper. */
+    [[nodiscard]] std::set<std::string> pushed_by(const Layout &layout, const std::set<std::string> &items) const {
+        std::set<std::string> result;
+        const auto copper = copper_of(layout, m_ground.parts);
+        for (const auto &[a, b] : couples_within(copper, m_ground.rules.clearance)) {
+            const bool first = items.contains(copper[a].item);
+            if (first == items.contains(copper[b].item))
+                continue;
+            const auto &other = copper[first ? b : a];
+            if (other.kind == Copper::Kind::trace && !same_net(copper[a], copper[b]) && gap_between(copper[a], copper[b]).distance < m_ground.rules.clearance - EXACT)
+                result.insert(other.item);
+        }
+        return result;
+    }
+
+    /** What the best way crosses when all copper of other nets can be crossed (C5). */
+    NotRouted in_the_way(const Layout &now, const Airwire &wire, const std::vector<Copper> &copper, const Ends &ends) {
+        NotRouted result{.from = wire.from, .to = wire.to, .reason = "no_way", .nets = {}, .pins = {}};
+        auto wish = wish_for(now, wire);
+        wish.others = RouteWish::Others::cross;
+        const auto map = map_of(m_ground, now, copper, wish);
+        std::map<std::pair<std::size_t, bool>, Point2> middles;
+        const auto way = find_way(map, spots(map, ends.start, middles), spots(map, ends.end, middles), {.vias = wish.vias}, m_stop);
+        if (!way)
+            return result;
+        Layout tried = now;
+        const auto made = lay(tried, map, *way, wire.net, middles);
+        const auto all = copper_of(tried, m_ground.parts);
+        std::set<std::string> fixed, loose, pins;
+        for (const auto &one : all) {
+            if (made.contains(one.item) || one.net == wire.net)
+                continue;
+            if (std::none_of(all.begin(), all.end(), [&](const Copper &own) {
+                    return made.contains(own.item) && same_layer(own, one) && gap_between(own, one).distance < m_ground.rules.clearance - EXACT;
+                }))
+                continue;
+            if (one.net.empty())
+                pins.insert(one.item);
+            else
+                (pushable(now.board, {.net = {}, .others = RouteWish::Others::push}, one.item) ? loose : fixed).insert(one.net);
+        }
+        const auto &nets = fixed.empty() && pins.empty() ? loose : fixed;
+        if (nets.empty() && pins.empty())
+            return result;
+        result.reason = "in_the_way";
+        result.nets.assign(nets.begin(), nets.end());
+        result.pins.assign(pins.begin(), pins.end());
+        return result;
+    }
+
+    const Model &m_model;
+    const Layout &m_before;
+    RouteGround m_ground;
+    const Stop &m_stop;
+    std::optional<NotRouted> m_open;
+    std::vector<NotRouted> m_absent;
+    std::size_t m_count = 0;
+};
+
+template <typename Do> std::variant<RouteSuggestion, Refusal> assisted(const Model &model, const Layout &layout, const Stop &stop, Do run) {
+    auto shape = shape_of(model, layout);
+    if (auto *refused = std::get_if<Refusal>(&shape))
+        return std::move(*refused);
+    auto &form = std::get<BoardShape>(shape);
+    if (form.width * form.height > MOST_CELLS * RouteGrid::STEP * RouteGrid::STEP)
+        return Refusal{"This board is too large for route assist. It works on boards of up to 340 x 340 mm."};
+    Assist assist(model, layout, std::move(form), stop);
+    return run(assist);
+}
+
+} // namespace
+
+std::variant<RouteSuggestion, Refusal> route_net(const Model &model, const Layout &layout, const std::string &net, const Stop &stop) {
+    return assisted(model, layout, stop, [&](Assist &assist) { return assist.one_net(net); });
+}
+
+std::variant<RouteSuggestion, Refusal> tidy_routes(const Model &model, const Layout &layout, const Stop &stop) {
+    return assisted(model, layout, stop, [](Assist &assist) { return assist.tidy(); });
+}
+
+std::optional<std::string> made_worse(const Model &model, const Layout &before, const Layout &after) { return worse(state_of(model, before), state_of(model, after)); }
+
+} // namespace core::electronics

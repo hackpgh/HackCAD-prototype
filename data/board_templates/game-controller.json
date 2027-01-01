@@ -1,0 +1,295 @@
+{
+ "id": "game-controller",
+ "name": "Game controller",
+ "about": "Ten buttons, an analog stick with its ADC and a Raspberry Pi Zero 2 W on one board with two copper layers, all connected and routed. A button connects its pin to ground when it is pressed, so switch on the pull-up of the pin in your program. The stick is read through the ADC on the I²C bus, at the address 0x48. The button in the stick is left free. The Pi gets its power through its own USB socket, which is at the lower edge.",
+ "source": "The parts and their footprints are those of the library, and each names its own source there. The pins of the buttons are those of the preset Emulator controls. ADDR on ground is the address 0x48: TI ADS1115 data sheet SBAS444E, table 7-2 (checked 2026-12-31). Size, places and traces are HackCAD's own; the traces were made with route assist.",
+ "width": 220,
+ "height": 88,
+ "corner": 22,
+ "copper": 2,
+ "thickness": 1.6,
+ "rules": {
+  "width": 0.6,
+  "clearance": 0.4
+ },
+ "parts": [
+  {
+   "key": "up",
+   "library": "tactile-button",
+   "value": "Up",
+   "x": -84,
+   "y": 25
+  },
+  {
+   "key": "down",
+   "library": "tactile-button",
+   "value": "Down",
+   "x": -84,
+   "y": 3
+  },
+  {
+   "key": "left",
+   "library": "tactile-button",
+   "value": "Left",
+   "x": -95,
+   "y": 14
+  },
+  {
+   "key": "right",
+   "library": "tactile-button",
+   "value": "Right",
+   "x": -73,
+   "y": 14
+  },
+  {
+   "key": "a",
+   "library": "tactile-button",
+   "value": "A",
+   "x": 95,
+   "y": 14
+  },
+  {
+   "key": "b",
+   "library": "tactile-button",
+   "value": "B",
+   "x": 84,
+   "y": 3
+  },
+  {
+   "key": "x",
+   "library": "tactile-button",
+   "value": "X",
+   "x": 84,
+   "y": 25
+  },
+  {
+   "key": "y",
+   "library": "tactile-button",
+   "value": "Y",
+   "x": 73,
+   "y": 14
+  },
+  {
+   "key": "select",
+   "library": "tactile-button",
+   "value": "Select",
+   "x": 54,
+   "y": -22
+  },
+  {
+   "key": "start",
+   "library": "tactile-button",
+   "value": "Start",
+   "x": 68,
+   "y": -22
+  },
+  {
+   "key": "stick",
+   "library": "analog-stick",
+   "x": -66,
+   "y": -20
+  },
+  {
+   "key": "adc",
+   "library": "ads1115-adc",
+   "x": -44,
+   "y": 8
+  },
+  {
+   "key": "pi",
+   "library": "raspberry-pi-zero-2-w",
+   "x": 0,
+   "y": -28.5
+  }
+ ],
+ "nets": [
+  {
+   "name": "DPAD_UP",
+   "role": "signal",
+   "pins": [
+    "up.1",
+    "pi.29"
+   ]
+  },
+  {
+   "name": "DPAD_DOWN",
+   "role": "signal",
+   "pins": [
+    "down.1",
+    "pi.31"
+   ]
+  },
+  {
+   "name": "DPAD_LEFT",
+   "role": "signal",
+   "pins": [
+    "left.1",
+    "pi.33"
+   ]
+  },
+  {
+   "name": "DPAD_RIGHT",
+   "role": "signal",
+   "pins": [
+    "right.1",
+    "pi.35"
+   ]
+  },
+  {
+   "name": "BTN_A",
+   "role": "signal",
+   "pins": [
+    "a.1",
+    "pi.37"
+   ]
+  },
+  {
+   "name": "BTN_B",
+   "role": "signal",
+   "pins": [
+    "b.1",
+    "pi.40"
+   ]
+  },
+  {
+   "name": "BTN_X",
+   "role": "signal",
+   "pins": [
+    "x.1",
+    "pi.38"
+   ]
+  },
+  {
+   "name": "BTN_Y",
+   "role": "signal",
+   "pins": [
+    "y.1",
+    "pi.36"
+   ]
+  },
+  {
+   "name": "SELECT",
+   "role": "signal",
+   "pins": [
+    "select.1",
+    "pi.26"
+   ]
+  },
+  {
+   "name": "START",
+   "role": "signal",
+   "pins": [
+    "start.1",
+    "pi.32"
+   ]
+  },
+  {
+   "name": "GND",
+   "role": "ground",
+   "pins": [
+    "pi.39",
+    "adc.GND1",
+    "adc.ADDR",
+    "stick.VR1-3",
+    "stick.VR2-3",
+    "up.2",
+    "down.2",
+    "left.2",
+    "right.2",
+    "a.2",
+    "b.2",
+    "x.2",
+    "y.2",
+    "select.2",
+    "start.2"
+   ]
+  },
+  {
+   "name": "3V3",
+   "role": "supply",
+   "pins": [
+    "pi.1",
+    "adc.VIN",
+    "stick.VR1-1",
+    "stick.VR2-1"
+   ]
+  },
+  {
+   "name": "SDA",
+   "role": "signal",
+   "pins": [
+    "pi.3",
+    "adc.SDA"
+   ]
+  },
+  {
+   "name": "SCL",
+   "role": "signal",
+   "pins": [
+    "pi.5",
+    "adc.SCL"
+   ]
+  },
+  {
+   "name": "STICK_X",
+   "role": "signal",
+   "pins": [
+    "stick.VR1-2",
+    "adc.AIN0"
+   ]
+  },
+  {
+   "name": "STICK_Y",
+   "role": "signal",
+   "pins": [
+    "stick.VR2-2",
+    "adc.AIN1"
+   ]
+  }
+ ],
+ "traces": [
+  {"net": "SDA", "layer": "bottom", "points": [[-21.59, -18.27], [-23.19, -19.87], [-24.49, -19.87], [-24.79, -19.87], [-42.69, -1.97], [-42.69, 1.63], [-42.73, 1.65]]},
+  {"net": "SCL", "layer": "top", "points": [[-19.05, -18.27], [-20.65, -19.87], [-24.45, -19.87], [-24.75, -19.87], [-45.25, 0.63], [-45.25, 1.63], [-45.27, 1.65]]},
+  {"net": "STICK_Y", "layer": "top", "points": [[-66, -11.27], [-66, -7.37], [-45.9, 12.73], [-44.3, 12.73], [-42.7, 14.33], [-42.73, 14.35]]},
+  {"net": "STICK_X", "layer": "top", "points": [[-57.27, -20], [-51.97, -14.7], [-51.97, 2.1], [-51.97, 2.6], [-40.17, 14.4], [-40.19, 14.35]]},
+  {"net": "SELECT", "layer": "top", "points": [[51.55, -22], [43.65, -14.1], [8.65, -14.1], [7.95, -14.1], [6.35, -15.7], [6.35, -15.73]]},
+  {"net": "START", "layer": "bottom", "points": [[65.55, -22], [57.65, -14.1], [25.022287, -14.1], [45.022287, -14.1], [72.422287, 13.3], [72.422287, 14.7], [71.222287, 15.9], [46.322287, 15.9], [16.272287, -14.1], [15.55, -14.1], [13.95, -15.7], [13.97, -15.73]]},
+  {"net": "BTN_Y", "layer": "bottom", "points": [[70.55, 14], [48.75, 14], [19.05, -15.7], [19.05, -15.73]]},
+  {"net": "BTN_B", "layer": "top", "points": [[81.55, 3], [78.85, 3], [53.25, -22.6], [53.25, -22.9], [52.65, -23.5], [52.35, -23.8], [51.05, -23.8], [32.25, -23.8], [24.15, -15.7], [24.13, -15.73]]},
+  {"net": "3V3", "layer": "top", "points": [[-63.5, -11.27], [-63.5, -15.97], [-58.7, -20.77], [-58.7, -21.07], [-57.3, -22.47], [-57.27, -22.5]]},
+  {"net": "3V3", "layer": "bottom", "points": [[-50.35, 1.65], [-63.25, -11.25], [-63.45, -11.25], [-63.5, -11.27]]},
+  {"net": "3V3", "layer": "top", "points": [[-24.13, -18.27], [-36.03, -6.37], [-36.03, 2.03], [-36.03, 2.33], [-36.73, 3.03], [-37.03, 3.33], [-47.93, 3.33], [-48.63, 3.33], [-50.33, 1.63], [-50.35, 1.65]]},
+  {"net": "BTN_X", "layer": "top", "points": [[81.55, 25], [62.25, 25], [24.85, -12.4]]},
+  {"net": "BTN_X", "layer": "bottom", "points": [[24.85, -12.4], [21.55, -15.7], [21.59, -15.73]]},
+  {"net": "BTN_A", "layer": "top", "points": [[92.55, 14], [92.55, 11.7], [83.25, 2.4], [83.25, 2.1], [62.85, -18.3], [56.35, -24.8], [31.85, -24.8], [28.05, -24.8], [21.55, -18.3], [21.59, -18.27]]},
+  {"net": "DPAD_RIGHT", "layer": "bottom", "points": [[-75.45, 14], [-75.45, -6.6], [-69.05, -13], [-33.15, -13], [-25.45, -20.7], [-25.25, -20.9], [-22.85, -20.9], [16.45, -20.9], [19.05, -18.3], [19.05, -18.27]]},
+  {"net": "DPAD_DOWN", "layer": "top", "points": [[-86.45, 3], [-64.45, -19], [-64.45, -26.3], [-64.45, -26.5], [-63.75, -27.2], [-63.45, -27.5], [-62.35, -27.5], [4.75, -27.5], [13.95, -18.3], [13.97, -18.27]]},
+  {"net": "DPAD_UP", "layer": "bottom", "points": [[-86.45, 25], [-84.15, 25], [-74.85, 15.7], [-74.55, 15.7], [-72.25, 13.4], [-72.25, 13.1], [-57.45, -1.7], [-56.25, -1.7]]},
+  {"net": "DPAD_UP", "layer": "top", "points": [[-56.25, -1.7], [-53.75, -4.2]]},
+  {"net": "DPAD_UP", "layer": "bottom", "points": [[-53.75, -4.2], [-42.95, -4.2]]},
+  {"net": "DPAD_UP", "layer": "top", "points": [[-42.95, -4.2], [-26.25, -20.9], [-20.35, -20.9], [8.85, -20.9], [11.45, -18.3], [11.43, -18.27]]},
+  {"net": "DPAD_LEFT", "layer": "top", "points": [[-97.45, 14], [-97.45, 5], [-64.15, -28.3], [-63.95, -28.5], [5.15, -28.5], [6.35, -28.5], [16.55, -18.3], [16.51, -18.27]]},
+  {"net": "GND", "layer": "bottom", "points": [[-40.19, 1.65], [-41.79, 3.25], [-46.19, 3.25], [-47.79, 1.65], [-47.81, 1.65]]},
+  {"net": "GND", "layer": "bottom", "points": [[-57.27, -17.5], [-62.47, -17.5], [-65.27, -14.7]]},
+  {"net": "GND", "layer": "top", "points": [[-65.27, -14.7], [-68.47, -11.5], [-68.47, -11.3], [-68.5, -11.27]]},
+  {"net": "GND", "layer": "bottom", "points": [[56.45, -22], [58.25, -23.8], [66.05, -23.8], [68.65, -23.8], [70.45, -22]]},
+  {"net": "GND", "layer": "top", "points": [[-81.55, 3], [-70.55, 14]]},
+  {"net": "GND", "layer": "top", "points": [[-70.65, 14], [-81.55, 24.9], [-81.55, 25]]},
+  {"net": "GND", "layer": "top", "points": [[-81.55, 24.8], [-92.35, 14], [-92.55, 14]]},
+  {"net": "GND", "layer": "top", "points": [[97.45, 14], [86.45, 25]]},
+  {"net": "GND", "layer": "top", "points": [[86.45, 3], [97.35, 13.9], [97.35, 14]]},
+  {"net": "GND", "layer": "top", "points": [[86.45, 24.9], [75.55, 14], [75.45, 14]]},
+  {"net": "GND", "layer": "top", "points": [[-68.5, -11.27], [-81.5, 1.73], [-81.5, 3.03], [-81.55, 3]]},
+  {"net": "GND", "layer": "bottom", "points": [[-47.81, 1.65], [-60.21, 14.05], [-70.51, 14.05], [-70.55, 14]]},
+  {"net": "GND", "layer": "top", "points": [[70.45, -22], [86.45, -6], [86.45, 3]]},
+  {"net": "GND", "layer": "bottom", "points": [[24.13, -18.27], [52.73, -18.27], [56.43, -21.97], [56.45, -22]]},
+  {"net": "GND", "layer": "bottom", "points": [[24.13, -18.27], [20.43, -21.97], [-25.47, -21.97], [-52.87, -21.97], [-57.27, -17.57]]}
+ ],
+ "vias": [
+  {"net": "BTN_X", "x": 24.85, "y": -12.4},
+  {"net": "DPAD_UP", "x": -56.25, "y": -1.7},
+  {"net": "DPAD_UP", "x": -53.75, "y": -4.2},
+  {"net": "DPAD_UP", "x": -42.95, "y": -4.2},
+  {"net": "GND", "x": -65.27, "y": -14.7}
+ ]
+}

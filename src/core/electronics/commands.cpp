@@ -33,7 +33,9 @@ using Outcome = std::variant<Applied, Refusal>;
 using json_fields::number_of;
 using json_fields::text_of;
 
-Outcome add_layout(const Model &before, const json::Value &args) {
+} // namespace
+
+std::variant<Applied, Refusal> add_layout(const Model &before, const json::Value &args) {
     Applied result{before, ""};
     Layout layout;
     layout.type = text_of(args, "type");
@@ -55,6 +57,8 @@ Outcome add_layout(const Model &before, const json::Value &args) {
     result.model.layouts.push_back(std::make_shared<const Layout>(std::move(layout)));
     return keep_netlist(std::move(result), std::move(netlist));
 }
+
+namespace {
 
 Outcome add_electronic_part(const Model &before, const json::Value &args) {
     Applied result{before, ""};
@@ -182,7 +186,7 @@ Outcome connect_pins(const Model &before, const json::Value &args) {
 std::vector<Command> commands() {
     std::vector<Command> all{{"add_layout", &add_layout}, {"add_electronic_part", &add_electronic_part}, {"set_part_value", &set_part_value}, {"delete_electronic_part", &delete_electronic_part},
                              {"add_net", &add_net},       {"add_to_net", &add_to_net},                   {"connect_pins", &connect_pins}};
-    for (const auto &some : {board_commands(), proto_commands(), wire_commands(), wiring_commands(), cable_commands(), pin_commands(), module_commands()})
+    for (const auto &some : {board_commands(), route_commands(), template_commands(), proto_commands(), wire_commands(), wiring_commands(), cable_commands(), pin_commands(), module_commands()})
         all.insert(all.end(), some.begin(), some.end());
     return all;
 }

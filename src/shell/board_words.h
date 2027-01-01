@@ -6,6 +6,7 @@
 
 #include <QJsonObject>
 #include <QString>
+#include <QStringList>
 
 class Project;
 
@@ -16,6 +17,9 @@ QString withoutCode(const QString &reason);
 
 /** What is wrong, from an entry of `errors` of the view `board_check`, or of `faults` of a preview; `board` names the nets. */
 QString findingText(const Project &project, const QJsonObject &board, const QJsonObject &finding);
+
+/** Names in a sentence: "5V, GND and SDA". */
+QString namesText(QStringList names);
 
 /** A connection that is not made yet, from an entry of `unrouted` or `airwires`. */
 QString airwireText(const QJsonObject &wire);

@@ -82,7 +82,7 @@ private:
     void ask(const QString &why);
     void beginNew();
     void make();
-    void makeProto(const QJsonObject &args);
+    void makeReady(const QString &type, const QJsonObject &args);
     void endNew();
     bool openForTool(bool needsCopper = false);
     void open(const QString &layout);
@@ -114,6 +114,19 @@ private:
     /** What kind of board is open: "Perfboard". */
     QString kindName() const;
     void readNow();
+
+    // Route assist, in board_mode_assist.cpp
+    void joinAssist();
+    void assist(const QString &net);
+    void takeRoutes(const QJsonObject &answer);
+    void tellNoWay(const QString &net, const QJsonObject &open);
+    void stopAssist();
+    std::optional<QString> dropSearch();
+    /** What a net is called; empty when the circuit no longer has it. */
+    QString nameOfNet(const QString &net) const;
+    /** Whether a connection of the net is open whose two parts are on the board. */
+    bool hasOpenConnection(const QString &net) const;
+    BoardFix assistFix(const QString &net);
 
     // Wires, bridges and cuts, in board_mode_wires.cpp
     void joinWires();
@@ -170,6 +183,9 @@ private:
     bool m_opened = false;        ///< This opened the properties of a narrow window.
     bool m_hasPreviewWords = false;
     QString m_spoken; ///< What the preview said last about the holes.
+    QTimer m_patience;                 ///< Until it says that route assist is still looking.
+    std::optional<QString> m_assisted; ///< The net that route assist works on; empty for all.
+    QJsonObject m_assistedBoard;       ///< The board as it was then.
     std::optional<Question> m_next; ///< Asked while the last preview was still worked out.
-    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs, m_drawer, m_lookedReader, m_lookedProtoReader; ///< Last, as they deliver to what is above.
+    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs, m_drawer, m_lookedReader, m_lookedProtoReader, m_assist; ///< Last, as they deliver to what is above.
 };

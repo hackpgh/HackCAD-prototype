@@ -19,7 +19,6 @@
 namespace core::electronics {
 namespace {
 
-constexpr double HOLE_TO_EDGE = 1, HOLE_TO_HOLE = 0.5; ///< R-ELEC-010 C4.
 constexpr double CLOSE = 0.0005; ///< Less than this too little is a matter of rounding.
 
 /** A hole and what it belongs to. */

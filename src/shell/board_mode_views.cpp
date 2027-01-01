@@ -157,6 +157,7 @@ void BoardMode::takeLooked(const QJsonObject &board) {
 void BoardMode::leaveLostBoard() {
     if (m_layout.isEmpty() || viewOf(m_layout) || !isShown() || (!m_beside && m_main != CircuitView::Schematic))
         return; // without another view the page closes, once the core has said so
+    dropSearch();
     m_layout.clear();
     m_board = {};
     setViews(m_main, m_beside);
@@ -217,6 +218,8 @@ void BoardMode::applyMark() {
         m_page->views().looked().setMark(m_mark);
         m_page->views().schematic().setMark(m_mark);
     }
+    if (m_panel)
+        m_panel->showLitNet(m_mark.net, nameOfNet(m_mark.net));
     m_host.tree.showCircuitMark(m_mark.parts);
     showSides();
     announce();

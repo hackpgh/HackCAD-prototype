@@ -22,8 +22,11 @@
 
 namespace walks {
 
-/** Whether a command type is one of a module whose changes wait for their turn, which another must not take the place of. */
+/** Whether a command type is one of a module whose changes wait for their turn, which another must not take the place of: also a
+    sketch, as the one that the module edge_profiles draws once and then counts on. */
 inline bool waits(const std::string &type) {
+    if (type == "add_sketch")
+        return true;
     for (const auto &module : core::modules())
         if (std::string_view(module.name) == "drawing" || std::string_view(module.name) == "electronics")
             for (const auto &command : module.commands)
@@ -36,7 +39,7 @@ inline Walk electronics() {
     Walk walk{.module = "electronics", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     const auto done = std::make_shared<std::size_t>(0);
     walk.waiting.emplace_back([done](const Step &step, const std::string &chosen) -> std::optional<std::string> {
-        static const std::array<std::pair<const char *, const char *>, 31> plan{{
+        static const std::array<std::pair<const char *, const char *>, 34> plan{{
             {"add_layout", R"({"type":"stripboard","columns":24,"rows":10})"},
             {"add_electronic_part", R"({"library":"resistor","prefix":"R","value":"10 kΩ","pins":[{"number":"1"},{"number":"2"}]})"},
             {"add_electronic_part", R"({"library":"button","prefix":"S","pins":[{"number":"1"},{"number":"2"}]})"},
@@ -60,6 +63,7 @@ inline Walk electronics() {
             {"add_trace", R"("points":[[-5.08,5],[0,-10]],"via":true,"connect":true)"},
             {"change_trace", R"("trace":"trace-1","width":1.2)"},
             {"lock_traces", R"("traces":["trace-1"],"locked":false)"},
+            {"apply_routes", R"("change":{"remove":[],"traces":[],"vias":[],"moved":[{"trace":"trace-1","points":[[-5.08,5],[-4,-4],[0,-10]]}]})"},
             {"add_board_hole", R"("x":30,"y":20,"diameter":3)"},
             {"change_board_hole", R"("hole":"drill-1","diameter":3.2)"},
             {"add_keep_out", R"("points":[[-30,-20],[-20,-20],[-20,-10]])"},
@@ -68,6 +72,8 @@ inline Walk electronics() {
             {"add_via", nullptr},
             {"delete_board_items", R"("items":["trace-1"])"},
             {"take_off_board", R"("part":"R1")"},
+            {"decline_kicad", nullptr},
+            {"insert_board_template", R"({"template":"game-controller"})"},
         }};
         const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
         if (*done == plan.size() || step.number <= 320 || !step.types.count(replaced) || waits(replaced))
@@ -87,7 +93,7 @@ inline Walk electronics() {
             const auto earth = std::ranges::find_if(nets, [](const auto &net) { return net.name == "EARTH"; });
             return of_board(R"("rail":"+","net":")" + earth->id + "\"");
         }
-        if (std::string_view(type) == "delete_layout")
+        if (std::string_view(type) == "delete_layout" || std::string_view(type) == "decline_kicad")
             return commands::make(type, R"({"layout":")" + step.model.layouts.back()->id + "\"}");
         if (args)
             return *args == '{' ? commands::make(type, args) : of_board(args);

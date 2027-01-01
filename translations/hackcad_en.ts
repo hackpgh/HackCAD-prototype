@@ -111,11 +111,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Game controller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buttons, stick and Pi, already connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Boards from KiCad are not built yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>You place the parts next.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its parts and traces are on it. You can change them all.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2152,6 +2164,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Assist: route the rest of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Unlock</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2241,6 +2257,90 @@
     </message>
     <message>
         <source>Click a part or a line to light it up in every view. Drag the paper to move it, turn the wheel to zoom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for shorter ways…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for a way for %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopped. The board is as it was.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The search did not work. The board is as it was.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The board changed while a way was looked for, so nothing was added.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not on the board, so its connection stays open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 are not on the board, so their connections stay open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The traces that are not locked cannot get shorter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every connection of %1 is made.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The traces that are not locked are drawn again, and shorter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is routed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 trace of another net made room.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 traces of other nets made room.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No way for %1: %2 or %3 has its pads on a side without copper.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No room for %1. %2 is in the way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No room for %1. %2 are in the way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No way for %1 from %2 to %3. The edge of the board, a hole or a keep-out area is in the way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unlock them and try again</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2578,6 +2678,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A large board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link a KiCad file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Boards from KiCad are not built yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Parts to place</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2594,6 +2710,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Net · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Via · %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2603,6 +2723,50 @@
     </message>
     <message>
         <source>Unlock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop looking; the board stays as it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finds a way for the open connections of this net. Traces that are not locked make room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the other parts of this net on the board first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every connection of this net is made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tidy routing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws all traces that are not locked again, if that makes them shorter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There are no traces yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every trace is locked. Unlock those that may move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This board has %1 connections. KiCad is a better tool for it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2966,6 +3130,11 @@
     </message>
     <message>
         <source>%1 needs a look.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2</source>
+        <comment>names of nets or parts</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>

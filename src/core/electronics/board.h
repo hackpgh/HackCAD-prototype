@@ -22,6 +22,10 @@ namespace core::electronics {
 inline constexpr std::size_t MOST_ON_BOARD = 20000, MOST_CORNERS = 1000;
 /** The thickness of a board unless people type another (R-ELEC-008 C1). */
 inline constexpr double BOARD_THICKNESS = 1.6;
+/** Of a new via: as wide as the hole and ring for a wire link (R-ELEC-018). */
+inline constexpr double VIA_DRILL = 0.9, VIA_SIZE = 2;
+/** How far a hole stays from an edge and from another hole (R-ELEC-010 C4). */
+inline constexpr double HOLE_TO_EDGE = 1, HOLE_TO_HOLE = 0.5;
 
 /** A trace: straight pieces on one side, with one width (R-ELEC-010 C1). */
 struct Trace {
@@ -79,6 +83,7 @@ struct Board {
     std::vector<KeepOut> keep_outs;
     std::optional<Bit> bit;                 ///< Nothing until one is chosen (R-ELEC-009 C6).
     std::optional<double> width, clearance; ///< Typed by the member; nothing when they come from the bit.
+    bool stays_here = false;                ///< The member said "Not now" to KiCad (R-ELEC-013 C4).
     json::Object unknown = {};
 };
 

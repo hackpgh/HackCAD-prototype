@@ -51,7 +51,7 @@ BoardPage::BoardPage(QWidget &view, bool needsWindow) : QFrame(&view), m_paper(n
     m_message = new QWidget;
     m_message->setObjectName(u"boardMessage"_s);
     auto *row = new QHBoxLayout(m_message);
-    setScaledMargins(*row, 8, 4, 8, 4);
+    setScaledMargins(*row, 8, 4, 110, 4); // The block with the count of what is unmade or unrouted stands in this corner, beside the buttons.
     m_words = new QLabel;
     m_words->setObjectName(u"boardWords"_s);
     m_words->setTextFormat(Qt::PlainText);
@@ -250,8 +250,6 @@ void BoardPage::showKind(bool isProto, const QString &name) {
     m_paper->setObjectName(isProto ? u"SCR-ELEC-01.E2"_s : u"boardPaper"_s);
     m_paper->setAccessibleName(isProto ? tr("Board with holes, seen from the top") : tr("Board, seen from the top"));
     m_layers->setVisible(!isProto);
-    // The block with the count of what is unmade stands in this corner, over the buttons of a message.
-    setScaledMargins(*static_cast<QHBoxLayout *>(m_message->layout()), 8, 4, isProto ? 110 : 8, 4);
 }
 
 QString BoardPage::said() const { return m_message->isHidden() ? QString() : m_words->text(); }

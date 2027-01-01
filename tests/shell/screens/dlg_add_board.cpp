@@ -1,4 +1,4 @@
-// Add board (DLG-ELEC-01) for an electronics project: the four ways as cards with nothing picked, with the drawn board picked, and with
+// Add board (DLG-ELEC-01) for an electronics project: the five ways as cards with nothing picked, with the drawn board picked, and with
 // the proto board picked before its type (S1), as a perfboard with its size, and with a size that is too large (S2).
 #include "screen_states.h"
 

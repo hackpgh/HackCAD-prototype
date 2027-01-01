@@ -262,10 +262,13 @@
         { "$ref": "#/$defs/command:lock_traces" },
         { "$ref": "#/$defs/command:delete_board_items" },
         { "$ref": "#/$defs/command:add_via" },
+        { "$ref": "#/$defs/command:apply_routes" },
         { "$ref": "#/$defs/command:add_board_hole" },
         { "$ref": "#/$defs/command:change_board_hole" },
         { "$ref": "#/$defs/command:add_keep_out" },
         { "$ref": "#/$defs/command:set_board_rules" },
+        { "$ref": "#/$defs/command:decline_kicad" },
+        { "$ref": "#/$defs/command:insert_board_template" },
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" },
         { "$ref": "#/$defs/command:suppress_steps" },
@@ -5706,6 +5709,36 @@
         }
       }
     },
+    "command:decline_kicad": {
+      "description": "The member goes on with a milled board of many connections in HackCAD: KiCad is not suggested for it again (R-ELEC-013 C4).",
+      "properties": {
+        "type": { "const": "decline_kicad" },
+        "args": { "type": "object", "required": ["layout"], "additionalProperties": false, "properties": { "layout": { "$ref": "#/$defs/id" } } }
+      }
+    },
+    "command:insert_board_template": {
+      "description": "Adds a board of data/board_templates with its parts, nets and traces (R-ELEC-013 C3). Its ground joins the net of the project with the same name; every other net is new, and gets a number when its name is taken.",
+      "properties": {
+        "type": { "const": "insert_board_template" },
+        "args": { "type": "object", "required": ["template"], "additionalProperties": false, "properties": { "template": { "$ref": "#/$defs/id" } } }
+      }
+    },
+    "command:apply_routes": {
+      "description": "Puts what the view `route_assist` suggests on a milled board, as one step (R-ELEC-012 C8). Only unlocked traces and vias are moved or removed, and a board that would be worse is refused.",
+      "properties": {
+        "type": { "const": "apply_routes" },
+        "args": {
+          "type": "object",
+          "required": ["layout", "change"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" },
+            "net": { "$ref": "#/$defs/id" },
+            "change": { "$ref": "#/$defs/route_change" }
+          }
+        }
+      }
+    },
     "command:add_via": {
       "description": "Puts a via on a board with two copper layers (R-ELEC-008 C7).",
       "properties": {
@@ -6098,7 +6131,8 @@
         },
         "bit": { "$ref": "#/$defs/board_bit" },
         "width": { "type": "number", "exclusiveMinimum": 0 },
-        "clearance": { "type": "number", "exclusiveMinimum": 0 }
+        "clearance": { "type": "number", "exclusiveMinimum": 0 },
+        "stays_here": { "description": "Whether the member said that KiCad is not to be suggested for this board again (R-ELEC-013 C4).", "type": "boolean" }
       }
     },
     "board_finding": {
@@ -9787,7 +9821,8 @@
           }
         },
         "connections": { "type": "integer", "minimum": 0 },
-        "open": { "type": "integer", "minimum": 0 }
+        "open": { "type": "integer", "minimum": 0 },
+        "too_many": { "description": "How many connections the parts on this board have, when they are more than 50 and the member did not say no to KiCad yet; else 0 (R-ELEC-013 C4).", "type": "integer", "minimum": 0 }
       }
     },
     "shown_nets": {
@@ -10185,6 +10220,90 @@
         "problem": { "type": "string" },
         "errors": { "type": "array", "items": { "$ref": "#/$defs/board_finding" } },
         "unrouted": { "type": "array", "items": { "$ref": "#/$defs/board_airwire" } }
+      }
+    },
+    "route_change": {
+      "description": "What route assist changes on a board: traces and vias it takes away, new ones, and the corners of unlocked traces that make room.",
+      "type": "object",
+      "required": ["remove", "traces", "vias", "moved"],
+      "additionalProperties": false,
+      "properties": {
+        "remove": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "traces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["net", "layer", "width", "points"],
+            "additionalProperties": false,
+            "properties": {
+              "net": { "$ref": "#/$defs/id" },
+              "layer": { "enum": ["top", "bottom"] },
+              "width": { "$ref": "#/$defs/board_mm" },
+              "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } }
+            }
+          }
+        },
+        "vias": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["net", "x", "y"],
+            "additionalProperties": false,
+            "properties": {
+              "net": { "$ref": "#/$defs/id" },
+              "x": { "$ref": "#/$defs/board_place" },
+              "y": { "$ref": "#/$defs/board_place" }
+            }
+          }
+        },
+        "moved": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["trace", "points"],
+            "additionalProperties": false,
+            "properties": {
+              "trace": { "$ref": "#/$defs/id" },
+              "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } }
+            }
+          }
+        }
+      }
+    },
+    "query:route_assist": {
+      "description": "The arguments of the view `route_assist`: the net whose open connections it routes (R-ELEC-012); without one, all traces that are not locked are drawn anew.",
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": { "layout": { "$ref": "#/$defs/id" }, "net": { "$ref": "#/$defs/id" } }
+    },
+    "view:route_assist": {
+      "description": "What route assist suggests; the board does not change. `change` is for the command `apply_routes`, and empty when a connection of the net has no way.",
+      "type": "object",
+      "required": ["problem"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "type": "string" },
+        "net": { "type": "string" },
+        "problem": { "type": "string" },
+        "change": { "$ref": "#/$defs/route_change" },
+        "routed": { "type": "integer" },
+        "open": {
+          "description": "The connections that stay open: to a part that is not on this board (`unplaced`), beside which the others are made, or without a way, with the nets, and the pins on no net, that are in it.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "reason", "nets", "pins"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "reason": { "enum": ["unplaced", "no_copper", "in_the_way", "no_way"] },
+              "nets": { "type": "array", "items": { "type": "string" } },
+              "pins": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
       }
     },
     "query:trace_preview": {
@@ -11405,6 +11524,58 @@
           "items": { "type": "object", "required": ["pins"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "role": { "type": "string" }, "pins": { "type": "array", "items": { "$ref": "#/$defs/preset_pin" } } } }
         },
         "controllers": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } } }
+      }
+    },
+    "board_template_file": {
+      "description": "A board that is ready to insert (R-ELEC-013): a file of data/board_templates, in mm from the middle of the board. `parts` are parts of the library; a pin is `<key>.<number>`; `net` of a trace or via is the name of one of `nets`. The rules give the width of all traces.",
+      "type": "object",
+      "required": ["id", "name", "about", "source", "width", "height", "corner", "copper", "thickness", "rules", "parts", "nets", "traces", "vias"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "about": { "type": "string" },
+        "source": { "description": "Where its sizes, parts and pins come from (A-LIB-1 K4).", "type": "string", "minLength": 1 },
+        "width": { "$ref": "#/$defs/board_mm" },
+        "height": { "$ref": "#/$defs/board_mm" },
+        "corner": { "type": "number", "minimum": 0 },
+        "copper": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "thickness": { "$ref": "#/$defs/board_mm" },
+        "rules": { "type": "object", "required": ["width", "clearance"], "additionalProperties": false, "properties": { "width": { "$ref": "#/$defs/board_mm" }, "clearance": { "$ref": "#/$defs/board_mm" } } },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "library", "x", "y"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "type": "string", "minLength": 1 }, "library": { "$ref": "#/$defs/id" }, "value": { "type": "string" },
+              "x": { "$ref": "#/$defs/board_place" }, "y": { "$ref": "#/$defs/board_place" }, "rotation": { "type": "number" }, "side": { "enum": ["top", "bottom"] }
+            }
+          }
+        },
+        "nets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "role", "pins"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string", "minLength": 1 }, "role": { "enum": ["supply", "ground", "signal"] }, "pins": { "type": "array", "items": { "$ref": "#/$defs/preset_pin" } } }
+          }
+        },
+        "traces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["net", "layer", "points"],
+            "additionalProperties": false,
+            "properties": { "net": { "type": "string" }, "layer": { "enum": ["top", "bottom"] }, "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } } }
+          }
+        },
+        "vias": {
+          "type": "array",
+          "items": { "type": "object", "required": ["net", "x", "y"], "additionalProperties": false, "properties": { "net": { "type": "string" }, "x": { "$ref": "#/$defs/board_place" }, "y": { "$ref": "#/$defs/board_place" } } }
+        }
       }
     },
     "saw_profile_file": {

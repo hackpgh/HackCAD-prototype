@@ -57,6 +57,10 @@ public:
     void revealCheck();
     /** Marks the connection of a board with holes that is made next; an empty one marks none. */
     void showNext(const QJsonObject &next);
+    /** Shows the net that is lit, by its ID and its name, when no trace of it is selected; empty for none. */
+    void showLitNet(const QString &net, const QString &shown);
+    /** Turns the button of route assist into Stop while it looks for a way for this net, or for all when it is empty; nothing ends that. */
+    void setSearching(const std::optional<QString> &net);
     /** Shows the section of the traces also when none is selected, for the width of those that are drawn. */
     void setRouting(bool routing);
     /** The width typed for new traces; 0 for that of the rules. */
@@ -88,6 +92,10 @@ signals:
     void areaWanted();
     void viaWanted();
     void routeWidthChanged();
+    /** Route assist is asked for this net, by its ID; with an empty one, for all traces that are not locked. */
+    void assistWanted(const QString &net);
+    /** It must stop. */
+    void stopWanted();
 
 protected:
     bool eventFilter(QObject *object, QEvent *event) override;
@@ -99,12 +107,16 @@ private:
     QWidget *makeHole();
     QWidget *makeRoute();
     QWidget *makeCheck();
+    QWidget *makeKicad();
     QWidget *makeUnplaced();
     QWidget *makeHeights();
     void reveal(QWidget *section);
     void showParts();
     void showSelected();
     void showRoute();
+    void showAssist();
+    void showTidy();
+    void showKicad();
     void showUnplaced();
     void showHeights();
     void fillSketches(const QList<QPair<QString, QString>> &sketches, const QString &chosen);
@@ -116,6 +128,8 @@ private:
     bool m_isNew = false, m_isRouting = false, m_asksHeights = false, m_onlyHeights = false;
     QWidget *m_revealed = nullptr; // what is scrolled to when the panel gets another size; none leaves it where it is
     double m_routeWidth = 0;
+    QString m_litNet, m_litName, m_assistNet;
+    std::optional<QString> m_searching; ///< The net that route assist works on; empty for all.
     std::optional<double> m_holeDiameter; ///< Typed by the member.
 
     LengthField *m_width, *m_height, *m_corner, *m_thickness;
@@ -124,7 +138,7 @@ private:
     QWidget *m_size;
     QPushButton *m_addHole, *m_addArea;
 
-    QWidget *m_part, *m_hole, *m_route, *m_checkBox, *m_unplacedBox, *m_heightsBox, *m_buttons;
+    QWidget *m_part, *m_hole, *m_route, *m_checkBox, *m_unplacedBox, *m_heightsBox, *m_kicad, *m_buttons;
     QLabel *m_partName;
     LengthField *m_x, *m_y, *m_partHeight;
     QDoubleSpinBox *m_rotation;
@@ -134,7 +148,7 @@ private:
     QLabel *m_net, *m_connections;
     LengthField *m_traceWidth;
     QComboBox *m_traceLayer;
-    QPushButton *m_lock, *m_via, *m_remove, *m_deleteHole;
+    QPushButton *m_lock, *m_via, *m_remove, *m_deleteHole, *m_assist, *m_tidy;
     QFormLayout *m_routeForm;
     QWidget *m_connectionsRow;
 
@@ -142,7 +156,7 @@ private:
     WireFields *m_wires;  ///< Shown with those below.
     ProtoFields *m_proto; ///< In place of the other sections for a board with holes.
     QLabel *m_sizeHeading, *m_result;
-    WrappedLabel *m_elsewhere;
+    WrappedLabel *m_elsewhere, *m_kicadWords;
     QListWidget *m_findings;
     QListWidget *m_unplaced;
     QLabel *m_heightsWords;

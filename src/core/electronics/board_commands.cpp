@@ -37,8 +37,6 @@ using json_fields::texts;
 using json_fields::yes;
 using kernel::Point2;
 
-constexpr double VIA_DRILL = 0.9, VIA_SIZE = 2; ///< Of a new via: as wide as the hole and ring for a wire link (R-ELEC-018).
-
 std::string mm(double length) { return json::write({std::round(length * 1000) / 1000}) + " mm"; }
 
 std::optional<double> given(const json::Value &args, std::string_view name) {
@@ -50,11 +48,6 @@ std::optional<double> given(const json::Value &args, std::string_view name) {
 bool taken_away(const json::Value &args, std::string_view name) {
     const auto *found = args.member(name);
     return found && !found->as<double>() && !found->as<std::string>() && !found->as<json::Object>();
-}
-
-std::string name_of(const Netlist &netlist, const std::string &net) {
-    const auto found = std::find_if(netlist.nets.begin(), netlist.nets.end(), [&](const Net &one) { return one.id == net; });
-    return found == netlist.nets.end() ? net : shown_name(*found);
 }
 
 /** Changes the milled board that `args.layout` names; `change(result, layout)` returns why not. */
@@ -262,7 +255,7 @@ std::variant<std::string, Refusal> net_between(Model &model, const Under &start,
         return Refusal{"The trace starts in free space. Start it on a pad, a via or a trace."};
     if (!end.any && !via)
         return Refusal{"The trace ends in free space. Finish it on a pad, a via or a trace of the same net."};
-    const auto named = [&](const Under &one) { return name_of(*model.netlist, one.net); };
+    const auto named = [&](const Under &one) { return shown_name(*model.netlist, one.net); };
     if (!end.any)
         return start.net.empty() ? std::variant<std::string, Refusal>(Refusal{"The pin " + start.pin + " is on no net yet. Connect it to another pin first."})
                                  : start.net;
@@ -359,7 +352,7 @@ Outcome add_trace(const Model &before, const json::Value &args) {
             board.vias.push_back(std::move(made));
         }
         trace.id = "trace-" + project_commands::next_number(result.model, "trace");
-        result.name = name_of(*result.model.netlist, trace.net);
+        result.name = shown_name(*result.model.netlist, trace.net);
         board.traces.push_back(std::move(trace));
         return std::nullopt;
     });
@@ -392,7 +385,7 @@ std::variant<Applied, Refusal> change_trace(const Model &before, const json::Val
         if (found == board.traces.end())
             return project_commands::unknown("trace", id);
         Trace trace = *found;
-        result.name = name_of(*result.model.netlist, trace.net);
+        result.name = shown_name(*result.model.netlist, trace.net);
         if (const auto *points = args.member("points"))
             trace.points = clean(points_of(points));
         if (const auto segment = given(args, "segment")) {
@@ -426,7 +419,7 @@ std::variant<Applied, Refusal> change_trace(const Model &before, const json::Val
                 return Refusal{"The trace of " + result.name + " would end in free space on the " + side_name(trace.top) + "."};
             if (lies_on.net != trace.net)
                 return Refusal{"The trace of " + result.name + " would end on " +
-                               (lies_on.net.empty() ? "the pin " + lies_on.pin + ", which is on no net" : name_of(*result.model.netlist, lies_on.net)) + ". A trace stays on one net."};
+                               (lies_on.net.empty() ? "the pin " + lies_on.pin + ", which is on no net" : shown_name(*result.model.netlist, lies_on.net)) + ". A trace stays on one net."};
         }
         *found = std::move(trace);
         return std::nullopt;
@@ -476,7 +469,7 @@ Outcome delete_board_items(const Model &before, const json::Value &args) {
             return std::nullopt;
         }
         gone = std::erase_if(board.traces, of_net) + std::erase_if(board.vias, of_net);
-        result.name = name_of(*result.model.netlist, net);
+        result.name = shown_name(*result.model.netlist, net);
         return gone == 0 ? std::optional(Refusal{result.name + " has no traces on this board."}) : std::nullopt;
     });
 }
@@ -669,6 +662,14 @@ void merge_copper(Model &model, const std::string &from, const std::string &into
             layout = std::make_shared<const Layout>(std::move(changed));
 }
 
+/** The member goes on in HackCAD: KiCad is not suggested for this board again (R-ELEC-013 C4). */
+Outcome decline_kicad(const Model &before, const json::Value &args) {
+    return with_board(before, args, [](Applied &, Layout &layout) -> std::optional<Refusal> {
+        layout.board.stays_here = true;
+        return std::nullopt;
+    });
+}
+
 std::vector<Command> board_commands() {
     return {{"set_board", &set_board},
             {"place_on_board", &place_on_board},
@@ -681,7 +682,8 @@ std::vector<Command> board_commands() {
             {"add_board_hole", &add_board_hole},
             {"change_board_hole", &change_board_hole},
             {"add_keep_out", &add_keep_out},
-            {"set_board_rules", &set_board_rules}};
+            {"set_board_rules", &set_board_rules},
+            {"decline_kicad", &decline_kicad}};
 }
 
 } // namespace core::electronics

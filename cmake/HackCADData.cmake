@@ -48,6 +48,10 @@ hackcad_embed(bits.inc ${HACKCAD_BIT_FILES})
 file(GLOB HACKCAD_PRESET_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/presets/*.json")
 list(SORT HACKCAD_PRESET_FILES)
 hackcad_embed(presets.inc ${HACKCAD_PRESET_FILES})
+# The boards that are ready to insert (R-ELEC-013).
+file(GLOB HACKCAD_BOARD_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/board_templates/*.json")
+list(SORT HACKCAD_BOARD_FILES)
+hackcad_embed(board_templates.inc ${HACKCAD_BOARD_FILES})
 # The templates of the start screen and the built-in sample projects (R-APP-015 C5, R-LIB-011 C4).
 file(GLOB HACKCAD_STARTER_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/data/starters/*.json")
 list(SORT HACKCAD_STARTER_FILES)

@@ -32,6 +32,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 using namespace Qt::StringLiterals;
@@ -91,8 +92,9 @@ BoardPanel::BoardPanel(Project &project) : m_project(project) {
     m_checkBox = makeCheck();
     m_unplacedBox = makeUnplaced();
     m_heightsBox = makeHeights();
+    m_kicad = makeKicad();
     // What is selected comes first, as it is what somebody just clicked.
-    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), m_size, static_cast<QWidget *>(m_rules), m_checkBox})
+    for (auto *part : {m_heightsBox, m_kicad, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), m_size, static_cast<QWidget *>(m_rules), m_checkBox})
         rows->addWidget(part);
     rows->addStretch();
     operation_panel::addScrolled(*layout, fields);
@@ -211,7 +213,7 @@ void BoardPanel::beginNew(const QList<QPair<QString, QString>> &sketches) {
     m_buttons->show();
     m_addHole->hide();
     m_addArea->hide();
-    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), static_cast<QWidget *>(m_rules), m_checkBox})
+    for (auto *part : {m_heightsBox, m_part, m_hole, m_route, m_unplacedBox, static_cast<QWidget *>(m_wires), static_cast<QWidget *>(m_proto), static_cast<QWidget *>(m_rules), m_checkBox, m_kicad})
         part->hide();
 }
 
@@ -315,7 +317,7 @@ QWidget *BoardPanel::makeHole() {
     return box;
 }
 
-// trace: R-ELEC-010.C2, C3
+// trace: R-ELEC-010.C2, C3, R-ELEC-012.C8
 QWidget *BoardPanel::makeRoute() {
     auto *box = new QWidget;
     nameScreenPart(*box, "SCR-ELEC-02.E7"_L1, tr("Route"));
@@ -341,7 +343,8 @@ QWidget *BoardPanel::makeRoute() {
     m_lock->setCheckable(true);
     m_lock->setToolTip(tr("Nothing but you moves a locked trace"));
     m_remove = button(u"traceDelete"_s, tr("Delete"));
-    for (auto *one : {m_via, m_lock, m_remove})
+    m_assist = button(u"routeAssist"_s, {});
+    for (auto *one : {m_assist, m_via, m_lock, m_remove})
         buttons->addWidget(one);
     layout->addLayout(buttons);
     connect(m_traceWidth, &LengthField::lengthChanged, this, [this](double width) {
@@ -358,6 +361,12 @@ QWidget *BoardPanel::makeRoute() {
             [this](bool locked) { emit commandWanted(u"lock_traces"_s, {{u"traces"_s, QJsonArray{m_selected}}, {u"locked"_s, locked}}); });
     connect(m_remove, &QPushButton::clicked, this, [this] { emit commandWanted(u"delete_board_items"_s, {{u"items"_s, QJsonArray{m_selected}}}); });
     connect(m_via, &QPushButton::clicked, this, &BoardPanel::viaWanted);
+    connect(m_assist, &QPushButton::clicked, this, [this] {
+        if (m_searching)
+            emit stopWanted();
+        else
+            emit assistWanted(m_assistNet);
+    });
     return box;
 }
 
@@ -373,7 +382,11 @@ QWidget *BoardPanel::makeCheck() {
     nameScreenPart(*m_connectionsRow, "SCR-ELEC-02.E19"_L1, tr("Connections made"));
     layout->addWidget(m_connectionsRow);
     auto *check = button(u"boardCheck"_s, tr("Design check"));
-    layout->addWidget(check);
+    m_tidy = button(u"boardTidy"_s, {});
+    auto *buttons = new QHBoxLayout;
+    buttons->addWidget(check);
+    buttons->addWidget(m_tidy);
+    layout->addLayout(buttons);
     auto *result = new QWidget;
     nameScreenPart(*result, "SCR-ELEC-02.E8"_L1, tr("Result of the design check"));
     auto *results = operation_panel::panelLayout(*result);
@@ -391,6 +404,12 @@ QWidget *BoardPanel::makeCheck() {
     m_result->hide();
     m_findings->hide();
     connect(check, &QPushButton::clicked, this, &BoardPanel::checkWanted);
+    connect(m_tidy, &QPushButton::clicked, this, [this] {
+        if (m_searching)
+            emit stopWanted();
+        else
+            emit assistWanted({});
+    });
     const auto choose = [this](const QListWidgetItem *item) { emit rowChosen(item->data(Qt::UserRole).toJsonObject()); };
     connect(m_findings, &QListWidget::itemClicked, this, choose);
     connect(m_findings, &QListWidget::itemActivated, this, choose);
@@ -426,6 +445,26 @@ QWidget *BoardPanel::makeHeights() {
     return box;
 }
 
+// trace: R-ELEC-013.C4, SCR-ELEC-02.E20
+QWidget *BoardPanel::makeKicad() {
+    auto *box = new QWidget;
+    nameScreenPart(*box, "SCR-ELEC-02.E20"_L1, tr("A large board"));
+    auto *layout = operation_panel::panelLayout(*box);
+    m_kicadWords = new WrappedLabel;
+    m_kicadWords->setObjectName(u"kicadWords"_s);
+    layout->addWidget(m_kicadWords);
+    auto *link = button(u"boardLinkKicad"_s, tr("Link a KiCad file"));
+    link->setEnabled(false);
+    link->setToolTip(tr("Boards from KiCad are not built yet"));
+    auto *stay = button(u"boardStayHere"_s, tr("Not now"));
+    auto *buttons = new QHBoxLayout;
+    buttons->addWidget(link);
+    buttons->addWidget(stay);
+    layout->addLayout(buttons);
+    connect(stay, &QPushButton::clicked, this, [this] { emit commandWanted(u"decline_kicad"_s, {}); });
+    return box;
+}
+
 void BoardPanel::showBoard(const QJsonObject &board, const QString &selected, const QList<QPair<QString, QString>> &sketches) {
     m_isNew = false;
     m_board = board;
@@ -438,7 +477,7 @@ void BoardPanel::showBoard(const QJsonObject &board, const QString &selected, co
     m_unplacedBox->setObjectName(QString());
     if (isProto) {
         nameScreenPart(*m_unplacedBox, "SCR-ELEC-01.E7"_L1, tr("Parts to place"));
-        for (auto *part : {m_heightsBox, m_part, m_hole, m_route, static_cast<QWidget *>(m_rules), m_checkBox})
+        for (auto *part : {m_heightsBox, m_part, m_hole, m_route, static_cast<QWidget *>(m_rules), m_checkBox, m_kicad})
             part->hide();
         m_proto->showBoard(board, selected);
         showUnplaced();
@@ -472,6 +511,8 @@ void BoardPanel::showParts() {
     showRoute();
     showUnplaced();
     showHeights();
+    showTidy();
+    showKicad();
     m_rules->setVisible(!m_onlyHeights);
     m_checkBox->setVisible(!m_onlyHeights);
 }
@@ -526,16 +567,21 @@ void BoardPanel::showRoute() {
     const auto &item = trace.isEmpty() ? via : trace;
     const bool isArea = !entryOf(m_board, u"keep_outs", u"id", m_selected).isEmpty();
     const bool isRouting = m_isRouting && item.isEmpty() && !isArea;
-    m_route->setVisible((!item.isEmpty() || isArea || isRouting) && !m_onlyHeights);
+    const bool isNet = item.isEmpty() && !isArea && !isRouting && !m_litNet.isEmpty();
+    m_route->setVisible((!item.isEmpty() || isArea || isRouting || isNet) && !m_onlyHeights);
     m_net->setText(isArea            ? tr("Keep-out area")
                    : isRouting       ? tr("New traces")
+                   : isNet           ? tr("Net · %1").arg(m_litName)
                    : trace.isEmpty() ? tr("Via · %1").arg(via[u"shown"].toString())
                                      : tr("Trace · %1").arg(trace[u"shown"].toString()));
     m_routeForm->setRowVisible(m_traceWidth, isRouting || !trace.isEmpty());
     m_routeForm->setRowVisible(m_traceLayer, !trace.isEmpty() && m_board[u"copper"].toInt() == 2);
     m_via->setVisible(isRouting);
     m_lock->setVisible(!item.isEmpty());
-    m_remove->setVisible(!isRouting);
+    m_remove->setVisible(!isRouting && !isNet);
+    m_assist->setVisible(!isRouting && !isArea);
+    m_assistNet = item.isEmpty() ? m_litNet : item[u"net"].toString();
+    showAssist();
     if (isRouting)
         putInto(*m_traceWidth, m_routeWidth > 0 ? m_routeWidth : m_board[u"rules"][u"width"].toDouble());
     else if (!trace.isEmpty())
@@ -543,6 +589,58 @@ void BoardPanel::showRoute() {
     m_traceLayer->setCurrentIndex(m_traceLayer->findData(trace[u"layer"].toString()));
     m_lock->setChecked(item[u"locked"].toBool());
     m_lock->setText(m_lock->isChecked() ? tr("Unlock") : tr("Lock"));
+}
+
+/** Whether there is something for route assist to do for this net; if not, the tooltip says why. */
+// trace: UXR-ELEC-003.C3
+void BoardPanel::showAssist() {
+    const auto wires = m_board[u"airwires"].toArray();
+    int open = 0, ready = 0;
+    for (const auto &wire : wires)
+        if (wire[u"net"].toString() == m_assistNet) {
+            ++open;
+            ready += wire[u"start"].isArray() && wire[u"end"].isArray() ? 1 : 0;
+        }
+    const bool isStop = m_searching && !m_searching->isEmpty();
+    m_assist->setText(isStop ? tr("Stop") : tr("Assist"));
+    m_assist->setEnabled(isStop || (!m_searching && ready > 0));
+    m_assist->setToolTip(isStop      ? tr("Stop looking; the board stays as it is")
+                         : ready > 0 ? tr("Finds a way for the open connections of this net. Traces that are not locked make room")
+                         : open > 0  ? tr("Put the other parts of this net on the board first")
+                                     : tr("Every connection of this net is made"));
+}
+
+// trace: SCR-ELEC-02.I6
+void BoardPanel::showTidy() {
+    const auto traces = m_board[u"traces"].toArray();
+    const bool has = std::ranges::any_of(traces, [](const auto &one) { return !one[u"locked"].toBool(); });
+    const bool isStop = m_searching && m_searching->isEmpty();
+    m_tidy->setText(isStop ? tr("Stop") : tr("Tidy routing"));
+    m_tidy->setEnabled(isStop || (!m_searching && has));
+    m_tidy->setToolTip(isStop             ? tr("Stop looking; the board stays as it is")
+                       : has              ? tr("Draws all traces that are not locked again, if that makes them shorter")
+                       : traces.isEmpty() ? tr("There are no traces yet")
+                                          : tr("Every trace is locked. Unlock those that may move"));
+}
+
+void BoardPanel::showKicad() {
+    const int count = m_board[u"too_many"].toInt();
+    m_kicad->setVisible(count > 0 && !m_onlyHeights);
+    m_kicadWords->showText(tr("This board has %1 connections. KiCad is a better tool for it.").arg(count));
+}
+
+void BoardPanel::showLitNet(const QString &net, const QString &shown) {
+    if (std::exchange(m_litNet, net) == net && m_litName == shown)
+        return;
+    m_litName = shown;
+    if (!m_isNew && m_proto->isHidden())
+        showRoute();
+}
+
+void BoardPanel::setSearching(const std::optional<QString> &net) {
+    m_searching = net;
+    showAssist();
+    showTidy();
 }
 
 void BoardPanel::showUnplaced() {

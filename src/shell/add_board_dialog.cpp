@@ -25,10 +25,12 @@ AddBoardDialog::AddBoardDialog(const QString &why, QWidget *parent) : QDialog(pa
     auto *kicad = new TypeCard(TypeCard::Large, u"board-kicad"_s, tr("Link a KiCad file"), tr("Made by a fab house"), cards);
     auto *proto = m_proto = new TypeCard(TypeCard::Large, u"board-proto"_s, tr("Proto board"), tr("Plan and test on a breadboard or perfboard"), cards);
     auto *reference = m_reference = new TypeCard(TypeCard::Large, u"board-reference"_s, tr("Reference board"), tr("Type the size of a board you have"), cards);
+    auto *controller = m_controller = new TypeCard(TypeCard::Large, u"board-controller"_s, tr("Game controller"), tr("Buttons, stick and Pi, already connected"), cards);
     draw->setObjectName(u"boardDraw"_s);
     kicad->setObjectName(u"boardKicad"_s);
     proto->setObjectName(u"boardProto"_s);
     reference->setObjectName(u"boardReference"_s);
+    controller->setObjectName(u"boardController"_s);
     kicad->setToolTip(tr("Boards from KiCad are not built yet"));
     auto *grid = new QGridLayout(cards);
     setScaledMargins(*grid, 0);
@@ -37,6 +39,7 @@ AddBoardDialog::AddBoardDialog(const QString &why, QWidget *parent) : QDialog(pa
     grid->addWidget(kicad, 0, 1);
     grid->addWidget(proto, 1, 0);
     grid->addWidget(reference, 1, 1);
+    grid->addWidget(controller, 2, 0);
     kicad->setEnabled(false);
 
     m_hint = quietLabel(tr("Pick how you want to make the board."));
@@ -70,13 +73,13 @@ AddBoardDialog::AddBoardDialog(const QString &why, QWidget *parent) : QDialog(pa
     const auto *scroll = scroll_dialog::fill(*this, content, buttons);
 
     const auto wanted = [this, content, scroll] { return scroll_dialog::wantedSize(*this, *content, *scroll, *m_continue, 0); };
-    for (auto *card : {draw, proto, reference})
+    for (auto *card : {draw, proto, reference, controller})
         connect(card, &TypeCard::toggled, this, &AddBoardDialog::showChoice);
     const auto grow = [this, wanted] { fitToScreen(*this, size().expandedTo(wanted())); };
     connect(proto, &TypeCard::toggled, this, grow); // the types need more room, and the fields of some more than the others
     connect(m_types, &ProtoTypes::changed, this, &AddBoardDialog::showChoice);
     connect(m_types, &ProtoTypes::changed, this, grow);
-    for (auto *card : {draw, reference})
+    for (auto *card : {draw, reference, controller})
         connect(card, &TypeCard::doubleClicked, this, &QDialog::accept);
     connect(m_continue, &QPushButton::clicked, this, &QDialog::accept);
     connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
@@ -86,13 +89,18 @@ AddBoardDialog::AddBoardDialog(const QString &why, QWidget *parent) : QDialog(pa
 void AddBoardDialog::showChoice() {
     const bool isProto = m_proto->isChecked();
     m_types->setVisible(isProto);
-    m_continue->setText(isProto ? tr("Add board") : tr("Continue"));
+    const bool isReady = isProto || !boardTemplate().isEmpty();
+    m_continue->setText(isReady ? tr("Add board") : tr("Continue"));
     nameScreenPart(*m_continue, isProto ? "DLG-ELEC-01.E7"_L1 : "DLG-ELEC-01.E2"_L1, m_continue->text());
-    m_continue->setEnabled(isProto ? !m_types->layout().isEmpty() : m_draw->isChecked() || isReferenceWanted());
-    const auto next = isProto ? tr("You place the parts next.") : isReferenceWanted() ? tr("You type what you measured next.") : tr("You draw the outline next.");
+    m_continue->setEnabled(isProto ? !m_types->layout().isEmpty() : m_draw->isChecked() || isReferenceWanted() || isReady);
+    const auto next = isProto ? tr("You place the parts next.")
+                      : isReady ? tr("Its parts and traces are on it. You can change them all.")
+                      : isReferenceWanted() ? tr("You type what you measured next.") : tr("You draw the outline next.");
     const auto missing = isProto ? tr("Pick the type and the size.") : tr("Pick how you want to make the board.");
     m_hint->setText(m_continue->isEnabled() ? next : missing);
 }
+
+QString AddBoardDialog::boardTemplate() const { return m_controller->isChecked() ? u"game-controller"_s : QString(); }
 
 bool AddBoardDialog::isReferenceWanted() const { return m_reference->isChecked(); }
 

@@ -68,8 +68,8 @@
   "DLG-ELEC-01": {
     "title": "Add board",
     "clauses": {
-      "E1": "Route cards | fixed list: \"Draw a board here\", \"Link a KiCad file\", \"Proto board\", \"Reference board\" | pick one; each card has a picture and one line: \"Mill it in the space\", \"Made by a fab house\", \"Plan and test on a breadboard or perfboard\", \"Type the size of a board you have\"",
-      "E2": "Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active; with Proto board picked the same button is E7",
+      "E1": "Route cards | fixed list: \"Draw a board here\", \"Link a KiCad file\", \"Proto board\", \"Reference board\", \"Game controller\" | pick one; each card has a picture and one line: \"Mill it in the space\", \"Made by a fab house\", \"Plan and test on a breadboard or perfboard\", \"Type the size of a board you have\", \"Buttons, stick and Pi, already connected\"",
+      "E2": "Continue | — | enabled once a card is picked; for the card of drawing it closes the dialog and opens the Board view on a millimetre grid with the outline tool active; for the game controller it reads \"Add board\"; with Proto board picked the same button is E7",
       "E3": "File picker | `.kicad_pcb`, `.step`, `.stp` | shown for \"Link a KiCad file\"; picking a file links it at once. Not built yet (#117)",
       "E4": "Proto board types | \"Breadboard\" (\"Full\", \"Half\", \"Mini\"), \"Perfboard\", \"Stripboard\", \"Bus-pattern board\" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line \"5-hole rows, power rails\", \"Every pad is separate\", \"Copper strips\", or \"Rows and rails, soldered\"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too",
       "E5": "Size fields | \"Columns\" and \"Rows\" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18",
@@ -634,8 +634,8 @@
       "E4": "Layers | \"Top copper\", \"Bottom copper\", \"Other side\", \"Silkscreen\", \"Drill\" | the pressed copper layer is the one that is drawn on: it is on top and cannot be hidden, and X swaps the two; Other side shows or hides the copper of the other side; a board with one copper layer has it on the bottom, and Top copper then offers a second layer; Fit beside them shows the whole board",
       "E5": "Part panel | the selected part | X, Y, Rotation, Side (Top, Bottom), Height and Take off the board; X and Y are measured from the board's centre to the middle of the part, for a control to the middle of its shaft or lever",
       "E6": "Rules | width and clearance from the bit | two fields, below them \"From the 30° V-bit at 0.1 mm\" and \"Change bit\" with the kind, angle, tip or diameter and depth of the bit; a smaller value is refused with the smallest allowed, which a button takes",
-      "E7": "Route panel | the selected trace, via or keep-out area, or the traces that are drawn next | its net, Assist, Width, Layer on a two-layer board, Lock, Delete, and Via while drawing. Assist is not built yet (#118)",
-      "E8": "Design check result | the last check | \"0 errors · 0 unrouted\", or a list; clicking a row zooms to the place and offers what repairs it; a line below says that emergency stops, batteries, cables and modules are checked with the board closed",
+      "E7": "Route panel | the selected trace, via or keep-out area, the net that is lit, or the traces that are drawn next | its net, Assist, Width, Layer on a two-layer board, Lock, Delete, and Via while drawing; for a net that is only lit its name and Assist; while a way is looked for, Assist reads Stop",
+      "E8": "Design check result | the last check, with Tidy routing beside Design check | \"0 errors · 0 unrouted\", or a list; clicking a row zooms to the place and offers what repairs it; a line below says that emergency stops, batteries, cables and modules are checked with the board closed",
       "E9": "Airwires | connections not yet made | dashed blue lines from pad to pad, on the paper",
       "E10": "Auto layout | \"Whole board\", \"Selected parts\" | runs the layout and opens SCR-ELEC-05. Not built yet (#131)",
       "E11": "Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it. Not built yet (#132)",
@@ -647,7 +647,7 @@
       "E17": "Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125)",
       "E18": "Gap marks | gaps the bit cannot cut | amber outline with \"0.28 mm gap, the bit needs 0.40 mm\", and Choose a finer bit. Not built yet (#125)",
       "E19": "Connections made | connections made of the total | \"9 / 10\" in the panel of the board",
-      "E20": "KiCad suggestion | boards over 50 connections | \"This board has 64 connections. KiCad is a better tool for it.\" with Link a KiCad file and Not now. Not built yet (#117)"
+      "E20": "KiCad suggestion | boards over 50 connections | \"This board has 64 connections. KiCad is a better tool for it.\" with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file is disabled, as linking is not built yet (#117)"
     },
     "not_in_mockup": []
   },

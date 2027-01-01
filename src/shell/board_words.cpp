@@ -189,6 +189,13 @@ QString findingText(const Project &project, const QJsonObject &board, const QJso
     return Words::tr("%1 needs a look.").arg(one);
 }
 
+QString namesText(QStringList names) {
+    if (names.size() < 2)
+        return names.join(QString());
+    const auto last = names.takeLast();
+    return Words::tr("%1 and %2", "names of nets or parts").arg(names.join(u", "_s), last);
+}
+
 QString airwireText(const QJsonObject &wire) { return Words::tr("%1: %2 is not joined to %3 yet.").arg(wire[u"shown"].toString(), wire[u"from"].toString(), wire[u"to"].toString()); }
 
 // trace: R-ELEC-009.C6, C7

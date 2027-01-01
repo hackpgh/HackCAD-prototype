@@ -112,6 +112,20 @@ const Layout *milled(const Model &model, const json::Value &args) {
     return layout && !is_proto_board(layout->type) ? layout : nullptr;
 }
 
+constexpr std::size_t MOST_FOR_HAND = 50; ///< A board with more connections than this is better drawn in KiCad (R-ELEC-013 C4).
+
+/** How many connections the parts on a board have, when they are so many that KiCad is suggested; else 0. */
+double too_many(const Model &model, const Layout &layout) {
+    std::size_t total = 0;
+    for (const auto &net : model.netlist ? model.netlist->nets : std::vector<Net>()) {
+        const auto here = std::size_t(std::ranges::count_if(net.pins, [&](const std::string &pin) {
+            return std::ranges::find(layout.placements, designator_of(pin), &Placement::part) != layout.placements.end();
+        }));
+        total += here > 0 ? here - 1 : 0;
+    }
+    return total > MOST_FOR_HAND && !layout.board.stays_here ? double(total) : 0;
+}
+
 json::Value read_board(const Model &model, const json::Value &args) {
     const auto *layout = milled(model, args);
     if (!layout)
@@ -158,7 +172,8 @@ json::Value read_board(const Model &model, const json::Value &args) {
                          {"extras", {std::move(extras)}},
                          {"rules", rules_json(board)},
                          {"connections", {double(model.netlist ? connections(*model.netlist) : 0)}},
-                         {"open", {double(differ.open.size())}}}};
+                         {"open", {double(differ.open.size())}},
+                         {"too_many", {too_many(model, *layout)}}}};
 }
 
 json::Value read_check(const Model &model, const json::Value &args, const Stop &stop) {

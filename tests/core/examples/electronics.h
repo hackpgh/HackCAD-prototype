@@ -34,7 +34,9 @@ inline Set electronics() {
              {"add_trace", R"({"layout":"layout-2","layer":"bottom","points":[[-4.92,0],[0,10]],"width":0.8})"},
              {"change_trace", R"({"layout":"layout-2","trace":"trace-1","segment":0,"by":{"x":1,"y":0}})"},
              {"lock_traces", R"({"layout":"layout-2","traces":["trace-1"],"locked":false})"},
+             {"apply_routes", R"({"layout":"layout-2","net":"net-1","change":{"remove":[],"traces":[],"vias":[],"moved":[{"trace":"trace-1","points":[[-4.92,0],[-2,6],[0,10]]}]}})"},
              {"delete_board_items", R"({"layout":"layout-2","items":["via-1","keepout-1"]})"},
+             {"decline_kicad", R"({"layout":"layout-2"})"},
              {"set_part_value", R"({"part":"R1","value":"220 Ω"})"},
              {"delete_electronic_part", R"({"part":"D1"})"},
              {"add_wire", R"({"layout":"layout-1","from":"b2","to":"e3","bends":["b3"],"style":"flat"})"},
@@ -67,7 +69,8 @@ inline Set electronics() {
              {"add_reference_board", R"({"length":50,"width":30,"hole":3,"across":40,"along":20,"ports":[{"name":"USB","edge":"left","distance":15,"width":9,"height":3.5,"above":0}]})"},
              {"edit_reference_board", R"({"feature":"reference_board-1","length":60})"},
              {"insert_part", inserted("lipo-battery", R"("as":"part")")},
-             {"confirm_battery", R"({"feature":"library_part-2","points":["protected","fuse"]})"}}};
+             {"confirm_battery", R"({"feature":"library_part-2","points":["protected","fuse"]})"},
+             {"insert_board_template", R"({"template":"game-controller"})"}}};
 }
 
 } // namespace examples

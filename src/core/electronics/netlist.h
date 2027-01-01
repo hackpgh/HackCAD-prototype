@@ -97,6 +97,8 @@ struct Netlist {
 
 /** The name of a net as people see it: its given name, or `N` and the number of its ID. */
 std::string shown_name(const Net &net);
+/** The same for a net by its ID; the ID itself when there is no such net. */
+std::string shown_name(const Netlist &netlist, const std::string &net);
 
 /** How many connections a net counts as (R-ELEC-001 C5): one less than its pins, and none when it has none. */
 std::size_t connections(const Net &net);

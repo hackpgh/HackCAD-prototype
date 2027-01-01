@@ -67,6 +67,11 @@ std::string shown_name(const Net &net) {
     return "N" + (dash == std::string::npos ? net.id : net.id.substr(dash + 1));
 }
 
+std::string shown_name(const Netlist &netlist, const std::string &net) {
+    const auto found = std::find_if(netlist.nets.begin(), netlist.nets.end(), [&](const Net &one) { return one.id == net; });
+    return found == netlist.nets.end() ? net : shown_name(*found);
+}
+
 std::size_t connections(const Net &net) { return net.pins.empty() ? 0 : net.pins.size() - 1; }
 
 std::size_t connections(const Netlist &netlist) {
