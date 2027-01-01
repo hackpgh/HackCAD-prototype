@@ -10,4 +10,4 @@ verifies: [C2, C3, C4]
 
 **When** the travel step is reached.
 
-**Then** all three travels are empty, and the air-cut test is outstanding.
+**Then** all three travels are empty, every axis has its plain direction and a scale of 1, and the air-cut test is outstanding.

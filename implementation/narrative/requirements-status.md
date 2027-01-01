@@ -88,7 +88,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (63)
+## Not started (57)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -96,22 +96,16 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-030 | Open the last autosave of a damaged file | — | 0.21.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
-| R-CAM-029 | Guided setup of an unknown machine | — | 0.3.0 |  |  |
-| R-CAM-030 | Air-cut test and corrections | — | 0.3.0 |  |  |
 | R-CAM-031 | Grayscale image to relief body | — | 0.2.0 |  |  |
 | R-CAM-032 | Depth map from a model or mesh | — | 0.2.0 |  |  |
 | R-CAM-033 | Relief roughing and finishing | — | 0.2.0 |  |  |
 | R-CAM-034 | Lost detail and relief calculation time | — | 0.2.0 |  |  |
-| R-CAM-035 | Isolation cuts around copper | — | 0.2.0 |  |  |
-| R-CAM-036 | Board sequence: drilling, flip and outline | — | 0.3.0 |  |  |
 | R-CAM-037 | Height map for shallow cuts | — | 0.3.0 |  |  |
 | R-CAM-038 | Mill this board | — | 0.3.0 |  |  |
 | R-CAM-039 | Touching nets block posting | — | 0.2.0 |  |  |
 | R-DRW-012 | Add a view to a sheet | — | 0.21.0 |  |  |
 | R-DRW-013 | Notes on a sheet | — | 0.21.0 |  |  |
 | R-DRW-014 | Pictures of the sheets in the sheet list | — | 0.21.0 |  |  |
-| R-ELEC-012 | Route assist | — | 0.2.0 |  |  |
-| R-ELEC-013 | Controller template and the KiCad suggestion | — | 0.2.0 |  |  |
 | R-ELEC-016 | Mill this board | — | 0.3.0 |  |  |
 | R-ELEC-017 | Promote a breadboard | — | 0.2.0 |  |  |
 | R-ELEC-018 | Jumpers | — | 0.2.0 |  |  |
@@ -156,7 +150,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (267)
+## Implemented (273)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -202,7 +196,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-001 | Job, setup and operation records | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-002 | The blank and the machine's travel | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-003 | Work zero, marker and explanations | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
-| R-CAM-004 | Machine profiles that ship with HackCAD | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-CAM-004 | Machine profiles that ship with HackCAD | 0.21.4 | 0.21.4 | 2026-12-31 | #97 |
 | R-CAM-005 | Tool library and the space's bits | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-006 | Recommended bit with a reason | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-CAM-007 | Feeds and speeds presets within the machine's limits | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
@@ -222,10 +216,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-022 | Workholding and grip check | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
 | R-CAM-023 | Nothing unsafe can be posted | 0.3.0 | 0.3.0 | 2026-12-31 | #96 |
 | R-CAM-024 | Motion rules in every G-code file | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
-| R-CAM-025 | Dialect templates and the file's summary | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
+| R-CAM-025 | Dialect templates and the file's summary | 0.2.0 | 0.2.0 | 2026-12-31 | #97 |
 | R-CAM-026 | Bit changes follow the machine's profile | 0.3.0 | 0.3.0 | 2026-12-31 | #96 |
 | R-CAM-027 | Dry run on by default for a first job | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
-| R-CAM-028 | One-page setup sheet | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
+| R-CAM-028 | One-page setup sheet | 0.2.0 | 0.2.0 | 2026-12-31 | #100 |
+| R-CAM-029 | Guided setup of an unknown machine | 0.3.0 | 0.3.0 | 2026-12-31 | #97 |
+| R-CAM-030 | Air-cut test and corrections | 0.3.0 | 0.3.0 | 2026-12-31 | #97 |
+| R-CAM-035 | Isolation cuts around copper | 0.2.0 | 0.2.0 | 2026-12-31 | #100 |
+| R-CAM-036 | Board sequence: drilling, flip and outline | 0.3.0 | 0.3.0 | 2026-12-31 | #100 |
 | R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
 | R-DRW-007 | Suggest a section for hidden depths | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |
@@ -243,6 +241,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-009 | Trace rules from the milling bit | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-010 | Hand-drawn traces and the board design check | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-ELEC-011 | Board to 3D | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
+| R-ELEC-012 | Route assist | 0.2.0 | 0.2.0 | 2026-12-31 | #118 |
+| R-ELEC-013 | Controller template and the KiCad suggestion | 0.2.0 | 0.2.0 | 2026-12-31 | #118 |
 | R-ELEC-014 | Three views of one netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
 | R-ELEC-015 | First schematic from the netlist | 0.2.0 | 0.2.0 | 2026-12-30 | #128 |
 | R-ELEC-023 | Electronics modules and their standoffs | 0.2.0 | 0.2.0 | 2026-12-30 | #121 |
@@ -270,7 +270,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-024 | Cut a socket shaped like the part it holds | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-025 | Show the gap and test a fit before the long print | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
 | R-FEAT-026 | Run a profile around picked edges | 0.19.15 | 0.19.15 | 2026-12-20 | #47 |
-| R-FEAT-027 | Put a drawing on a face at an exact size | 0.21.4 | 0.21.4 | 2026-12-30 | #381 |
+| R-FEAT-027 | Put a drawing on a face at an exact size | 0.21.4 | 0.21.4 | 2026-12-31 | #100 |
 | R-FEAT-028 | Raise or engrave text and artwork | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-029 | Engrave scales and the router-table fence scale | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FEAT-030 | Join two bodies with snap fits | 0.21.0 | 0.21.0 | 2026-12-25 | #136 |

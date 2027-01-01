@@ -71,7 +71,7 @@ as the lasting names of the faces; its path is never kept. A field that this ver
 
 A machine is one JSON file. HackCAD brings one; a file in the folder `machines` of the space replaces it when it has the same ID, and one in
 the member's own folder replaces both, always as a whole. A file with a mistake is left out and reported. A machine is **ready** when nothing
-is missing that G-code needs: travel, feeds, spindle and a template without mistakes. One that is not ready can plan a job. The panel says what is missing.
+is missing that G-code needs: travel, feeds, spindle and a template without mistakes. One that is not ready can plan a job. The panel says what is missing, and opens the [setup of the machine](machine-setup.md) to fill it in.
 
 ### Where the values of the Shapeoko 3 XL come from
 
@@ -90,7 +90,6 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 - **The travel was not compared with the real machine.** Nobody has measured it yet. That has to be done before the first cut (R-CAM-004 TC-M1), and so
   has a look at which router, Z axis and firmware settings the machine at the space has.
 - **No reliefs.** Relief stands in the toolbar and says that it comes in a later version.
-- **No new machine in the app.** A machine is added as a file. The form for it comes later.
 - **The blank is a box** along the axes of the model. A blank body, such as a casting, counts with its outer box, for the paths too; only the [simulation](toolpath-simulation.md) and the check of the grip take its real shape.
 - **Room for clamps** beside the blank is not part of this check; nor is the height of the blank against the travel in Z. The simulation finds a move that goes further than the machine, also in Z.
 - **A piece from the stock library** has to be as thick as the part or thicker: "3/4 in" plywood is 23/32 in, so it does not hold a part of exactly 3/4 in.
@@ -113,3 +112,4 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 | 10 | 2026-12-31 | Add setup asks how the blank is turned; both sides have their own page (#94) |
 | 11 | 2026-12-31 | The list says when posted files no longer match the job (#96) |
 | 12 | 2026-12-31 | A circuit board from files can be milled; it has its own page (#100) |
+| 13 | 2026-12-31 | New machine, Finish setup and Change setup (#97) |

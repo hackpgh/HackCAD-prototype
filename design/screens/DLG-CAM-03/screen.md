@@ -3,13 +3,13 @@ id: DLG-CAM-03
 title: Post G-code
 status: active
 version: pending
-rev: 4
+rev: 6
 maturity: draft
 area: CAM
 kind: Dialog
 serves: [F-CAM-5]
 satisfies: [F-CAM-5.AC1, F-CAM-5.AC2, F-CAM-5.AC3, F-CAM-5.AC4, F-CAM-5.AC5]
-hash: 9810384e5e52
+hash: 06391fe89b15
 pins: [definition@0.12.4]
 refs: [DLG-CAM-04, SCR-CAM-03]
 ---
@@ -23,14 +23,15 @@ E6: Folder | space setting | The folder cnc in the space's folder when there is 
 E7: Save files | - | Writes all the files, or none
 E8: The dry run went well | member | Check box shown after dry-run files were saved for this machine; a change of the machine's profile that changes what a file does takes the confirmation back
 S1: state blocked: at least one reason → "This job cannot be posted yet" with E5; Save files is absent, not just greyed
-S2: state machine not ready: values are missing → every missing value by name, with Choose the machine; Finish setup comes with the machine setup of DLG-CAM-04
+S2: state machine not ready: values are missing → every missing value by name, with Choose the machine, which opens Job setup, where Finish setup opens the machine setup (DLG-CAM-04)
 S3: state ready: no reasons → files listed and Save files available
 S4: state saved: files written → names and folder, with Open folder and Print setup sheet
 S5: state write error: the folder cannot be written → "Nothing was saved" with the cause and Change folder
 S6: state older files: the job changed after posting → the date of the files, and "no longer match this job. Do not run them."
 S7: state files left: files of an earlier post are still there and this post does not replace them → their names: in the warning colour "no longer matching this job" with "Do not run them." for old ones, and "Also there from an earlier post of the same job" with "Look at the name before you start a file." for the others
+S8: state machine untested: no air-cut test confirms the machine → in the warning colour above the files, that nobody has checked its directions, units and lengths on the machine itself, and to run that test before cutting; Save files stays available
 I1: entry: Post G-code in the toolbar or in SCR-CAM-03; it can always be opened, so that the reasons can be read; the job is checked again each time and whenever a choice changes
-I2: Turning Dry run off before E8 is ticked asks "Cut for real on your first run?" with Keep dry run as the default and Cut for real as the other button; the answer counts for this dialog only
+I2: Turning Dry run off before E8 is ticked asks "Cut for real on your first run?" with Keep dry run as the default and Cut for real as the other button; the question repeats S8 where it applies; the answer counts for this dialog only
 I3: If a file of the same name exists, Replace, Save with a new name and Cancel are offered
 A1: The reasons are a list whose count is announced when the dialog opens
 A2: Enter never triggers Cut for real

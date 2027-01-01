@@ -26,6 +26,7 @@ struct ReasonRow: View {
 
 HStack(alignment: .top, spacing: 20) {
   VStack(alignment: .leading, spacing: 10) {
+    Text("Nobody has checked the directions, units and lengths of this machine on the machine itself: no air-cut test confirms them. Run that test before you cut (Set up machine).").foregroundStyle(.red)
     HStack(spacing: 8) { Text("Shapeoko 3 XL · one file for each setup, with a pause for each bit").id("E1"); Callout(1) }
     HStack(alignment: .top, spacing: 8) {
       VStack(spacing: 0) {
@@ -42,6 +43,8 @@ HStack(alignment: .top, spacing: 20) {
       Line(text: "( Project router-table-top, job Job 1 )")
       Line(text: "( Setup A, file 1 of 2 )")
       Line(text: "( Machine Shapeoko 3 XL )")
+      Line(text: "( Nobody has checked the directions, units and lengths of this )")
+      Line(text: "( machine on the machine itself: no air-cut test confirms them. )")
       Line(text: "( Units millimeters )")
       Line(text: "( Blank 21 x 15 x 0.75 in )")
       Line(text: "( Zero top, front-left corner )")

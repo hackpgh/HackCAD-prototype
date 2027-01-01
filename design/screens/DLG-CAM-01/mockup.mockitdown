@@ -35,6 +35,7 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
     }
     HStack(spacing: 6) { Text("Machine").bold(); Callout(1) }
     ComboBox(items: ["Shapeoko 3 XL · Ready", "New machine"], currentText: "Shapeoko 3 XL · Ready").id("E1")
+    HStack { PushButton("Change setup"); Spacer() }
     HStack(spacing: 6) { Text("Stock").bold(); Callout(2) }
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 6) { RadioButton("Part + margin"); LineEdit("5 mm").disabled().frame(width: 70) }

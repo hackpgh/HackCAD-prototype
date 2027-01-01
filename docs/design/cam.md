@@ -135,7 +135,7 @@
 
 1. The member can jog the machine and read its position.
 
-**Trigger.** The member chooses New machine in Job setup or Settings, or Finish setup on an incomplete profile.
+**Trigger.** The member chooses New machine in Job setup, or Finish setup on an incomplete profile.
 
 **Main success scenario.**
 
@@ -550,6 +550,7 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
     }
     HStack(spacing: 6) { Text("Machine").bold(); Callout(1) }
     ComboBox(items: ["Shapeoko 3 XL · Ready", "New machine"], currentText: "Shapeoko 3 XL · Ready").id("E1")
+    HStack { PushButton("Change setup"); Spacer() }
     HStack(spacing: 6) { Text("Stock").bold(); Callout(2) }
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 6) { RadioButton("Part + margin"); LineEdit("5 mm").disabled().frame(width: 70) }
@@ -613,7 +614,7 @@ AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face 
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Machine | profiles, space library first | Drop-down with "Ready" or "Not ready: travel missing" beside each name, and "Missing" beside a machine that a job names and no library holds; New machine at the end |
+| Machine | profiles, space library first | Drop-down with "Ready" or "Not ready: travel missing" beside each name, and "Missing" beside a machine that a job names and no library holds; New machine at the end opens the machine setup (DLG-CAM-04); below it Finish setup for a machine that is not ready, or Change setup |
 | Stock | model, stock library | Part + margin (with the margin field, 1/2 in for wood projects), From the stock library, or Body (such as As-cast body) |
 | Size line | stock and machine travel | Size and thickness of the blank with a check mark if it fits, and the travel below it, such as "Blank 21 × 15 in, 3/4 in thick ✓" and "Travel 32 × 16 in"; both in red if it does not fit; "Travel not known" and no check mark for a machine without travel |
 | Zero | stock | Top or bottom, nine positions, and Pick a point for any other place on the blank; the default is the top, front-left corner |
@@ -733,7 +734,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "The pins 
 
 The last step before a machine. The dialog shows either what will be written or every reason why nothing can be. It never calls a file safe: it says what was not checked.
 
-**As built (#96).** The dialog grows with its content and does not block the window behind it. The setup of a machine (DLG-CAM-04) is not built yet (#97), so a machine with missing values is changed for another one in Job setup.
+**As built (#96).** The dialog grows with its content and does not block the window behind it. A machine with missing values is completed or changed for another one in Job setup.
 
 **Mockup.**
 
@@ -766,6 +767,7 @@ struct ReasonRow: View {
 
 HStack(alignment: .top, spacing: 20) {
   VStack(alignment: .leading, spacing: 10) {
+    Text("Nobody has checked the directions, units and lengths of this machine on the machine itself: no air-cut test confirms them. Run that test before you cut (Set up machine).").foregroundStyle(.red)
     HStack(spacing: 8) { Text("Shapeoko 3 XL · one file for each setup, with a pause for each bit").id("E1"); Callout(1) }
     HStack(alignment: .top, spacing: 8) {
       VStack(spacing: 0) {
@@ -782,6 +784,8 @@ HStack(alignment: .top, spacing: 20) {
       Line(text: "( Project router-table-top, job Job 1 )")
       Line(text: "( Setup A, file 1 of 2 )")
       Line(text: "( Machine Shapeoko 3 XL )")
+      Line(text: "( Nobody has checked the directions, units and lengths of this )")
+      Line(text: "( machine on the machine itself: no air-cut test confirms them. )")
       Line(text: "( Units millimeters )")
       Line(text: "( Blank 21 x 15 x 0.75 in )")
       Line(text: "( Zero top, front-left corner )")
@@ -838,12 +842,13 @@ HStack(alignment: .top, spacing: 20) {
 **States.**
 
 - state blocked: at least one reason → "This job cannot be posted yet" with E5; Save files is absent, not just greyed
-- state machine not ready: values are missing → every missing value by name, with Choose the machine; Finish setup comes with the machine setup of DLG-CAM-04
+- state machine not ready: values are missing → every missing value by name, with Choose the machine, which opens Job setup, where Finish setup opens the machine setup (DLG-CAM-04)
 - state ready: no reasons → files listed and Save files available
 - state saved: files written → names and folder, with Open folder and Print setup sheet
 - state write error: the folder cannot be written → "Nothing was saved" with the cause and Change folder
 - state older files: the job changed after posting → the date of the files, and "no longer match this job. Do not run them."
 - state files left: files of an earlier post are still there and this post does not replace them → their names: in the warning colour "no longer matching this job" with "Do not run them." for old ones, and "Also there from an earlier post of the same job" with "Look at the name before you start a file." for the others
+- state machine untested: no air-cut test confirms the machine → in the warning colour above the files, that nobody has checked its directions, units and lengths on the machine itself, and to run that test before cutting; Save files stays available
 
 **Elements.**
 
@@ -865,14 +870,20 @@ HStack(alignment: .top, spacing: 20) {
 **Entry and exit.**
 
 - entry: Post G-code in the toolbar or in SCR-CAM-03; it can always be opened, so that the reasons can be read; the job is checked again each time and whenever a choice changes
-- Turning Dry run off before E8 is ticked asks "Cut for real on your first run?" with Keep dry run as the default and Cut for real as the other button; the answer counts for this dialog only
+- Turning Dry run off before E8 is ticked asks "Cut for real on your first run?" with Keep dry run as the default and Cut for real as the other button; the question repeats S8 where it applies; the answer counts for this dialog only
 - If a file of the same name exists, Replace, Save with a new name and Cancel are offered
 
 ### DLG-CAM-04 Machine setup { #dlg-cam-04 }
 
 **Kind:** Wizard · **Use cases:** [UC-CAM-04](#uc-cam-04) · **Status:** draft
 
-**Purpose.** Asks for measured values instead of guesses, and proves them with a test that cannot cut.
+**Purpose.**
+
+Asks for measured values instead of guesses, and proves them with a test that cannot cut.
+
+The spindle never starts and nothing is cut in the test. The file is written by the same writer and read back by the
+same checks as a job's G-code. Published values are helpful to start from, but only a measurement on the machine itself
+proves them, so they keep their note.
 
 **Mockup.**
 
@@ -882,62 +893,70 @@ import "hackcad/shell"
 import "hackcad/cam"
 @Screen(title: "Machine setup", id: "DLG-CAM-04", device: .fit)
 
+let published = "Published value, not measured on this machine: Carbide 3D, Carbide Compact Router: 12,000 to 30,000 rpm, set with a dial."
+
 struct Page: View {
   var step: String
   var heading: String
   var back: Bool = true
   var next: String = "Next"
+  var isStopped: Bool = false
+  var height: Double = 590
   @ViewBuilder var content: some View
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      HStack { Text("Machine setup"); Spacer(); Text(step).foregroundStyle(.secondary) }
-      Text(heading).font(.headline)
-      Divider()
+      HStack { Text(heading).font(.headline); Spacer(); Text(step).foregroundStyle(.secondary) }
       content
       Spacer()
-      if next != "" { HStack(spacing: 8) { Spacer(); if back { PushButton("Back") }; PushButton(next, default: true) } }
+      HStack(spacing: 8) { PushButton("Close"); Spacer(); PushButton("Back").disabled(!back); PushButton(next, default: true).disabled(isStopped) }
     }
-    .padding(14).frame(width: 390, height: 430).border(.separator)
+    .padding(14).frame(width: 420, height: height).border(.separator)
+  }
+}
+
+struct Typed: View {
+  var name: String
+  var value: String
+  var other: String = ""
+  var body: some View {
+    HStack(spacing: 8) { Text(name).frame(width: 118, alignment: .leading); LineEdit(value).frame(width: 130); if other != "" { Text(other).foregroundStyle(.secondary) } }
   }
 }
 
 VStack(alignment: .leading, spacing: 16) {
   HStack(alignment: .top, spacing: 16) {
-    Page(step: "step 1 of 6", heading: "Start from", back: false) {
+    Page(step: "step 1 of 6", heading: "Name and start", back: false) {
       HStack(alignment: .top, spacing: 8) {
-        VStack(alignment: .leading, spacing: 10) {
-          RadioButton("Generic G-code machine")
-          RadioButton("Copy a machine", checked: true)
-          ComboBox(items: ["Shapeoko 3 XL"], currentText: "Shapeoko 3 XL")
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Start from")
+          ComboBox(items: ["Generic G-code machine", "Copy of Shapeoko 3 XL"], currentText: "Copy of Shapeoko 3 XL")
+          Text("The travel and the air-cut test are not copied: they are true only of the machine itself.").foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E1")
         Callout(1)
       }
       HStack(spacing: 8) {
-        FormLayout { FormRow("Name:") { LineEdit("Shapeoko, back bench") } }.frame(maxWidth: .infinity).id("E12")
+        Typed(name: "Name", value: "Shapeoko, back bench").frame(maxWidth: .infinity).id("E12")
         Callout(12)
       }
     }
-    Page(step: "step 2 of 6", heading: "Travel, units and feeds") {
+    Page(step: "step 2 of 6", heading: "Travel, units and feeds", isStopped: true) {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
-          Text("Move to one end, set the position to zero, move to the other end and type what you read")
-          FormLayout {
-            FormRow("Travel X:") { LineEdit("812 mm") }
-            FormRow("Travel Y:") { LineEdit("406 mm") }
-            FormRow("Travel Z:") { LineEdit("76 mm") }
-          }
+          Typed(name: "Travel X", value: "812 mm", other: "31.969 in")
+          Typed(name: "Travel Y", value: "406 mm", other: "15.984 in")
+          Typed(name: "Travel Z", value: "")
+          Text("Move to one end, set the position to zero, move to the other end and type what you read.").foregroundStyle(.red)
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E2").ref("F-CAM-6.AC1")
         Callout(2)
       }
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
+          Text("Units of its G-code")
           HStack(spacing: 14) { RadioButton("Millimetres", checked: true); RadioButton("Inches") }
-          FormLayout {
-            FormRow("Maximum feed, X and Y:") { LineEdit("5000 mm/min") }
-            FormRow("Maximum feed, Z:") { LineEdit("2000 mm/min") }
-          }
+          Typed(name: "Highest feed X, Y", value: "5000 mm/min", other: "196.850 in/min")
+          Typed(name: "Highest feed Z", value: "2000 mm/min", other: "78.740 in/min")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E3")
         Callout(3)
@@ -945,11 +964,11 @@ VStack(alignment: .leading, spacing: 16) {
     }
     Page(step: "step 3 of 6", heading: "Spindle") {
       HStack(alignment: .top, spacing: 8) {
-        VStack(alignment: .leading, spacing: 10) {
-          FormLayout {
-            FormRow("Lowest speed:") { LineEdit("16,000 rpm") }
-            FormRow("Highest speed:") { LineEdit("27,000 rpm") }
-          }
+        VStack(alignment: .leading, spacing: 8) {
+          Typed(name: "Lowest speed", value: "12000 rpm")
+          Text(published).foregroundStyle(.secondary)
+          Typed(name: "Highest speed", value: "30000 rpm")
+          Text(published).foregroundStyle(.secondary)
           Text("Who starts the spindle?").padding(.top, 6)
           RadioButton("The G-code")
           RadioButton("I switch it by hand", checked: true)
@@ -963,11 +982,12 @@ VStack(alignment: .leading, spacing: 16) {
     Page(step: "step 4 of 6", heading: "Bit changes and probe") {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
-          Text("Bit changes").bold()
+          Text("Bits are changed")
           RadioButton("During the job", checked: true)
           RadioButton("One file per bit")
           Text("Then Z is measured again with").padding(.top, 4)
           RadioButton("Bitsetter")
+          RadioButton("Probe")
           RadioButton("I touch off by hand", checked: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E5")
@@ -975,29 +995,37 @@ VStack(alignment: .leading, spacing: 16) {
       }
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 6) {
-          Text("Bit-change commands").bold()
-          Text("Lift clear of the work, stop the spindle, pause, touch off Z").foregroundStyle(.secondary)
+          Text("Bit-change commands")
+          Text("Not set up").foregroundStyle(.secondary)
+          PushButton("How staff set them up")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E6")
         Callout(6)
       }
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 6) {
-          HStack(spacing: 14) { Text("Probe").bold(); RadioButton("Yes"); RadioButton("No", checked: true) }
-          Text("A probe measures how flat a blank is").foregroundStyle(.secondary)
+          Text("Is there a probe? It measures how flat a blank is.")
+          HStack(spacing: 14) { RadioButton("Yes"); RadioButton("No", checked: true) }
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E7")
         Callout(7)
       }
     }
-    Page(step: "step 5 of 6", heading: "Air-cut test") {
+    Page(step: "step 5 of 6", heading: "Air-cut test", height: 1290) {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
-          HStack(alignment: .center, spacing: 12) {
-            Image("DLG-CAM-04/aircut.svg").resizable().frame(width: 130, height: 76)
-            Text("A 50 mm square, a 50 mm circle and a 10 mm Z move. The spindle stays off and the bit stays 10 mm above zero.").frame(maxWidth: .infinity, alignment: .leading)
-          }
-          PushButton("Save test file")
+          Text("A 50 mm square, a 50 mm circle and a 20 mm Z move. The spindle stays off, and the shapes are drawn 10 mm above zero.")
+          Text("Take the bit out. A pen in its place draws the square. Jog X, Y and Z to about the middle of the machine and set the zero of all three there. Then measure the free room with a ruler from its tip, whatever is typed in as the travel: 60 mm each way along X and Y, 45 mm up and 30 mm down. With less than 30 mm in any direction, do not run it.")
+          Text("Keep a hand on the emergency stop. The machine does this:")
+          Text("1. Z goes up 1 mm, slowly, X goes right 1 mm and Y goes back 1 mm. After each it stands still for 5 seconds. Then it holds at stop 1.")
+          Text("Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not stand still after the first millimeter.")
+          Text("2. Z goes up 4 mm, X goes right 4 mm and Y goes back 4 mm. It holds at stop 2. Each is now 5 mm from the zero. End the test if one is more than 6 mm. Read the height of Z.")
+          Text("3. Z goes up 20 mm. It holds at stop 3. Read the height of Z again. If it is 20 mm higher, lay a board with paper under the pen, 15 mm below its tip.")
+          Text("4. It goes to the front-left corner. Z goes down 15 mm. It draws the square and the circle. Z goes up 15 mm. Nothing stops in between: measure the square only after the end of the file.")
+          Text("At a stop it stands still until you press resume on the controller. Take your hands away first; the line at the stop says where it goes next. If it moves on by itself at a stop, stop it, and do not cut with files from HackCAD on this machine: it would not hold for a bit change either.")
+          HStack(spacing: 8) { PushButton("Save test file"); PushButton("Open folder") }
+          Text("Saved as shapeoko-back-bench-AIRCUT-8729.nc in G-code")
+          Text("Older test files in this folder: shapeoko-back-bench-AIRCUT-8032.nc. Do not run them. HackCAD does not delete them.")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E8")
         Callout(8)
@@ -1005,30 +1033,40 @@ VStack(alignment: .leading, spacing: 16) {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
           Text("What happened?").bold()
-          ForEach(["X", "Y", "Z"]) { a in
-            HStack(spacing: 8) { Text(a).bold().frame(width: 12); RadioButton("Moved the right way", checked: true); RadioButton("Moved the wrong way") }
+          HStack(spacing: 6) { Text("Number of the test that you ran"); LineEdit("8729").frame(width: 56) }
+          Text("It is in the first line of the file on the controller.")
+          CheckBox("It went much too far, so I stopped it")
+          Text("Answer by where the bit goes over the work: first up, then to the right, then to the back, away from you. When the table moves instead, the table goes the other way: for the bit to go to the back, the table comes toward you.")
+          ForEach(["X, to the right", "Y, to the back", "Z, up first"]) { a in
+            HStack(spacing: 8) { Text(a).frame(width: 90, alignment: .leading); RadioButton("Moved the right way", checked: true); RadioButton("Moved the wrong way") }
           }
-          HStack(spacing: 6) { Text("Measured width"); LineEdit("50 mm").frame(width: 64); Text("depth"); LineEdit("50 mm").frame(width: 64) }
-          CheckBox("The circle was round", checked: true)
+          Text("Measure the square that the pen drew, after the end of the file. The numbers on the screen of the controller prove nothing.")
+          Text("For Z, read the height at stop 2 and at stop 3, while it stands still. The second is 20 mm higher. A ruler reads to about half a millimeter, so HackCAD takes 0.5 mm as right and corrects nothing smaller.")
+          HStack(spacing: 6) { Text("Measured width"); LineEdit("50").frame(width: 56); Text("mm"); Text("depth"); LineEdit("50").frame(width: 56); Text("mm") }
+          HStack(spacing: 6) { Text("Z between stop 2 and stop 3"); LineEdit("20").frame(width: 56); Text("mm") }
+          HStack(spacing: 8) { Text("The circle was round"); RadioButton("Yes", checked: true); RadioButton("No") }
+          PushButton("Check the result")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E9").ref("F-CAM-6.AC2")
         Callout(9)
       }
     }
-    Page(step: "step 6 of 6", heading: "Result", next: "") {
+    Page(step: "step 6 of 6", heading: "Result", next: "Done") {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 10) {
-          Text("✓ Ready").font(.title3).bold().foregroundStyle(.green)
+          Text("Ready ✓").font(.title3).bold()
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E10")
         Callout(10)
       }
-      HStack(spacing: 8) { Spacer(); PushButton("Back"); PushButton("Save to space library", default: true).id("E11").ref("F-CAM-6.AC4"); Callout(11) }
+      HStack(spacing: 8) { PushButton("Save to space library").id("E11").ref("F-CAM-6.AC4"); Callout(11); Spacer() }
       Divider()
-      StateCaption(text: "When a value is missing:")
-      Text("● Not ready").font(.title3).bold().foregroundStyle(.orange)
-      Text("Bit-change commands: Not set up")
-      Text("You can plan and simulate with this machine, but not post").foregroundStyle(.secondary)
+      StateCaption(text: "When something is missing:")
+      Text("Not ready").font(.title3).bold()
+      Text("Step 4: bit-change block missing")
+      Text("Step 5: air cut not confirmed yet")
+      Text("You can plan and simulate with this machine, but not post")
+      PushButton("Save to space library").disabled(true)
     }
   }
 }
@@ -1037,10 +1075,11 @@ VStack(alignment: .leading, spacing: 16) {
 
 **States.**
 
-- state incomplete: a required value is empty → Next unavailable; the field is marked with what to measure
+- state incomplete: a required value is empty → Next unavailable; the first empty field is marked with what to measure
 - state correction: an axis or scale was corrected → "X has been flipped. Run the test again before using this machine."
-- state units: the measured size is off by more than 5% → "The square is 1.97 mm instead of 50 mm. The units are probably wrong."
+- state units: the measured size is off by more than 5% → "The square is 1.97 mm instead of 50 mm. The units are probably wrong.", with the steps per millimeter in the controller as the usual cause; also when the test was stopped because the machine went much too far
 - state not ready: saved without bit-change commands → "You can plan and simulate with this machine, but not post"
+- state published value: a value comes from the maker's data → "Published value, not measured on this machine" with its source under the field, until the member types one
 
 **Elements.**
 
@@ -1048,25 +1087,25 @@ VStack(alignment: .leading, spacing: 16) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Start from | profiles | Generic G-code machine, or Copy a machine |
-| Travel X, Y, Z | member | Three lengths with the jog guide: "Move to one end, set the position to zero, move to the other end and type what you read" |
-| Units and feeds | member | Millimetres or inches, then maximum feed for X and Y and for Z |
+| Start from | profiles | For a new machine only, until it is kept: Generic G-code machine, or Copy of one of the machines in the list, with a line that says what is not copied |
+| Travel X, Y, Z | member | Three lengths, empty until typed, with the jog guide: "Move to one end, set the position to zero, move to the other end and type what you read." |
+| Units and feeds | member | Millimetres or Inches, then the highest feed for X and Y and for Z, with the other unit beside each value |
 | Spindle | member | Lowest and highest speed, and "Who starts the spindle?": The G-code, or I switch it by hand |
-| Bit changes | member | During the job, or One file per bit; then how Z is measured again: Bitsetter, or I touch off by hand |
-| Bit-change commands | profile's template | Read-only summary; "Not set up" opens the template file's instructions for staff |
+| Bit changes | member | During the job, or One file per bit; during the job, how Z is measured again: Bitsetter, Probe, or I touch off by hand; with a Bitsetter, who starts it |
+| Bit-change commands | profile's template | Read-only summary; "Not set up" has the button "How staff set them up", which says where the machine's file is and what to write |
 | Probe | member | Yes or No, with what it is used for |
-| Air-cut test | generated file | "A 50 mm square, a 50 mm circle and a 10 mm Z move. The spindle stays off and the bit stays 10 mm above zero." with Save test file |
-| What happened? | member | For each axis: Moved the right way, or Moved the wrong way; the measured width and depth; The circle was round |
-| Result | checks | Ready with a check mark, or Not ready with the list of what is missing |
-| Save to space library | - | Shares the profile with every member |
+| Air-cut test | generated file | "A 50 mm square, a 50 mm circle and a 20 mm Z move. The spindle stays off, and the shapes are drawn 10 mm above zero.", where to set zero and which free room to measure there with a ruler from the tip of the pen that draws the square, when the paper comes under it, all moves and stops of the file in their order and when to stop it, taking the hands away before resuming, Save test file, then the name, with the number of the test, and the folder of the file with Open folder; "Older test files in this folder: ‹names›. Do not run them. HackCAD does not delete them." when there are some; above it, when the test of another member failed, what was wrong, who reported it and when, and that the own version is not ready until a new test confirms it |
+| What happened? | member | Once a test file is saved, also on a ready machine: Number of the test that you ran, with "It is in the first line of the file on the controller."; "It went much too far, so I stopped it"; for each axis Moved the right way, or Moved the wrong way, by where the bit goes over the work, with a sentence for a machine whose table moves; the measured width and depth, and Z between stop 2 and stop 3, all unnecessary when the test was stopped; that the square is measured after the end of the file; The circle was round, Yes or No; Check the result; then what follows from it, for a shared machine that failed for whom it is stopped and who still has to be told, or why nobody is warned, and, when a bad result could not be saved, that the machine counts as not ready only until HackCAD is closed |
+| Result | checks | "Ready" with a check mark, or Not ready with the list of what is missing and its step; below it who changed what and when |
+| Save to space library | - | Shares a ready profile with every member; Replace version N when the space has another version than the one that this machine is made from, after showing who and what |
 | Name | member | What members see in the machine list, such as "Shapeoko, back bench"; on the first step, filled with the name of the machine copied |
 
 </div>
 
 **Entry and exit.**
 
-- entry: New machine, or Finish setup on an incomplete profile, which opens at the first missing value
-- Closing the wizard keeps what was entered as a Not ready profile
+- entry from Job setup: New machine in the machine list, Finish setup on an incomplete profile, which opens at the first missing value, or Change setup on a ready one
+- Closing the wizard keeps what was entered as a Not ready profile; a new machine in which nothing was entered leaves nothing behind
 
 ### DLG-CAM-05 Relief { #dlg-cam-05 }
 
@@ -1828,6 +1867,7 @@ HStack(alignment: .top, spacing: 20) {
         Text("Shapeoko 3 XL · 14 Dec 2026 · Blank 21 × 15 in · Member: ____________________")
         Text("DRY RUN").font(.largeTitle).bold()
         Text("These files run in air above the blank, with the spindle off. They cut nothing.")
+        Text("Nobody has checked the directions, units and lengths of this machine on the machine itself: no air-cut test confirms them. Run that test before you cut (Set up machine).").bold()
         Text("Files, in this order").bold()
         Text("1. router-table-top_A-DRYRUN.nc · 31 min")
         Text("2. router-table-top_B-DRYRUN.nc · 18 min")
@@ -1933,6 +1973,7 @@ HStack(alignment: .top, spacing: 20) {
 
 - state too long: the job does not fit one page → it goes on on the next page, and every page has its number
 - state blocked: the job cannot be posted → "NOT READY TO RUN" at the top of the sheet, with what is in the way, and Print is absent
+- state machine untested: no air-cut test confirms the machine → a sentence in bold below the title that nobody has checked its directions, units and lengths on the machine itself, and to run that test before cutting
 
 **Elements.**
 

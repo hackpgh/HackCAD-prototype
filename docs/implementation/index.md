@@ -34,6 +34,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Toolpaths for pockets and contours](architecture/toolpaths.md)
 - [Simulation of a job](architecture/toolpath-simulation.md)
 - [G-code for the machine](architecture/g-code.md)
+- [Setting up a machine](architecture/machine-setup.md)
 - [Tolerances and fits](architecture/tolerances.md)
 - [Machined faces and geometric tolerances](architecture/machined-faces.md)
 - [Assembly](architecture/assembly.md)

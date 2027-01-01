@@ -99,7 +99,7 @@ A router that is switched by hand, as on the Shapeoko 3 XL, gets a stop (`M0`) w
 
 !!! warning "Setting Z at a stop is not confirmed for the Shapeoko"
     At `M0` Grbl holds and takes no jogging. Whether Z can be moved and set there depends on the program that sends the file, and no page of Carbide 3D was found that says what theirs does.
-    Try it in the dry run. If it does not work, the profile needs `"fileMode": "bit"`, which can only be changed in the file of the machine so far.
+    Try it in the dry run. If it does not work, choose **One file per bit** in the [setup of the machine](machine-setup.md).
 
 ## Templates
 
@@ -131,7 +131,10 @@ The 10 mm, 2 mm, 3 s and 0.01 mm are assumed by the requirement.
 ## When a dry run is due again
 
 The confirmation belongs to the profile as it was. All of the profile counts: travel, axes with direction and scale, units, file mode, template and controller, spindle and how it is switched, speeds, feeds, probe, how Z is measured again and tapping. A value that is added to the profile later counts by itself.
+The air-cut test is of the machine and not of a job; it has [its own rules](machine-setup.md#the-air-cut-test).
 Left out are its name, where its values come from, the acceleration, which only the run time is worked out with, and the note about the air cut.
+
+As long as no air-cut test confirms the machine, dialog, question before cutting for real, setup sheet and the heading of each file say so. That does not keep a job from being posted.
 
 ## Known limits
 
@@ -139,7 +142,7 @@ Left out are its name, where its values come from, the acceleration, which only 
 - **The values of the Shapeoko 3 XL** are published ones and were not compared with the machine at the space, among them travel, feeds and the kind of Z axis.
 - **No threads on the Shapeoko.** Its router cannot turn back.
 - **No probe.** The block for it is checked and never written. Z is set by hand.
-- **No form for a machine.** The button in the dialog opens Job setup, where another machine can be chosen. The form comes with #97.
+- **The commands of a template** have no form; they are written into the file of the machine. Its other values are changed in the [setup of the machine](machine-setup.md), which opens from Job setup.
 - **HackCAD cannot see where the blank sits.** Dialog and sheet give the room that is needed on each side of zero.
 - **What was posted** is remembered on this computer; for a project without a file only while it is open. A changed file on the disk is not noticed, and neither is one that was renamed, moved or posted on another computer. A file on a card is named only while the card is in the computer.
 - **Special commands** of a controller that are not on the list above, such as drilling cycles or macros, cannot be used in a template.
@@ -170,3 +173,5 @@ What only a person can check, on the real machine, stands in TC-M1 of R-CAM-024 
 | 1 | 2026-12-31 | The page (#96) |
 | 2 | 2026-12-31 | After a review (#96): scale is a factor, hidden spindle starts, files left from earlier posts, names of files, the whole profile counts for a dry run, the way of arcs |
 | 3 | 2026-12-31 | The box for a circuit board on the setup sheet (#100) |
+| 4 | 2026-12-31 | Values of a machine are changed in its setup (#97) |
+| 5 | 2026-12-31 | A machine that no air-cut test confirms is named as such (#97) |

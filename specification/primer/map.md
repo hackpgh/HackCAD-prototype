@@ -117,7 +117,7 @@ R-ASM-012 | requirements | active | pending r1 | REQ.ASM | Placed, partly placed
 R-CAM-001 | requirements | active | 0.21.4 r3 | REQ.CAM | Job, setup and operation records
 R-CAM-002 | requirements | active | 0.21.4 r2 | REQ.CAM | The blank and the machine's travel
 R-CAM-003 | requirements | active | pending r2 | REQ.CAM | Work zero, marker and explanations
-R-CAM-004 | requirements | active | 0.21.4 r3 | REQ.CAM | Machine profiles that ship with HackCAD
+R-CAM-004 | requirements | active | pending r4 | REQ.CAM | Machine profiles that ship with HackCAD
 R-CAM-005 | requirements | active | 0.21.4 r1 | REQ.CAM | Tool library and the space's bits
 R-CAM-006 | requirements | active | 0.21.4 r1 | REQ.CAM | Recommended bit with a reason
 R-CAM-007 | requirements | active | 0.21.4 r3 | REQ.CAM | Feeds and speeds presets within the machine's limits
@@ -138,12 +138,12 @@ R-CAM-021 | requirements | active | pending r1 | REQ.CAM | Simulation playback a
 R-CAM-022 | requirements | active | pending r3 | REQ.CAM | Workholding and grip check
 R-CAM-023 | requirements | active | pending r3 | REQ.CAM | Nothing unsafe can be posted
 R-CAM-024 | requirements | active | pending r2 | REQ.CAM | Motion rules in every G-code file
-R-CAM-025 | requirements | active | pending r2 | REQ.CAM | Dialect templates and the file's summary
+R-CAM-025 | requirements | active | pending r3 | REQ.CAM | Dialect templates and the file's summary
 R-CAM-026 | requirements | active | pending r2 | REQ.CAM | Bit changes follow the machine's profile
 R-CAM-027 | requirements | active | pending r2 | REQ.CAM | Dry run on by default for a first job
 R-CAM-028 | requirements | active | pending r2 | REQ.CAM | One-page setup sheet
-R-CAM-029 | requirements | active | 0.3.0 r1 | REQ.CAM | Guided setup of an unknown machine
-R-CAM-030 | requirements | active | 0.3.0 r1 | REQ.CAM | Air-cut test and corrections
+R-CAM-029 | requirements | active | pending r2 | REQ.CAM | Guided setup of an unknown machine
+R-CAM-030 | requirements | active | pending r5 | REQ.CAM | Air-cut test and corrections
 R-CAM-031 | requirements | active | 0.2.0 r0 | REQ.CAM | Grayscale image to relief body
 R-CAM-032 | requirements | active | 0.2.0 r0 | REQ.CAM | Depth map from a model or mesh
 R-CAM-033 | requirements | active | 0.2.0 r0 | REQ.CAM | Relief roughing and finishing

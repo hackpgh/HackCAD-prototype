@@ -4,7 +4,7 @@ title: Dialect templates and the file's summary
 status: implemented
 version: 0.2.0
 date: 2026-12-31
-issue: 96
+issue: 97
 ---
 
 # R-CAM-025 — Dialect templates and the file's summary
@@ -13,5 +13,6 @@ issue: 96
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.2.0 | 2026-12-31 | implemented | #97 | The head of a file says so while no air-cut test of the machine is confirmed | [G-code for the machine](../narrative/architecture/g-code.md) |
 | 0.2.0 | 2026-12-31 | implemented | #96 | Templates as data for generic RS-274 and Grbl 1.1 with only commands whose effect is known, so that none hides a spindle start; a readable summary on top, with texts of members made harmless; other dialects are not offered | [G-code for the machine](../narrative/architecture/g-code.md) |
 | 0.2.0 | 2026-12-31 | implemented | #96 | Templates as data for generic RS-274 and Grbl 1.1 with only the commands their makers name; a readable summary on top, with texts of members made harmless; other dialects are not offered | [G-code for the machine](../narrative/architecture/g-code.md) |

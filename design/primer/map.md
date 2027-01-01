@@ -3,10 +3,10 @@
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
 DLG-ASM-01 | screens | active | 0.17.4 r3 | - | Joint
-DLG-CAM-01 | screens | active | pending r3 | - | Job setup
+DLG-CAM-01 | screens | active | pending r4 | - | Job setup
 DLG-CAM-02 | screens | active | pending r2 | - | Add setup
-DLG-CAM-03 | screens | active | pending r4 | - | Post G-code
-DLG-CAM-04 | screens | active | 0.4.0 r1 | - | Machine setup
+DLG-CAM-03 | screens | active | pending r6 | - | Post G-code
+DLG-CAM-04 | screens | active | pending r8 | - | Machine setup
 DLG-CAM-05 | screens | active | 0.4.0 r1 | - | Relief
 DLG-CAM-06 | screens | active | 0.4.0 r1 | - | Height map
 DLG-CAM-07 | screens | active | pending r2 | - | Import copper layers
@@ -147,7 +147,7 @@ SCR-ASM-04 | screens | active | pending r2 | - | Position panel
 SCR-CAM-01 | screens | active | pending r12 | - | CAM workspace
 SCR-CAM-02 | screens | active | pending r9 | - | Operation panel
 SCR-CAM-03 | screens | active | pending r3 | - | Simulation
-SCR-CAM-04 | screens | active | pending r4 | - | Setup sheet
+SCR-CAM-04 | screens | active | pending r5 | - | Setup sheet
 SCR-CAM-05 | screens | active | pending r4 | - | Board milling
 SCR-CAM-06 | screens | active | pending r3 | - | Tool library
 SCR-DRAW-01 | screens | active | 0.17.4 r12 | - | Drawing workspace
@@ -229,7 +229,7 @@ UC-ASM-04 | usecases | active | 0.16.7 r1 | - | Print the bill of materials
 UC-CAM-01 | usecases | active | 0.16.7 r1 | - | Set up and simulate a two-sided job
 UC-CAM-02 | usecases | active | 0.16.7 r1 | - | Carve a relief
 UC-CAM-03 | usecases | active | 0.16.7 r1 | - | Mill a circuit board
-UC-CAM-04 | usecases | active | 0.2.0 r1 | - | Set up an unknown machine
+UC-CAM-04 | usecases | active | pending r2 | - | Set up an unknown machine
 UC-CAM-05 | usecases | active | 0.1.0 r0 | - | Post a job and try it in air
 UC-CAM-06 | usecases | active | 0.16.7 r1 | - | Machine a casting held in a vise
 UC-DRAW-01 | usecases | active | 0.17.1 r2 | - | Draw a part and take it to the bench

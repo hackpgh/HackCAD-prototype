@@ -3,18 +3,18 @@ id: DLG-CAM-01
 title: Job setup
 status: active
 version: pending
-rev: 3
+rev: 4
 maturity: draft
 area: CAM
 kind: Panel
 serves: [F-CAM-1, F-CAM-4 (E6 E7)]
 satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC3, F-CAM-4.AC4]
-hash: 5cb1d31384f1
+hash: 80c10e299b23
 pins: [definition@0.12.4]
-refs: [SCR-CAM-01]
+refs: [DLG-CAM-04, SCR-CAM-01]
 ---
 
-E1: Machine | profiles, space library first | Drop-down with "Ready" or "Not ready: travel missing" beside each name, and "Missing" beside a machine that a job names and no library holds; New machine at the end
+E1: Machine | profiles, space library first | Drop-down with "Ready" or "Not ready: travel missing" beside each name, and "Missing" beside a machine that a job names and no library holds; New machine at the end opens the machine setup (DLG-CAM-04); below it Finish setup for a machine that is not ready, or Change setup
 E2: Stock | model, stock library | Part + margin (with the margin field, 1/2 in for wood projects), From the stock library, or Body (such as As-cast body)
 E3: Size line | stock and machine travel | Size and thickness of the blank with a check mark if it fits, and the travel below it, such as "Blank 21 × 15 in, 3/4 in thick ✓" and "Travel 32 × 16 in"; both in red if it does not fit; "Travel not known" and no check mark for a machine without travel
 E4: Zero | stock | Top or bottom, nine positions, and Pick a point for any other place on the blank; the default is the top, front-left corner

@@ -3,62 +3,70 @@ import "hackcad/shell"
 import "hackcad/cam"
 @Screen(title: "Machine setup", id: "DLG-CAM-04", device: .fit)
 
+let published = "Published value, not measured on this machine: Carbide 3D, Carbide Compact Router: 12,000 to 30,000 rpm, set with a dial."
+
 struct Page: View {
   var step: String
   var heading: String
   var back: Bool = true
   var next: String = "Next"
+  var isStopped: Bool = false
+  var height: Double = 590
   @ViewBuilder var content: some View
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      HStack { Text("Machine setup"); Spacer(); Text(step).foregroundStyle(.secondary) }
-      Text(heading).font(.headline)
-      Divider()
+      HStack { Text(heading).font(.headline); Spacer(); Text(step).foregroundStyle(.secondary) }
       content
       Spacer()
-      if next != "" { HStack(spacing: 8) { Spacer(); if back { PushButton("Back") }; PushButton(next, default: true) } }
+      HStack(spacing: 8) { PushButton("Close"); Spacer(); PushButton("Back").disabled(!back); PushButton(next, default: true).disabled(isStopped) }
     }
-    .padding(14).frame(width: 390, height: 430).border(.separator)
+    .padding(14).frame(width: 420, height: height).border(.separator)
+  }
+}
+
+struct Typed: View {
+  var name: String
+  var value: String
+  var other: String = ""
+  var body: some View {
+    HStack(spacing: 8) { Text(name).frame(width: 118, alignment: .leading); LineEdit(value).frame(width: 130); if other != "" { Text(other).foregroundStyle(.secondary) } }
   }
 }
 
 VStack(alignment: .leading, spacing: 16) {
   HStack(alignment: .top, spacing: 16) {
-    Page(step: "step 1 of 6", heading: "Start from", back: false) {
+    Page(step: "step 1 of 6", heading: "Name and start", back: false) {
       HStack(alignment: .top, spacing: 8) {
-        VStack(alignment: .leading, spacing: 10) {
-          RadioButton("Generic G-code machine")
-          RadioButton("Copy a machine", checked: true)
-          ComboBox(items: ["Shapeoko 3 XL"], currentText: "Shapeoko 3 XL")
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Start from")
+          ComboBox(items: ["Generic G-code machine", "Copy of Shapeoko 3 XL"], currentText: "Copy of Shapeoko 3 XL")
+          Text("The travel and the air-cut test are not copied: they are true only of the machine itself.").foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E1")
         Callout(1)
       }
       HStack(spacing: 8) {
-        FormLayout { FormRow("Name:") { LineEdit("Shapeoko, back bench") } }.frame(maxWidth: .infinity).id("E12")
+        Typed(name: "Name", value: "Shapeoko, back bench").frame(maxWidth: .infinity).id("E12")
         Callout(12)
       }
     }
-    Page(step: "step 2 of 6", heading: "Travel, units and feeds") {
+    Page(step: "step 2 of 6", heading: "Travel, units and feeds", isStopped: true) {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
-          Text("Move to one end, set the position to zero, move to the other end and type what you read")
-          FormLayout {
-            FormRow("Travel X:") { LineEdit("812 mm") }
-            FormRow("Travel Y:") { LineEdit("406 mm") }
-            FormRow("Travel Z:") { LineEdit("76 mm") }
-          }
+          Typed(name: "Travel X", value: "812 mm", other: "31.969 in")
+          Typed(name: "Travel Y", value: "406 mm", other: "15.984 in")
+          Typed(name: "Travel Z", value: "")
+          Text("Move to one end, set the position to zero, move to the other end and type what you read.").foregroundStyle(.red)
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E2").ref("F-CAM-6.AC1")
         Callout(2)
       }
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
+          Text("Units of its G-code")
           HStack(spacing: 14) { RadioButton("Millimetres", checked: true); RadioButton("Inches") }
-          FormLayout {
-            FormRow("Maximum feed, X and Y:") { LineEdit("5000 mm/min") }
-            FormRow("Maximum feed, Z:") { LineEdit("2000 mm/min") }
-          }
+          Typed(name: "Highest feed X, Y", value: "5000 mm/min", other: "196.850 in/min")
+          Typed(name: "Highest feed Z", value: "2000 mm/min", other: "78.740 in/min")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E3")
         Callout(3)
@@ -66,11 +74,11 @@ VStack(alignment: .leading, spacing: 16) {
     }
     Page(step: "step 3 of 6", heading: "Spindle") {
       HStack(alignment: .top, spacing: 8) {
-        VStack(alignment: .leading, spacing: 10) {
-          FormLayout {
-            FormRow("Lowest speed:") { LineEdit("16,000 rpm") }
-            FormRow("Highest speed:") { LineEdit("27,000 rpm") }
-          }
+        VStack(alignment: .leading, spacing: 8) {
+          Typed(name: "Lowest speed", value: "12000 rpm")
+          Text(published).foregroundStyle(.secondary)
+          Typed(name: "Highest speed", value: "30000 rpm")
+          Text(published).foregroundStyle(.secondary)
           Text("Who starts the spindle?").padding(.top, 6)
           RadioButton("The G-code")
           RadioButton("I switch it by hand", checked: true)
@@ -84,11 +92,12 @@ VStack(alignment: .leading, spacing: 16) {
     Page(step: "step 4 of 6", heading: "Bit changes and probe") {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
-          Text("Bit changes").bold()
+          Text("Bits are changed")
           RadioButton("During the job", checked: true)
           RadioButton("One file per bit")
           Text("Then Z is measured again with").padding(.top, 4)
           RadioButton("Bitsetter")
+          RadioButton("Probe")
           RadioButton("I touch off by hand", checked: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E5")
@@ -96,29 +105,37 @@ VStack(alignment: .leading, spacing: 16) {
       }
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 6) {
-          Text("Bit-change commands").bold()
-          Text("Lift clear of the work, stop the spindle, pause, touch off Z").foregroundStyle(.secondary)
+          Text("Bit-change commands")
+          Text("Not set up").foregroundStyle(.secondary)
+          PushButton("How staff set them up")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E6")
         Callout(6)
       }
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 6) {
-          HStack(spacing: 14) { Text("Probe").bold(); RadioButton("Yes"); RadioButton("No", checked: true) }
-          Text("A probe measures how flat a blank is").foregroundStyle(.secondary)
+          Text("Is there a probe? It measures how flat a blank is.")
+          HStack(spacing: 14) { RadioButton("Yes"); RadioButton("No", checked: true) }
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E7")
         Callout(7)
       }
     }
-    Page(step: "step 5 of 6", heading: "Air-cut test") {
+    Page(step: "step 5 of 6", heading: "Air-cut test", height: 1290) {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
-          HStack(alignment: .center, spacing: 12) {
-            Image("DLG-CAM-04/aircut.svg").resizable().frame(width: 130, height: 76)
-            Text("A 50 mm square, a 50 mm circle and a 10 mm Z move. The spindle stays off and the bit stays 10 mm above zero.").frame(maxWidth: .infinity, alignment: .leading)
-          }
-          PushButton("Save test file")
+          Text("A 50 mm square, a 50 mm circle and a 20 mm Z move. The spindle stays off, and the shapes are drawn 10 mm above zero.")
+          Text("Take the bit out. A pen in its place draws the square. Jog X, Y and Z to about the middle of the machine and set the zero of all three there. Then measure the free room with a ruler from its tip, whatever is typed in as the travel: 60 mm each way along X and Y, 45 mm up and 30 mm down. With less than 30 mm in any direction, do not run it.")
+          Text("Keep a hand on the emergency stop. The machine does this:")
+          Text("1. Z goes up 1 mm, slowly, X goes right 1 mm and Y goes back 1 mm. After each it stands still for 5 seconds. Then it holds at stop 1.")
+          Text("Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not stand still after the first millimeter.")
+          Text("2. Z goes up 4 mm, X goes right 4 mm and Y goes back 4 mm. It holds at stop 2. Each is now 5 mm from the zero. End the test if one is more than 6 mm. Read the height of Z.")
+          Text("3. Z goes up 20 mm. It holds at stop 3. Read the height of Z again. If it is 20 mm higher, lay a board with paper under the pen, 15 mm below its tip.")
+          Text("4. It goes to the front-left corner. Z goes down 15 mm. It draws the square and the circle. Z goes up 15 mm. Nothing stops in between: measure the square only after the end of the file.")
+          Text("At a stop it stands still until you press resume on the controller. Take your hands away first; the line at the stop says where it goes next. If it moves on by itself at a stop, stop it, and do not cut with files from HackCAD on this machine: it would not hold for a bit change either.")
+          HStack(spacing: 8) { PushButton("Save test file"); PushButton("Open folder") }
+          Text("Saved as shapeoko-back-bench-AIRCUT-8729.nc in G-code")
+          Text("Older test files in this folder: shapeoko-back-bench-AIRCUT-8032.nc. Do not run them. HackCAD does not delete them.")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E8")
         Callout(8)
@@ -126,30 +143,40 @@ VStack(alignment: .leading, spacing: 16) {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
           Text("What happened?").bold()
-          ForEach(["X", "Y", "Z"]) { a in
-            HStack(spacing: 8) { Text(a).bold().frame(width: 12); RadioButton("Moved the right way", checked: true); RadioButton("Moved the wrong way") }
+          HStack(spacing: 6) { Text("Number of the test that you ran"); LineEdit("8729").frame(width: 56) }
+          Text("It is in the first line of the file on the controller.")
+          CheckBox("It went much too far, so I stopped it")
+          Text("Answer by where the bit goes over the work: first up, then to the right, then to the back, away from you. When the table moves instead, the table goes the other way: for the bit to go to the back, the table comes toward you.")
+          ForEach(["X, to the right", "Y, to the back", "Z, up first"]) { a in
+            HStack(spacing: 8) { Text(a).frame(width: 90, alignment: .leading); RadioButton("Moved the right way", checked: true); RadioButton("Moved the wrong way") }
           }
-          HStack(spacing: 6) { Text("Measured width"); LineEdit("50 mm").frame(width: 64); Text("depth"); LineEdit("50 mm").frame(width: 64) }
-          CheckBox("The circle was round", checked: true)
+          Text("Measure the square that the pen drew, after the end of the file. The numbers on the screen of the controller prove nothing.")
+          Text("For Z, read the height at stop 2 and at stop 3, while it stands still. The second is 20 mm higher. A ruler reads to about half a millimeter, so HackCAD takes 0.5 mm as right and corrects nothing smaller.")
+          HStack(spacing: 6) { Text("Measured width"); LineEdit("50").frame(width: 56); Text("mm"); Text("depth"); LineEdit("50").frame(width: 56); Text("mm") }
+          HStack(spacing: 6) { Text("Z between stop 2 and stop 3"); LineEdit("20").frame(width: 56); Text("mm") }
+          HStack(spacing: 8) { Text("The circle was round"); RadioButton("Yes", checked: true); RadioButton("No") }
+          PushButton("Check the result")
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E9").ref("F-CAM-6.AC2")
         Callout(9)
       }
     }
-    Page(step: "step 6 of 6", heading: "Result", next: "") {
+    Page(step: "step 6 of 6", heading: "Result", next: "Done") {
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 10) {
-          Text("✓ Ready").font(.title3).bold().foregroundStyle(.green)
+          Text("Ready ✓").font(.title3).bold()
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E10")
         Callout(10)
       }
-      HStack(spacing: 8) { Spacer(); PushButton("Back"); PushButton("Save to space library", default: true).id("E11").ref("F-CAM-6.AC4"); Callout(11) }
+      HStack(spacing: 8) { PushButton("Save to space library").id("E11").ref("F-CAM-6.AC4"); Callout(11); Spacer() }
       Divider()
-      StateCaption(text: "When a value is missing:")
-      Text("● Not ready").font(.title3).bold().foregroundStyle(.orange)
-      Text("Bit-change commands: Not set up")
-      Text("You can plan and simulate with this machine, but not post").foregroundStyle(.secondary)
+      StateCaption(text: "When something is missing:")
+      Text("Not ready").font(.title3).bold()
+      Text("Step 4: bit-change block missing")
+      Text("Step 5: air cut not confirmed yet")
+      Text("You can plan and simulate with this machine, but not post")
+      PushButton("Save to space library").disabled(true)
     }
   }
 }

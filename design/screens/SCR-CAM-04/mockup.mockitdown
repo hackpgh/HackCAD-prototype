@@ -11,6 +11,7 @@ HStack(alignment: .top, spacing: 20) {
         Text("Shapeoko 3 XL · 14 Dec 2026 · Blank 21 × 15 in · Member: ____________________")
         Text("DRY RUN").font(.largeTitle).bold()
         Text("These files run in air above the blank, with the spindle off. They cut nothing.")
+        Text("Nobody has checked the directions, units and lengths of this machine on the machine itself: no air-cut test confirms them. Run that test before you cut (Set up machine).").bold()
         Text("Files, in this order").bold()
         Text("1. router-table-top_A-DRYRUN.nc · 31 min")
         Text("2. router-table-top_B-DRYRUN.nc · 18 min")
