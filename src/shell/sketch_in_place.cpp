@@ -6,6 +6,7 @@
 #include "render_image.h"
 #include "screen_part.h"
 #include "sketch_geometry.h"
+#include "sketch_links.h"
 #include "viewport.h"
 
 #include <QFontMetricsF>
@@ -126,6 +127,8 @@ QString SketchInPlace::labelOf(const SketchState &sketch) const {
         return tr("%1 · on %2").arg(sketch.name, nameOf(m_project, datum));
     if (const auto blank = attachment[QLatin1String("blank")].toString(); !blank.isEmpty())
         return tr("%1 · on the axis of %2").arg(sketch.name, nameOf(m_project, blank));
+    if (attachment.contains(QLatin1String("joint")))
+        return tr("%1 · where two parts meet").arg(sketch.name);
     const auto id = attachment[QLatin1String("plane")].toString();
     const auto plane = id == QLatin1String("front") ? tr("Front plane") : id == QLatin1String("right") ? tr("Right plane") : tr("Top plane");
     return attachment[QLatin1String("offset")].toDouble() == 0 ? tr("%1 · on %2").arg(sketch.name, plane)
@@ -149,7 +152,10 @@ SketchInPlace::Built *SketchInPlace::built(const QString &id) {
             made->curves = std::move(drawing.curves);
             made->border = std::move(drawing.border);
             made->lines = std::move(drawing.lines);
-            made->label = labelOf(made->sketch);
+            made->link = linkOf(m_project, id);
+            made->label = !made->link ? labelOf(made->sketch)
+                          : made->link.problem.isEmpty() ? linkWords(made->link)
+                                                         : tr("%1 · %2").arg(linkWords(made->link), made->link.problem);
         }
         found = m_built.insert(id, std::move(made));
     }
@@ -207,10 +213,10 @@ void SketchInPlace::draw(render::View &view, const ViewColours &colours) {
         for (std::size_t i = 0; i < 3; ++i)
             layer(one->hiddenArrows[i], none, colour(colours.axes[i].strong, HIDDEN), LINE_WIDTH, true);
 
-        Shown seen{.id = id, .label = one->label, .corners = {}, .origin = one->sketch.place.origin, .tips = one->tips, .labelPlace = {}};
+        Shown seen{.id = id, .label = one->label, .corners = {}, .origin = one->sketch.place.origin, .tips = one->tips, .labelPlace = {}, .spoken = one->link ? linkSpoken(one->link) : QString()};
         for (std::size_t i = 0; i < 4; ++i)
             seen.corners[i] = one->sketch.place.at(one->corners[i]);
-        const auto &text = paint(id, one->label, colours);
+        const auto &text = paint(id, *one, colours);
         seen.labelPlace = placeLabel(view, *one, text.size);
         if (!seen.labelPlace.isEmpty())
             view.labels.push_back({{std::round(seen.labelPlace.x() * pixels), std::round(seen.labelPlace.y() * pixels)}, text.image});
@@ -254,18 +260,22 @@ QRectF SketchInPlace::placeLabel(const render::View &view, const Built &built, c
 }
 
 /** The label of a sketch in a small box, painted again when the words, the theme, the letters or the size of a pixel are others. */
-const SketchInPlace::Text &SketchInPlace::paint(const QString &id, const QString &words, const ViewColours &colours) {
+const SketchInPlace::Text &SketchInPlace::paint(const QString &id, const Built &built, const ViewColours &colours) {
+    const auto &words = built.label;
+    const bool isLinked(built.link), isBroken = !built.link.problem.isEmpty();
     const QFont font = smallFont(m_view.font());
     const double pixels = m_view.devicePixelRatio(), scale = interfaceScale();
-    const QColor text = m_view.palette().color(QPalette::WindowText), ground = colours.background, edge = colours.planeEdge;
+    const QColor text = isBroken ? wrongColour(m_view.palette()) : m_view.palette().color(QPalette::WindowText);
+    const QColor ground = colours.background, edge = isBroken ? text : colours.planeEdge;
     auto &kept = m_texts[id];
-    if (kept.image && kept.words == words && kept.pixels == pixels && kept.scale == scale && kept.font == font && kept.text == text &&
+    if (kept.image && kept.words == words && kept.isLinked == isLinked && kept.pixels == pixels && kept.scale == scale && kept.font == font && kept.text == text &&
         kept.ground == ground && kept.edge == edge)
         return kept;
     const QFontMetricsF metrics(font);
     const QSizeF letters = metrics.size(Qt::TextSingleLine, words);
     const double around = scaled(2.0), beside = scaled(5.0), line = scaled(1.0);
-    const QSizeF size(std::ceil(letters.width() + 2 * beside), std::ceil(letters.height() + 2 * around));
+    const double chain = isLinked ? std::ceil(letters.height()) + around : 0; // the small chain before the words (SCR-SKETCH-07.S1)
+    const QSizeF size(std::ceil(letters.width() + 2 * beside + chain), std::ceil(letters.height() + 2 * around));
     QImage picture((size * pixels).toSize(), QImage::Format_RGBA8888_Premultiplied);
     picture.setDevicePixelRatio(pixels);
     picture.fill(Qt::transparent);
@@ -278,10 +288,12 @@ const SketchInPlace::Text &SketchInPlace::paint(const QString &id, const QString
     painter.drawRoundedRect(QRectF(QPointF(), size).adjusted(line / 2, line / 2, -line / 2, -line / 2), scaled(3.0), scaled(3.0));
     painter.setPen(text);
     painter.setFont(font);
-    painter.drawText(QRectF(QPointF(), size), Qt::AlignCenter, words);
+    if (isLinked)
+        drawChain(painter, QRectF(beside, around, chain - around, chain - around), text);
+    painter.drawText(QRectF(QPointF(), size).adjusted(chain, 0, 0, 0), Qt::AlignCenter, words);
     painter.end();
     auto image = renderImage(picture);
-    kept = {.words = words, .pixels = pixels, .scale = scale, .font = font, .text = text, .ground = ground, .edge = edge, .image = std::move(image), .size = size};
+    kept = {.words = words, .isLinked = isLinked, .pixels = pixels, .scale = scale, .font = font, .text = text, .ground = ground, .edge = edge, .image = std::move(image), .size = size};
     return kept;
 }
 
@@ -300,7 +312,10 @@ void SketchInPlace::follow() {
         const bool shows = i < qsizetype(m_shown.size()) && !m_shown[std::size_t(i)].labelPlace.isEmpty();
         if (shows) {
             const auto &one = m_shown[std::size_t(i)];
-            nameScreenPart(label, QLatin1StringView("SCR-MODEL-01.E7"), one.label);
+            if (one.spoken.isEmpty())
+                nameScreenPart(label, QLatin1StringView("SCR-MODEL-01.E7"), one.label);
+            else
+                nameScreenPart(label, QLatin1StringView("SCR-SKETCH-07.E1"), one.spoken);
             label.setText(one.label);
             label.setGeometry(one.labelPlace.toAlignedRect());
         }
@@ -380,6 +395,13 @@ bool SketchInPlace::click(const QPointF &at) {
     const auto id = drawingAt(at);
     if (id.isEmpty())
         return false;
+    // The chip of a linked sketch leads to its source (SCR-SKETCH-07.E1).
+    if (const auto link = linkOf(m_project, id); link && !m_shift)
+        for (const auto &one : m_shown)
+            if (one.id == id && one.labelPlace.contains(at)) {
+                m_selection.set({render::Item{link.sketch.toStdString(), render::Kind::body, 0}});
+                return true;
+            }
     const std::vector<render::Item> item{{id.toStdString(), render::Kind::body, 0}};
     if (m_shift)
         m_selection.toggle(item);

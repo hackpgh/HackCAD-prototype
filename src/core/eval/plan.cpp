@@ -78,6 +78,11 @@ void add_number(Step &step, const core::Feature &feature, const core::Part &part
 
 } // namespace
 
+void take_length(Step &step, const core::Model &model, const core::Feature &feature, const core::Part &part, const std::string &name) {
+    std::optional<core::params::Names> names;
+    add_length(step, feature, part, [&]() -> const core::params::Names & { return names.emplace(model); }, name, false);
+}
+
 bool is_added(const Step &step) { return step.type == "footprint_copies"; }
 
 void own_body(Plan &plan, Step step, std::string_view part) {

@@ -1,6 +1,7 @@
 #include "core/history/history.h"
 
 #include "core/eval/plan.h"
+#include "core/history/chain.h"
 #include "core/naming/names.h"
 #include "core/project_commands.h"
 #include "core/sketch/args.h"
@@ -81,6 +82,8 @@ std::string needed(const Need &need, const std::string &maker) {
         return "an edge made by " + maker;
     if (need.what == "body")
         return "the body made by " + maker;
+    if (need.what == "link")
+        return maker + ", which its source " + need.through + " is built from";
     return "the " + need.what + " " + maker;
 }
 
@@ -211,7 +214,7 @@ Outcome move_steps(const Model &before, const json::Value &args) {
 
 } // namespace
 
-std::map<std::string, eval::Step> steps_of(const Model &model) {
+eval::Plan whole_plan(const Model &model) {
     Model all = model;
     for (auto &part : all.parts)
         replace(part, [](Part &changed) {
@@ -220,17 +223,43 @@ std::map<std::string, eval::Step> steps_of(const Model &model) {
                 if (feature->suppressed)
                     replace(feature, [](Feature &on) { on.suppressed = false; });
         });
+    return eval::plan_of(all);
+}
+
+std::map<std::string, eval::Step> steps_of(const Model &model) {
     std::map<std::string, eval::Step> steps;
-    for (auto &body : eval::plan_of(all).bodies)
+    for (auto &body : whole_plan(model).bodies)
         for (auto &step : body.steps)
             if (!eval::is_added(step))
                 steps.emplace(step.id, std::move(step));
     return steps;
 }
 
-std::map<std::string, std::vector<Need>> needs_of(const Model &model, const Part &part) { return needs_of(part, steps_of(model)); }
+namespace {
 
-std::map<std::string, std::vector<Need>> needs_of(const Part &part, const std::map<std::string, eval::Step> &steps) {
+/** What a linked sketch needs in its part: the steps that its source is built from, through other parts too, the first one first (R-SKT-044 C4). */
+void linked(const Chain &chain, const Part &part, std::size_t at, Found &found) {
+    const auto &self = *part.features[at];
+    const auto *named = self.params.at("linkedTo").member("sketch");
+    const auto source = chain.step(named && named->as<std::string>() ? *named->as<std::string>() : std::string());
+    if (!source.feature)
+        return;
+    std::set<std::size_t> before; // one that comes later was so before the link, and stops no move
+    for (const auto &one : chain.all(source.feature->id))
+        if (const auto step = chain.step(one.id); step.part && step.part->id == part.id && step.at < at)
+            before.insert(step.at);
+    for (const auto i : before) {
+        found.add(part.features[i]->id, "link");
+        if (found.needs.back().id == part.features[i]->id)
+            found.needs.back().through = source.feature->name;
+    }
+}
+
+} // namespace
+
+std::map<std::string, std::vector<Need>> needs_of(const Model &model, const Part &part) { return needs_of(model, part, steps_of(model)); }
+
+std::map<std::string, std::vector<Need>> needs_of(const Model &model, const Part &part, const std::map<std::string, eval::Step> &steps) {
     std::set<std::string, std::less<>> ids;
     Types types;
     for (const auto &feature : part.features) {
@@ -238,8 +267,15 @@ std::map<std::string, std::vector<Need>> needs_of(const Part &part, const std::m
         types.emplace(feature->id, feature->type);
     }
     std::map<std::string, std::vector<Need>> result;
-    for (const auto &feature : part.features) {
+    std::optional<Chain> chain; // only a part with a linked sketch asks for it
+    for (std::size_t i = 0; i < part.features.size(); ++i) {
+        const auto &feature = part.features[i];
         Found found{.ids = ids, .self = feature->id, .needs = {}};
+        if (feature->params.contains("linkedTo")) {
+            if (!chain)
+                chain.emplace(model);
+            linked(*chain, part, i, found);
+        }
         scan(json::Value{feature->params}, found, types);
         if (const auto step = steps.find(feature->id); step != steps.end()) {
             const auto &references = step->second.references;

@@ -1,6 +1,7 @@
 #include "core/history/history.h"
 
 #include "core/attach/attachment.h"
+#include "core/attach/links.h"
 #include "core/params/conditions.h"
 #include "core/session.h"
 #include "core/sketch/commands.h"
@@ -32,7 +33,7 @@ json::Value read_history(const Session &session, const json::Value &) {
     const auto planned = steps_of(*model); // for all parts at once: it copies and plans the whole model
     json::Array parts;
     for (const auto &part : model->parts) {
-        const auto needs = needs_of(*part, planned);
+        const auto needs = needs_of(*model, *part, planned);
         json::Array steps;
         for (const auto &feature : part->features) {
             json::Object step{{"id", {feature->id}}, {"type", {feature->type}}, {"name", {feature->name}}};
@@ -51,12 +52,15 @@ json::Value read_history(const Session &session, const json::Value &) {
                 step.emplace("gone", json::Value{"The part that " + feature->name + " belongs to was deleted."}); // R-ASM-007 C4
             if (free_sketch(*model, *feature))
                 step.emplace("free", json::Value{true});
+            if (attach::link_of(*feature))
+                step.emplace("link", attach::link_view(*model, *feature));
             if (auto value = key_value(*feature); value.as<json::Object>())
                 step.emplace("value", std::move(value));
             json::Array needed;
             if (const auto own = needs.find(feature->id); own != needs.end())
                 for (const auto &need : own->second)
-                    needed.push_back({json::Object{{"id", {need.id}}, {"what", {need.what}}}});
+                    needed.push_back(need.through.empty() ? json::Value{json::Object{{"id", {need.id}}, {"what", {need.what}}}}
+                                                          : json::Value{json::Object{{"id", {need.id}}, {"what", {need.what}}, {"through", {need.through}}}});
             step.emplace("needs", json::Value{std::move(needed)});
             steps.push_back({std::move(step)});
         }
@@ -82,8 +86,10 @@ json::Value key_value(const Feature &feature) {
     static constexpr std::array names{"distance", "radius", "size", "thickness", "width"};
     static constexpr std::array of_cuts{"length", "width"}; // a part cut from a stock goes by its length (R-WOOD-003)
     static constexpr std::array of_joints{"depth", "length", "diameter"}; // a groove by its depth, a tenon by its length (R-WOOD-005)
+    static constexpr std::array of_interfaces{"depth"};
     const auto wanted = feature.type == "stock_cut" || feature.type == "stock_bar" || feature.type == "glue_up" ? std::span<const char *const>(of_cuts)
                         : feature.type == "joint"                                ? std::span<const char *const>(of_joints)
+                        : feature.type == "interface"                            ? std::span<const char *const>(of_interfaces)
                                                                                  : std::span<const char *const>(names);
     for (const auto *name : wanted) {
         const auto found = feature.params.find(name);

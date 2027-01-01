@@ -18,6 +18,7 @@
 class BodyProcesses;
 class NameField;
 class ProcessFilter;
+class SketchLinks;
 class SketchShelf;
 class QIcon;
 class QKeyEvent;
@@ -99,6 +100,8 @@ public:
     SketchShelf &shelf() const { return *m_shelf; }
     /** The process of each body, which the chips show and change (SCR-WOOD-09). */
     BodyProcesses &processes() const { return *m_processes; }
+    /** The chips and the menu entries of the linked sketches (SCR-SKETCH-07.E1, E2). */
+    SketchLinks &links() const { return *m_links; }
 
 signals:
     /** A sketch is to be opened: Enter on its row, or Edit sketch in its menu (R-APP-028 C9). */
@@ -162,6 +165,7 @@ private:
     Project &m_project;
     Selection &m_selection;
     BodyProcesses *m_processes; ///< Before what lists the rows: it reads a change of the project first.
+    SketchLinks *m_links;
     ProcessFilter *m_filter;
     QTreeWidget *m_tree = nullptr;
     QList<Board> m_boards;

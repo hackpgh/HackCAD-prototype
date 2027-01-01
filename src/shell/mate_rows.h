@@ -36,6 +36,8 @@ signals:
     void linkWanted(const QString &link);
     /** A joint is to be turned or moved by its motor or by hand. */
     void driveWanted(const QString &mate);
+    /** The interface sketch of a joint is to be drawn or opened (SCR-SKETCH-08.E1). */
+    void interfaceWanted(const QString &mate);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

@@ -114,6 +114,12 @@ inlay: merge
 inlay: draw again
 inlay: reorder
 inlay: suppress
+interface: resize
+interface: divide
+interface: merge
+interface: draw again
+interface: reorder
+interface: suppress
 joint: resize
 joint: divide
 joint: merge

@@ -9631,6 +9631,83 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>InterfaceMode</name>
+    <message>
+        <source>Draw the shape of the join</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sketch is finished. Change the depth or the fit, and OK adds both sides · Esc leaves it out</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>InterfacePanel</name>
+    <message>
+        <source>Interface sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The part that the shape is added to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Swap the two parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Per side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gap per side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much larger the cut is than the shape, on every side and in its depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>interface depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How far the shape reaches into the other part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds it: %1</source>
+        <comment>a part</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuts it: %1</source>
+        <comment>a part</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 per side</source>
+        <comment>a length</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>InterferenceCheck</name>
     <message>
         <source>%1 mm³</source>
@@ -12074,6 +12151,10 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
     </message>
     <message>
         <source>Drive joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Interface sketch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -21070,7 +21151,15 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Click a face to put %1 on, linked: it changes with its source · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Click a face to put a copy of %1 on · Esc ends it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click or Enter places it · R turns, M mirrors · Esc leaves it where it was</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -21333,6 +21422,10 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 · where two parts meet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Front plane</source>
         <translation type="unfinished"></translation>
     </message>
@@ -21346,6 +21439,89 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>%1 · on a plane parallel to the %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SketchLinks</name>
+    <message>
+        <source>Linked · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Linked · %1 in %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Linked sketch, source %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Linked sketch, source %1 in %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. It keeps its last shape: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part links to this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts link to this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. Their sketches keep their shape and no longer follow %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not built without it: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unlink all and delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part links to a sketch that is deleted with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts link to a sketch that is deleted with %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go to its source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place again…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move, turn or mirror it on its face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unlink</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes it a sketch of its own, which no longer changes with its source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. Click to go to its source.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -21829,6 +22005,10 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Where the two parts meet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>the Front plane</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22113,10 +22293,6 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Linked copies are not built yet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Use here</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22134,6 +22310,10 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>All tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place this sketch on a face so that it changes whenever this one changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -22500,6 +22680,21 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>Puts a pulley with 20 teeth on the shaft, level with an idler that is there</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SourceBanner</name>
+    <message>
+        <source>Parts that change with this sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes affect 1 part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes affect %1 parts</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -10,6 +10,7 @@
 #include "core/library/part.h"
 
 #include "belts.h"
+#include "interfaces.h"
 #include "walk.h"
 
 #include <algorithm>
@@ -205,6 +206,7 @@ inline Walk assembly() {
         }
     });
     walk.scheduled.emplace_back(belts);
+    walk.scheduled.emplace_back(interfaces);
     return walk;
 }
 

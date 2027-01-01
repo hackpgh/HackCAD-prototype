@@ -1,10 +1,12 @@
 #include "timeline_step.h"
 
 #include "interface_scale.h"
+#include "sketch_links.h"
 #include "theme.h"
 #include "warning_sign.h"
 
 #include <QFontMetrics>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QStyle>
 #include <QStyleOptionToolButton>
@@ -47,6 +49,25 @@ void TimelineStep::setEdited(bool edited) {
     update();
 }
 
+void TimelineStep::setInstance(bool instance, bool broken) {
+    m_instance = instance;
+    m_broken = broken;
+    setProperty("instance", instance); // for the tests
+    setProperty("broken", broken);
+    updateGeometry();
+    update();
+}
+
+QRect TimelineStep::chainRect() const {
+    const auto side = scaled(12);
+    return m_instance ? QRect(width() - side - scaled(3), height() - side - scaled(2), side, side) : QRect();
+}
+
+void TimelineStep::mouseReleaseEvent(QMouseEvent *event) {
+    m_chainClicked = chainRect().contains(event->position().toPoint());
+    StepButton::mouseReleaseEvent(event);
+}
+
 void TimelineStep::setShowsPicture(bool shows) {
     if (m_showsPicture == shows)
         return;
@@ -76,7 +97,7 @@ QRect TimelineStep::pictureRect() const {
 
 QSize TimelineStep::sizeHint() const {
     if (!m_showsPicture)
-        return StepButton::sizeHint();
+        return StepButton::sizeHint() + QSize(m_instance ? 2 * scaled(14) : 0, 0); // room for the chain, on both sides as the name is centred
     const QFontMetrics metrics(font());
     return {scaled(PICTURE.width() + 2 * PAD), scaled(PICTURE.height() + 3 * PAD) + metrics.height()};
 }
@@ -104,7 +125,7 @@ void TimelineStep::paintEvent(QPaintEvent *event) {
         painter.drawText(line, Qt::AlignHCenter | Qt::AlignVCenter, QFontMetrics(font()).elidedText(text(), Qt::ElideRight, line.width()));
         paintMarkFrame(painter);
     }
-    if (m_free || m_linked || m_edited) {
+    if (m_free || m_linked || m_edited || m_instance) {
         QPainter painter(this);
         paintSigns(painter);
     }
@@ -161,6 +182,8 @@ void TimelineStep::paintSigns(QPainter &painter) {
         painter.setBrush(viewColours(palette()).sketchFree);
         painter.drawEllipse(QRectF(width() - size - scaled(2.0), scaled(2.0), size, size));
     }
+    if (m_instance)
+        drawChain(painter, QRectF(chainRect()).adjusted(0, scaled(2.0), 0, -scaled(2.0)), m_broken ? wrongColour(palette()) : palette().color(QPalette::Highlight));
     if (m_linked) { // two links of a chain, 7 × 4 px, in the upper left corner
         painter.setPen(QPen(palette().color(QPalette::Highlight), scaled(1.2)));
         painter.setBrush(Qt::NoBrush);

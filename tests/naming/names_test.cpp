@@ -445,6 +445,17 @@ TEST(names, every_step_names_every_face) {
              return gear;
          }()}},
         {"gear_mount", {plate(), motor_holes()}},
+        // The cut that the shape of another part goes into, from the sketch of a joint (#106); the shape itself is made as an extrude.
+        {"interface", {plate(), [] {
+             auto cut = steps::revolve(2, steps::rectangle(20, 10, 20, 20), 360);
+             cut.type = "interface";
+             cut.id = "interface-2";
+             cut.references["operation"] = "cut";
+             cut.references["plane"] = R"({"normal":[0,0,1],"origin":[0,0,10],"x":[1,0,0]})";
+             cut.references["reverse"] = "yes";
+             cut.values = {{"depth", 5}, {"grow", 0.2}};
+             return cut;
+         }()}},
     };
     // The other body of a step that uses one, built before the plate.
     const std::map<std::string, eval::Step> others{{"socket", steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)},

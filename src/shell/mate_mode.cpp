@@ -92,6 +92,8 @@ MateMode::MateMode(const ModeHost &host, AssemblyWork &work, QObject *parent)
     connect(m_panel, &MatePanel::sameWanted, this, &MateMode::acceptForAll);
     connect(m_panel, &MatePanel::removeWanted, this, [this] {
         const auto mate = m_mate;
+        if (!mate.isEmpty() && !m_work.mayRemoveMates({mate}))
+            return;
         close();
         if (!mate.isEmpty())
             m_work.run(u"delete_mates"_s, {{"mates"_L1, QJsonArray{mate}}});

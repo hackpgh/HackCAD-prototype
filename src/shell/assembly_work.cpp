@@ -3,6 +3,7 @@
 #include "project.h"
 #include "selection.h"
 #include "sketch_command.h"
+#include "sketch_links.h"
 #include "viewport.h"
 
 #include <QJsonArray>
@@ -455,7 +456,46 @@ bool AssemblyWork::hide(bool isHidden) {
     });
 }
 
-bool AssemblyWork::remove() { return !m_chosen.isEmpty() && run(u"delete_instances"_s, {{"instances"_L1, idsOf(m_chosen)}}); }
+/** The joints that go when these instances are deleted: their own, and those in sub-assemblies that nothing places any more. */
+QStringList AssemblyWork::matesWith(const QStringList &instances) const {
+    QSet<QString> placed;
+    QStringList open{QString()};
+    while (!open.isEmpty())
+        for (const auto *one : m_list.in(open.takeLast()))
+            if (one->isGroup() && !instances.contains(one->id) && !placed.contains(one->source)) {
+                placed << one->source;
+                open << one->source;
+            }
+    const auto isGone = [&](const MateList::End &end) {
+        return std::ranges::any_of(end.pick[u"place"].toString().split(u'/'), [&](const QString &id) { return instances.contains(id); });
+    };
+    QStringList found;
+    for (const auto &mate : m_mates.mates)
+        if (isGone(mate.still) || isGone(mate.moving) || (!mate.parent.isEmpty() && !placed.contains(mate.parent)))
+            found << mate.id;
+    return found;
+}
+
+bool AssemblyWork::mayRemoveMates(const QStringList &mates) const {
+    QStringList sketches, names;
+    for (const auto &mate : mates) {
+        const auto args = QJsonDocument(QJsonObject{{"mate"_L1, mate}}).toJson(QJsonDocument::Compact);
+        const auto its = QJsonDocument::fromJson(m_project.query(u"interface"_s, args).value_or(QByteArray())).object();
+        if (const auto sketch = its[u"sketch"].toString(); !sketch.isEmpty() && !linkedBy(m_project, sketch).parts.isEmpty()) {
+            sketches << sketch;
+            names << its[u"name"].toString();
+        }
+    }
+    return mayGoWith(m_view.window(), m_project, names.join(u", "_s), sketches);
+}
+
+bool AssemblyWork::remove() {
+    const auto chosen = m_chosen;
+    QStringList ids;
+    for (const auto &path : chosen)
+        ids << AssemblyList::lastOf(path);
+    return !chosen.isEmpty() && mayRemoveMates(matesWith(ids)) && run(u"delete_instances"_s, {{"instances"_L1, idsOf(chosen)}});
+}
 
 bool AssemblyWork::group() {
     const auto isTaken = [this](const QString &name) {

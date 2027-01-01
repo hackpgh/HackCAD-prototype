@@ -121,6 +121,8 @@ json::Value to_json(const Mate &mate) {
         known.insert_or_assign("limits", json::Value{std::move(limits)});
     if (mate.automatic)
         known.insert_or_assign("automatic", json::Value{true});
+    if (!mate.name.empty())
+        known.insert_or_assign("name", json::Value{mate.name});
     return {std::move(known)};
 }
 
@@ -131,7 +133,8 @@ Mate mate_of(const json::Value &value) {
               .still = end_of(*value.member("still")),
               .moving = end_of(*value.member("moving")),
               .offset = numbers_in(value.member("offset")),
-              .automatic = flag(value, "automatic")};
+              .automatic = flag(value, "automatic"),
+              .name = text_or(value, "name", "")};
     const auto &names = solver::freedoms(mate.type);
     const auto *values = value.member("values"), *limits = value.member("limits");
     for (std::size_t i = 0; i < names.size(); ++i) {
@@ -141,7 +144,7 @@ Mate mate_of(const json::Value &value) {
         if (const auto *one = limits ? limits->member(name) : nullptr)
             mate.limits[i] = {.lowest = limit_of(*one, "lowest"), .highest = limit_of(*one, "highest")};
     }
-    constexpr std::array<std::string_view, 9> KNOWN{"id", "type", "parent", "still", "moving", "offset", "values", "limits", "automatic"};
+    constexpr std::array<std::string_view, 10> KNOWN{"id", "type", "parent", "still", "moving", "offset", "values", "limits", "automatic", "name"};
     for (const auto &[name, member] : *value.as<json::Object>())
         if (std::ranges::find(KNOWN, name) == KNOWN.end())
             mate.unknown.emplace(name, member);

@@ -11,6 +11,8 @@
 #include <QString>
 #include <QTimer>
 
+#include <utility>
+
 /**
  * A StepButton that also shows the blue dot of a free sketch (E5) and the link of a step that needs the hovered one (E8). With pictures
  * on, the picture of the step stands above its name: a step that failed has a cross and a warning triangle over the last shape that
@@ -29,6 +31,12 @@ public:
     /** Marks the step whose panel is open while it is not the last one: an amber frame (SCR-MODEL-02 S6). */
     void setEdited(bool edited);
     bool isEdited() const { return m_edited; }
+    /** Shows a chain at the lower right corner for a linked sketch, red while it does not follow its source (SCR-SKETCH-07 E1, S2). */
+    void setInstance(bool instance, bool broken);
+    /** Where the chain is; empty for a step that is no linked sketch. */
+    QRect chainRect() const;
+    /** Whether the last click was on the chain, asked once for each click. */
+    bool takeChainClick() { return std::exchange(m_chainClicked, false); }
     /** Shows pictures, or only names. */
     void setShowsPicture(bool shows);
     bool showsPicture() const { return m_showsPicture; }
@@ -44,12 +52,14 @@ public:
 
 protected:
     void paintEvent(QPaintEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
 
 private:
     void paintPicture(QPainter &painter);
     void paintSigns(QPainter &painter);
 
     bool m_free = false, m_linked = false, m_edited = false, m_showsPicture = false, m_pending = false;
+    bool m_instance = false, m_broken = false, m_chainClicked = false;
     QPixmap m_picture;
     QTimer m_wheel; ///< Turns the wheel of a pending picture.
     int m_turn = 0;

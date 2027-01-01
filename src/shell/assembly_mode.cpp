@@ -12,6 +12,7 @@
 #include "gear_drive.h"
 #include "gear_link_box.h"
 #include "gear_mode.h"
+#include "interface_mode.h"
 #include "library_placing.h"
 #include "link_mode.h"
 #include "make_it_move.h"
@@ -100,6 +101,10 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
     connect(joints, &MateRows::editWanted, m_mates, &MateMode::edit);
     connect(joints, &MateRows::linkWanted, m_links, &LinkMode::edit);
     connect(joints, &MateRows::driveWanted, m_links, &LinkMode::drive);
+    if (auto *drawing = host.modes.find<InterfaceMode>()) {
+        connect(joints, &MateRows::interfaceWanted, drawing, &InterfaceMode::open);
+        connect(drawing, &InterfaceMode::refused, m_work, &AssemblyWork::said);
+    }
     if (auto *placing = host.modes.find<LibraryPlacing>())
         placing->setDropped([this](const QJsonObject &part, const print_meshes::Placement &place, const QPointF &at) {
             m_explode->close(); // the offered joints need the clicks

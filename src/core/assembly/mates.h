@@ -85,7 +85,7 @@ Against against_one(const core::Model &model, const Clash &clash, const std::str
  */
 std::optional<Clash> move(core::Model &model, const std::vector<std::string> &ids, const kernel::Motion &by, const std::optional<kernel::Vec3> &grip = {});
 
-/** Such as `Carriage on Rail`, and with the type before it. */
+/** What a joint is called: the name that it was given, else such as `Carriage on Rail`; and with the type before it. */
 std::string pair_words(const core::Model &model, const Mate &mate);
 std::string words(const core::Model &model, const Mate &mate);
 /** The name of the last instance of a place. */

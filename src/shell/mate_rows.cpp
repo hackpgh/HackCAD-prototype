@@ -134,7 +134,8 @@ void MateRows::edit() {
 }
 
 void MateRows::remove() {
-    if (const auto id = current(); !id.isEmpty())
+    const auto id = current();
+    if (!id.isEmpty() && (isLink() || m_work.mayRemoveMates({id})))
         m_work.run(isLink() ? u"delete_links"_s : u"delete_mates"_s, {{isLink() ? "links"_L1 : "mates"_L1, QJsonArray{id}}});
 }
 
@@ -144,6 +145,8 @@ QMenu *MateRows::menu() {
     menu->addAction(isLink() ? tr("Edit link") : tr("Edit joint"), this, &MateRows::edit)->setObjectName(u"mate-edit"_s);
     if (const auto *mate = isLink() ? nullptr : m_work.mates().mate(current()); mate && LinkList::drivenWay(*mate))
         menu->addAction(tr("Drive joint"), this, [this, id = mate->id] { emit driveWanted(id); })->setObjectName(u"mate-drive"_s);
+    if (!isLink())
+        menu->addAction(tr("Interface sketch"), this, [this, id = current()] { emit interfaceWanted(id); })->setObjectName(u"SCR-SKETCH-08.E1"_s);
     menu->addSeparator();
     menu->addAction(isLink() ? tr("Delete link") : tr("Delete joint"), this, &MateRows::remove)->setObjectName(u"mate-delete"_s);
     return menu;

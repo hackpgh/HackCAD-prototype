@@ -60,6 +60,9 @@ class FitPanel : public ToolPanel, public PanelStatus {
 public:
     explicit FitPanel(QWidget *parent);
 
+    /** Fills a list with the four fits, each with its feel and its name as the data. */
+    static void fillFits(QComboBox &fits);
+
     /** Starts again: no part, the slip fit, the section open. */
     void reset();
     /** The fit chosen: clearance, running, slip or press. */

@@ -20,8 +20,20 @@ TableBelow::TableBelow(const ModeHost &host, const QString &title, QTableWidget 
     head->addStretch(1);
     head->addWidget(m_total);
     column->addLayout(head);
-    column->addWidget(table);
-    whenScaled(*table, [table] { table->setFixedHeight(scaled(170)); });
+    // As high as in the design where there is room. In a low window with large letters it gives up room, down to its headers and a row,
+    // and scrolls: at a fixed height it would lie over the lower part of the view and its buttons.
+    auto *room = new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Preferred);
+    auto *body = new QHBoxLayout;
+    body->setSpacing(0);
+    body->addWidget(table);
+    body->addItem(room);
+    column->addLayout(body);
+    whenScaled(*table, [table, room, body] {
+        table->setMinimumHeight(scaled(45));
+        table->setMaximumHeight(scaled(170));
+        room->changeSize(0, scaled(170), QSizePolicy::Minimum, QSizePolicy::Preferred);
+        body->invalidate();
+    });
     host.aboveView.insertWidget(host.aboveView.indexOf(&host.viewport) + 1, m_frame);
     host.properties.insertWidget(host.properties.count() - 1, panel, 1); // above the free space
     m_frame->hide();

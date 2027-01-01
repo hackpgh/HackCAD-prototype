@@ -7,17 +7,25 @@
 #include "screen_part.h"
 #include "sketch_command.h"
 #include "sketch_geometry.h"
+#include "sketch_in_place.h"
+#include "sketch_links.h"
+#include "sketch_mode.h"
+#include "sketch_part.h"
 #include "sketch_placement.h"
 #include "sketch_shelf.h"
 #include "theme.h"
+#include "timeline.h"
+#include "tool_register.h"
 #include "viewport.h"
 
 #include <QBoxLayout>
 #include <QComboBox>
+#include <QContextMenuEvent>
 #include <QFrame>
 #include <QJsonArray>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QMenu>
 #include <QPushButton>
 
 #include <algorithm>
@@ -56,14 +64,15 @@ render::Vec2 nearestOn(const std::vector<render::Vec2> &line, const render::Vec2
 
 } // namespace
 
-SketchCopyMode::SketchCopyMode(const ModeHost &host) : QObject(&host.owner), m_project(host.project), m_view(host.viewport) {
+SketchCopyMode::SketchCopyMode(const ModeHost &host) : QObject(&host.owner), m_project(host.project), m_view(host.viewport), m_tools(host.tools), m_links(host.timeline.links()), m_sketches(host.modes.find<SketchPart>()) {
     host.viewport.addLayer(*this, Rank::ModelTool);
     host.viewport.keep(*this);
     m_handles = new QFrame;
     nameScreenPart(*m_handles, QLatin1StringView("SCR-SKETCH-06.E6"), tr("Placing the copy"));
     auto *row = new QHBoxLayout(m_handles);
     row->setContentsMargins(0, 0, 0, 0);
-    row->addWidget(new QLabel(tr("Anchor")));
+    m_anchorLabel = new QLabel(tr("Anchor"));
+    row->addWidget(m_anchorLabel);
     m_anchorList = new QComboBox;
     m_anchorList->setObjectName(QStringLiteral("copyAnchor"));
     m_anchorList->setAccessibleName(tr("Anchor of the copy"));
@@ -90,6 +99,12 @@ SketchCopyMode::SketchCopyMode(const ModeHost &host) : QObject(&host.owner), m_p
     m_handles->hide();
     host.hintRow.insertWidget(1, m_handles); // right after the hint, so that the bodies button stays at the right end (R-SKT-048)
     connect(&host.tree.shelf(), &SketchShelf::copyWanted, this, &SketchCopyMode::begin);
+    connect(&host.tree.shelf(), &SketchShelf::linkWanted, this, &SketchCopyMode::beginLinked);
+    connect(&host.timeline, &Timeline::partShown, &host.tree.shelf(), &SketchShelf::setPart);
+    host.tree.shelf().setPart(host.timeline.part());
+    connect(&host.timeline.links(), &SketchLinks::placeWanted, this, &SketchCopyMode::placeAgain);
+    connect(&host.tree.links(), &SketchLinks::placeWanted, this, &SketchCopyMode::placeAgain);
+    host.viewport.installEventFilter(this); // after the menu of the faces, so that this is asked first
     join(host.modes);
 }
 
@@ -100,6 +115,8 @@ void SketchCopyMode::begin(const QString &sketch) {
     if (!m_source)
         return cancel();
     m_step = Step::face;
+    m_linked = false;
+    m_again.clear();
     m_turns = 0;
     m_mirrored = false;
     m_problem.clear();
@@ -108,11 +125,46 @@ void SketchCopyMode::begin(const QString &sketch) {
     changed();
 }
 
+void SketchCopyMode::beginLinked(const QString &sketch) {
+    begin(sketch);
+    m_linked = isActive();
+    changed();
+}
+
+void SketchCopyMode::placeAgain(const QString &instance) {
+    const auto link = linkOf(m_project, instance);
+    const auto now = readSketch(m_project, instance);
+    m_source = link && now ? readSketch(m_project, link.sketch) : std::nullopt;
+    if (!m_source)
+        return cancel();
+    const auto anchor = link.placement[QLatin1String("anchor")].toObject();
+    m_linked = true;
+    m_again = instance;
+    m_part = now->part;
+    m_plane = now->place;
+    m_points = {{0, 0}};
+    m_edges.clear();
+    m_anchors = {{anchor, readPoint(anchor[QLatin1String("at")]), {}}}; // the one that it has; the core keeps it
+    m_anchor = 0;
+    m_position = readPoint(link.placement[QLatin1String("position")]);
+    m_turns = link.placement[QLatin1String("rotation")].toInt();
+    m_mirrored = link.placement[QLatin1String("mirrored")].toBool();
+    m_problem.clear();
+    m_step = Step::place;
+    m_view.setFocus();
+    changed();
+}
+
 void SketchCopyMode::cancel() {
-    if (m_step == Step::nothing && !m_source)
-        return;
+    if (m_step != Step::nothing || m_source)
+        leave();
+}
+
+void SketchCopyMode::leave() {
     m_step = Step::nothing;
     m_source.reset();
+    m_again.clear();
+    m_linked = false;
     m_problem.clear();
     changed();
 }
@@ -120,22 +172,25 @@ void SketchCopyMode::cancel() {
 bool SketchCopyMode::accept() {
     if (m_step != Step::place || !m_source || m_anchors.empty())
         return false;
-    const QJsonObject args{{QStringLiteral("from"), m_source->id},
-                           {QStringLiteral("part"), m_part},
-                           {QStringLiteral("attachment"), m_attachment},
-                           {QStringLiteral("anchor"), m_anchors[m_anchor].json},
-                           {QStringLiteral("position"), writePoint(m_position)},
-                           {QStringLiteral("rotation"), m_turns},
-                           {QStringLiteral("mirrored"), m_mirrored}};
-    if (!m_project.execute(commandText(QStringLiteral("copy_sketch"), args, newId()))) {
+    QJsonObject args{{QStringLiteral("position"), writePoint(m_position)},
+                     {QStringLiteral("rotation"), m_turns},
+                     {QStringLiteral("mirrored"), m_mirrored}};
+    if (m_again.isEmpty()) {
+        args.insert(QStringLiteral("from"), m_source->id);
+        args.insert(QStringLiteral("part"), m_part);
+        args.insert(QStringLiteral("attachment"), m_attachment);
+        args.insert(QStringLiteral("anchor"), m_anchors[m_anchor].json);
+        if (m_linked)
+            args.insert(QStringLiteral("linked"), true);
+    } else {
+        args.insert(QStringLiteral("feature"), m_again);
+    }
+    if (!m_project.execute(commandText(m_again.isEmpty() ? QStringLiteral("copy_sketch") : QStringLiteral("place_copy"), args, newId()))) {
         m_problem = m_project.problem();
         changed();
         return false;
     }
-    m_step = Step::nothing;
-    m_source.reset();
-    m_problem.clear();
-    changed();
+    leave();
     return true;
 }
 
@@ -238,7 +293,11 @@ std::optional<QString> SketchCopyMode::hint() const {
         return {};
     const auto problem = m_problem.isEmpty() ? QString() : m_problem + QStringLiteral(" · ");
     if (m_step == Step::face)
-        return problem + tr("Click a face to put a copy of %1 on · Esc ends it").arg(m_source->name);
+        return problem + (m_linked ? tr("Click a face to put %1 on, linked: it changes with its source · Esc ends it")
+                                   : tr("Click a face to put a copy of %1 on · Esc ends it"))
+                             .arg(m_source->name);
+    if (!m_again.isEmpty())
+        return problem + tr("Click or Enter places it · R turns, M mirrors · Esc leaves it where it was");
     return problem + tr("Click or Enter places it · R turns, M mirrors, A next anchor · Esc ends it"); // the anchor is in the list beside it
 }
 
@@ -275,6 +334,21 @@ bool SketchCopyMode::click(const QPointF &at) {
         return false;
     follow(at);
     accept();
+    return true;
+}
+
+bool SketchCopyMode::eventFilter(QObject *watched, QEvent *event) {
+    if (watched != &m_view || event->type() != QEvent::ContextMenu || !m_tools.active().isEmpty() || isActive() || !m_sketches || !m_sketches->inPlace())
+        return QObject::eventFilter(watched, event);
+    const auto at = static_cast<QContextMenuEvent *>(event)->pos();
+    const auto sketch = m_sketches->inPlace()->drawingAt(at); // nothing while a sketch is open
+    if (sketch.isEmpty() || !linkOf(m_project, sketch))
+        return QObject::eventFilter(watched, event);
+    auto *menu = new QMenu(&m_view);
+    menu->setAttribute(Qt::WA_DeleteOnClose);
+    menu->setToolTipsVisible(true);
+    m_links.addTo(*menu, sketch);
+    menu->popup(m_view.mapToGlobal(at));
     return true;
 }
 
@@ -408,6 +482,8 @@ QString SketchCopyMode::partOf(const std::string &body) const {
 
 void SketchCopyMode::changed() {
     m_handles->setVisible(m_step == Step::place);
+    m_anchorList->setVisible(m_again.isEmpty());
+    m_anchorLabel->setVisible(m_again.isEmpty());
     if (m_anchorList->currentIndex() != int(m_anchor) && m_anchor < m_anchors.size())
         m_anchorList->setCurrentIndex(int(m_anchor));
     m_view.update();

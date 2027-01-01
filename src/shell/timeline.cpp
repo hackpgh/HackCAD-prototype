@@ -47,7 +47,8 @@ bool isFormula(const QString &typed) {
 
 Timeline::Timeline(Project &project, Selection &selection, QWidget *parent)
     : QWidget(parent), m_project(project), m_selection(selection), m_view(new QScrollArea), m_steps(new QWidget), m_bar(new QWidget),
-      m_toEnd(new QToolButton), m_pictureToggle(new QToolButton), m_empty(new QLabel(tr("No steps yet · Click a plane and press S to sketch"))), m_insert(new QWidget) {
+      m_toEnd(new QToolButton), m_pictureToggle(new QToolButton), m_empty(new QLabel(tr("No steps yet · Click a plane and press S to sketch"))), m_insert(new QWidget),
+      m_links(new SketchLinks(project, selection, this)) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E11"), tr("History timeline"));
     auto *layout = new QHBoxLayout(this);
     setScaledMargins(*layout, 8, 2, 8, 2);
@@ -177,7 +178,8 @@ void Timeline::showSteps() {
         shown += QByteArray::number(part->marker) + m_project.units().id.toUtf8();
         for (const auto &step : part->steps)
             shown += '|' + step.id.toUtf8() + step.name.toUtf8() + char('0' + step.suppressed) + char('0' + step.free) +
-                     QByteArray::number(step.mm) + step.formula.toUtf8() + step.needs.join(u',').toUtf8() + step.gone.toUtf8();
+                     QByteArray::number(step.mm) + step.formula.toUtf8() + step.needs.join(u',').toUtf8() + step.gone.toUtf8() +
+                     (step.link ? linkSpoken(step.link).toUtf8() : QByteArray());
     }
     if (shown == m_shown)
         return;
@@ -226,11 +228,16 @@ void Timeline::showSteps() {
         auto description = tr("%1 in %2").arg(step.name, partName);
         if (dotted.contains(step.id))
             description += u'\n' + tr("%1 is partly free").arg(step.free ? step.name : find(free.first())->name);
+        if (step.link)
+            description += u'\n' + linkSpoken(step.link);
         auto *button = new TimelineStep(text, description);
         button->setObjectName(QStringLiteral("step-") + step.id);
         showsWordsFrom(*button, WordsFrom::data); // the step's name, and its formula and value
         button->setFree(dotted.contains(step.id));
+        button->setInstance(bool(step.link), !step.link.problem.isEmpty());
         button->setAccessibleName(tr("%1, step %2 of %3").arg(spoken).arg(i + 1).arg(count));
+        if (step.link)
+            button->setAccessibleDescription(linkSpoken(step.link));
         button->setContextMenuPolicy(Qt::DefaultContextMenu);
         button->installEventFilter(this);
         if (i >= part->marker) { // after the bar: faded, as it is not built (S2)
@@ -240,7 +247,12 @@ void Timeline::showSteps() {
             button->setAccessibleName(button->accessibleName() + tr(", after the rollback bar"));
         }
         button->setShowsPicture(picturesOn());
-        connect(button, &QToolButton::clicked, this, [this, id = step.id] { choose(id); });
+        connect(button, &QToolButton::clicked, this, [this, button, id = step.id] {
+            if (button->takeChainClick())
+                m_links->goToSource(id);
+            else
+                choose(id);
+        });
         m_row->insertWidget(i + (i >= part->marker ? 1 : 0), button); // the empty text stays first and hidden
         m_buttons[step.id] = button;
         m_order << step.id;
@@ -392,12 +404,12 @@ QStringList Timeline::chosenWith(const QString &step) const {
     return chosen.contains(step) ? chosen : QStringList{step};
 }
 
-/** The names of the steps that need this one. */
-QStringList Timeline::users(const QString &step) const {
+/** The names of the steps that need this one, except those with an ID in `without`. */
+QStringList Timeline::users(const QString &step, const QStringList &without) const {
     QStringList names;
     for (const auto &part : m_parts)
         for (const auto &one : part.steps)
-            if (one.needs.contains(step))
+            if (one.needs.contains(step) && !without.contains(one.id))
                 names << one.name;
     return names;
 }
@@ -416,6 +428,11 @@ void Timeline::remove(const QString &step) {
     const auto *one = find(step);
     if (!one)
         return;
+    if (const auto linked = one->type == u"sketch" ? linkedBy(m_project, step) : LinkedBy(); !linked.parts.isEmpty()) {
+        if (askUnlinkAll(window(), one->name, linked, users(step, linked.sketches)))
+            run(QStringLiteral("delete_feature"), {{u"feature"_s, step}});
+        return;
+    }
     const auto using_ = users(step);
     if (!using_.isEmpty()) {
         QMessageBox ask(QMessageBox::Question, tr("Delete %1").arg(one->name),
@@ -490,6 +507,7 @@ QMenu *Timeline::menu(const QString &step) {
     }
     menu->setToolTipsVisible(true);
     menu->addAction(tr("Roll back to here"), this, [this, step] { rollBackTo(step); })->setObjectName(u"rollBack"_s);
+    m_links->addTo(*menu, step);
     menu->addSeparator();
     menu->addAction(tr("Delete"), this, [this, step] { QTimer::singleShot(0, this, [this, step] { remove(step); }); })->setObjectName(u"delete"_s);
     return menu;

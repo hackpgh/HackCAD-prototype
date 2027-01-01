@@ -24,7 +24,8 @@ QList<HistoryPart> readHistory(const QByteArray &view) {
                             .needed = {},
                             .condition = {},
                             .gone = step.value(u"gone").toString(),
-                            .off = {}};
+                            .off = {},
+                            .link = readLink(step.value(u"link").toObject())};
             if (const auto condition = step.value(u"condition").toObject(); !condition.isEmpty()) {
                 one.condition = condition.value(u"text").toString();
                 if (condition.value(u"off").toBool())

@@ -2,6 +2,7 @@
 
 #include "core/attach/attachment.h"
 #include "core/attach/follow.h"
+#include "core/attach/links.h"
 #include "core/attach/projection.h"
 #include "core/json.h"
 
@@ -122,9 +123,10 @@ sketch::Affine seen_from(const Model &model, const std::string &source, const st
 void follow_all(const Model &before, Model &after) {
     follow_sources(before, after);
     auto was = before;
-    for (int round = 0; round < ROUNDS; ++round) { // what follows a sketch may be shown or projected in the next one
+    for (int round = 0; round < ROUNDS; ++round) { // what follows a sketch may be shown, projected or linked in the next one
         const auto is = after;
-        if (!follow_overlays(was, after))
+        const bool linked = follow_links(was, after);
+        if (!follow_overlays(was, after) && !linked)
             return;
         follow_sources(is, after);
         was = is;

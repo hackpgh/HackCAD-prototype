@@ -1,8 +1,10 @@
 #include "core/attach/commands.h"
 
+#include "core/assembly/interfaces.h"
 #include "core/attach/attachment.h"
 #include "core/attach/body.h"
 #include "core/attach/copies.h"
+#include "core/attach/links.h"
 #include "core/attach/named_features.h"
 #include "core/attach/overlay_commands.h"
 #include "core/attach/projection_commands.h"
@@ -29,6 +31,8 @@ std::optional<Refusal> attachment_problem(const Model &model, const json::Value 
     if (const auto *attachment = args.member("attachment")) {
         if (attachment->member("blank"))
             return refused("attachment", "A turning profile is made with start_turning.");
+        if (attachment->member("joint"))
+            return refused("attachment", "The interface sketch of a joint is made with add_interface_sketch.");
         const auto place = resolve(model, *attachment);
         if (const auto *why = std::get_if<std::string>(&place))
             return refused("attachment", *why);
@@ -86,6 +90,8 @@ Outcome attach_sketch(const Model &before, const json::Value &args) {
         return Refusal{"`args.feature` is not a sketch: " + sketch->id};
     if (sketch && (is_turning(*sketch) || args.member("attachment")->member("blank")))
         return Refusal{"A turning profile stays on the axis of its blank."};
+    if (sketch && !assembly::joint_of_sketch(*sketch).empty())
+        return Refusal{sketch->name + " stays where the two parts of its joint meet."};
     if (auto refused = attachment_problem(before, args))
         return *refused;
     return with_feature(before, text(args, "feature"), [&](Applied &, auto &features, std::size_t i) {
@@ -109,6 +115,8 @@ std::vector<Command> commands() {
     for (const auto &command : projection_commands())
         all.push_back(command);
     for (const auto &command : named_feature_commands())
+        all.push_back(command);
+    for (const auto &command : link_commands())
         all.push_back(command);
     for (const auto &command : copy_commands())
         all.push_back(command);

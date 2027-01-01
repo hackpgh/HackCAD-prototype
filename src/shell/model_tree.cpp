@@ -7,6 +7,7 @@
 #include "process_chips.h"
 #include "screen_part.h"
 #include "sketch_command.h"
+#include "sketch_links.h"
 #include "sketch_shelf.h"
 
 #include <QAction>
@@ -76,7 +77,7 @@ QLabel *emptyText(const QString &text) {
 } // namespace
 
 ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
-    : QTabWidget(parent), m_project(project), m_selection(selection), m_processes(new BodyProcesses(project, selection, *this)),
+    : QTabWidget(parent), m_project(project), m_selection(selection), m_processes(new BodyProcesses(project, selection, *this)), m_links(new SketchLinks(project, selection, this)),
       m_filter(new ProcessFilter(*m_processes)), m_tree(new QTreeWidget), m_empty(emptyText(tr("No parts yet · Press S and click a plane to start one"))),
       m_sketches(new QTreeWidget), m_noSketches(emptyText(tr("No sketches yet"))) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E5"), tr("Model tree"));
@@ -422,6 +423,8 @@ void ModelTree::showTravel(const QHash<QString, Travel> &travel) {
 /** Puts the mode of an inserted library part into a chip at the end of its row, and "free" beside the name when it is joined to nothing (SCR-LIB-02 E8, S5). */
 void ModelTree::markInserted(QTreeWidgetItem &row) {
     const auto id = row.data(0, FEATURE).toString();
+    if (const auto link = linkOf(m_project, id))
+        return m_tree->setItemWidget(&row, CHIP, m_links->chip(id, link));
     const auto inserted = m_inserted.constFind(id);
     if (inserted == m_inserted.constEnd()) {
         if (m_tree->itemWidget(&row, CHIP))
@@ -731,6 +734,7 @@ QMenu *ModelTree::rowMenu(const QString &id) {
         menu->addAction(tr("Edit"), this, [this, id] { emit editWanted(id); })->setObjectName(QStringLiteral("edit"));
     }
     m_processes->addTo(*menu, id);
+    m_links->addTo(*menu, id);
     addModeMenu(*menu, id);
     if (type.isEmpty() || m_processes->find(id))
         menu->addAction(tr("Make it move"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit makeItMoveWanted(id); }); })
@@ -746,7 +750,8 @@ QMenu *ModelTree::rowMenu(const QString &id) {
                     emit removeWanted(id); // as Delete in the history bar: it asks when other steps use it
                     return;
                 }
-                if (!m_project.execute(commandText(QStringLiteral("delete_part"), {{QStringLiteral("part"), id}}, newId())))
+                if (mayDeletePart(window(), m_project, id) &&
+                    !m_project.execute(commandText(QStringLiteral("delete_part"), {{QStringLiteral("part"), id}}, newId())))
                     QToolTip::showText(m_tree->viewport()->mapToGlobal(m_tree->viewport()->rect().center()), m_project.problem(), m_tree);
             });
         })

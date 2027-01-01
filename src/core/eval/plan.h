@@ -56,6 +56,12 @@ void put_before(Plan &plan, const std::string &into, const std::vector<std::stri
 /** onto_body(), then put_before() with the bodies the step uses: a Place for StepType. */
 void onto_body_after_uses(Plan &plan, Step step, std::string_view part);
 
+/**
+ * Works out a length of another feature into a step, as plan_of() does with those of its own: for a step whose settings a step in another
+ * part has. A problem goes into the step.
+ */
+void take_length(Step &step, const core::Model &model, const core::Feature &feature, const core::Part &part, const std::string &name);
+
 /** The body of a plan with an ID; null when there is none. */
 const Body *body_in(const Plan &plan, std::string_view id);
 

@@ -120,8 +120,10 @@ public:
     static QHash<QString, render::Placement> placedIn(const QJsonObject &answer);
     /** Hides the chosen ones or shows them again, as one step of undo. */
     bool hide(bool isHidden);
-    /** Takes the chosen ones out of the assembly. */
+    /** Takes the chosen ones out of the assembly; asks first as mayRemoveMates() for the joints that go with them. */
     bool remove();
+    /** Asks when others are linked to the interface sketches of these joints, which go with them (R-SKT-044 C5); false for Cancel. */
+    bool mayRemoveMates(const QStringList &mates) const;
     /** Makes a sub-assembly of the chosen ones, or an empty one, with a name that is free, and chooses it. */
     bool group();
     /** Puts the parts of the chosen sub-assembly in its place (R-ASM-002 C6). */
@@ -155,6 +157,7 @@ private:
     void stopPreview();
     QJsonObject motion(const render::Vec3 &way, const std::optional<render::Vec3> &grip) const;
     QSet<QString> idle() const;
+    QStringList matesWith(const QStringList &instances) const;
     QStringList known(const QStringList &paths) const;
     bool chooseNew(const QString &type, const QJsonObject &args, const QString &group = {});
 

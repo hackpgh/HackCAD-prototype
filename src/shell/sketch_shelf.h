@@ -73,6 +73,8 @@ public:
     void refresh();
     /** The sketch that is open, or none, which changes the choices of the selected card (E4, E5). */
     void setSketchOpen(const QString &open);
+    /** The part that the member works on: a sketch that is built from what is there cannot be linked into it (R-SKT-044 C3). */
+    void setPart(const QString &part);
     /** What a card carries while it is dragged. */
     static QMimeData *dragData(const QString &sketch);
     /** The sketch of a card that is dragged from this HackCAD; empty for anything else. */
@@ -90,6 +92,8 @@ public:
 signals:
     /** Use here ▸ Copy on the selected card (R-SKT-039 C1). */
     void copyWanted(const QString &sketch);
+    /** Use here ▸ Linked on the selected card (R-SKT-043 C1). */
+    void linkWanted(const QString &sketch);
     /** Add to this sketch or Show as reference on the selected card (R-SKT-040 C1). */
     void useWanted(const QString &sketch, OverlayUse use);
     /** The pointer or the focus is on one of the two. */
@@ -104,6 +108,7 @@ private:
     void fillChoices(QComboBox &box, const QString &all, const QStringList &items);
     QString selectedSketch() const;
     void showChoices();
+    void readLoops();
     void dragCard(const QString &sketch);
 
     const Project &m_project;
@@ -116,9 +121,11 @@ private:
     QWidget *m_useChoices;
     QPushButton *m_add, *m_reference;
     QWidget *m_copyChoices;
-    QPushButton *m_copy;
+    QPushButton *m_copy, *m_linked;
     SketchThumbnails m_thumbnails;
     QHash<QString, QStringList> m_tags; ///< By sketch.
+    QHash<QString, QString> m_loops;    ///< By sketch: why it cannot be linked into m_into.
+    QString m_into;                     ///< The part the member works on.
     QString m_open;                     ///< The open sketch; empty while there is none.
     std::optional<QPoint> m_pressed;    ///< Where a card was pressed that may be dragged.
 };

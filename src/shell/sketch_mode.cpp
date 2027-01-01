@@ -1,5 +1,7 @@
 #include "sketch_mode.h"
 
+#include "sketch_links.h"
+
 #include "sketch_command.h"
 #include "sketch_targets.h"
 #include "sketch_tool.h"
@@ -354,6 +356,8 @@ void SketchMode::say(const QString &note) {
 void SketchMode::open(const QString &sketch) {
     if (!m_helpers)
         return;
+    if (const auto link = linkOf(m_project, sketch); link && !link.root.isEmpty() && link.root != sketch)
+        return open(link.root); // a linked sketch is edited at its source (SCR-SKETCH-07.I1)
     auto found = readSketch(m_project, sketch);
     if (!found || (m_sketch && m_sketch->id == sketch))
         return;

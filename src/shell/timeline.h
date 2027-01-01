@@ -7,6 +7,7 @@
 #include "project.h"
 #include "rebuild_state.h"
 #include "selection.h"
+#include "sketch_links.h"
 #include "window_watch.h"
 
 #include <QByteArray>
@@ -42,6 +43,7 @@ struct HistoryStep {
     QString condition;  ///< When it is built, such as "magnets = yes"; empty when always (R-PRM-012).
     QString gone;       ///< Why nothing needs it any longer, such as a mount whose part was deleted; otherwise empty.
     QString off;        ///< The same while it is not met, so that the step is off; otherwise empty.
+    SourceLink link;    ///< Of a linked sketch: its source.
 };
 
 /** A part with its steps and where its rollback bar stands. */
@@ -124,6 +126,8 @@ public:
      * is open, a click only changes its left side (R-HIST-012 C7).
      */
     void setClickHandler(std::function<bool(const QString &)> handler) { m_clickHandler = std::move(handler); }
+    /** What is offered for the linked sketches among the steps. */
+    SketchLinks &links() const { return *m_links; }
     /** Says which types of step a panel opens, so that Only when… is offered for them alone. */
     void setPanelTypes(std::function<bool(const QString &type)> hasPanel) { m_hasPanel = std::move(hasPanel); }
 
@@ -177,7 +181,7 @@ private:
     const HistoryPart *shownPart() const;
     const HistoryStep *find(const QString &step) const;
     QStringList chosenWith(const QString &step) const;
-    QStringList users(const QString &step) const;
+    QStringList users(const QString &step, const QStringList &without = {}) const;
     bool run(const QString &type, const QJsonObject &args);
 
     Project &m_project;
@@ -197,6 +201,7 @@ private:
     std::function<bool(const QString &)> m_hasPanel;
     QLabel *m_empty;
     QWidget *m_insert;
+    SketchLinks *m_links;
     QList<HistoryPart> m_parts;
     QString m_part;
     QHash<QString, TimelineStep *> m_buttons;

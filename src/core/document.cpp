@@ -1,9 +1,13 @@
 #include "core/document.h"
 
+#include "core/assembly/interfaces.h"
 #include "core/assembly/mates.h"
 #include "core/attach/attachment.h"
+#include "core/attach/links.h"
+#include "core/attach/overlays.h"
 #include "core/drawing/dimensions.h"
 #include "core/exchange/references.h"
+#include "core/history/chain.h"
 #include "core/params/commands.h"
 #include "core/params/stock_sizes.h"
 #include "core/schema.h"
@@ -63,9 +67,17 @@ std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view com
     if (auto *refusal = std::get_if<Refusal>(&outcome))
         return std::move(*refusal);
     auto &applied = std::get<Applied>(outcome);
+    if (auto refusal = attach::refuse_linked_edit(start.model, applied.model))
+        return std::move(*refusal);
     attach::settle(*model_, applied.model);
     assembly::settle(*model_, applied.model);
+    const auto joined = applied.model;
+    assembly::settle_interfaces(*model_, applied.model);
+    if (joined.parts != applied.model.parts) // an interface sketch that went with its joint may have been the source of others
+        attach::follow_all(joined, applied.model);
     drawing::settle(*model_, applied.model);
+    if (auto refusal = history::refuse_loop(*model_, applied.model))
+        return std::move(*refusal);
     if (auto refusal = exchange::refuse_changed_reference(*model_, applied.model))
         return std::move(*refusal);
     if (auto refusal = params::refuse_milled(*model_, applied.model))

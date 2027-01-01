@@ -95,6 +95,8 @@ QString SketchPlacement::describe(const QJsonObject &attachment) const {
         return tr("On %1").arg(featureName(m_project, datum));
     if (const auto blank = attachment[QLatin1String("blank")].toString(); !blank.isEmpty())
         return tr("On the axis of %1").arg(featureName(m_project, blank));
+    if (attachment.contains(QLatin1String("joint")))
+        return tr("Where the two parts meet");
     const auto id = attachment[QLatin1String("plane")].toString();
     const auto plane = id == QLatin1String("front") ? tr("the Front plane") : id == QLatin1String("right") ? tr("the Right plane") : tr("the Top plane");
     return attachment[QLatin1String("offset")].toDouble() == 0 ? tr("On %1").arg(plane) : tr("On a plane parallel to %1").arg(plane);

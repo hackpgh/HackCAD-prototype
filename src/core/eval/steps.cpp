@@ -13,6 +13,7 @@
 #include "core/eval/model_holes.h"
 #include "core/eval/model_imports.h"
 #include "core/eval/model_inlay.h"
+#include "core/eval/model_interfaces.h"
 #include "core/eval/model_footprints.h"
 #include "core/eval/model_gears.h"
 #include "core/eval/model_joints.h"
@@ -219,6 +220,13 @@ const Registry &registry() {
           .read = &model_splits::read_split,
           .either_way = {"offset"},
           .numbers = {"pins", "dovetails", "bosses"}}},
+        {"interface",
+         {.version = 1,
+          .evaluate = &model_interfaces::interface_step,
+          .sizes = {"depth", "gap"},
+          .place = &onto_body,
+          .read = &model_interfaces::read_interface,
+          .either_way = {}}},
         {"lip",
          {.version = 1,
           .evaluate = &model_splits::lip,

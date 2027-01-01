@@ -23,6 +23,7 @@
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QStyledItemDelegate>
+#include <QTimer>
 #include <QTreeWidget>
 
 #include <algorithm>
@@ -223,10 +224,9 @@ SketchShelf::SketchShelf(const Project &project, QTreeWidget &list, QLabel &empt
     m_copy = shelfButton(tr("Use here ▸ Copy"));
     m_copy->setObjectName(QStringLiteral("useCopy"));
     m_copy->setToolTip(tr("Place a copy of this sketch on a face: it has its own lines and sizes"));
-    auto *linked = shelfButton(tr("Use here ▸ Linked"));
-    linked->setEnabled(false);
-    linked->setToolTip(tr("Linked copies are not built yet"));
-    m_copyChoices = row({m_copy, linked}, false);
+    m_linked = shelfButton(tr("Use here ▸ Linked"));
+    m_linked->setObjectName(QStringLiteral("useLinked"));
+    m_copyChoices = row({m_copy, m_linked}, false);
     nameScreenPart(*m_copyChoices, QLatin1StringView("SCR-SKETCH-06.E5"), tr("Use here"));
     m_list.setItemDelegate(new CardDelegate(m_thumbnails, &m_list));
     m_list.setUniformRowHeights(true);
@@ -256,11 +256,35 @@ SketchShelf::SketchShelf(const Project &project, QTreeWidget &list, QLabel &empt
     });
     connect(clear, &QPushButton::clicked, this, [this] { filter({}, {}, ANY); });
     connect(&m_list, &QTreeWidget::itemSelectionChanged, this, &SketchShelf::showChoices);
+    connect(m_linked, &QPushButton::clicked, this, [this] {
+        if (const auto sketch = selectedSketch(); !sketch.isEmpty())
+            emit linkWanted(sketch);
+    });
     connect(m_copy, &QPushButton::clicked, this, [this] {
         if (const auto sketch = selectedSketch(); !sketch.isEmpty())
             emit copyWanted(sketch);
     });
     refresh();
+}
+
+void SketchShelf::setPart(const QString &part) {
+    if (part == m_into)
+        return;
+    m_into = part;
+    QTimer::singleShot(0, this, &SketchShelf::readLoops); // the timeline says it while it reads the project
+}
+
+/** Which sketches cannot be linked where the member works now, with the reasons (SCR-SKETCH-06.S3). */
+void SketchShelf::readLoops() {
+    m_loops.clear();
+    const auto parts = m_project.parts();
+    if (std::ranges::any_of(parts, [this](const Project::Part &part) { return part.id == m_into; })) {
+        const auto view = m_project.query(QStringLiteral("sketches"), QJsonDocument(QJsonObject{{QStringLiteral("into"), m_into}}).toJson());
+        for (const auto &value : QJsonDocument::fromJson(view.value_or(QByteArray())).object()[QLatin1String("sketches")].toArray())
+            if (const auto one = value.toObject(); one.contains(QLatin1String("loop")))
+                m_loops.insert(one[QLatin1String("id")].toString(), one[QLatin1String("loop")].toString());
+    }
+    showChoices();
 }
 
 void SketchShelf::refresh() {
@@ -312,6 +336,7 @@ void SketchShelf::refresh() {
         m_part->setCurrentIndex(std::max(0, m_part->findData(part)));
         fillChoices(*m_tag, tr("All tags"), tags);
     }
+    readLoops();
     apply();
 }
 
@@ -375,6 +400,10 @@ void SketchShelf::showChoices() {
     const bool canUse = !m_open.isEmpty() && !sketch.isEmpty() && sketch != m_open;
     m_useChoices->setVisible(canUse);
     m_copyChoices->setVisible(m_open.isEmpty() && !sketch.isEmpty());
+    const auto loop = m_loops.value(sketch);
+    m_linked->setEnabled(loop.isEmpty());
+    m_linked->setToolTip(loop.isEmpty() ? tr("Place this sketch on a face so that it changes whenever this one changes") : loop.toHtmlEscaped());
+    m_linked->setAccessibleDescription(loop);
     if (!canUse) {
         emit useLeft();
         return;

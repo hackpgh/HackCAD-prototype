@@ -1,9 +1,12 @@
 #include "core/attach/copies.h"
 
 #include "core/attach/commands.h"
+#include "core/attach/links.h"
 #include "core/attach/overlays.h"
+#include "core/attach/placed_copy.h"
 #include "core/attach/projection.h"
 #include "core/command_support.h"
+#include "core/history/chain.h"
 #include "core/project_commands.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/overlay.h"
@@ -30,62 +33,7 @@ namespace {
 using namespace command_support;
 using project_commands::replace;
 
-json::Value pair_of(const std::array<double, 2> &at) { return {json::Array{{at[0]}, {at[1]}}}; }
-
-std::array<double, 2> pair_from(const json::Value *value) {
-    const auto *list = value ? value->as<json::Array>() : nullptr;
-    if (!list || list->size() != 2 || !(*list)[0].as<double>() || !(*list)[1].as<double>())
-        return {0, 0};
-    return {*(*list)[0].as<double>(), *(*list)[1].as<double>()};
-}
-
-sketch::Spot spot_from(const json::Value *value) {
-    const auto *name = value ? value->as<std::string>() : nullptr;
-    for (const auto spot : {sketch::Spot::start, sketch::Spot::end, sketch::Spot::center})
-        if (name && *name == sketch::name_of(spot))
-            return spot;
-    return sketch::Spot::whole;
-}
-
-/** Where the anchor of a copy is in its source (R-SKT-039 C2); the refusal when it names nothing there. */
-std::variant<std::array<double, 2>, Refusal> anchor_in(const sketch::Sketch &source, const json::Value *anchor) {
-    const auto *kind = anchor ? anchor->member("kind") : nullptr;
-    const std::string said = kind && kind->as<std::string>() ? *kind->as<std::string>() : "origin";
-    if (said == "origin")
-        return sketch::origin_of(source);
-    if (said == "outline")
-        return sketch::outline_centre(source);
-    const auto *entity = anchor->member("entity");
-    const auto id = entity && entity->as<std::string>() ? *entity->as<std::string>() : std::string();
-    const auto spot = said == "centre" ? sketch::Spot::center : spot_from(anchor->member("spot"));
-    if (const auto at = sketch::position(source, {id, spot}))
-        return *at;
-    return Refusal{"`args.anchor` names no point of the sketch: " + id};
-}
-
-/** The placement as `args` give it: position, quarter turns and mirror. */
-sketch::Placement placement_of(const json::Value &args, const std::array<double, 2> &anchor) {
-    const auto *turns = args.member("rotation");
-    const auto *mirrored = args.member("mirrored");
-    return {anchor, pair_from(args.member("position")), turns && turns->as<double>() ? static_cast<int>(*turns->as<double>()) : 0,
-            mirrored && mirrored->as<bool>() && *mirrored->as<bool>()};
-}
-
-/** The five fields of a placement as a copy keeps them (R-SKT-039 C5). */
-json::Value placement_json(const json::Value &face, const json::Value *anchor, const sketch::Placement &placement) {
-    json::Object where{{"kind", {std::string("origin")}}};
-    if (anchor)
-        if (const auto *fields = anchor->as<json::Object>())
-            where = *fields;
-    where.insert_or_assign("at", pair_of(placement.anchor));
-    return {json::Object{{"face", face},
-                         {"anchor", {std::move(where)}},
-                         {"position", pair_of(placement.position)},
-                         {"rotation", {static_cast<double>(placement.turns)}},
-                         {"mirrored", {placement.mirrored}}}};
-}
-
-/** A new sketch from another one, on a face, placed and independent of it (R-SKT-039 C1, C6 to C8). */
+/** A new sketch from another one, on a face, placed; independent of it (R-SKT-039 C1, C6 to C8), or an instance that follows it (R-SKT-043 C1). */
 Outcome copy_sketch(const Model &before, const json::Value &args) {
     const auto &from = text(args, "from");
     const auto found = sketch_args::find_sketch(before, from);
@@ -94,40 +42,35 @@ Outcome copy_sketch(const Model &before, const json::Value &args) {
     auto read = sketch_commands::read(before, from);
     if (auto *refused = std::get_if<Refusal>(&read))
         return std::move(*refused);
-    auto source = sketch::without_overlays(std::get<sketch::Sketch>(read)); // a reference stays with the sketch it helps in
-    std::vector<std::string> projected; // they become ordinary locked shapes (C8)
-    for (const auto &entity : source.entities)
-        if (entity.reference && (entity.source || entity.kind == sketch::Kind::line)) // a centre line has no source
-            projected.push_back(entity.id);
-    if (!projected.empty()) {
-        auto broken = break_link(source, projected);
-        if (const auto *why = std::get_if<std::string>(&broken))
-            return Refusal{*why};
-        source = std::get<sketch::Sketch>(std::move(broken));
-    }
-    const auto anchor = anchor_in(source, args.member("anchor"));
+    const auto source = as_own(std::get<sketch::Sketch>(read));
+    if (const auto *why = std::get_if<std::string>(&source))
+        return Refusal{*why};
+    const auto anchor = anchor_in(std::get<sketch::Sketch>(source), args.member("anchor"));
     if (const auto *refused = std::get_if<Refusal>(&anchor))
         return *refused;
     const auto placement = placement_of(args, std::get<std::array<double, 2>>(anchor));
-    auto moved = sketch::moved(source, sketch::rigid_of(placement));
+    auto moved = sketch::moved(std::get<sketch::Sketch>(source), sketch::rigid_of(placement));
     if (const auto *why = std::get_if<std::string>(&moved))
         return Refusal{*why};
     if (auto refused = attachment_problem(before, args))
         return *refused;
+    const auto *wanted = args.member("linked");
+    const bool linked = wanted && *wanted->as<bool>();
+    if (linked)
+        if (auto why = history::link_loop(history::Chain(before), from, text(args, "part")))
+            return Refusal{std::move(*why)};
     const auto &copy = std::get<sketch::Moved>(moved);
     return with_part(before, text(args, "part"), [&](Applied &result, std::size_t i) {
         const auto number = next_number(result.model, "sketch");
         Feature feature{"sketch-" + number, "sketch", "Sketch " + number, sketch::to_json(copy.sketch)};
         feature.params.emplace("attachment", *args.member("attachment"));
         feature.params.emplace("placement", placement_json(*args.member("attachment"), args.member("anchor"), placement));
-        feature.params.emplace("copiedFrom", json::Value{json::Object{{"sketch", {from}}, {"name", {found.feature->name}}}});
-        sketch_commands::Kept kept; // the parameter names stay with the sizes they gave (C8)
-        for (const auto &[rule, formula] : found.feature->formulas)
-            if (!copy.resized.contains(rule))
-                kept.emplace(rule, formula);
-        feature.tolerances = found.feature->tolerances;
-        std::erase_if(feature.tolerances, [&](const auto &one) { return copy.resized.contains(one.first); });
-        sketch_commands::keep_formulas(feature, copy.sketch, kept);
+        if (linked) {
+            feature.params.emplace("linkedTo", note_of(from, found.feature->name));
+        } else {
+            feature.params.emplace("copiedFrom", note_of(from, found.feature->name));
+            give_sizes(feature, copy, sizes_through(before, *found.feature), result.model, text(args, "part")); // names stay with the sizes they gave (C8)
+        }
         result.name = feature.name;
         append(result, i, std::move(feature));
     });
@@ -139,6 +82,8 @@ Outcome place_copy(const Model &before, const json::Value &args) {
     if (const auto refused = not_of_type(before, id, "sketch", "a sketch"))
         return *refused;
     const auto feature = sketch_args::find_sketch(before, id).feature;
+    if (!feature)
+        return project_commands::unknown("feature", id);
     const auto kept = feature->params.find("placement");
     if (kept == feature->params.end())
         return Refusal{"This sketch was not placed as a copy"};
@@ -152,6 +97,8 @@ Outcome place_copy(const Model &before, const json::Value &args) {
         wanted.turns = static_cast<int>(*turns->as<double>());
     if (const auto *mirrored = args.member("mirrored"))
         wanted.mirrored = *mirrored->as<bool>();
+    if (link_of(*feature))
+        return place_instance(before, *feature, placement_json(*was.member("face"), was.member("anchor"), wanted));
     auto read = sketch_commands::read(before, id);
     if (auto *refused = std::get_if<Refusal>(&read))
         return std::move(*refused);
@@ -227,8 +174,10 @@ int uses_of(const Model &model, const std::string &sketch) {
     return count;
 }
 
-json::Value read_sketches(const Session &session, const json::Value &) {
+json::Value read_sketches(const Session &session, const json::Value &args) {
     const auto model = session.document().snapshot();
+    const auto *into = args.member("into");
+    const auto chain = into ? std::optional<history::Chain>(*model) : std::nullopt;
     json::Array list;
     for (const auto &part : model->parts)
         for (const auto &feature : part->features) {
@@ -244,6 +193,13 @@ json::Value read_sketches(const Session &session, const json::Value &) {
             for (const char *name : {"tags", "copiedFrom"})
                 if (const auto found = feature->params.find(name); found != feature->params.end())
                     one.insert_or_assign(name, found->second);
+            if (link_of(*feature))
+                one.emplace("link", link_view(*model, *feature));
+            if (auto linked = linked_view(*model, feature->id))
+                one.emplace("linkedBy", std::move(*linked));
+            if (chain)
+                if (auto loop = history::link_loop(*chain, feature->id, *into->as<std::string>()))
+                    one.emplace("loop", std::move(*loop));
             list.push_back({std::move(one)});
         }
     return {json::Object{{"sketches", {std::move(list)}}}};

@@ -20,10 +20,14 @@
 #include <gtest/gtest.h>
 
 #include "commands.h"
+#include "copy_work.h"
 #include "params_fixtures.h"
 #include "sketch_fixtures.h"
 
 using namespace params_fixtures;
+using copy_work::add_sketch;
+using copy_work::drawing;
+using copy_work::expect_centre;
 
 namespace {
 
@@ -43,33 +47,11 @@ sketch::Sketch holes() {
     return s;
 }
 
-std::string add_sketch(const std::string &part, const std::string &attachment, const sketch::Sketch &drawn) {
-    const json::Value shapes{sketch::to_json(drawn)};
-    return commands::make("add_sketch", R"({"part":")" + part + R"(","entities":)" + json::write(*shapes.member("entities")) +
-                                            R"(,"constraints":)" + json::write(*shapes.member("constraints")) + R"(,"attachment":)" + attachment + "}");
-}
-
 std::string copy(const std::string &from, const std::string &more) {
     return commands::make("copy_sketch", R"({"from":")" + from + R"(","part":"part-1","attachment":{"plane":"top"})" + more + "}");
 }
 
 const std::string first_hole = R"(,"anchor":{"kind":"centre","entity":"circle-1"})";
-
-sketch::Sketch drawing(const core::Model &model, const std::string &id) {
-    auto read = core::sketch_commands::read(model, id);
-    if (const auto *refused = std::get_if<core::Refusal>(&read)) {
-        ADD_FAILURE() << refused->reason;
-        return {};
-    }
-    return std::get<sketch::Sketch>(read);
-}
-
-void expect_centre(const sketch::Sketch &s, const std::string &id, double x, double y) {
-    const auto *found = s.find(id);
-    ASSERT_NE(found, nullptr) << id;
-    EXPECT_NEAR(found->numbers[0], x, 1e-6) << id;
-    EXPECT_NEAR(found->numbers[1], y, 1e-6) << id;
-}
 
 // A project with Plate (part-1) and the three holes on its top plane, sketch-1.
 struct Bench {

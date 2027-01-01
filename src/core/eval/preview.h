@@ -33,9 +33,10 @@ inline constexpr double PREVIEW_CHORD_SHARE = 0.005, PREVIEW_ANGLE = 20;
 struct PreviewPlan {
     Plan plan;
     std::string body, step; ///< The IDs.
+    std::string also_body = {}, also = {}; ///< The other half of an interface of two parts (R-SKT-045), which has to be possible too; else empty.
 };
 
-/** The ID of the feature that is new in `after`, or else the first one that is different; empty when there is none. */
+/** The ID of the feature that is new in `after`, or else the first one that is different; empty when there is none. Of an interface of two parts it is the step that cuts. */
 std::string changed_feature(const core::Model &before, const core::Model &after);
 
 /** The plan to preview a step of a model with; nothing when the step makes no shape, or is behind the rollback bar. */

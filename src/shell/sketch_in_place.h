@@ -6,6 +6,7 @@
 
 #include "ghosts.h"
 #include "project.h"
+#include "sketch_links.h"
 #include "renderer.h"
 #include "selection.h"
 #include "sketch_canvas.h"
@@ -73,6 +74,7 @@ public:
         render::Vec3 origin;
         std::array<render::Vec3, 3> tips; ///< Of the X, Y and normal arrows.
         QRectF labelPlace;                ///< In units of the view.
+        QString spoken;                   ///< What a screen reader says of a linked sketch; else empty.
     };
     const std::vector<Shown> &shown() const { return m_shown; }
 
@@ -96,6 +98,7 @@ private:
         std::shared_ptr<const render::Body> plane, fills, curves;
         render::Lines border, lines; ///< Of the rectangle and the shapes, in space, for the dashes.
         QString label;
+        SourceLink link; ///< To the source of a linked sketch.
         double unit = 0;
         std::array<std::shared_ptr<const render::Body>, 3> arrows, hiddenArrows;
         std::shared_ptr<const render::Body> hiddenBorder, hiddenLines;
@@ -104,6 +107,7 @@ private:
     /** A label as a picture. */
     struct Text {
         QString words;
+        bool isLinked = false;
         double pixels = 0, scale = 0;
         QFont font;
         QColor text, ground, edge;
@@ -113,7 +117,7 @@ private:
 
     Built *built(const QString &id);
     static void measure(Built &built, double unit);
-    const Text &paint(const QString &id, const QString &words, const ViewColours &colours);
+    const Text &paint(const QString &id, const Built &built, const ViewColours &colours);
     QRectF placeLabel(const render::View &view, const Built &built, const QSizeF &size) const;
     void forget();
     void follow();

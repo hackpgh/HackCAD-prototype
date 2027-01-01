@@ -10,6 +10,8 @@
 #include "core/assembly/gear_commands.h"
 #include "core/assembly/gear_views.h"
 #include "core/assembly/instance_commands.h"
+#include "core/assembly/interface_commands.h"
+#include "core/assembly/interface_views.h"
 #include "core/assembly/interference.h"
 #include "core/assembly/link_commands.h"
 #include "core/assembly/link_views.h"
@@ -198,6 +200,8 @@ std::vector<core::Command> commands() {
     auto all = instance_commands();
     const auto of_joints = mate_commands();
     all.insert(all.end(), of_joints.begin(), of_joints.end());
+    const auto of_interfaces = interface_commands();
+    all.insert(all.end(), of_interfaces.begin(), of_interfaces.end());
     const auto of_placings = placing_commands();
     all.insert(all.end(), of_placings.begin(), of_placings.end());
     const auto of_links = link_commands();
@@ -215,6 +219,8 @@ std::vector<core::Command> commands() {
 
 std::vector<core::NamedView> views() {
     auto all = mate_views();
+    const auto of_interfaces = interface_views();
+    all.insert(all.end(), of_interfaces.begin(), of_interfaces.end());
     const auto of_placings = placing_views();
     all.insert(all.end(), of_placings.begin(), of_placings.end());
     const auto of_links = link_views();

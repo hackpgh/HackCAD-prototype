@@ -215,6 +215,7 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `cabinet_preview`: a cabinet or its drawers worked out before they are made, or why they cannot be made. Can be read apart.
  * - `joints`: the joints of woodworking with the parts that got longer by them and the dowels and screws they need.
  * - `test_fit`: the gaps and overlaps between the parts, the largest first. Can be read apart.
+ * - `interface`: the interface sketch of a joint, the two parts, the clearances of the fits and the settings of shape and cut.
  * - `mates`: the joints of the assembly with what their free movements stand at, their limits, and what is wrong with them.
  * - `mate_pick`: what a picked face, edge or corner is good for as one side of a joint, with its lasting name.
  * - `mate_preview`: where parts would go if a joint or a constraint were made or changed, or parts were moved; the document stays. Can be read apart.

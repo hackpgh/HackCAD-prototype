@@ -118,6 +118,32 @@ inline Walk attach() {
             }
         return std::nullopt;
     });
+    // Between the steps of belts.h and marks.h the first sketch is linked onto the top plane of its part, again when the walk deleted that,
+    // and the instance is placed again and unlinked (R-SKT-043), in the same way.
+    enum class Linked { placed_once, placed_again, unlinked };
+    const auto linked = std::make_shared<Linked>(Linked::placed_once);
+    walk.waiting.emplace_back([linked](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        if (*linked == Linked::unlinked || step.number <= 366 || step.number >= 435 || !step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
+            return std::nullopt;
+        std::optional<std::string> link;
+        for (const auto &part : step.model.parts)
+            for (const auto &feature : part->features) {
+                if (feature->type != "sketch")
+                    continue;
+                if (!feature->params.contains("linkedTo")) {
+                    if (!link)
+                        link = commands::make("copy_sketch", R"({"linked":true,"from":")" + feature->id + R"(","part":")" + part->id +
+                                                                 R"(","attachment":{"plane":"top"},"position":[2,2]})");
+                } else if (*linked == Linked::placed_once) {
+                    *linked = Linked::placed_again;
+                    return commands::make("place_copy", R"({"feature":")" + feature->id + R"(","position":[5,1],"rotation":3,"mirrored":true})");
+                } else {
+                    *linked = Linked::unlinked;
+                    return commands::make("unlink_sketch", R"({"feature":")" + feature->id + "\"}");
+                }
+            }
+        return link;
+    });
     // After step 360 the second sketch of a part shows the first one, moved and turned, hidden, copied into it, shown again, removed, and
     // added at last (R-SKT-040, R-SKT-041), in the same way.
     const auto shown = std::make_shared<int>(0);

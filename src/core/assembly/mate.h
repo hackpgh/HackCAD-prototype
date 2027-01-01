@@ -56,6 +56,7 @@ struct Mate {
     solver::Values values{};   ///< How far it has moved, in the order of solver::freedoms().
     std::array<Limits, 3> limits = {};
     bool automatic = false;    ///< HackCAD made it because two parts touch (R-ASM-006 C6).
+    std::string name = {};     ///< As a member called it, such as `Corner`; empty for one named after its two parts.
     json::Object unknown = {}; ///< Fields that a newer HackCAD wrote, kept.
 };
 

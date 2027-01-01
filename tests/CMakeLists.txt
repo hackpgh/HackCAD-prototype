@@ -24,7 +24,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
     core/sketch_corners_test.cpp core/sketch_place_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_pattern_test.cpp core/sketch_offset_test.cpp core/sketch_overlay_test.cpp core/sketch_origin_test.cpp core/sketch_on_body_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
-    core/sketch_commands_test.cpp core/sketch_copy_test.cpp core/sketch_polygon_test.cpp core/sketch_shapes_test.cpp core/sketch_shape_rules_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_block_test.cpp core/title_test.cpp
+    core/sketch_commands_test.cpp core/sketch_copy_test.cpp core/sketch_link_test.cpp core/interface_test.cpp core/sketch_polygon_test.cpp core/sketch_shapes_test.cpp core/sketch_shape_rules_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_block_test.cpp core/title_test.cpp
     core/units_test.cpp core/zip_test.cpp)
 add_dependencies(core_tests crash_child first_use_child)
 target_compile_definitions(core_tests PRIVATE
@@ -840,6 +840,12 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(sketch_shelf_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/sketch_shelf_test.cpp)
     target_link_libraries(sketch_shelf_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(sketch_shelf_test)
+    add_executable(sketch_link_test shell/dialogs.h shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/sketch_link_test.cpp)
+    target_link_libraries(sketch_link_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(sketch_link_test)
+    add_executable(interface_sketch_test shell/assembly_fixture.h shell/graphics.h shell/model.h shell/viewport_fixture.h shell/waiting.h shell/interface_sketch_test.cpp)
+    target_link_libraries(interface_sketch_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(interface_sketch_test)
     add_executable(viewport_marks_zoom_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_marks_zoom_test.cpp)
     target_link_libraries(viewport_marks_zoom_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_marks_zoom_test)

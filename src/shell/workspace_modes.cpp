@@ -28,6 +28,7 @@
 #include "hole_mode.h"
 #include "import_mode.h"
 #include "inlay_mode.h"
+#include "interface_mode.h"
 #include "joint_mode.h"
 #include "library_placing.h"
 #include "longer_parts.h"
@@ -81,6 +82,7 @@ void buildModes(const ModeHost &host) {
     auto *named = new PropertiesName(host, sketch->mode()); // after SketchPart, so that it stays above the Constraints
     new StepEdit(host); // after SketchPart, before the tools that open steps again
     new SketchCopyMode(host); // Use here ▸ Copy of the Sketches panel
+    new InterfaceMode(host); // after StepEdit, which opens its steps; the assembly finds it
     new ParametersMode(host);
     new RepairMode(host, *new RebuildMode(host));
     new ExtrudeMode(host);

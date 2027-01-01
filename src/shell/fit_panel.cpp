@@ -103,11 +103,7 @@ FitPanel::FitPanel(QWidget *parent)
     named(tr("Part"), m_part, rowOf(m_part), "SCR-MODEL-09.E1");
 
     // E2: the fit, with its feel and the value it takes.
-    for (const auto &[fit, label, feel] : {std::tuple{"clearance", tr("Clearance"), tr("falls in freely")},
-                                           std::tuple{"running", tr("Running"), tr("turns or slides")},
-                                           std::tuple{"slip", tr("Slip"), tr("slides in by hand")},
-                                           std::tuple{"press", tr("Press"), tr("pressed in, holds")}})
-        m_fit->addItem(label + u" · "_s + capitalised(feel), QString::fromLatin1(fit));
+    fillFits(*m_fit);
     m_fit->setAccessibleName(tr("Fit"));
     m_fit->installEventFilter(this);
     auto *fitBox = new QWidget;
@@ -183,6 +179,14 @@ FitPanel::FitPanel(QWidget *parent)
     connect(okCancel.cancel, &QPushButton::clicked, this, &FitPanel::cancelled);
     reset();
     nameParts(false);
+}
+
+void FitPanel::fillFits(QComboBox &fits) {
+    for (const auto &[fit, label, feel] : {std::tuple{"clearance", tr("Clearance"), tr("falls in freely")},
+                                           std::tuple{"running", tr("Running"), tr("turns or slides")},
+                                           std::tuple{"slip", tr("Slip"), tr("slides in by hand")},
+                                           std::tuple{"press", tr("Press"), tr("pressed in, holds")}})
+        fits.addItem(label + u" · "_s + capitalised(feel), QString::fromLatin1(fit));
 }
 
 void FitPanel::reset() {

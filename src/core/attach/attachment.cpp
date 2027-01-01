@@ -1,5 +1,6 @@
 #include "core/attach/attachment.h"
 
+#include "core/assembly/interfaces.h"
 #include "core/attach/follow.h"
 #include "core/attach/overlays.h"
 #include "core/attach/projection.h"
@@ -158,6 +159,8 @@ std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const js
     }
     if (const auto *blank = text(attachment, "blank"))
         return on_blank(eval::plan_of(model, *blank), attachment);
+    if (attachment.member("joint"))
+        return assembly::on_joint(model, attachment);
     return on_face(find_face(model, attachment), attachment.member("at"));
 }
 
@@ -200,6 +203,11 @@ bool may_have_moved(const Model &before, const Feature &was, const Model &after,
         return true;
     if (b == is.params.end())
         return false;
+    if (b->second.member("joint")) {
+        const auto there = resolve(before, a->second), here = resolve(after, b->second);
+        const auto *then = std::get_if<kernel::FlatFace>(&there), *now = std::get_if<kernel::FlatFace>(&here);
+        return !then || !now || json::write(to_json(then->plane)) != json::write(to_json(now->plane));
+    }
     const auto source = source_of(b->second);
     return json::write(a->second) != json::write(b->second) || (!source.empty() && has_changed(before, after, source));
 }

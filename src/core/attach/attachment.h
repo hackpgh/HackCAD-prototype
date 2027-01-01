@@ -1,11 +1,12 @@
 /**
  * @file
- * What a sketch lies on (R-SKT-005, R-SKT-006). The settings of a sketch have it as `attachment`, in one of four forms:
+ * What a sketch lies on (R-SKT-005, R-SKT-006). The settings of a sketch have it as `attachment`, in one of five forms:
  *
  *     {"plane": "top", "offset": 25}                                     an origin plane, moved along its normal
  *     {"datum": "plane-1"}                                               a datum plane
  *     {"face": {"feature": "extrude-1", "path": "extrude-1/line-2/side"}} a flat face of any body
  *     {"blank": "stock_cut-1", "facing": "up"}                           through the axis of a square blank (eval/model_turning.h)
+ *     {"joint": "mate-1", "middle": [u, v]}                             where the parts of a joint meet (assembly/interfaces.h)
  *
  * The face has what it looked like last beside its path, as `seen` (naming/stored.h), once settle() has noted it. It may
  * be in several pieces that lie in one plane. A face may have `"at": [x, y, z]`: then the sketch lies on the plane that touches it at the point closest to there, as

@@ -47,6 +47,7 @@
         { "$ref": "#/$defs/command:show_overlay" },
         { "$ref": "#/$defs/command:copy_sketch" },
         { "$ref": "#/$defs/command:place_copy" },
+        { "$ref": "#/$defs/command:unlink_sketch" },
         { "$ref": "#/$defs/command:tag_sketch" },
         { "$ref": "#/$defs/command:break_link" },
         { "$ref": "#/$defs/command:change_rule" },
@@ -151,6 +152,9 @@
         { "$ref": "#/$defs/command:dissolve_assembly" },
         { "$ref": "#/$defs/command:add_mate" },
         { "$ref": "#/$defs/command:edit_mate" },
+        { "$ref": "#/$defs/command:add_interface_sketch" },
+        { "$ref": "#/$defs/command:add_interface" },
+        { "$ref": "#/$defs/command:edit_interface" },
         { "$ref": "#/$defs/command:delete_mates" },
         { "$ref": "#/$defs/command:add_link" },
         { "$ref": "#/$defs/command:add_gear_pair" },
@@ -1819,7 +1823,8 @@
             "anchor": { "$ref": "#/$defs/sketch_anchor" },
             "position": { "description": "Where the anchor goes, x and y in mm in the new plane; 0,0 when missing.", "$ref": "#/$defs/coordinates" },
             "rotation": { "description": "Quarter turns anticlockwise.", "type": "integer", "minimum": 0, "maximum": 3 },
-            "mirrored": { "description": "Mirrored left to right before it is turned.", "type": "boolean" }
+            "mirrored": { "description": "Mirrored left to right before it is turned.", "type": "boolean" },
+            "linked": { "description": "Make an instance that follows its source (R-SKT-043) instead of a copy. Refused when the source is built from the place where the instance goes (R-SKT-044).", "type": "boolean" }
           }
         }
       }
@@ -1838,6 +1843,18 @@
             "rotation": { "type": "integer", "minimum": 0, "maximum": 3 },
             "mirrored": { "type": "boolean" }
           }
+        }
+      }
+    },
+    "command:unlink_sketch": {
+      "description": "Makes a linked instance an independent sketch where and as it is (R-SKT-043 C6), with the formulas and tolerances of its source. Refused for a sketch that is not linked.",
+      "properties": {
+        "type": { "const": "unlink_sketch" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": { "feature": { "$ref": "#/$defs/id" } }
         }
       }
     },
@@ -3693,6 +3710,7 @@
             "align": { "description": "Brings both picks together: line on line, face against face, point on point.", "type": "boolean" },
             "reverse": { "description": "The other way along the line.", "type": "boolean" },
             "limits": { "$ref": "#/$defs/mate_limits" },
+            "name": { "description": "What it is called; empty for the names of its two parts.", "type": "string" },
             "values": { "description": "Moves it there, as far as limits and other joints let it.", "$ref": "#/$defs/mate_values" }
           }
         }
@@ -3715,7 +3733,59 @@
             "align": { "description": "Brings both picks together: line on line, face against face, point on point.", "type": "boolean" },
             "reverse": { "description": "The other way along the line.", "type": "boolean" },
             "limits": { "$ref": "#/$defs/mate_limits" },
+            "name": { "description": "What it is called; empty for the names of its two parts.", "type": "string" },
             "values": { "description": "Moves it there, as far as limits and other joints let it.", "$ref": "#/$defs/mate_values" }
+          }
+        }
+      }
+    },
+    "command:add_interface_sketch": {
+      "description": "Adds the interface sketch of a joint (R-SKT-045): an empty sketch in its still part, on the plane where the two parts meet, with its 0,0 in the middle of the face. A fixed joint that is held by something else is held by the two flat faces that touch from then on; nothing moves. Refused without two flat faces that lie against each other, and for two copies of one part.",
+      "properties": {
+        "type": { "const": "add_interface_sketch" },
+        "args": {
+          "type": "object",
+          "required": ["mate"],
+          "additionalProperties": false,
+          "properties": { "mate": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+        }
+      }
+    },
+    "command:add_interface": {
+      "description": "Adds the shape of an interface sketch to one part of its joint and cuts it from the other one, larger by the clearance (R-SKT-045 C2, C3). Each part gets a step that is called after the joint, interface-1 and interface-2 and so on; the first, in the still part, has the settings. What does not fit is reported when it is computed.",
+      "properties": {
+        "type": { "const": "add_interface" },
+        "args": {
+          "type": "object",
+          "required": ["sketch", "adds", "depth"],
+          "additionalProperties": false,
+          "properties": {
+            "sketch": { "$ref": "#/$defs/id" },
+            "adds": { "description": "The part that gets the shape: the still or the moving one of the joint; the other one is cut.", "enum": ["still", "moving"] },
+            "depth": { "description": "How far the shape reaches into the other part.", "$ref": "#/$defs/length_or_formula" },
+            "fit": { "description": "The fit whose clearance the cut is larger by, on each side and in depth; `slip` when missing. It takes the place of a typed `gap`.", "enum": ["clearance", "running", "slip", "press"] },
+            "gap": { "description": "A clearance per side in mm, or a formula, instead of that of the fit; null for that of the fit again.", "type": ["number", "string", "null"], "minimum": 0, "maximum": 1000, "minLength": 1 },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_interface": {
+      "description": "Changes what is given of an interface, by either of its two steps; both parts follow. Another part in `adds` swaps them.",
+      "properties": {
+        "type": { "const": "edit_interface" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "adds": { "description": "The part that gets the shape: the still or the moving one of the joint; the other one is cut.", "enum": ["still", "moving"] },
+            "depth": { "description": "How far the shape reaches into the other part.", "$ref": "#/$defs/length_or_formula" },
+            "fit": { "description": "The fit whose clearance the cut is larger by, on each side and in depth; `slip` when missing. It takes the place of a typed `gap`.", "enum": ["clearance", "running", "slip", "press"] },
+            "gap": { "description": "A clearance per side in mm, or a formula, instead of that of the fit; null for that of the fit again.", "type": ["number", "string", "null"], "minimum": 0, "maximum": 1000, "minLength": 1 },
+            "create": { "$ref": "#/$defs/create" }
           }
         }
       }
@@ -6646,7 +6716,8 @@
         "offset": { "$ref": "#/$defs/import_place" },
         "values": { "$ref": "#/$defs/mate_values" },
         "limits": { "$ref": "#/$defs/mate_kept_limits" },
-        "automatic": { "description": "HackCAD made it, because the two touch (R-ASM-006 C6).", "type": "boolean" }
+        "automatic": { "description": "HackCAD made it, because the two touch (R-ASM-006 C6).", "type": "boolean" },
+        "name": { "description": "The name that a member gave it; missing while it is called after its two parts.", "$ref": "#/$defs/name" }
       }
     },
     "link_kind": { "description": "What is between the joints: a pair of gears, a belt, a lead screw, or a rack and its pinion.", "enum": ["gears", "belt", "screw", "rack"] },
@@ -7951,6 +8022,13 @@
                 "mirrored": { "type": "boolean" }
               }
             },
+            "linkedTo": {
+              "description": "The source of a linked instance (R-SKT-043), and what it was called when it was linked. What is drawn is that of the source at the `placement`, with its IDs; the instance has no formulas and no tolerances.",
+              "type": "object",
+              "required": ["sketch", "name"],
+              "additionalProperties": false,
+              "properties": { "sketch": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+            },
             "copiedFrom": {
               "description": "Of a copy, its source as it was then (R-SKT-039 C7); only a note, the copy does not depend on it.",
               "type": "object",
@@ -7973,7 +8051,7 @@
       }
     },
     "attachment": {
-      "description": "What a sketch lies on: an origin plane, moved by `offset` mm along its normal; a datum plane; or a flat face. With `at`, the plane that touches the face at the point closest to there. Or the axis of a square `blank`, on the plane through it that is seen from the side `facing`, for a turning profile (R-WOOD-013).",
+      "description": "What a sketch lies on: an origin plane, moved by `offset` mm along its normal; a datum plane; or a flat face. With `at`, the plane that touches the face at the point closest to there. Or the axis of a square `blank`, on the plane through it that is seen from the side `facing`, for a turning profile (R-WOOD-013). Or the plane where the two parts of a `joint` meet, in the still part, with its 0,0 at the `middle` along the axes of that plane, for its interface sketch (R-SKT-045); only `add_interface_sketch` makes that one.",
       "oneOf": [
         {
           "type": "object",
@@ -7998,6 +8076,12 @@
           "required": ["blank", "facing"],
           "additionalProperties": false,
           "properties": { "blank": { "$ref": "#/$defs/id" }, "facing": { "enum": ["up", "down", "left", "right"] } }
+        },
+        {
+          "type": "object",
+          "required": ["joint"],
+          "additionalProperties": false,
+          "properties": { "joint": { "$ref": "#/$defs/id" }, "middle": { "$ref": "#/$defs/coordinates" } }
         }
       ]
     },
@@ -8531,6 +8615,13 @@
     "query:test_fit": { "description": "The arguments of the view `test_fit` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:assembly": { "description": "The arguments of the view `assembly` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:mates": { "description": "The arguments of the view `mates` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:interface": {
+      "description": "The arguments of the view `interface` of hc_query(): the joint, or one of its interface steps or its interface sketch; the joint counts when both are given.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": { "mate": { "$ref": "#/$defs/id" }, "feature": { "$ref": "#/$defs/id" } }
+    },
     "query:mate_upkeep": { "description": "The arguments of the view `mate_upkeep` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:mate_pick": {
       "description": "The arguments of the view `mate_pick` of hc_query(): a face, an edge or a corner of a body, by its number.",
@@ -8946,6 +9037,7 @@
                     },
                     "gone": { "description": "Present for the holes or the mount of a part that was deleted: says so, as people read it (R-ASM-007 C4).", "type": "string" },
                     "free": { "description": "Present and true for a sketch that is not fully defined (R-HIST-008 C7).", "type": "boolean" },
+                    "link": { "$ref": "#/$defs/sketch_link" },
                     "value": {
                       "description": "Its key value; missing for a step without one.",
                       "type": "object",
@@ -8954,13 +9046,13 @@
                       "properties": { "name": { "type": "string" }, "mm": { "type": "number" }, "formula": { "type": "string" } }
                     },
                     "needs": {
-                      "description": "The steps that it needs, before it in the part, with what it takes from each: `sketch`, `plane`, `face`, `edge`, `body`.",
+                      "description": "The steps that it needs, before it in the part, with what it takes from each: `sketch`, `plane`, `face`, `edge`, `body`, or `link` for what the source of a linked sketch, `through`, is built from.",
                       "type": "array",
                       "items": {
                         "type": "object",
                         "required": ["id", "what"],
                         "additionalProperties": false,
-                        "properties": { "id": { "$ref": "#/$defs/id" }, "what": { "type": "string" } }
+                        "properties": { "id": { "$ref": "#/$defs/id" }, "what": { "type": "string" }, "through": { "$ref": "#/$defs/name" } }
                       }
                     }
                   }
@@ -12631,7 +12723,66 @@
         "refused": { "type": "string" }
       }
     },
-    "query:sketches": { "description": "The arguments of the view `sketches` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:sketches": {
+      "description": "The arguments of the view `sketches` of hc_query(): a part to link sketches into, for `loop`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "into": { "$ref": "#/$defs/id" } }
+    },
+    "sketch_link": {
+      "description": "The link of an instance (R-SKT-043): its source as it is called now, with its part, and `root`, the sketch at the end of the links, which is the one to change; `problem` says why the instance keeps its last shape. Without `part` and `root` the source is not in the project.",
+      "type": "object",
+      "required": ["sketch", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "sketch": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "part": { "$ref": "#/$defs/id" },
+        "partName": { "$ref": "#/$defs/name" },
+        "root": { "$ref": "#/$defs/id" },
+        "problem": { "type": "string", "minLength": 1 },
+        "placement": {
+          "description": "Where the instance is on its face, as `place_copy` changes it; the anchor with where it is in the source.",
+          "type": "object",
+          "required": ["anchor", "position", "rotation", "mirrored"],
+          "additionalProperties": false,
+          "properties": {
+            "anchor": {
+              "type": "object",
+              "required": ["kind", "at"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": { "enum": ["origin", "point", "centre", "outline"] },
+                "entity": { "$ref": "#/$defs/id" },
+                "spot": { "enum": ["start", "end", "center"] },
+                "at": { "$ref": "#/$defs/coordinates" }
+              }
+            },
+            "position": { "$ref": "#/$defs/coordinates" },
+            "rotation": { "type": "integer", "minimum": 0, "maximum": 3 },
+            "mirrored": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "sketch_linked_by": {
+      "description": "The instances of a sketch, also those of its instances, and the parts that hold one.",
+      "type": "object",
+      "required": ["sketches", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "sketches": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+          }
+        }
+      }
+    },
     "view:sketches": {
       "description": "What hc_query() gives for `sketches`: every sketch of the project in the order of the parts and their steps, with its part, tags, how many features use it (R-SKT-038 C2) and a key that changes when its shapes do (C5).",
       "type": "object",
@@ -12652,6 +12803,9 @@
               "uses": { "type": "integer", "minimum": 0 },
               "key": { "type": "string", "minLength": 1 },
               "tags": { "type": "array", "items": { "type": "string" } },
+              "link": { "$ref": "#/$defs/sketch_link" },
+              "linkedBy": { "$ref": "#/$defs/sketch_linked_by" },
+              "loop": { "description": "Why it cannot be linked into the part `into` (R-SKT-044 C2).", "type": "string", "minLength": 1 },
               "copiedFrom": {
                 "type": "object",
                 "required": ["sketch", "name"],
@@ -13706,6 +13860,42 @@
               }
             }
           }
+        }
+      }
+    },
+    "view:interface": {
+      "description": "The view `interface` of hc_query(): the interface sketch of a joint and what is made from it (R-SKT-045). `joint` is null when there is no such joint; the fields from `feature` on are there once shape and cut are.",
+      "type": "object",
+      "required": ["joint"],
+      "additionalProperties": false,
+      "properties": {
+        "joint": { "type": ["string", "null"] },
+        "name": { "type": "string" },
+        "still": { "$ref": "#/$defs/interface_side" },
+        "moving": { "$ref": "#/$defs/interface_side" },
+        "sketch": { "$ref": "#/$defs/id" },
+        "problem": { "description": "Why the two parts no longer meet.", "type": "string" },
+        "feature": { "description": "The step with the settings, in the still part.", "$ref": "#/$defs/id" },
+        "other": { "description": "The step in the moving part.", "$ref": "#/$defs/id" },
+        "adds": { "enum": ["still", "moving"] },
+        "depth": { "type": "number" },
+        "depthFormula": { "type": "string" },
+        "fit": { "enum": ["clearance", "running", "slip", "press"] },
+        "gap": { "description": "The typed clearance per side; missing while that of the fit counts.", "type": "number" },
+        "gapFormula": { "type": "string" }
+      }
+    },
+    "interface_side": {
+      "description": "A part of a joint, with the clearance per side of each fit for a cut in it, and where the number comes from. Below 0 the cut is smaller than the shape.",
+      "type": "object",
+      "required": ["id", "name", "fits"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "fits": {
+          "type": "object",
+          "additionalProperties": { "type": "object", "required": ["perSide", "source"], "additionalProperties": false, "properties": { "perSide": { "type": "number" }, "source": { "type": "string" } } }
         }
       }
     },

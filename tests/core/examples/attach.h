@@ -25,6 +25,8 @@ inline Set attach() {
                      {"add_from_sketch", R"({"feature":"sketch-2","from":"sketch-1"})"},
                      {"break_link", R"({"feature":"sketch-1","entities":["line-2"]})"},
                      {"tag_sketch", R"({"feature":"sketch-1","tags":[]})"},
+                     {"copy_sketch", R"({"linked":true,"from":"sketch-1","part":"part-1","attachment":{"plane":"top"},"position":[4,4]})"},
+                     {"unlink_sketch", R"({"feature":"sketch-3"})"},
                      {"rename_feature", R"({"feature":"extrude-1","name":"Block"})"},
                      {"project_feature", R"({"feature":"sketch-1","named":"extrude-1","on":true})"},
                      {"project_feature", R"({"feature":"sketch-1","named":"extrude-1","on":false})"},

@@ -3,6 +3,8 @@
  * Previews beside the rebuild.
  */
 #include "core/eval/preview.h"
+#include "core/assembly/interfaces.h"
+#include "core/attach/attachment.h"
 #include "core/eval/next_job.h"
 
 #include <algorithm>
@@ -60,11 +62,17 @@ std::string changed_feature(const core::Model &before, const core::Model &after)
             } else if (different.empty() && was.at(feature->id) != feature.get())
                 different = feature->id;
         }
-    return added.empty() ? different : added;
+    const auto &changed = added.empty() ? different : added;
+    const auto feature = core::attach::feature_of(after, changed);
+    const auto main = feature ? assembly::main_step(after, *feature) : nullptr;
+    const auto cuts = main ? assembly::cutting_step(after, *main) : nullptr;
+    return cuts ? cuts->id : changed;
 }
 
-std::optional<PreviewPlan> preview_plan(const core::Model &model, std::string_view step) {
-    const auto all = plan_of(model);
+namespace {
+
+/** What a body needs up to and with one of its steps; nothing when no body has it. */
+std::optional<PreviewPlan> up_to(const core::Model &model, const Plan &all, std::string_view step) {
     const auto holds = [&](const Body &body) { return std::ranges::any_of(body.steps, [&](const Step &one) { return one.id == step && !is_added(one); }); };
     const auto found = std::ranges::find_if(all.bodies, holds);
     if (found == all.bodies.end())
@@ -75,6 +83,36 @@ std::optional<PreviewPlan> preview_plan(const core::Model &model, std::string_vi
             const auto it = std::ranges::find_if(body.steps, [&](const Step &one) { return one.id == step; });
             body.steps.erase(it + 1, body.steps.end()); // what comes after it is not being set
         }
+    return preview;
+}
+
+/** The step in the other part that belongs to an interface step; empty for none. */
+std::string partner_of(const core::Model &model, std::string_view step) {
+    const auto feature = core::attach::feature_of(model, step);
+    const auto main = feature ? assembly::main_step(model, *feature) : nullptr;
+    if (!main)
+        return {};
+    if (main->id != step)
+        return main->id;
+    const auto others = assembly::other_steps(model, main->id);
+    return others.empty() ? std::string() : others.front()->id;
+}
+
+} // namespace
+
+std::optional<PreviewPlan> preview_plan(const core::Model &model, std::string_view step) {
+    const auto all = plan_of(model);
+    auto preview = up_to(model, all, step);
+    const auto partner = preview ? partner_of(model, step) : std::string();
+    if (partner.empty())
+        return preview;
+    if (auto other = up_to(model, all, partner)) {
+        preview->also_body = other->body;
+        preview->also = partner;
+        for (auto &body : other->plan.bodies)
+            if (std::ranges::find(preview->plan.bodies, body.id, &Body::id) == preview->plan.bodies.end())
+                preview->plan.bodies.push_back(std::move(body));
+    }
     return preview;
 }
 
@@ -99,6 +137,12 @@ Ghost ghost_of(const Results &results, const PreviewPlan &plan, Measured *before
                     ghost.failure = one.failure;
         return ghost;
     }
+    if (const auto *other = plan.also.empty() ? nullptr : results.body(plan.also_body))
+        for (const auto &one : other->steps)
+            if (one.id == plan.also && one.state == State::failed) {
+                ghost.failure = one.failure;
+                return ghost;
+            }
     if (it->state == State::suppressed || !it->solid)
         return ghost;
     if (it->state == State::check)

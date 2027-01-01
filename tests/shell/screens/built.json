@@ -1127,11 +1127,7 @@
         "Show as reference"
       ]
     },
-    "E5": {
-      "except": {
-        "Linked copies are not built yet": "the hover text of the grey Use here ▸ Linked"
-      }
-    },
+    "E5": {},
     "E6": {
       "state": "placing",
       "words": [
@@ -1140,6 +1136,30 @@
         "OK"
       ]
     }
+  },
+  "SCR-SKETCH-07": {
+    "E1": {
+      "state": "an instance"
+    },
+    "E2": {
+      "state": "menu",
+      "words": [
+        "Unlink"
+      ]
+    },
+    "E3": {}
+  },
+  "SCR-SKETCH-08": {
+    "E1": {
+      "state": "menu",
+      "words": [
+        "Interface sketch"
+      ]
+    },
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {}
   },
   "SCR-HELP-03": {
     "E3": {

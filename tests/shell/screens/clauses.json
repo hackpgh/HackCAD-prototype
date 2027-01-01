@@ -1344,8 +1344,28 @@
       "E2": "Filter row | part, tag, and Used / Not used | filters combine",
       "E3": "Sketch card | a thumbnail (the sketch seen straight on, drawn at 160 × 110 and shown at half that size), the name, the part and \"Used 3 times\", \"Used once\" or \"Not used\" | a row of a list; a click selects it",
       "E4": "Choices with a sketch open | Add to this sketch, Show as reference | under the list, for the selected card, while a sketch is open; not for the open sketch itself; hovering one shows in the canvas what it would do; a choice that cannot be made is grey with the reason as its hover text (S5)",
-      "E5": "Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | under the list while a card is selected and no sketch is open; Linked is grey with the hover text \"Linked copies are not built yet\"; Copy asks for a face in the hint row, then places the copy as E6 says",
-      "E6": "Placement handles | the list Anchor (Centre of the outline, Centre of circle n, Point n, Origin), a Rotate 90° button, a Mirror button, OK | in the hint row while the copy is placed; the ghost follows the pointer by its anchor and snaps to the face's edges, their ends, its centre and its origin"
+      "E5": "Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | under the list while a card is selected and no sketch is open; both ask for a face in the hint row, then place the sketch as E6 says; Linked keeps following its source (SCR-SKETCH-07)",
+      "E6": "Placement handles | the list Anchor (Centre of the outline, Centre of circle n, Point n, Origin), a Rotate 90° button, a Mirror button, OK | in the hint row while the copy is placed; the ghost follows the pointer by its anchor and snaps to the face's edges, their ends, its centre and its origin; a linked sketch that is placed again keeps its anchor, and the list is hidden"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-SKETCH-07": {
+    "title": "Linked sketch chip and banner",
+    "clauses": {
+      "E1": "Chain chip | \"Linked · Hole pattern in Plate\" | beside the drawing of the selected instance in the view; in the tree and in the history a small chain on its row and its step, with the same words on hover; a click goes to the source",
+      "E2": "Unlink | Unlink, Go to its source, Place again… | on the right-click menu of the instance in the tree, in the history and in the view; Unlink turns the instance into a normal copy, Place again… moves, turns or mirrors it",
+      "E3": "Source banner | \"Changes affect 3 parts\" with the part names on hover | above the canvas while a linked-to sketch is being edited"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-SKETCH-08": {
+    "title": "Interface sketch panel",
+    "clauses": {
+      "E1": "Interface sketch command | on a selected joint's right-click menu in the list of joints | opens a sketch on the face of the still part where the parts meet; for a joint that has one, opens that again",
+      "E2": "Adds it | the part that gets the shape added | a dropdown of the joint's two parts",
+      "E3": "Cuts it | the other part | a text that follows E2; a swap arrow beside it exchanges the two",
+      "E4": "Fit | Clearance, Running, Slip or Press | under it the field Per side with the number of the fit, which can be typed over, the profile that the number comes from, and a magnified section that shows the gap",
+      "E5": "Depth | how far the shape stands out of one part and into the other (SCR-PARAM-02) | one value for both"
     },
     "not_in_mockup": []
   },

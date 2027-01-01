@@ -25,6 +25,7 @@ class SketchInPlace;
 class SketchMode;
 class SketchPatternPanel;
 class SketchTextPanel;
+class SourceBanner;
 class TurningPanel;
 
 /**
@@ -41,6 +42,10 @@ public:
 
     /** The sketch mode, which lives as long as this. */
     SketchMode &mode() const { return *m_mode; }
+    /** The selected sketches in the view; null when the view has gone. */
+    SketchInPlace *inPlace() const;
+    /** Puts the panel of a mode that works beside the open sketch above the shapes and the rules, in the properties. */
+    void insertPanel(QBoxLayout &properties, QWidget &panel);
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override;
@@ -59,6 +64,7 @@ public:
 
 private:
     void refresh();
+    void showSource();
     void showBodies();
     /** Lets the shapes of library parts into the open sketch, from the library beside it (R-LIB-019). */
     void joinLibrary();
@@ -66,6 +72,7 @@ private:
     SketchMode *m_mode;
     QPointer<SketchBar> m_bar;
     QPointer<LostFaceBanner> m_lostFace;
+    QPointer<SourceBanner> m_source;
     QPointer<PlaneButtons> m_planes; ///< The origin planes while a new sketch waits for one, SCR-SKETCH-01.E15.
     QPointer<HiddenMarks> m_hidden;
     QPointer<MarkToggle> m_marks;
@@ -80,6 +87,7 @@ private:
     QPointer<TurningPanel> m_turning; ///< SCR-WOOD-06
     QPointer<OverlayPanel> m_overlays; ///< SCR-SKETCH-02.E9
     QPointer<LibraryRail> m_library;
+    Project &m_project;
     ToolRegister &m_tools;
     ModelTree &m_tree;
     Timeline &m_timeline;

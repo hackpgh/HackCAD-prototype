@@ -16,6 +16,7 @@
 #include "sketch_values.h"
 #include "sketch_bar.h"
 #include "sketch_in_place.h"
+#include "sketch_links.h"
 #include "sketch_mode.h"
 #include "sketch_pattern_panel.h"
 #include "sketch_shelf.h"
@@ -31,7 +32,7 @@
 #include <vector>
 
 SketchPart::SketchPart(const ModeHost &host)
-    : m_mode(new SketchMode(host.project, host.selection, host.tools, host.viewport)), m_library(&host.library), m_tools(host.tools), m_tree(host.tree), m_timeline(host.timeline),
+    : m_mode(new SketchMode(host.project, host.selection, host.tools, host.viewport)), m_library(&host.library), m_project(host.project), m_tools(host.tools), m_tree(host.tree), m_timeline(host.timeline),
       m_viewport(host.viewport), m_settings(host.settings) {
     m_mode->setParent(this);
     setParent(&host.owner);
@@ -39,6 +40,9 @@ SketchPart::SketchPart(const ModeHost &host)
     host.addBar(m_bar);
     m_lostFace = new LostFaceBanner;
     host.aboveView.insertWidget(0, m_lostFace);
+    m_source = new SourceBanner;
+    host.aboveView.insertWidget(0, m_source); // SCR-SKETCH-07.E3
+    connect(&host.project, &Project::changed, this, &SketchPart::showSource);
     m_planes = new PlaneButtons; // after the sentence (SCR-SKETCH-01.E15)
     host.hintRow.addWidget(m_planes);
     m_hidden = new HiddenMarks; // left of the filter (R-SKT-046 C6)
@@ -160,6 +164,7 @@ void SketchPart::joinLibrary() {
 SketchPart::~SketchPart() {
     delete m_bar.data(); // the window may be deleting them already
     delete m_lostFace.data();
+    delete m_source.data();
     delete m_planes.data();
     delete m_hidden.data();
     delete m_marks.data();
@@ -174,6 +179,10 @@ SketchPart::~SketchPart() {
     delete m_overlays.data();
 }
 
+SketchInPlace *SketchPart::inPlace() const { return m_inPlace; }
+
+void SketchPart::insertPanel(QBoxLayout &properties, QWidget &panel) { properties.insertWidget(properties.indexOf(m_text), &panel); }
+
 /** Shows the controls of the open sketch, or of none, and says so to the window. */
 void SketchPart::refresh() {
     const auto &sketch = m_mode->sketch();
@@ -184,6 +193,7 @@ void SketchPart::refresh() {
     if (m_library)
         m_library->setSketch(sketch ? sketch->id : QString());
     m_lostFace->setVisible(sketch && sketch->lostFace);
+    showSource();
     const auto *placement = m_mode->placement();
     m_planes->setVisible(!sketch && placement && placement->isPicking() && !placement->isAttaching()); // only for a new sketch (I9)
     m_hidden->setVisible(sketch && m_hidden->count() > 0);
@@ -204,6 +214,13 @@ void SketchPart::refresh() {
     m_tree.showOpen(sketch ? sketch->id : QString());
     m_timeline.showOpen(sketch ? sketch->id : QString());
     announce();
+}
+
+/** Says how many parts follow the open sketch (SCR-SKETCH-07.E3). */
+void SketchPart::showSource() {
+    const auto &sketch = m_mode->sketch();
+    if (m_source)
+        m_source->showParts(sketch ? linkedBy(m_project, sketch->id).parts : QStringList());
 }
 
 /**

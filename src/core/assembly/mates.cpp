@@ -437,7 +437,9 @@ std::string name_at(const Model &model, const std::string &place) {
     return one ? one->name : id;
 }
 
-std::string pair_words(const Model &model, const Mate &mate) { return name_at(model, mate.moving.place) + " on " + name_at(model, mate.still.place); }
+std::string pair_words(const Model &model, const Mate &mate) {
+    return mate.name.empty() ? name_at(model, mate.moving.place) + " on " + name_at(model, mate.still.place) : mate.name;
+}
 std::string words(const Model &model, const Mate &mate) { return said(mate.type) + ": " + pair_words(model, mate); }
 
 void settle(const Model &before, Model &after) {

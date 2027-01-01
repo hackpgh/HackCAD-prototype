@@ -1,6 +1,7 @@
 #include "core/assembly/mate_commands.h"
 
 #include "core/assembly/instances.h"
+#include "core/assembly/interfaces.h"
 #include "core/assembly/lists.h"
 #include "core/assembly/mate_frames.h"
 #include "core/assembly/mate_picks.h"
@@ -247,6 +248,24 @@ void drop_automatic(Model &model, const Mate &mate) {
     });
 }
 
+/** Takes the name of the arguments; an empty one gives it that of its two parts again. */
+void take_name(Mate &mate, const json::Value &args) {
+    if (args.member("name"))
+        mate.name = text_in(args, "name");
+}
+
+/** Why a joint cannot go to other parts: a shape on one and a cut in the other are made for it. */
+std::optional<Clash> built_in(const Model &model, const Mate &mate) {
+    if (!sketch_of_joint(model, mate.id))
+        return std::nullopt;
+    const auto names = [&](const End &end) {
+        const auto there = reached(model, mate.parent, end.place);
+        const auto *part = there ? core::attach::part_of(model, end.name.feature) : nullptr;
+        return part ? part->name : name_at(model, end.place);
+    };
+    return no("The interface sketch of this joint belongs to " + names(mate.still) + " and " + names(mate.moving) + ". Delete it before the joint goes to other parts or faces.");
+}
+
 // ----------------------------------------------------------------------------------------------------------- the commands
 
 Tried add_mate(const Model &before, const json::Value &args) {
@@ -263,6 +282,7 @@ Tried add_mate(const Model &before, const json::Value &args) {
         return std::move(*clash);
     mate.id = "mate-" + next_number(result.model, "mate");
     drop_automatic(result.model, mate);
+    take_name(mate, args);
     result.name = words(before, mate);
     const auto id = mate.id;
     keep(result.model, std::move(mate));
@@ -282,6 +302,8 @@ Tried edit_mate(const Model &before, const json::Value &args) {
     const auto *type = args.member("type");
     const auto *still = args.member("still"), *moving = args.member("moving");
     if (type || still || moving) {
+        if (auto clash = built_in(before, *was))
+            return std::move(*clash);
         if (type)
             mate.type = *type_named(*type->as<std::string>());
         if (auto clash = join(result.model, mate, still ? *still : to_json(was->still), moving ? *moving : to_json(was->moving), args))
@@ -310,6 +332,7 @@ Tried edit_mate(const Model &before, const json::Value &args) {
     if (auto clash = limit(result.model, mate, args))
         return std::move(*clash);
     drop_automatic(result.model, mate);
+    take_name(mate, args);
     result.name = words(before, mate);
     const bool elsewhere = json::write(to_json(mate.still)) != json::write(to_json(was->still)) ||
                            json::write(to_json(mate.moving)) != json::write(to_json(was->moving)) || mate.offset != was->offset || mate.type != was->type;
@@ -370,6 +393,7 @@ Tried repeat_mate(const Model &before, const json::Value &args) {
         Mate mate = *first;
         mate.id = "mate-" + next_number(result.model, "mate");
         mate.automatic = false;
+        mate.name.clear();
         mate.moving.place = place_with(first->moving.place, id);
         double nearest = std::numeric_limits<double>::infinity();
         for (const auto &other : before.instances) {
