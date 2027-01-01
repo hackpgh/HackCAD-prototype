@@ -1,0 +1,61 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "night-light — HackCAD", id: "DLG-CAM-07", device: .wide)
+
+AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", hint: "The size below tells whether the unit is right") tools: {
+  CamTools(); ToolButton("Import copper layers")
+} left: {
+  Label("Job").bold()
+  Text("No job yet").foregroundStyle(.secondary).padding(.horizontal, 6)
+  Spacer()
+} viewport: {
+  Viewport(picture: "SCR-CAM-05/board.svg", cube: "shared/cube-top.svg")
+} right: {
+  Label("Import copper layers")
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    HStack(spacing: 6) { Text("Files of the board").bold(); Callout(1) }
+    FormLayout {
+      FormRow("Top copper:") { HStack(spacing: 4) { PushButton("top.svg"); Text("×") } }
+      FormRow("Bottom copper:") { PushButton("Choose a file…") }
+      FormRow("Holes:") { HStack(spacing: 4) { PushButton("holes.dxf"); Text("×") } }
+      FormRow("Board outline:") { HStack(spacing: 4) { PushButton("outline.svg"); Text("×") } }
+      FormRow("Unit of the files:") { ComboBox("Millimetres") }
+      FormRow("Thickness:") { LineEdit("1.6 mm") }
+      FormRow("Copper:") { LineEdit("0.035 mm") }
+      FormRow("Machine:") { ComboBox("Shapeoko 3 XL") }
+    }
+    .id("E1").ref("F-CAM-8.AC1")
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("60 × 40 mm")
+        Text("14 pieces of copper on the top")
+        Text("Holes: 12 × 0.9 mm, 30 × 1 mm")
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).id("E2")
+      Callout(2)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 4) {
+        Image("DLG-CAM-07/copper.svg").resizable().frame(width: 200, height: 134)
+        Text("Top copper, seen from above").font(.caption).foregroundStyle(.secondary)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).id("E5")
+      Callout(5)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      Text("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.").font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).id("E6")
+      Callout(6)
+    }
+    Spacer()
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading) { RedLine(text: "The board outline is not closed. A gap of 0.3 mm is at 12, 40. Close it in the program that made the file.") }.frame(maxWidth: .infinity).id("E3").ref("F-CAM-8.AC5")
+      Callout(3)
+    }
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Make the job", default: true).id("E4"); Callout(4) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Case")
+  RollbackBar()
+}

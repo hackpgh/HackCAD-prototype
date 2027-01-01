@@ -6,8 +6,8 @@ verifies: [C1, C2, C5]
 
 **Runner.** GoogleTest (core)
 
-**Given** the board's copper from the board itself, as SVG and as DXF.
+**Given** the board's copper as SVG and as DXF, each in millimetres and in inches.
 
 **When** isolation is made from each.
 
-**Then** the three paths are equal within 0.01 mm, every net is separated, and no trace is narrower by more than 0.02 mm.
+**Then** the four paths are equal within 0.01 mm, every net is separated, and no trace is narrower by more than 0.02 mm.

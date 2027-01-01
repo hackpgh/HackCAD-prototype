@@ -601,10 +601,11 @@ A profile of the space or of the member takes the place of the shipped one with 
 - The drawing engine must describe the steps for the file mode that was posted, including when Z is touched off or measured again.
 - The drawing engine must mark a sheet for dry-run files with DRY RUN, and must not print a sheet for a job that cannot be posted.
 - The drawing engine must fit two setups and eight bits on one Letter or A4 page at a text size of at least 9 pt, and must number the pages if more are needed.
+- The drawing engine must add for a job with an isolation the checks of a circuit board: the blank flat and measured, dust extraction and a mask, and the nets tested with a meter afterwards.
 
 **Rationale.** The sheet "carries the whole procedure to the machine on one page" (SRC-20#p28). The free space matters because software can check the size of a job but not its position. The text size and the limit of eight bits are assumed.
 
-**As built.** The sheet is drawn by the app window from the answer of the G-code post, and its preview is the page that is printed. The pictures become smaller before a second page is begun. The sheet names the files that were saved last; before that it says that they are not saved yet. That the pins need the most room below the zero is checked in the core.
+**As built.** The sheet is drawn by the app window from the answer of the G-code post, and its preview is the page that is printed. The pictures become smaller before a second page is begun. The sheet names the files that were saved last; before that it says that they are not saved yet. That the pins need the most room below the zero is checked in the core. The checks of a circuit board stand in a box of their own, so that the page of every other job stays as it is (#100).
 
 **Verification.** GoogleTest reads the generated PDF's text. A manual test has another member follow the sheet. Someone who has not seen the screen can run both sides from the sheet.
 
@@ -729,17 +730,24 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Requirement.** Instead of etching, a V-bit cuts the copper away around every trace and pad. The width of the cut depends on the bit's angle, its tip and the depth. Where two traces are closer than that width, the bit would cut into copper, so the gap is marked and not cut in silence.
 
-- The toolpath engine must accept copper, hole and outline layers from a board, or from imported SVG or DXF files assigned to those roles, and must report an open outline by layer and place.
+- The toolpath engine must accept copper, hole and outline layers from imported SVG or DXF files assigned to those roles, should accept them from a board of the project, and must refuse an outline that is open or crosses itself and report it by layer and place.
 - The toolpath engine must work out the width of one pass as tip width + 2 x depth x tan(angle / 2).
 - The toolpath engine must cut the first pass so that its inner edge follows the copper, and further passes outwards with the chosen overlap, so that n passes clear w + (n - 1) x w x (1 - overlap); the defaults are 3 passes and 50%.
 - The toolpath engine must not remove copper that belongs to a trace or pad by more than 0.02 mm.
-- The toolpath engine must mark every gap between different nets that is narrower than one pass, with both widths, must leave such a gap uncut, and must treat it as a finding that blocks posting.
+- The toolpath engine must mark every gap between different nets that is narrower than one pass by more than 0.005 mm, with both widths, must count each separate piece of copper as a net, must leave such a gap uncut, and must treat it as a finding that blocks posting.
 - The toolpath engine must offer an owned bit, or a smaller depth down to the copper's thickness plus 0.03 mm, that would fit the narrowest gap, if there is one.
 - The toolpath engine must refuse a depth less than the copper's thickness (0.035 mm by default) or greater than 0.5 mm.
+- The toolpath engine must name what a layer has and HackCAD does not read as drawn, by kind, count and the place of the first, and must refuse a copper layer in which that may be a filled shape, a clip path, a mask, a line of uneven width, a rule of a style sheet (named by its selector), a colour that it does not know or a path that ends at a mistake.
+- The toolpath engine must refuse a copper layer with white over copper, however the file writes white, with the place, except a drill mark inside a pad, and must name the colours of an SVG copper layer that has more than one, since all count as copper.
+- The toolpath engine must say that it cannot tell which way round the bottom is when the holes fit it both ways or there are none, must say so when none of the holes meets the copper of a side, and must show one side of the copper as seen from above.
+- The toolpath engine must warn when Z is not zeroed on the copper that the thickness of the blank has to be measured.
+- The app window must say where the job is made and at the isolation that the dust is harmful, and at the isolation what the calculation does not know: whether the blank is flat, the tip and the zero are right, and the files match the drawing.
 
-**Rationale.** An uncut gap is a short circuit, so it has to block posting (SRC-16#p26). **Assumed:** 3 passes, 50% overlap, the depth limits, and a tip of 0.1 mm for the night light's 30° V-bit; its source gives no tip width (SRC-21#p2).
+**Rationale.** An uncut gap is a short circuit, so it has to block posting (SRC-16#p26). **Assumed:** 3 passes, 50% overlap, the depth limits, and a tip of 0.1 mm for the night light's 30° V-bit; its source gives no tip width (SRC-21#p2). As built (#100), the layers come from files; a board of the project follows with #125. A file does not name its nets, so a trace that is broken by mistake counts as two. A gap that is at most 0.005 mm narrower than the pass is cut, and each side loses less than that; the value is assumed. With an overlap under 50%, thin threads of copper can stay between passes. The simulation checks the finished moves against the copper once more.
 
-**Verification.** GoogleTest works out widths by formula and floods the copper after the cut to look for connections. After isolation, every net is separated from its neighbours in the simulation, or the gap is named.
+**What a file says and HackCAD does not read.** Copper that is left out is cut away, and copper that is invented joins two nets; neither shows in the paths. So nothing is left out without a word. In DXF, `SOLID` and `TRACE` are read as filled shapes; `HATCH` and every other kind is named. In SVG, a line without length is a dot with the shape of its cap, and what is fully transparent is not there; half transparent shapes count as copper, with a note. White over copper is refused and not taken away. Colours are compared by their value; a gap painted in any other colour than white counts as copper, and the note with the colours is the only sign of it. DXF files get no such note (#445). Which way round a bottom is, is judged by the holes that hit copper; on a board that is the same both ways nothing can be judged, and the member has to compare the picture. The words about dust are general and give no limits, because no source for them was at hand. An SVG contour that is drawn with a line of 0.1 mm or more is still read as a trace along that line, without a note (#443).
+
+**Verification.** GoogleTest works out widths by formula and floods the copper after the cut to look for connections, also on random copper on both sides, on a raster that shares nothing with the calculation. After isolation, every net is separated from its neighbours in the simulation, or the gap is named.
 
 ---
 
@@ -755,8 +763,12 @@ A profile of the space or of the member takes the place of the shipped one with 
 - The toolpath engine must drill with an owned drill within 0.05 mm of the hole's size, or mark the operation "needs a bit" and name the nearest one.
 - The toolpath engine must cut the outline with a bit of at most 2 mm by default, with four tabs of 2 x 0.5 mm, and must keep the outline cut 0.2 mm or more away from copper, reporting where that is not possible.
 - The toolpath engine must drill 0.5 mm into the spoilboard and no deeper.
+- The toolpath engine must turn a board with copper on the bottom alone over for its one setup, and order it like a single-sided board.
+- The toolpath engine must name a hole that cuts more than 0.02 mm into copper that is not its own pad, with its place, and treat it as a finding that blocks posting.
+- The toolpath engine must name every hole that has no copper on either side, with its place, and must not block the job for it: a hole for a screw is right that way, a hole for the leg of a part is not.
+- The toolpath engine must say for a board with copper on both sides and holes that the holes are not plated, so that the sides have to be joined by hand.
 
-**Rationale.** "Drilling comes before the outline, so the board stays held down until the last cut" (SRC-21#p14). The hole counts are from SRC-21#p13. The order of the double-sided board follows SRC-16#p26. The sizes of the tabs and distances are assumed.
+**Rationale.** "Drilling comes before the outline, so the board stays held down until the last cut" (SRC-21#p14). The hole counts are from SRC-21#p13. The order of the double-sided board follows SRC-16#p26. The sizes of the tabs and distances are assumed. As built (#100), the drill that is used counts for its hole, also when it is up to 0.05 mm wider. Copper too near to the outline is a warning and does not block posting; the distance is there for a clean edge. Cut-outs inside the board get no tabs and are cut before the holes are drilled (#441), and a hole drawn as a wide ring is read at the middle of its line (#442). No board has been milled yet.
 
 **Verification.** GoogleTest with the night light and the double-sided handheld board. The board milled at the space is the stage gate. The night light's job lists four operations, with 12 holes of 0.9 mm and 30 of 1.0 mm.
 

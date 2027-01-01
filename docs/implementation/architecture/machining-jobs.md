@@ -94,7 +94,7 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 - **The blank is a box** along the axes of the model. A blank body, such as a casting, counts with its outer box, for the paths too; only the [simulation](toolpath-simulation.md) and the check of the grip take its real shape.
 - **Room for clamps** beside the blank is not part of this check; nor is the height of the blank against the travel in Z. The simulation finds a move that goes further than the machine, also in Z.
 - **A piece from the stock library** has to be as thick as the part or thicker: "3/4 in" plywood is 23/32 in, so it does not hold a part of exactly 3/4 in.
-- **The traces of a circuit board** are not milled yet (#125).
+- **A circuit board** is [milled from imported files](board-milling.md); a board drawn in HackCAD has no job yet (#125).
 
 ## Revision history
 
@@ -112,3 +112,4 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 | 9 | 2026-12-30 | What holds the blank is part of a setup, and the simulation has its own page (#95) |
 | 10 | 2026-12-31 | Add setup asks how the blank is turned; both sides have their own page (#94) |
 | 11 | 2026-12-31 | The list says when posted files no longer match the job (#96) |
+| 12 | 2026-12-31 | A circuit board from files can be milled; it has its own page (#100) |

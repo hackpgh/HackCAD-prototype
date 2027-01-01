@@ -5,7 +5,7 @@ id | kind | status | version r# | page | title
 A-API-1 | architecture | active | 0.21.3 r24 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | pending r4 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
-A-CAM-1 | architecture | active | pending r4 | ARCH.1 | Toolpath engine
+A-CAM-1 | architecture | active | pending r5 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
 A-DOC-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Document store and command log
@@ -141,15 +141,15 @@ R-CAM-024 | requirements | active | pending r2 | REQ.CAM | Motion rules in every
 R-CAM-025 | requirements | active | pending r2 | REQ.CAM | Dialect templates and the file's summary
 R-CAM-026 | requirements | active | pending r2 | REQ.CAM | Bit changes follow the machine's profile
 R-CAM-027 | requirements | active | pending r2 | REQ.CAM | Dry run on by default for a first job
-R-CAM-028 | requirements | active | pending r1 | REQ.CAM | One-page setup sheet
+R-CAM-028 | requirements | active | pending r2 | REQ.CAM | One-page setup sheet
 R-CAM-029 | requirements | active | 0.3.0 r1 | REQ.CAM | Guided setup of an unknown machine
 R-CAM-030 | requirements | active | 0.3.0 r1 | REQ.CAM | Air-cut test and corrections
 R-CAM-031 | requirements | active | 0.2.0 r0 | REQ.CAM | Grayscale image to relief body
 R-CAM-032 | requirements | active | 0.2.0 r0 | REQ.CAM | Depth map from a model or mesh
 R-CAM-033 | requirements | active | 0.2.0 r0 | REQ.CAM | Relief roughing and finishing
 R-CAM-034 | requirements | active | 0.2.0 r0 | REQ.CAM | Lost detail and relief calculation time
-R-CAM-035 | requirements | active | 0.2.0 r0 | REQ.CAM | Isolation cuts around copper
-R-CAM-036 | requirements | active | 0.3.0 r1 | REQ.CAM | Board sequence: drilling, flip and outline
+R-CAM-035 | requirements | active | pending r3 | REQ.CAM | Isolation cuts around copper
+R-CAM-036 | requirements | active | pending r3 | REQ.CAM | Board sequence: drilling, flip and outline
 R-CAM-037 | requirements | active | 0.3.0 r1 | REQ.CAM | Height map for shallow cuts
 R-CAM-038 | requirements | active | 0.3.0 r1 | REQ.CAM | Mill this board
 R-CAM-039 | requirements | active | 0.2.0 r0 | REQ.CAM | Touching nets block posting
@@ -245,7 +245,7 @@ R-FEAT-023 | requirements | active | 0.19.13 r1 | REQ.FEAT | Size a hole from th
 R-FEAT-024 | requirements | active | 0.19.13 r1 | REQ.FEAT | Cut a socket shaped like the part it holds
 R-FEAT-025 | requirements | active | 0.19.13 r1 | REQ.FEAT | Show the gap and test a fit before the long print
 R-FEAT-026 | requirements | active | 0.19.15 r1 | REQ.FEAT | Run a profile around picked edges
-R-FEAT-027 | requirements | active | pending r2 | REQ.FEAT | Put a drawing on a face at an exact size
+R-FEAT-027 | requirements | active | pending r4 | REQ.FEAT | Put a drawing on a face at an exact size
 R-FEAT-028 | requirements | active | 0.21.4 r1 | REQ.FEAT | Raise or engrave text and artwork
 R-FEAT-029 | requirements | active | 0.21.4 r1 | REQ.FEAT | Engrave scales and the router-table fence scale
 R-FEAT-030 | requirements | active | 0.21.0 r3 | REQ.FEAT | Join two bodies with snap fits

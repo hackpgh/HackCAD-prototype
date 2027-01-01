@@ -96,6 +96,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `job_plan` | optional `machine`, `body`, `blank`, `zero` | What a job would be before it is made: the bodies it can cut, the blank, its size as text, whether it fits, and why not |
 | `setup_turn` | `job`, optional `setup` and what is chosen for it: `flip`, `pins` or `diameter`, `margin` | [How the blank is turned](two-sided-jobs.md) before a setup: the sentence, the pictures, the pins, their check and what to know about them |
 | `side_export` | `job`, `setup`, `format` (`dxf` or `svg`) | The text of [one side as a drawing](two-sided-jobs.md#a-side-as-a-drawing), its layers and what is not in it, or why there is none |
+| `board_import` | `args`, the files as `import_board` takes them | [What the files of a circuit board hold](board-milling.md), its size, copper and holes, and what is wrong with them, before anything is made; also read apart |
+| `board_milling` | `job`, `bits` as `hc_bits_text` gives them | [The isolations of a board](board-milling.md): the width of a cut, the narrow gaps, the bit or depth that would fit, and holes without a drill; also read apart |
 | `text_outlines` | `words`; optional `font`, `letters`, `align` | The outlines of [words while they are typed](decoration.md) |
 | `artwork` | `feature` | What a step that raises or engraves something is made of ([Decoration and inlay](decoration.md)) |
 | `turning` | `feature`; optional `square` | The sketch of a [turning profile](turning.md), and how much of the blank would stay square |
@@ -280,6 +282,8 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `drive_joint` | `mate`, `value`, optional `freedom`: brings a joint there with all that goes with it, or as far as a limit lets it, which a notice says | Undo, one step for a whole run |
 | `add_job`, `change_job` | `machine` with `id` and `name`, `body`; optional `blank`, `zero`, `name`, `material`, and `travel` of the machine for the check that the blank fits; to change it `job` and what changes ([Machining jobs](machining-jobs.md)); to make it optional `fromModel`, with the [cuts of the model](toolpaths.md#which-cuts-a-part-asks-for) | Undo, the name of the job |
 | `add_setup`, `change_setup`, `delete_setup` | `job`, or `setup` for one that exists; optional `flip` (`none`, `x`, `y`) and `pins`, or `diameter` for two pins in the margin, with another `margin` in the same step ([Jobs that cut both sides](two-sided-jobs.md)). The last setup of a job stays | Undo, the setup |
+| `import_board` | `outline` and `top`, `bottom` or both, each with `name`, `text` and, when the file names none, `unit`; optional `holes`, `thickness`, `copper`, `bottomFromBelow`, `name`, and `job` as `add_board_job` takes it ([Milling a circuit board](board-milling.md)) | Undo, the board as a part, with its job when asked |
+| `add_board_job` | `machine`, `body` of a board; optional `bits` | Undo, the job with its setups, isolation, holes and outline |
 | `add_model_operations` | `setup` | Undo, an [operation for each shape](toolpaths.md#which-cuts-a-part-asks-for) that has none yet |
 | `add_operation`, `change_operation`, `move_operation`, `delete_operation` | `setup` and `type`, or `operation`; optional `name`, `bit` or `tool`, `need`, `settings`, `depthFromBlank` ([a typed depth](toolpaths.md#from-where-a-depth-counts)), `limits` of the machine, `geometry`, `on`; to move it `to` and another `setup` | Undo, the operation |
 | `renumber_tools` | `job` | Undo; the bits of the job are T1, T2 and so on in the order of use |
@@ -363,6 +367,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `assembly` | `assembly/fix_fit.cpp`: `fix_fit`; `assembly/build_order.cpp`: `set_build_order` ([Test fit and build order](test-fit.md)); `assembly/instance_commands.cpp` ([Assembly](assembly.md)); `assembly/mate_commands.cpp`, `offers.cpp` ([Joints](assembly-joints.md)); `assembly/link_commands.cpp` ([Links and motors](assembly-links.md)); `assembly/gear_commands.cpp`, `gear_motors.cpp` ([Printed gears](gears.md)) | `assembly/views.cpp`: `test_fit`, `build_order` (both also read apart); `instance_views.cpp`: `assembly`; `mate_views.cpp`: the `mate_` views; `link_views.cpp`: `links`, `link_preview`, `drive_preview` (also read apart); `gear_views.cpp`: `gear_plan`, `mesh_check` (both also read apart) | `tests/core/examples/assembly.h` |
 | `plans` | `plans/choice.cpp`: `set_plan_set` ([Printed plans](plans.md)) | `plans/views.cpp`: `plan_set` (also read apart) | `tests/core/examples/plans.h` |
 | `cam` | `cam/commands.cpp`: `add_`/`change_`/`delete_` `job`, `setup`, `operation`, `move_operation`, `add_model_operations` and `renumber_tools` ([Machining jobs](machining-jobs.md)) | `cam/views.cpp`: `jobs`, `job_plan`; `cam/choice_view.cpp`: `bit_choice`; `cam/toolpaths_view.cpp`: `toolpaths`; `cam/turn_view.cpp`: `setup_turn`; `cam/side_export.cpp`: `side_export` | `tests/core/examples/cam.h` |
+| `board_milling` | `cam/board_commands.cpp`: `import_board`, `add_board_job` ([Milling a circuit board](board-milling.md)) | `cam/board_views.cpp`: `board_import`, `board_milling` (both also read apart) | `tests/core/examples/board_milling.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;
@@ -498,3 +503,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 | 10 | 2026-12-30 | The views and commands of modules, mounting plates and typed boards (#121) |
 | 11 | 2026-12-31 | The views `setup_turn` and `side_export`, and pins by diameter in `add_setup` and `change_setup` (#94) |
 | 12 | 2026-12-31 | The view and the commands of positioning (#105) |
+| 13 | 2026-12-31 | The commands and views of a board that is milled (#100) |

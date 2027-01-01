@@ -1,7 +1,7 @@
 ---
 id: TC-1
 title: Night light
-verifies: [C1, C4, C7]
+verifies: [C1, C4, C7, C8]
 ---
 
 **Runner.** GoogleTest (core)

@@ -694,12 +694,12 @@ For every operation the component recommends a tool from the space's library wit
 
 | | Statement |
 |---|---|
-| P1 | provides: the view `toolpaths` — for each operation its moves, layers, time, warnings and the places that the bit does not reach, or the reason why there is no path; cancellable, and only what changed is worked out again; built for every cut from above with a flat, a pointed or a drilling bit, pin holes included; not for reliefs and circuit boards |
+| P1 | provides: the view `toolpaths` — for each operation its moves, layers, time, warnings and the places that the bit does not reach, or the reason why there is no path; cancellable, and only what changed is worked out again; built for every cut from above with a flat, a pointed or a drilling bit, pin holes included, and for the isolation of a circuit board; not for reliefs |
 | P2 | provides: operations from model features, and the explanation of each |
 | P3 | provides: tool recommendation with its reason, and feeds and speeds in Gentle, Normal and Fast |
 | P4 | provides: two-sided setups — the commands `add_setup` and `change_setup` with flip axis and registration pins, the pin alignment check, and the views `setup_turn`, which gives the turn as words and pictures, and `side_export`, which draws one side as DXF or SVG |
 | P5 | provides: height fields — from images, models and meshes; not built |
-| P6 | provides: board milling job — isolation per side, one drill operation per hole size, and outline with tabs last; not built |
+| P6 | provides: board milling job — isolation per side, one drill operation per hole size, and outline with tabs last: the commands `import_board` and `add_board_job`, and the views `board_import`, which says what the files hold before anything is made, and `board_milling`, which gives the width of a cut, the narrow gaps and what would fit; from imported files, not yet from a board of the project |
 | P7 | provides: machining jobs — the commands that add, change and delete jobs, setups and operations, and the views `jobs` and `job_plan`, which work out the blank, the zero, the reach of the machine and the reasons a job is not ready |
 | P8 | provides: the tool library of starter, space and member bits, the view of which bit suits a cut, and the command `renumber_tools` |
 | U1 | uses A-DOC-1 — job, setup and operation commands |

@@ -44,7 +44,7 @@ flowchart TD
 | File | What it does |
 |---|---|
 | `src/core/artwork/font.h`, `text.h`, `words.h` | Reads the font that comes with HackCAD, and sets a line of text |
-| `src/core/artwork/drawing.h`, `svg.cpp`, `dxf.cpp` | Read a drawing into exact curves, with the limits for files from outside |
+| `src/core/artwork/drawing.h`, `svg.cpp`, `colour.cpp`, `dxf.cpp` | Read a drawing into exact curves, with the limits for files from outside |
 | `src/core/artwork/outlines.h`, `stroke.h` | Which outlines are holes of which, and the thinnest line of a shape |
 | `src/core/artwork/scale.h` | Ticks and numbers of a scale |
 | `src/core/hc_drawing.cpp` | The part of the C interface that reads a drawing, without a project and on any thread |
@@ -97,10 +97,10 @@ files, at 100 % and at 200 %. The screens are compared with their clauses by `te
 - **Not cut or printed yet.** Sizes were measured in the model only (R-WOOD-015 TC-M1 is open).
 - **Numbers without a published source:** the gaps for Tight and Loose, the sizes of ticks and numbers of a scale, the start height of 0.6 mm and the 3/8 in for
   a tip are HackCAD's own. Try the fit in scrap.
-- **Text in a drawing file is left out** and counted: turn it into paths first. So are pictures, clip paths, masks and patterns in SVG, and hatches, solids and
-  tilted entities in DXF. Compressed SVG and binary DXF files are refused.
+- **Text in a drawing file is left out** and counted: turn it into paths first. Clip paths, masks, patterns, markers, pictures, the gaps of dashed lines, style rules with more than one name, class or ID, unknown colours and the rest of a damaged path in SVG,
+  and hatches, meshes, dimensions and tilted entities in DXF are not read either. The panel names them: "not read as drawn: HATCH (2)". Compressed SVG and binary DXF files are refused.
 - **The limit for style sheets and copies is our own**, measured on one Mac: the worst file found took 1.5 s of computing time until it was refused. Rules beyond
-  the first 20,000 of a file are not used.
+  the first 20,000 of a file are not used, and the panel says so.
 - **A white shape over a black one** in an SVG is not a hole, and an outline that crosses itself is refused.
 - **Letters are set one after the other.** Pairs are not moved closer together; scripts that join or reorder letters are not set correctly.
 - **No preview while a finished step is changed.** OK shows the result.
@@ -118,3 +118,5 @@ files, at 100 % and at 200 %. The screens are compared with their clauses by `te
 | 1 | 2026-12-27 | The page: text, drawings and scales on a face, text in a sketch, inlay (#80) |
 | 2 | 2026-12-27 | The insert and the cut list (#81) |
 | 3 | 2026-12-30 | Every number of a drawing is checked, and one limit for style sheets and copies (#381) |
+| 4 | 2026-12-31 | What is not read is named; `SOLID` and `TRACE` are filled shapes (#100) |
+| 5 | 2026-12-31 | Style rules, colours and damaged paths that are not read are named (#100) |

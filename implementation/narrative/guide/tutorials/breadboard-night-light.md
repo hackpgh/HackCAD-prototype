@@ -198,6 +198,8 @@ Once the breadboard version works on the bench, promote it to a board. You keep 
     HackCAD follows the machine: one file per side on a CNC that can change tools during a job, and one file
     per tool on one that cannot. The Genmitsu used here is not supported yet, because the space is still
     writing its controller. Any CNC can be added with the machine setup wizard.
+    A board drawn in HackCAD does not become a CAM job by itself yet. **Import copper layers** on the CAM tab
+    makes the four operations from SVG or DXF files of its copper, holes and outline.
 
 **What happens:** HackCAD writes one G-code file per tool change for the space's CNC. Mill, drill and cut the board, solder in the order from step 11, and plug in the Nano — it runs the same sketch you tested on the breadboard.
 

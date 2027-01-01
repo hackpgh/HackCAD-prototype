@@ -3,7 +3,7 @@ id: R-CAM-028
 title: One-page setup sheet
 status: active
 version: pending
-rev: 1
+rev: 2
 page: REQ.CAM
 slot: reqs
 order: 28
@@ -11,7 +11,7 @@ source: [F-CAM-5.AC6, F-CAM-5.C7, F-CAM-1.C5]
 constrained_by: [A-DRW-1, A-CAM-3]
 design: [SCR-CAM-04.E1, SCR-CAM-04.E2, SCR-CAM-04.E3, SCR-CAM-04.E4, SCR-CAM-04.E5, SCR-CAM-04.E6, SCR-CAM-04.E7, SCR-CAM-04.S1, SCR-CAM-04.S2]
 requires: [R-CAM-026, R-CAM-027, R-CAM-018]
-hash: 1fd704f4b296
+hash: 44028c9d568a
 pins: [specification@0.21.4]
 refs: [A-DRW-1]
 ---
@@ -24,4 +24,5 @@ C5: A-DRW-1 MUST mark a sheet for dry-run files with DRY RUN.
 C6: A-DRW-1 MUST NOT print a sheet for a job that cannot be posted.
 C7: A-DRW-1 MUST fit two setups and eight bits on one Letter or A4 page at a text size of at least 9 pt.
 C8: A-DRW-1 MUST number the pages if more are needed.
+C9: A-DRW-1 MUST add for a job with an isolation the checks of a circuit board: the blank flat and measured, dust extraction and a mask, and the nets tested with a meter afterwards.
 V1: Someone who has not seen the screen can run both sides from the sheet.

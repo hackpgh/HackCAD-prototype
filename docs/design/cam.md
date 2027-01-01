@@ -1267,6 +1267,107 @@ VStack(alignment: .leading, spacing: 16) {
 - entry: Height map in SCR-CAM-05
 - Turn off height map removes the block, and the isolation is cut flat
 
+### DLG-CAM-07 Import copper layers { #dlg-cam-07 }
+
+**Kind:** Panel · **Use cases:** — · **Status:** draft
+
+**Purpose.**
+
+A board drawn in another program becomes a part with copper on it, and a job in one action. Every value the files do not hold is asked here, with the usual one filled in, and the size is shown so that a wrong unit is seen before anything is cut.
+
+**What cannot be read is said.** Copper that HackCAD does not read would be cut away. So E3 names what a file has beyond filled shapes and lines, and stops the job when that may be copper, such as a hatch or a clip path. It also names every hole without copper, and says when a bottom fits the holes both ways. Then only the member can compare E5 with the drawing.
+
+The files stay as they are: the project keeps what was read. A changed file is imported again as a new board.
+
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "night-light — HackCAD", id: "DLG-CAM-07", device: .wide)
+
+AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", hint: "The size below tells whether the unit is right") tools: {
+  CamTools(); ToolButton("Import copper layers")
+} left: {
+  Label("Job").bold()
+  Text("No job yet").foregroundStyle(.secondary).padding(.horizontal, 6)
+  Spacer()
+} viewport: {
+  Viewport(picture: "SCR-CAM-05/board.svg", cube: "shared/cube-top.svg")
+} right: {
+  Label("Import copper layers")
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    HStack(spacing: 6) { Text("Files of the board").bold(); Callout(1) }
+    FormLayout {
+      FormRow("Top copper:") { HStack(spacing: 4) { PushButton("top.svg"); Text("×") } }
+      FormRow("Bottom copper:") { PushButton("Choose a file…") }
+      FormRow("Holes:") { HStack(spacing: 4) { PushButton("holes.dxf"); Text("×") } }
+      FormRow("Board outline:") { HStack(spacing: 4) { PushButton("outline.svg"); Text("×") } }
+      FormRow("Unit of the files:") { ComboBox("Millimetres") }
+      FormRow("Thickness:") { LineEdit("1.6 mm") }
+      FormRow("Copper:") { LineEdit("0.035 mm") }
+      FormRow("Machine:") { ComboBox("Shapeoko 3 XL") }
+    }
+    .id("E1").ref("F-CAM-8.AC1")
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("60 × 40 mm")
+        Text("14 pieces of copper on the top")
+        Text("Holes: 12 × 0.9 mm, 30 × 1 mm")
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).id("E2")
+      Callout(2)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 4) {
+        Image("DLG-CAM-07/copper.svg").resizable().frame(width: 200, height: 134)
+        Text("Top copper, seen from above").font(.caption).foregroundStyle(.secondary)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).id("E5")
+      Callout(5)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      Text("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.").font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).id("E6")
+      Callout(6)
+    }
+    Spacer()
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading) { RedLine(text: "The board outline is not closed. A gap of 0.3 mm is at 12, 40. Close it in the program that made the file.") }.frame(maxWidth: .infinity).id("E3").ref("F-CAM-8.AC5")
+      Callout(3)
+    }
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Make the job", default: true).id("E4"); Callout(4) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Case")
+  RollbackBar()
+}
+```
+
+**States.**
+
+- state no files: → "Choose the board outline, and the copper of one side or of both."
+
+**Elements.**
+
+<div class="hp-elements" markdown>
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Files of the board | files | A row each for "Top copper", "Bottom copper", "Holes" and "Board outline" with "Choose a file…" or the file's name and a cross that leaves the layer out; "The bottom is drawn as seen from below" once a bottom is chosen; "Unit of the files" when a file does not name one; "Thickness" (1.6 mm), "Copper" (0.035 mm) and "Machine" |
+| What the files hold | files | The size of the board, how many pieces of copper each side has and the holes counted by size, before anything is made |
+| Findings | files | What is wrong, by layer and place, such as an outline that is not closed; what is only worth knowing stands below it |
+| Make the job | - | Puts the board into the project and plans the isolation, the holes and the outline in their order; off while E3 names something wrong or files are missing |
+| Picture | files | One side of the copper as lines, with the outline and the holes, and below it "Top copper, seen from above" or "Bottom copper, seen from above through the board"; the bottom as soon as one is chosen, because that is the side that can be the wrong way round |
+| Dust | fixed text | "Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off." |
+
+</div>
+
+**Entry and exit.**
+
+- entry: Import copper layers in the CAM toolbar; Escape cancels
+
 ### SCR-CAM-01 CAM workspace { #scr-cam-01 }
 
 **Kind:** Workspace · **Use cases:** [UC-CAM-01](#uc-cam-01), [UC-CAM-02](#uc-cam-02) · **Status:** draft
@@ -1709,7 +1810,7 @@ AppWindow(tab: "CAM", type: "Woodworking", selected: "Nothing selected", hint: "
 
 Carries the whole procedure to the machine, on one page when the job fits: two setups and eight bits do.
 
-**As built (#96).** The sheet is made from the same answer as the files, so the two cannot disagree. After files were saved it names those files, also when the names were changed because older ones were there. Before that it says that the files are not saved yet. A dry run and a real run have different sheets.
+**As built (#96).** The sheet is made from the same answer as the files, so the two cannot disagree. After files were saved it names those files, also when the names were changed because older ones were there. Before that it says that the files are not saved yet. A dry run and a real run have different sheets. The box for a circuit board came with #100.
 
 **Mockup.**
 
@@ -1813,6 +1914,15 @@ HStack(alignment: .top, spacing: 20) {
     StateCaption(text: "When the job cannot be posted, there is no Print and the sheet begins with:")
     Text("NOT READY TO RUN").font(.title2).bold()
     Text("This job has not been simulated to its end. Simulate it first.")
+    Divider()
+    StateCaption(text: "A job with an isolation has one more box below the safety check:")
+    VStack(alignment: .leading, spacing: 4) {
+      Text("For a circuit board").bold()
+      Text("☐ The blank lies flat, and its thickness is measured if Z is not zeroed on the copper")
+      Text("☐ Glass dust: extraction on and a fitting dust mask; do not blow or sweep it off")
+      Text("☐ Afterwards: test with a meter that no nets touch before you put power on the board")
+    }
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.black, width: 2)
   }
   .frame(width: 220)
 }
@@ -1835,7 +1945,7 @@ HStack(alignment: .top, spacing: 20) {
 | Steps | job, machine and files | Numbered, for each setup: turn the blank and put it on the pins, fix it to the board, fit each bit from its drawer with the spindle off, touch off or let the machine measure, and which file runs which cuts; they follow the way the machine takes its files |
 | Flip step | setup | Three pictures, before, halfway and after, with the front edge marked, and the sentence of DLG-CAM-02 with the result of the pin check below it; as a step "Turn the blank over so that the front edge goes to the back. Put it on the two pins." |
 | Bits | job tools | Number, name, drawer, spindle speed and how far it sticks out |
-| Safety check | fixed text and profile | Eye and ear protection, clamps and screws clear of the path, emergency stop within reach with somebody at it for the whole run, another person present for a first run, when the spindle is switched by hand, and that HackCAD cannot see the blank on the machine or the clamps |
+| Safety check | fixed text and profile | Eye and ear protection, clamps and screws clear of the path, emergency stop within reach with somebody at it for the whole run, another person present for a first run, when the spindle is switched by hand, and that HackCAD cannot see the blank on the machine or the clamps; for a job with an isolation a second box "For a circuit board": the blank flat and measured, dust extraction and a mask, and the nets tested with a meter afterwards |
 | Print | - | Letter or A4, with the pages shown and their number, Print and Close; it says whether the sheet belongs to the files that were saved last |
 
 </div>
@@ -1848,7 +1958,11 @@ HStack(alignment: .top, spacing: 20) {
 
 **Kind:** Panel · **Use cases:** [UC-CAM-03](#uc-cam-03) · **Status:** draft
 
-**Purpose.** The whole board sequence, made in one action and still open to change.
+**Purpose.**
+
+The whole board sequence, made in one action and still open to change.
+
+**As built (#100).** The sequence (E2) is the list of the job that every machining job has, and a click on an isolation opens E3 and E4 beside it. A board comes from files, through Import copper layers (DLG-CAM-07). A board drawn in HackCAD as the source, with E1, E5, S2, S3, Mill this board and Go to the board, is not built yet, nor is the height map (E6). "Before you cut" (E7) stands below the values of every isolation, because a calculation cannot know whether the blank is flat or the files are right.
 
 **Mockup.**
 
@@ -1858,7 +1972,7 @@ import "hackcad/shell"
 import "hackcad/cam"
 @Screen(title: "retro-handheld — HackCAD", id: "SCR-CAM-05", device: .wide)
 
-AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Isolation · top selected", hint: "Blue lines are isolation passes around every trace and pad") tools: {
+AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Isolation · top selected", hint: "The bit goes around all copper. Test the nets with a meter before you put power on the board") tools: {
   CamTools(); ToolButton("Import copper layers")
 } left: {
   Label("Job").bold()
@@ -1897,14 +2011,15 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
         FormRow("Passes:") { SpinBox(value: 3) }
         FormRow("Overlap:") { LineEdit("50%") }
       }
+      Link("Choose another", destination: "#")
       Text("3 passes · clears 0.31 mm")
     }
     .frame(maxWidth: .infinity).id("E3")
     HStack(spacing: 6) { Text("Narrow gaps").bold(); Callout(4) }
     VStack(alignment: .leading, spacing: 8) {
       AmberLine(text: "2 gaps are narrower than the bit's 0.15 mm cut")
-      HStack(spacing: 10) { Link("Gap 1", destination: "#"); Link("Gap 2", destination: "#") }
-      HStack(spacing: 6) { PushButton("Use a finer bit"); PushButton("Go to the board") }
+      VStack(alignment: .leading, spacing: 2) { Text("Gap 1 · 0.12 mm wide, the bit cuts 0.15 mm"); Text("Gap 2 · 0.14 mm wide, the bit cuts 0.15 mm") }
+      HStack(spacing: 6) { PushButton("Use 10° engraver: it cuts 0.12 mm wide"); PushButton("Go to the board") }
     }
     .frame(maxWidth: .infinity, alignment: .leading).id("E4").ref("F-CAM-8.AC3")
     HStack(spacing: 6) { Text("Touching nets").bold(); Callout(5) }
@@ -1915,6 +2030,15 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
     .frame(maxWidth: .infinity, alignment: .leading).id("E5")
     HStack(spacing: 6) { Text("Height map").bold(); Callout(6) }
     HStack(spacing: 12) { RadioButton("Off"); RadioButton("On", checked: true); Text("11 of 15 points") }.id("E6")
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.")
+        Text("HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.")
+        Text("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.")
+      }
+      .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).id("E7")
+      Callout(7)
+    }
     Spacer()
   }
   .padding(6).frame(maxHeight: .infinity)
@@ -1926,7 +2050,7 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
 
 **States.**
 
-- state no board: opened from CAM with nothing selected → "Choose a board, or import copper layers"
+- state no board: opened from CAM with nothing selected → Import copper layers (DLG-CAM-07) opens
 - state linked: the board changed → operations refresh, and the simulation is marked out of date
 - state link broken: the board was deleted → the operations stay for viewing and cannot be posted, with Choose another board
 
@@ -1936,18 +2060,19 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Source | board or files | Board name with a link mark, or the imported copper, hole and outline layers |
+| Source | board | For a board of the project its name with a link mark; a board from files is a part of the project, whose files Import copper layers (DLG-CAM-07) read |
 | Sequence | job | Isolation top, flip with pins, isolation bottom, drill passes by size, outline with tabs; sides appear only when they exist |
-| Isolation | V-bit | Bit, depth, passes and overlap, with the resulting width, such as "3 passes · clears 0.31 mm" |
-| Narrow gaps | board and bit | "2 gaps are narrower than the bit's 0.15 mm cut", marked on the board, with Use a finer bit and Go to the board |
+| Isolation | V-bit | Bit with "Choose another", then "Depth", "Passes", "Overlap" and the speeds, each change worked out at once, with the resulting width, such as "‹n› passes · clears ‹width›" |
+| Narrow gaps | board and bit | "‹n› gaps are narrower than the bit's ‹width› cut", marked on the board and listed with their widths; a button names the finer bit or the smaller depth that fits, if there is one; for a board of the project also Go to the board |
 | Touching nets | board | "SDA touches 5V", with Go to the board |
 | Height map | machine profile | Off or On, with the points measured so far |
+| Before you cut | fixed text | That the widths are right only for a flat blank, the tip that is entered and Z zeroed on the copper; that the moves are checked against the copper read from the files and not against the member's drawing, so the nets are tested with a meter before power; and the dust |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Mill this board on a board, or Import copper layers in the CAM toolbar
+- entry: Import copper layers in the CAM toolbar, or Mill this board on a board; the isolation opens when its job is made, and by a click on it in the job
 
 ### SCR-CAM-06 Tool library { #scr-cam-06 }
 

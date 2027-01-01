@@ -6,7 +6,11 @@
 - The toolpath engine must drill with an owned drill within 0.05 mm of the hole's size, or mark the operation "needs a bit" and name the nearest one.
 - The toolpath engine must cut the outline with a bit of at most 2 mm by default, with four tabs of 2 x 0.5 mm, and must keep the outline cut 0.2 mm or more away from copper, reporting where that is not possible.
 - The toolpath engine must drill 0.5 mm into the spoilboard and no deeper.
+- The toolpath engine must turn a board with copper on the bottom alone over for its one setup, and order it like a single-sided board.
+- The toolpath engine must name a hole that cuts more than 0.02 mm into copper that is not its own pad, with its place, and treat it as a finding that blocks posting.
+- The toolpath engine must name every hole that has no copper on either side, with its place, and must not block the job for it: a hole for a screw is right that way, a hole for the leg of a part is not.
+- The toolpath engine must say for a board with copper on both sides and holes that the holes are not plated, so that the sides have to be joined by hand.
 
-**Rationale.** "Drilling comes before the outline, so the board stays held down until the last cut" (SRC-21#p14). The hole counts are from SRC-21#p13. The order of the double-sided board follows SRC-16#p26. The sizes of the tabs and distances are assumed.
+**Rationale.** "Drilling comes before the outline, so the board stays held down until the last cut" (SRC-21#p14). The hole counts are from SRC-21#p13. The order of the double-sided board follows SRC-16#p26. The sizes of the tabs and distances are assumed. As built (#100), the drill that is used counts for its hole, also when it is up to 0.05 mm wider. Copper too near to the outline is a warning and does not block posting; the distance is there for a clean edge. Cut-outs inside the board get no tabs and are cut before the holes are drilled (#441), and a hole drawn as a wide ring is read at the middle of its line (#442). No board has been milled yet.
 
 **Verification.** GoogleTest with the night light and the double-sided handheld board. The board milled at the space is the stage gate. The night light's job lists four operations, with 12 holes of 0.9 mm and 30 of 1.0 mm.

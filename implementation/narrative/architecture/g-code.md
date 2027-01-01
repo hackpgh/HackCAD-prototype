@@ -18,7 +18,7 @@ It implements R-CAM-023 to R-CAM-028 on the screens DLG-CAM-03 and SCR-CAM-04 an
 - **Dry run** is on until the member has confirmed one on this machine. All heights are raised so that the bit only cuts air, and no command starts the spindle.
 - **Save files** proposes the `cnc` folder of the space. A file that is there already is replaced only after a question.
 - **The dry run went well** appears once dry-run files were saved. After it is ticked, dry run is off by default, until something in the machine's profile changes that changes what a file does.
-- **Setup sheet** prints a page for the machine: files, blank, zero, steps, bits, times, the room that the job needs around zero, and what to check first.
+- **Setup sheet** prints a page for the machine: files, blank, zero, steps, bits, times, the room that the job needs around zero, and what to check first. The job of a [circuit board](board-milling.md) adds a box about the flat blank, the dust and the test with a meter.
 - When the job changes afterwards, its [list](machining-jobs.md) says that the posted files no longer match.
 - **Files of an earlier post** that this one does not replace are named, before and after saving. Those that no longer match are named as not to be run. HackCAD never deletes them.
 
@@ -169,3 +169,4 @@ What only a person can check, on the real machine, stands in TC-M1 of R-CAM-024 
 |---|---|---|
 | 1 | 2026-12-31 | The page (#96) |
 | 2 | 2026-12-31 | After a review (#96): scale is a factor, hidden spindle starts, files left from earlier posts, names of files, the whole profile counts for a dry run, the way of arcs |
+| 3 | 2026-12-31 | The box for a circuit board on the setup sheet (#100) |

@@ -2,16 +2,16 @@
 id: R-CAM-036
 title: "Board sequence: drilling, flip and outline"
 status: active
-version: 0.3.0
-rev: 1
+version: pending
+rev: 3
 page: REQ.CAM
 slot: reqs
 order: 36
 source: [F-CAM-8.AC1, F-CAM-8.AC2, F-CAM-8.C3, F-CAM-8.C4]
 constrained_by: [A-CAM-1]
-design: [SCR-CAM-05.E2]
+design: [DLG-CAM-07.E4, SCR-CAM-05.E2]
 requires: [R-CAM-035, R-CAM-017, R-CAM-011]
-hash: 3e537760b8e3
+hash: 4728215a3827
 refs: [A-CAM-1]
 pins: [specification@0.21.4]
 ---
@@ -23,4 +23,8 @@ C4: A-CAM-1 MUST drill with an owned drill within 0.05 mm of the hole's size, or
 C5: A-CAM-1 MUST cut the outline with a bit of at most 2 mm by default, with four tabs of 2 x 0.5 mm.
 C6: A-CAM-1 MUST keep the outline cut 0.2 mm or more away from copper, reporting where that is not possible.
 C7: A-CAM-1 MUST drill 0.5 mm into the spoilboard and no deeper.
+C8: A-CAM-1 MUST turn a board with copper on the bottom alone over for its one setup, and order it like a single-sided board.
+C9: A-CAM-1 MUST name a hole that cuts more than 0.02 mm into copper that is not its own pad, with its place, and treat it as a finding that blocks posting.
+C10: A-CAM-1 MUST name every hole that has no copper on either side, with its place, and MUST NOT block the job for it.
+C11: A-CAM-1 MUST say for a board with copper on both sides and holes that the holes are not plated, so that the sides have to be joined by hand.
 V1: The night light's job lists four operations, with 12 holes of 0.9 mm and 30 of 1.0 mm.

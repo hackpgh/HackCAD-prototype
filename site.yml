@@ -127,6 +127,7 @@ nav:
       - Toolpaths for pockets and contours: implementation/architecture/toolpaths.md
       - Toolpaths for holes, lines and the top: implementation/architecture/hole-and-line-toolpaths.md
       - Jobs that cut both sides: implementation/architecture/two-sided-jobs.md
+      - Milling a circuit board: implementation/architecture/board-milling.md
       - Simulation of a job: implementation/architecture/toolpath-simulation.md
       - G-code for the machine: implementation/architecture/g-code.md
       - Tolerances and fits: implementation/architecture/tolerances.md

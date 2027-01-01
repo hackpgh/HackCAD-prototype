@@ -97,6 +97,15 @@ HStack(alignment: .top, spacing: 20) {
     StateCaption(text: "When the job cannot be posted, there is no Print and the sheet begins with:")
     Text("NOT READY TO RUN").font(.title2).bold()
     Text("This job has not been simulated to its end. Simulate it first.")
+    Divider()
+    StateCaption(text: "A job with an isolation has one more box below the safety check:")
+    VStack(alignment: .leading, spacing: 4) {
+      Text("For a circuit board").bold()
+      Text("☐ The blank lies flat, and its thickness is measured if Z is not zeroed on the copper")
+      Text("☐ Glass dust: extraction on and a fitting dust mask; do not blow or sweep it off")
+      Text("☐ Afterwards: test with a meter that no nets touch before you put power on the board")
+    }
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.black, width: 2)
   }
   .frame(width: 220)
 }

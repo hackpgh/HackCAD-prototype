@@ -3,7 +3,7 @@ import "hackcad/shell"
 import "hackcad/cam"
 @Screen(title: "retro-handheld — HackCAD", id: "SCR-CAM-05", device: .wide)
 
-AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Isolation · top selected", hint: "Blue lines are isolation passes around every trace and pad") tools: {
+AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Isolation · top selected", hint: "The bit goes around all copper. Test the nets with a meter before you put power on the board") tools: {
   CamTools(); ToolButton("Import copper layers")
 } left: {
   Label("Job").bold()
@@ -42,14 +42,15 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
         FormRow("Passes:") { SpinBox(value: 3) }
         FormRow("Overlap:") { LineEdit("50%") }
       }
+      Link("Choose another", destination: "#")
       Text("3 passes · clears 0.31 mm")
     }
     .frame(maxWidth: .infinity).id("E3")
     HStack(spacing: 6) { Text("Narrow gaps").bold(); Callout(4) }
     VStack(alignment: .leading, spacing: 8) {
       AmberLine(text: "2 gaps are narrower than the bit's 0.15 mm cut")
-      HStack(spacing: 10) { Link("Gap 1", destination: "#"); Link("Gap 2", destination: "#") }
-      HStack(spacing: 6) { PushButton("Use a finer bit"); PushButton("Go to the board") }
+      VStack(alignment: .leading, spacing: 2) { Text("Gap 1 · 0.12 mm wide, the bit cuts 0.15 mm"); Text("Gap 2 · 0.14 mm wide, the bit cuts 0.15 mm") }
+      HStack(spacing: 6) { PushButton("Use 10° engraver: it cuts 0.12 mm wide"); PushButton("Go to the board") }
     }
     .frame(maxWidth: .infinity, alignment: .leading).id("E4").ref("F-CAM-8.AC3")
     HStack(spacing: 6) { Text("Touching nets").bold(); Callout(5) }
@@ -60,6 +61,15 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
     .frame(maxWidth: .infinity, alignment: .leading).id("E5")
     HStack(spacing: 6) { Text("Height map").bold(); Callout(6) }
     HStack(spacing: 12) { RadioButton("Off"); RadioButton("On", checked: true); Text("11 of 15 points") }.id("E6")
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.")
+        Text("HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.")
+        Text("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.")
+      }
+      .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).id("E7")
+      Callout(7)
+    }
     Spacer()
   }
   .padding(6).frame(maxHeight: .infinity)
