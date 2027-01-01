@@ -799,6 +799,14 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Lift mechanism…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compares the weight that it lifts with the range of its springs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Set beside a rail end…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11208,6 +11216,164 @@ Travel %3</source>
     </message>
 </context>
 <context>
+    <name>LiftChecks</name>
+    <message>
+        <source>Good match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Too light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Too heavy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Much too light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weight unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The weight could not be worked out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LiftMode</name>
+    <message>
+        <source>Lift mechanism</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LiftPanel</name>
+    <message>
+        <source>%1: %2, %3</source>
+        <comment>a part, its weight and its material</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts it in the place of every mechanism that lifts this; one undo takes it back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suggestion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mounting rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What was counted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part to type a weight for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its weight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the scales say for one of these parts; 0 takes the weight from its material again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a weight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Good to know</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 in use, range for %3</source>
+        <comment>a mechanism, how many there are, and for how many the maker states the weight</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weight of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weight unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · range %2</source>
+        <comment>a weight, and the range of the springs</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Range %1</source>
+        <comment>of the springs</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Working out the weight…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calculated. What will stand on it isn&apos;t counted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The range is made up, as an example: use the one of your maker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <comment>a result, and what it means</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The library is still being read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> lb</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> kg</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LinkChip</name>
     <message>
         <source>Linked · KiCad</source>
@@ -12625,6 +12791,24 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
     </message>
     <message>
         <source>Click to see how it moves, and to change it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Working out the weight…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · range %2</source>
+        <comment>what is wrong, and the range of the springs</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Warning, %1, %2</source>
+        <comment>a lift mechanism and what is wrong</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lift mechanism…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

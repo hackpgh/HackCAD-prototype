@@ -26,6 +26,8 @@ inline std::string rule(const std::string &kind, const std::vector<std::string> 
 }
 
 struct Bench : mate_work::Bench {
+    using mate_work::Bench::Bench;
+
     /** Adds a constraint; its ID. */
     std::string hold(const std::string &kind, const std::vector<std::string> &ends, const std::string &more = {}) {
         act("add_placing", rule(kind, ends, more));

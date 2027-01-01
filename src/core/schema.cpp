@@ -39,7 +39,8 @@ bool is_type(const json::Value &value, const std::string &type) {
 bool same(const json::Value &a, const json::Value &b) {
     const auto *text = a.as<std::string>(), *other_text = b.as<std::string>();
     const auto *number = a.as<double>(), *other_number = b.as<double>();
-    return (text && other_text && *text == *other_text) || (number && other_number && *number == *other_number);
+    const auto *truth = a.as<bool>(), *other_truth = b.as<bool>();
+    return (text && other_text && *text == *other_text) || (number && other_number && *number == *other_number) || (truth && other_truth && *truth == *other_truth);
 }
 
 /** The checks for objects. */

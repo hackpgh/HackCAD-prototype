@@ -2008,7 +2008,8 @@
         "added automatically": "on a joint of two parts that touch; the one of this screen is inside the folded Gantry",
         "not needed": "on a joint that others make up for; no joint of this screen is one",
         "cannot be held": "on a joint that does not fit any longer; no joint of this screen is one",
-        "incomplete": "on a link that has lost a joint; assembly_links_test repairsALink"
+        "incomplete": "on a link that has lost a joint; assembly_links_test repairsALink",
+        "Too light · range 14 to 22 lb": "the warning of a lift mechanism, which this screen has none of; assembly_lift_test followsThePanelAndReplacesTheMechanism"
       }
     },
     "E6": {
@@ -2152,6 +2153,15 @@
     "E8": {
       "state": "closed"
     }
+  },
+  "DLG-MOTION-06": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {},
+    "E6": {},
+    "E7": {}
   },
   "DLG-MOTION-01": {
     "E1": {

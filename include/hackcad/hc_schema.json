@@ -163,6 +163,8 @@
         { "$ref": "#/$defs/command:drive_gear" },
         { "$ref": "#/$defs/command:add_belt_drive" },
         { "$ref": "#/$defs/command:edit_belt_drive" },
+        { "$ref": "#/$defs/command:set_weight" },
+        { "$ref": "#/$defs/command:swap_mechanisms" },
         { "$ref": "#/$defs/command:snap_motor" },
         { "$ref": "#/$defs/command:edit_link" },
         { "$ref": "#/$defs/command:delete_links" },
@@ -3795,6 +3797,43 @@
         }
       }
     },
+    "command:set_weight": {
+      "description": "Says what a part weighs when its material does not (R-MOT-015 C7): its `density` in kilograms per cubic metre or its weight in `kg`, or `clear` to take back what was typed. It counts until the part or its material changes.",
+      "properties": {
+        "type": { "const": "set_weight" },
+        "args": {
+          "type": "object",
+          "required": ["part"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "density": { "type": "number", "exclusiveMinimum": 0 },
+            "kg": { "type": "number", "exclusiveMinimum": 0 },
+            "clear": { "const": true }
+          }
+        }
+      }
+    },
+    "command:swap_mechanisms": {
+      "description": "Puts another mechanism of the library in the place of some (R-MOT-015 C8). With the same pattern of holes it keeps their joints and constraints; else it loses them.",
+      "properties": {
+        "type": { "const": "swap_mechanisms" },
+        "args": {
+          "type": "object",
+          "required": ["instances", "library"],
+          "additionalProperties": false,
+          "properties": {
+            "instances": { "$ref": "#/$defs/ids" },
+            "library": {
+              "type": "object",
+              "required": ["file"],
+              "additionalProperties": false,
+              "properties": { "file": { "type": "string", "minLength": 1 }, "size": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
     "command:delete_mates": {
       "description": "Takes joints away; the parts stay where they are.",
       "properties": {
@@ -7268,7 +7307,17 @@
               "name": { "$ref": "#/$defs/name" },
               "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } },
               "stock": { "description": "What it is made from. Missing when none is chosen.", "$ref": "#/$defs/source" },
-              "historyMarker": { "description": "Where the rollback bar stands: how many of the features are built, fewer than all. Missing when it stands at the end.", "type": "integer", "minimum": 0, "maximum": 1000000 }
+              "historyMarker": { "description": "Where the rollback bar stands: how many of the features are built, fewer than all. Missing when it stands at the end.", "type": "integer", "minimum": 0, "maximum": 1000000 },
+              "weight": {
+                "description": "What a member typed of its weight (R-MOT-015): a density in kilograms per cubic metre, or its weight in kg with the volume in cubic millimetres that it had then; `material` is what it was made of then. Missing when nothing was typed.",
+                "type": "object",
+                "properties": {
+                  "density": { "type": "number", "exclusiveMinimum": 0 },
+                  "kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "volume": { "type": "number", "minimum": 0 },
+                  "material": { "type": "string" }
+                }
+              }
             }
           }
         },
@@ -8729,6 +8778,30 @@
       "required": ["type", "args"],
       "additionalProperties": false,
       "properties": { "type": { "enum": ["add_belt_drive", "edit_belt_drive"] }, "args": { "type": "object" } }
+    },
+    "lift_choice": {
+      "description": "A mechanism of a library with the range of weights that is stated for it (R-MOT-015).",
+      "type": "object",
+      "required": ["id", "size", "name", "kind", "pattern", "least", "most", "unit", "pieces", "example"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "size": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string" },
+        "pattern": { "type": "string" },
+        "least": { "type": "number", "exclusiveMinimum": 0 },
+        "most": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "enum": ["lb", "kg"] },
+        "pieces": { "description": "For how many of it together the range is stated.", "type": "integer", "minimum": 1, "maximum": 8 },
+        "example": { "type": "boolean" }
+      }
+    },
+    "query:lift_checks": {
+      "description": "The arguments of the view `lift_checks` of hc_query(): only the set with one `instance`; and the mechanisms that may be suggested, the built-in ones when missing.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "instance": { "$ref": "#/$defs/id" }, "choices": { "type": "array", "items": { "$ref": "#/$defs/lift_choice" } } }
     },
     "query:snap_ends": {
       "description": "The arguments of the view `snap_ends` of hc_query().",
@@ -14327,6 +14400,68 @@
         "remarks": { "type": "array", "items": { "type": "string" } }
       }
     },
+    "view:lift_checks": {
+      "description": "What hc_query() gives for `lift_checks` (R-MOT-015): one entry for all mechanisms that lift the same thing. `result` is `none` when the weight or what is lifted is not known for sure; `words` then says why. Weights are in kg, the texts in the unit of the project.",
+      "type": "object",
+      "required": ["checks"],
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["instances", "part", "name", "kind", "example", "source", "number", "pieces", "lifts", "result", "words", "range", "from", "to", "weight", "rules", "notes", "unknown", "unknownParts", "counted"],
+            "additionalProperties": false,
+            "properties": {
+              "instances": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+              "part": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "kind": { "type": "string" },
+              "example": { "description": "The figures are made up, to show how the check works.", "type": "boolean" },
+              "source": { "type": "string" },
+              "number": { "description": "How many mechanisms lift together.", "type": "integer", "minimum": 1 },
+              "pieces": { "description": "For how many the range is stated.", "type": "integer", "minimum": 1 },
+              "lifts": { "description": "The name of the part that is joined to them; empty when none is.", "type": "string" },
+              "result": { "enum": ["good", "poor", "bad", "none"] },
+              "words": { "type": "string" },
+              "range": { "type": "string" },
+              "from": { "type": "number" },
+              "to": { "type": "number" },
+              "weight": { "type": "string" },
+              "least": { "type": "number" },
+              "most": { "type": "number" },
+              "rules": { "type": "array", "items": { "type": "string" } },
+              "notes": { "type": "array", "items": { "type": "string" } },
+              "unknown": { "type": "array", "items": { "type": "string" } },
+              "unknownParts": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+              "counted": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "part", "weight", "material", "partly"],
+                  "additionalProperties": false,
+                  "properties": { "name": { "type": "string" }, "part": { "$ref": "#/$defs/id" }, "weight": { "type": "string" }, "material": { "type": "string" }, "partly": { "type": "boolean" } }
+                }
+              },
+              "suggestion": {
+                "type": "object",
+                "required": ["words"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "description": "Missing when nothing in the library fits.", "type": "string" },
+                  "size": { "type": "string" },
+                  "name": { "type": "string" },
+                  "keepsJoints": { "type": "boolean" },
+                  "example": { "type": "boolean" },
+                  "words": { "type": "string" },
+                  "note": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "view:belt_plan": {
       "description": "What hc_query() gives for `belt_plan` (R-MOT-006): `link` as the command would make it, or `reason`. `blocked` names the parts that the belt runs through, `path` is the middle of the belt as points in the sub-assembly.",
       "type": "object",
@@ -16344,6 +16479,7 @@
               "machine": { "description": "Whether it is a machine, which is only ever a reference (R-LIB-012 C1).", "type": "boolean" },
               "mount": { "description": "True for a part that brings a mount, and so can be inserted as `mount` (R-ASM-007); missing for any other part.", "type": "boolean" },
               "foot": { "description": "Of a mount that lifts its part, such as standoffs: the height in the frame of the part that stands on the face, in mm (R-ELEC-023 C3).", "type": "number" },
+              "spring": { "description": "Of a part with a spring, such as a lift-top mechanism: the weights it is made for, as the view `lift_checks` takes it in `choices`.", "$ref": "#/$defs/lift_choice" },
               "boardVersion": { "description": "Of a finished circuit board, a module: the version that was measured, empty when nobody says (R-LIB-017 C2); missing for any other part.", "type": "string" },
               "owner": { "description": "Who published it (R-LIB-009 C5, R-LIB-010 C1); empty when its file names nobody.", "type": "string" },
               "router": {

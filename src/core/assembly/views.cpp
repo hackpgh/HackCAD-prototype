@@ -13,11 +13,14 @@
 #include "core/assembly/interface_commands.h"
 #include "core/assembly/interface_views.h"
 #include "core/assembly/interference.h"
+#include "core/assembly/lift_commands.h"
+#include "core/assembly/lift_views.h"
 #include "core/assembly/link_commands.h"
 #include "core/assembly/link_views.h"
 #include "core/assembly/lists.h"
 #include "core/assembly/mate_commands.h"
 #include "core/assembly/mate_views.h"
+#include "core/assembly/part_weight.h"
 #include "core/assembly/placing_commands.h"
 #include "core/assembly/placing_views.h"
 #include "core/assembly/offers.h"
@@ -210,6 +213,10 @@ std::vector<core::Command> commands() {
     all.insert(all.end(), of_gears.begin(), of_gears.end());
     const auto of_belts = belt_commands();
     all.insert(all.end(), of_belts.begin(), of_belts.end());
+    const auto of_weights = weight_commands();
+    all.insert(all.end(), of_weights.begin(), of_weights.end());
+    const auto of_lifts = lift_commands();
+    all.insert(all.end(), of_lifts.begin(), of_lifts.end());
     all.push_back({"snap_motor", &snap_motor, &core::always_needs_bodies});
     const auto of_offers = offer_commands();
     all.insert(all.end(), of_offers.begin(), of_offers.end());
@@ -229,6 +236,8 @@ std::vector<core::NamedView> views() {
     all.insert(all.end(), of_gears.begin(), of_gears.end());
     const auto of_belts = belt_views();
     all.insert(all.end(), of_belts.begin(), of_belts.end());
+    const auto of_lifts = lift_views();
+    all.insert(all.end(), of_lifts.begin(), of_lifts.end());
     all.push_back({"snap_plan", [](const core::Session &session, const json::Value &args) { return snap_plan(*session.document().snapshot(), args, [] { return false; }); }, true});
     all.push_back({"snap_ends", [](const core::Session &session, const json::Value &args) { return snap_ends(*session.document().snapshot(), args); }, true});
     const auto of_offers = offer_views();
@@ -250,6 +259,8 @@ std::vector<core::ApartView> apart_views() {
     all.insert(all.end(), of_gears.begin(), of_gears.end());
     const auto of_belts = belt_apart_views();
     all.insert(all.end(), of_belts.begin(), of_belts.end());
+    const auto of_lifts = lift_apart_views();
+    all.insert(all.end(), of_lifts.begin(), of_lifts.end());
     all.push_back({"snap_plan", &snap_plan});
     const auto of_offers = offer_apart_views();
     all.insert(all.end(), of_offers.begin(), of_offers.end());

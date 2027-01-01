@@ -44,7 +44,7 @@ class every_builtin_part : public testing::TestWithParam<std::string> {};
 TEST_P(every_builtin_part, builds_in_every_size) {
     const auto &part = builtin(GetParam());
     EXPECT_NE(library::source_of(part), library::NO_SOURCE);
-    if (part.machine || part.shelf == library::ROUTER_SHELF || part.electronic) { // one size: machines_, routers_ and electronic_test.cpp have the measures
+    if (part.machine || part.shelf == library::ROUTER_SHELF || part.electronic || part.spring) { // one size: their own tests have the measures
         const auto built = library::build(part, "");
         ASSERT_TRUE(std::holds_alternative<kernel::Shape>(built)) << std::get<core::Refusal>(built).reason;
         EXPECT_EQ(measures(std::get<kernel::Shape>(built)).solids, 1);

@@ -278,7 +278,8 @@ Changes compare(const Model &before, const Model &after) {
             continue;
         }
         if (item.part ? (item.part->name != found->second.part->name || item.part->stock != found->second.part->stock ||
-                         item.part->marker != found->second.part->marker) : item.feature != found->second.feature)
+                         item.part->marker != found->second.part->marker ||
+                         item.part->weight != found->second.part->weight) : item.feature != found->second.feature)
             result.changed.push_back(item.entity);
         old.erase(found);
     }
@@ -362,6 +363,8 @@ json::Value to_json(const Model &model) {
             known.emplace("stock", source_to_json(*part->stock));
         if (part->marker)
             known.emplace("historyMarker", json::Value{static_cast<double>(*part->marker)});
+        if (part->weight)
+            known.emplace("weight", json::Value{*part->weight});
         parts.push_back(with(part->unknown, std::move(known)));
     }
     json::Object known{{"lastNumbers", {std::move(last_numbers)}}, {"parts", {std::move(parts)}}};
@@ -535,9 +538,11 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
     std::set<std::string> seen;
     std::size_t place = 0;
     for (const auto &part_value : *document.member("parts")->as<json::Array>()) {
-        Part part{text(part_value, "id"), text(part_value, "name"), {}, without(part_value, {"id", "name", "features", "stock", "historyMarker"})};
+        Part part{text(part_value, "id"), text(part_value, "name"), {}, without(part_value, {"id", "name", "features", "stock", "historyMarker", "weight"})};
         if (const auto *stock = part_value.member("stock"))
             part.stock = read_source(*stock);
+        if (const auto *weight = part_value.member("weight"))
+            part.weight = std::make_shared<const json::Object>(*weight->as<json::Object>());
         if (!was_given(part.id, "part", model) || !seen.insert(part.id).second)
             return Refusal{"`id` of a part is used twice or does not fit `lastNumbers`: " + part.id};
         for (const auto &value : *part_value.member("features")->as<json::Array>()) {

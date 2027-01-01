@@ -147,6 +147,7 @@ LibraryParts::LibraryParts(hc_library *library) : m_library(library) {
                         .foot = one.contains(QLatin1String("foot")) ? std::optional(one[QLatin1String("foot")].toDouble()) : std::nullopt,
                         .isModule = one.contains(QLatin1String("boardVersion")),
                         .boardVersion = one[QLatin1String("boardVersion")].toString(),
+                        .spring = one[QLatin1String("spring")].toObject(),
                         .screw = router[QLatin1String("screw")].toString(),
                         .hole = router[QLatin1String("hole")].toDouble(),
                         .opening = router[QLatin1String("opening")].toDouble(),

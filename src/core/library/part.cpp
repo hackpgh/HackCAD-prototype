@@ -45,7 +45,7 @@ constexpr std::array SCRIPTS = {"script", "scripts", "macro", "macros", "code", 
 /** The members of a part file, of its metadata, its connectors and its footprint (C3: no other kind of entry). */
 const std::set<std::string, std::less<>> TOP = {"format", "id",    "version",    "name",      "shelf",   "exposed",
                                                 "parameters", "part", "sizes", "connectors", "footprint", "metadata", "settings", "machine",
-                                                "counts", "top", "mount", "electronic"};
+                                                "counts", "top", "mount", "electronic", "spring"};
 const std::set<std::string, std::less<>> MOUNT = {"name", "add", "cut", "foot"};
 const std::set<std::string, std::less<>> MACHINE = {"travel", "feet"};
 const std::set<std::string, std::less<>> TRAVEL = {"from", "to"};
@@ -429,6 +429,12 @@ std::optional<Refusal> read_into(const json::Value &file, Part &part) {
         if (auto *refusal = std::get_if<Refusal>(&read))
             return *refusal;
         part.electronic = std::get<Electronic>(std::move(read));
+    }
+    if (const auto *spring = file.member("spring")) {
+        auto read = read_spring(*spring);
+        if (auto *refusal = std::get_if<Refusal>(&read))
+            return *refusal;
+        part.spring = std::get<Spring>(std::move(read));
     }
     part.parameters = file.member("parameters") ? *file.member("parameters") : json::Value{json::Array{}};
     part.features = *body;

@@ -3,6 +3,8 @@
 // below. The part's frame: the seat on z = 0, the axis along z, what goes into the host below it.
 #include "drawing.h"
 
+#include "core/library/spring.h"
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -351,6 +353,44 @@ File drawer_slide() {
 }
 
 /**
+ * One lift-top mechanism for the side apron of a coffee table (R-MOT-015), as a plate with a flange for the panel. Both are examples:
+ * no maker's page with a range of weights could be confirmed (searched 2027-01-01), so the figures are ours and the file says so.
+ */
+File lift_mechanism(const std::string &id, const std::string &name, double least, double most) {
+    constexpr double WIDTH = 200, HEIGHT = 60, THICK = 3, FLANGE = 30;
+    Drawing drawing("lift");
+    drawing.block_at(0, HEIGHT / 2, WIDTH, HEIGHT, THICK);
+    drawing.block_at(0, HEIGHT - THICK / 2, WIDTH, THICK, FLANGE, {.operation = "join"});
+    for (const double x : {-80.0, 80.0})
+        for (const double y : {15.0, 45.0})
+            drawing.disc_at({x, y}, "5 mm", "3 mm", {.operation = "cut"});
+    auto connectors = axis_and_seat();
+    connectors.push_back(connector(std::string(library::SPRING_CONNECTOR), "seat", {Value{0.0}, Value{HEIGHT}, Value{FLANGE / 2}}, {0, 1, 0}));
+    const Facts facts{.id = id,
+                      .name = name,
+                      .shelf = "hardware",
+                      .source = "An example, not a product: the sizes and the range of weights are made up to show the weight check. No maker's "
+                                "range could be confirmed on 2027-01-01. Use the range that the maker of your mechanism states",
+                      .standard = {},
+                      .bom = name + " (example)",
+                      .tags = {"lift top", "lift", "spring", "coffee table", "mechanism", "hinge", "woodworking"},
+                      .exposed = {},
+                      .rows = {},
+                      .footprint = {},
+                      .connectors = std::move(connectors),
+                      .spring = Object{{"kind", text("lift-top mechanism")},
+                                       {"least", Value{least}},
+                                       {"most", Value{most}},
+                                       {"unit", text("lb")},
+                                       {"pieces", Value{2.0}},
+                                       {"pattern", text("example plate 200 x 60 mm, four holes")},
+                                       {"example", Value{true}},
+                                       {"rules", Value{Array{text("Set back 1 1/2 in from the front edge"),
+                                                             text("Base plates on the inside of the side aprons")}}}}};
+    return file(facts, drawing);
+}
+
+/**
  * The Shapeoko 3 XL router, simplified (R-LIB-012 C5): the outside 45 x 24 x 16 in of the maker's page and the bed board
  * 1041.4 x 580 mm of the maker's drawing S3XLWB; the travel 812 x 406 x 76 mm of the specification (R-CAM-004). Nobody publishes
  * where the travel lies, how high the bed is and where the feet are: the travel is over the middle of the bed, and the bed and
@@ -419,6 +459,8 @@ std::vector<File> all() {
     files.push_back(pressed(true));
     files.push_back(track());
     files.push_back(drawer_slide());
+    files.push_back(lift_mechanism("lift-top-mechanism", "Lift-top mechanism, spring assist", 14, 22));
+    files.push_back(lift_mechanism("lift-top-mechanism-light", "Lift-top mechanism, light-duty", 8, 14));
     files.push_back(shapeoko());
     for (auto &one : motion_and_profiles())
         files.push_back(std::move(one));

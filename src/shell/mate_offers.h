@@ -60,6 +60,10 @@ public:
     void draw(render::View &view, const ViewColours &colours) override;
     bool key(QKeyEvent &event) override;
 
+signals:
+    /** The offers for a dropped part are over, taken or not. */
+    void ended(const QString &instance);
+
 private:
     void look();
     void follow();

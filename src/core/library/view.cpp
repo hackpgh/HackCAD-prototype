@@ -94,6 +94,8 @@ json::Value part_json(const Part &part) {
     }
     if (part.electronic && part.electronic->board)
         told.emplace("boardVersion", text(part.electronic->board->version));
+    if (part.spring)
+        told.emplace("spring", json::Value{choice_of(part, *part.spring)});
     if (auto router = router_json(part))
         told.emplace("router", std::move(*router));
     return {std::move(told)};
@@ -108,6 +110,19 @@ json::Value to_json(const Library &library) {
     for (const auto &faulty : library.faulty)
         problems.push_back({json::Object{{"file", text(faulty.file)}, {"reason", text(faulty.reason)}}});
     return {json::Object{{"parts", json::Value{std::move(parts)}}, {"problems", json::Value{std::move(problems)}}}};
+}
+
+json::Object choice_of(const Part &part, const Spring &spring) {
+    return {{"id", {part.id}},
+            {"size", {part.sizes.empty() ? std::string() : part.sizes.front().name}},
+            {"name", {part.name}},
+            {"kind", {spring.kind}},
+            {"pattern", {spring.pattern}},
+            {"least", {spring.least}},
+            {"most", {spring.most}},
+            {"unit", {spring.unit}},
+            {"pieces", {static_cast<double>(spring.pieces)}},
+            {"example", {spring.example}}};
 }
 
 std::string_view shown_size(const Part &part) { return part.sizes.empty() ? std::string_view() : part.sizes[part.sizes.size() / 2].name; }

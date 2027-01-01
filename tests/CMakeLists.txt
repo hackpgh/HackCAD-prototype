@@ -80,6 +80,13 @@ target_include_directories(belt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PRO
 target_link_libraries(belt_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(belt_tests)
 
+# Whether the springs of a mechanism fit the weight that they lift (R-MOT-015).
+add_executable(lift_tests core/lift/lift_check_test.cpp core/lift/lift_work.h)
+target_compile_definitions(lift_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+target_include_directories(lift_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests" "${PROJECT_SOURCE_DIR}/tests/core")
+target_link_libraries(lift_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(lift_tests)
+
 # The parts of the built-in library (R-LIB-001, R-LIB-003): the recipes that make data/library, a program that writes them
 # (library_maker <folder>) and their tests.
 add_executable(library_maker core/library/maker.cpp core/library/recipes.cpp core/library/recipes_electronic_parts.h core/library/recipes_electronics.cpp core/library/recipes_modules.cpp core/library/recipes_boards.cpp core/library/recipes_safety.cpp core/library/recipes_motion.cpp core/library/recipes_routers.cpp core/library/recipes.h core/library/drawing.h)
@@ -292,6 +299,10 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(assembly_position_test shell/assembly_fixture.h shell/graphics.h shell/model.h shell/viewport_fixture.h shell/waiting.h shell/assembly_position_test.cpp)
     target_link_libraries(assembly_position_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(assembly_position_test)
+    add_executable(assembly_lift_test shell/assembly_fixture.h shell/driven_parts.h shell/graphics.h shell/lift_parts.h shell/linked_parts.h shell/model.h shell/viewport_fixture.h shell/waiting.h shell/assembly_lift_test.cpp)
+    target_compile_definitions(assembly_lift_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+    target_link_libraries(assembly_lift_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(assembly_lift_test)
     add_executable(assembly_gears_test shell/assembly_fixture.h shell/geared_parts.h shell/graphics.h shell/model.h shell/viewport_fixture.h shell/waiting.h shell/assembly_gears_test.cpp)
     target_compile_definitions(assembly_gears_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
     target_link_libraries(assembly_gears_test PRIVATE hackcad_shell hackcad_warnings)

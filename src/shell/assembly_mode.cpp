@@ -14,6 +14,8 @@
 #include "gear_mode.h"
 #include "interface_mode.h"
 #include "library_placing.h"
+#include "lift_checks.h"
+#include "lift_mode.h"
 #include "link_mode.h"
 #include "make_it_move.h"
 #include "mate_keeping.h"
@@ -57,6 +59,7 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
       m_explode(new ExplodeMode(host, *m_work, this)),
       m_links(new LinkMode(host, *m_work, this)), m_gears(new GearMode(host, *m_work, this)), m_belts(new BeltMode(host, *m_work, this)),
       m_snap(new SnapMode(host, *m_work, this)), m_marks(new PlacementMarks(*m_work, host.viewport, this)), m_position(new PositionMode(host, *m_work, this)),
+      m_checks(new LiftChecks(host.project, *m_work, host.library, this)), m_lifts(new LiftMode(host, *m_work, *m_checks, this)),
       m_offers(new MateOffers(host, *m_work, *m_keeping, this)), m_makeItMove(new MakeItMove(host, *m_work, *m_mates, this)), m_bar(new AssemblyBar(*m_work)), m_tabs(&host.tree),
       m_tree(new AssemblyTree(*m_work)), m_properties(new AssemblyProperties(host.project, *m_work)),
       m_askFile([](QWidget &over, const QString &suggested) {
@@ -96,8 +99,9 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
     joinGears();
     joinBelts();
     joinPosition();
-    auto *joints = new MateRows(host.project, *m_work);
+    auto *joints = new MateRows(host.project, *m_work, *m_checks);
     m_tree->addBelow(*joints);
+    joinLifts(*joints);
     connect(joints, &MateRows::editWanted, m_mates, &MateMode::edit);
     connect(joints, &MateRows::linkWanted, m_links, &LinkMode::edit);
     connect(joints, &MateRows::driveWanted, m_links, &LinkMode::drive);
@@ -156,6 +160,11 @@ void AssemblyMode::joinGears() {
         });
         position->setObjectName(u"position-part"_s);
         position->setToolTip(tr("Places the part by rules, such as centred on another one"));
+        if (const auto instance = AssemblyList::lastOf(path); m_lifts->isMechanism(instance)) {
+            auto *lift = menu.addAction(tr("Lift mechanism…"), m_lifts, [this, instance] { m_lifts->open(instance); });
+            lift->setObjectName(u"lift-check"_s);
+            lift->setToolTip(tr("Compares the weight that it lifts with the range of its springs"));
+        }
         motors->addTo(menu, path);
         if (!m_snap->isMotor(path))
             return;
@@ -176,7 +185,7 @@ void AssemblyMode::joinGears() {
 /** The panels of a belt drive and of a motor at the end of a rail. */
 void AssemblyMode::joinBelts() {
     connect(m_bar, &AssemblyBar::beltWanted, m_belts, &BeltMode::open);
-    for (auto *tool : std::initializer_list<AssemblyTool *>{m_belts, m_snap, m_position})
+    for (auto *tool : std::initializer_list<AssemblyTool *>{m_belts, m_snap, m_position, m_lifts})
         connect(tool, &AssemblyTool::openChanged, m_mates, [this, tool] {
             if (tool->isInUse()) {
                 closeOthers(tool);
@@ -195,6 +204,18 @@ void AssemblyMode::joinPosition() {
     connect(m_explode, &ExplodeMode::openChanged, m_marks, [this] { m_marks->setLeftOut(m_explode->isInUse()); });
 }
 
+/** The panel of a lift mechanism, and what opens it. */
+void AssemblyMode::joinLifts(const MateRows &joints) {
+    connect(&joints, &MateRows::liftWanted, m_lifts, &LiftMode::open);
+    connect(m_lifts, &LiftMode::wanted, this, [this](const QString &instance) {
+        const bool isBusy = m_mates->isInUse() || m_links->isInUse() || m_gears->isInUse() || m_belts->isInUse() || m_snap->isInUse() || m_position->isInUse() ||
+                            m_explode->isInUse() || m_offers->wantsEscape();
+        if (isOpen() && !isBusy) // the list of joints and the menu lead there otherwise
+            m_lifts->open(instance);
+    });
+    connect(m_offers, &MateOffers::ended, m_lifts, &LiftMode::offer, Qt::QueuedConnection); // another panel may be opening
+}
+
 /** One panel at a time. */
 void AssemblyMode::closeOthers(const QObject *kept) {
     const auto close = [kept](auto *panel) {
@@ -207,6 +228,7 @@ void AssemblyMode::closeOthers(const QObject *kept) {
     close(m_belts);
     close(m_snap);
     close(m_position);
+    close(m_lifts);
     close(m_explode);
     if (kept)
         m_host.openProperties(true); // one that had opened them has closed them again
@@ -214,7 +236,7 @@ void AssemblyMode::closeOthers(const QObject *kept) {
 
 void AssemblyMode::showCovered() {
     if (m_properties)
-        m_properties->setCovered(m_links->isInUse() || m_gears->isInUse() || m_belts->isInUse() || m_snap->isInUse() || m_position->isInUse());
+        m_properties->setCovered(m_links->isInUse() || m_gears->isInUse() || m_belts->isInUse() || m_snap->isInUse() || m_position->isInUse() || m_lifts->isInUse());
 }
 
 void AssemblyMode::show(bool isShown) {
@@ -243,7 +265,12 @@ void AssemblyMode::show(bool isShown) {
     announce();
 }
 
-bool AssemblyMode::place(const QJsonObject &libraryPart) { return m_work->insert({{u"library"_s, libraryPart}}); }
+bool AssemblyMode::place(const QJsonObject &libraryPart) {
+    if (!m_work->insert({{u"library"_s, libraryPart}}))
+        return false;
+    m_lifts->offer(AssemblyList::lastOf(m_work->chosen().value(0)));
+    return true;
+}
 
 BillDialog *AssemblyMode::showBill() {
     auto *bill = new BillDialog(m_host.project, m_host.settings, BillDialog::systemWork(), m_host.viewport.window());

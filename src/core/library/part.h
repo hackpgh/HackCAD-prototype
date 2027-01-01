@@ -14,12 +14,13 @@
  * the host below it. `top` with the text `below` says that people see the top of the part from below, as of a motor whose shaft goes
  * down into its host (R-LIB-018 C1); without it, from above. `mount` (R-ASM-007) is what holds the part and grows out of its host: a
  * `name`, such as `Motor mount`, and the pieces that it adds (`add`) and takes from those again (`cut`), each as one of `footprint`.
- * `electronic` is what a circuit board needs of a part: see electronic.h.
+ * `electronic` is what a circuit board needs of a part: see electronic.h. `spring` is the weight that a part with a spring moves: see spring.h.
  */
 #pragma once
 
 #include "core/json.h"
 #include "core/library/electronic.h"
+#include "core/library/spring.h"
 #include "core/profiles.h"
 #include "core/refusal.h"
 
@@ -135,6 +136,7 @@ struct Part {
     bool seen_from_below = false;     ///< Its top is the side that points into the host, such as the shaft side of a motor (R-LIB-018 C1).
     std::optional<Machine> machine;   ///< Of a machine, which is only ever a reference (R-LIB-012 C1).
     std::optional<Electronic> electronic; ///< Of an electronic part: its pins and its place on a circuit board (R-ELEC-008 C4).
+    std::optional<Spring> spring;     ///< Of a part with a spring: the weight that it moves (R-MOT-015).
     json::Value parameters, features; ///< As in document.json: a list of settings, and the part with its steps.
     std::string file;                 ///< Its name without the folder; empty for the copy of a project.
     std::string text;                 ///< The file as it was read: what a project keeps (R-LIB-001 C6).

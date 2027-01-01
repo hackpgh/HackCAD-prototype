@@ -27,6 +27,8 @@ class BeltMode;
 class BillDialog;
 class ExplodeMode;
 class GearMode;
+class LiftChecks;
+class LiftMode;
 class LinkMode;
 class MakeItMove;
 class MateKeeping;
@@ -64,6 +66,10 @@ public:
     SnapMode &snap() const { return *m_snap; }
     /** The panel that positions parts by rules. */
     PositionMode &position() const { return *m_position; }
+    /** Whether the springs of the lift mechanisms match what they lift. */
+    LiftChecks &checks() const { return *m_checks; }
+    /** The panel of a lift mechanism. */
+    LiftMode &lifts() const { return *m_lifts; }
     /** What the view draws of how firmly the parts are placed. */
     PlacementMarks &marks() const { return *m_marks; }
     /** The joints offered for a dropped library part. */
@@ -109,6 +115,7 @@ private:
     void joinGears();
     void joinBelts();
     void joinPosition();
+    void joinLifts(const MateRows &joints);
     void closeOthers(const QObject *kept);
     void showCovered();
     void save(const Made &made);
@@ -127,6 +134,8 @@ private:
     SnapMode *m_snap;
     PlacementMarks *m_marks;
     PositionMode *m_position;
+    LiftChecks *m_checks;
+    LiftMode *m_lifts;
     MateOffers *m_offers;
     MakeItMove *m_makeItMove;
     QPointer<AssemblyBar> m_bar;

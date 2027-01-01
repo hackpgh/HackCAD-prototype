@@ -309,6 +309,19 @@
     },
     "not_in_mockup": []
   },
+  "DLG-MOTION-06": {
+    "title": "Lift mechanism",
+    "clauses": {
+      "E1": "Weight bar | moving part and spring range | \"Weight of Lift panel\", a bar with the range in green, amber from half of its lower end, red below and above, the weight as a black marker, and the numbers \"10.2 lb · range 14 to 22 lb\". Above it the mechanism, how many of it are in use and for how many its range is stated: \"Lift-top mechanism, spring assist · 2 in use, range for 2\"",
+      "E2": "What it means | result | In a frame of the result's colour: the result in two or three words, \"Lift panel is lighter than the spring range, so it would rise a little on its own.\", then \"Calculated. What will stand on it isn't counted.\" and, for a mechanism with made-up figures, \"The range is made up, as an example: use the one of your maker.\"",
+      "E3": "Suggestion | library | \"Use Lift-top mechanism, light-duty (its range includes 10.2 lb)\" as a button, or which range to look for when nothing in the library fits; shown while the result is not green",
+      "E4": "Mounting rules | library part | The rules of the library part, such as \"Set back 1 1/2 in from the front edge\"",
+      "E5": "What was counted | lifted parts | Each part with its weight and its material, such as \"Lift panel: 10.2 lb, typed density\"",
+      "E6": "Type a weight | member | A lifted part from a list, a field for what the scales say of one of them, and \"Set\"; 0 takes the weight from the material again",
+      "E7": "Good to know | result | What the figures rest on and what was left out: an example or not, average densities, references by name, screws, glue and finish, and what will stand on it"
+    },
+    "not_in_mockup": []
+  },
   "DLG-PARAM-01": {
     "title": "New parameter",
     "clauses": {
@@ -502,7 +515,7 @@
     "clauses": {
       "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Position, Links, Explode, Interference, Print BOM; later also Motion",
       "E2": "Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show \"Gantry · 24 parts\"",
-      "E3": "Joints list | joints and links | Under the tree while there are joints, \"Joints of the assembly\": type mark, the two part names and limits; \"added automatically\" on joints made for touching parts, \"not needed\" on one that others make up for, \"cannot be held\" on one that does not fit any longer; links stand under them with their kind and ratio, \"incomplete\" on one that has lost a joint; double-click changes one, Delete takes it away",
+      "E3": "Joints list | joints and links | Under the tree while there are joints, \"Joints of the assembly\": type mark, the two part names and limits; \"added automatically\" on joints made for touching parts, \"not needed\" on one that others make up for, \"cannot be held\" on one that does not fit any longer; links stand under them with their kind and ratio, \"incomplete\" on one that has lost a joint; double-click changes one, Delete takes it away. Above them a warning for each lift mechanism whose result is not green, with its name, the result and the range, \"Too light · range 14 to 22 lb\"; a click opens DLG-MOTION-06",
       "E4": "Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited",
       "E5": "Joint suggestion | connectors | A part dropped from the library is shown in place with \"Enter to accept · Tab for next (1 of 4)\"; Esc leaves it where it was dropped; what is offered is always a fixed joint",
       "E6": "Process filter | chips | \"Show\" and a chip for each process that a placed part has, above the tree; several can be on, and \"Showing 12 of 31\" appears beside them while one is; a sub-assembly with such parts is unfolded in the tree and says \"Frame · 6 of 6 parts\"; the view and the choice stay as they are",

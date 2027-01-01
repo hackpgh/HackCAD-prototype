@@ -162,12 +162,14 @@ void MateOffers::end() {
     m_current = 0;
     m_label.reset();
     m_labelText.clear();
-    m_instance.clear();
+    const auto instance = std::exchange(m_instance, {});
     m_group.clear();
     m_work.setExact(false);
     m_keeping.setPaused(false);
     m_view.update();
     announce();
+    if (!instance.isEmpty())
+        emit ended(instance);
 }
 
 QString MateOffers::words() const { return m_offers[m_current]["words"_L1].toString(); }

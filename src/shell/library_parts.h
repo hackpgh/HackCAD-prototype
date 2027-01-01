@@ -42,6 +42,7 @@ public:
         std::optional<double> foot; ///< Its mount lifts it, as standoffs do: the height in its frame that stands on the face, in mm (R-ELEC-023 C3).
         bool isModule = false;      ///< A finished circuit board, which differs between makers (R-LIB-017 C4).
         QString boardVersion;       ///< Of a module: which one was measured; empty when nobody says.
+        QJsonObject spring;         ///< Of a part with a spring (R-MOT-015): what the view `lift_checks` takes as one of its `choices`.
         QString screw;            ///< Of a router base (R-LIB-016 C1): its screw, as `#8-32`; empty when nobody says.
         double hole = 0;          ///< The diameter of its screw holes, in mm; 0 for none.
         double opening = 0;       ///< The diameter of its centre opening, in mm; 0 for none.

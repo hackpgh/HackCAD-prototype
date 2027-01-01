@@ -6,6 +6,7 @@
 #include "example.h"
 #include "interfaces.h"
 #include "joints.h"
+#include "lifts.h"
 
 #include "core/json.h"
 #include "core/library/part.h"
@@ -56,6 +57,8 @@ inline Set assembly() {
     list.insert(list.end(), more.begin(), more.end());
     const auto halves = interfaces(10, 3, 13, 11, 2);
     list.insert(list.end(), halves.begin(), halves.end());
+    const auto mechanisms = lifts(15);
+    list.insert(list.end(), mechanisms.begin(), mechanisms.end());
     return {"assembly", std::move(list)};
 }
 

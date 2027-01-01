@@ -198,6 +198,7 @@ struct Facts {
     std::string top = {};     ///< `below`: its top is seen from below; empty: from above.
     std::optional<Object> mount = {}; ///< What holds it on a host (R-ASM-007).
     std::optional<Object> electronic = {}; ///< Its pins and its footprint on a circuit board (R-ELEC-008 C4).
+    std::optional<Object> spring = {}; ///< The weight that it moves (R-MOT-015).
 };
 
 /** A cut of the footprint: a cylinder, or a cone from `diameter` at `top` to `diameter2` at the bottom. */
@@ -270,6 +271,8 @@ inline File file(const Facts &facts, const Drawing &drawing) {
         whole["top"] = text(facts.top);
     if (facts.electronic)
         whole["electronic"] = Value{*facts.electronic};
+    if (facts.spring)
+        whole["spring"] = Value{*facts.spring};
     return {facts.id + ".json", json::write(Value{whole}) + "\n"};
 }
 

@@ -2,6 +2,7 @@
 
 #include "assembly_work.h"
 #include "interface_scale.h"
+#include "lift_checks.h"
 #include "mate_panel.h"
 #include "pictures.h"
 #include "project.h"
@@ -26,10 +27,13 @@ namespace {
 constexpr int ROWS = 5;
 /** Where a row says that it is a link. */
 constexpr int LINK = Qt::UserRole + 1;
+/** Where a row says that it is about a lift mechanism. */
+constexpr int LIFT = Qt::UserRole + 2;
 
 } // namespace
 
-MateRows::MateRows(const Project &project, AssemblyWork &work, QWidget *parent) : QWidget(parent), m_project(project), m_work(work), m_rows(new QListWidget) {
+MateRows::MateRows(const Project &project, AssemblyWork &work, const LiftChecks &checks, QWidget *parent)
+    : QWidget(parent), m_project(project), m_work(work), m_checks(checks), m_rows(new QListWidget) {
     nameScreenPart(*this, "SCR-ASM-01.E3"_L1, tr("Joints"));
     auto *heading = new QLabel(tr("Joints of the assembly"));
     heading->setObjectName(u"mate-heading"_s);
@@ -51,11 +55,11 @@ MateRows::MateRows(const Project &project, AssemblyWork &work, QWidget *parent) 
             m_work.choose({AssemblyList::join(m_work.open(), mate->moving.instance)});
     });
     connect(m_rows, &QListWidget::itemDoubleClicked, this, [this] {
-        if (!isLink())
+        if (!isLink() && !isLift())
             edit();
     });
     connect(m_rows, &QListWidget::itemClicked, this, [this] {
-        if (isLink())
+        if (isLink() || isLift())
             edit();
     });
     connect(m_rows, &QListWidget::customContextMenuRequested, this, [this](const QPoint &at) {
@@ -66,6 +70,7 @@ MateRows::MateRows(const Project &project, AssemblyWork &work, QWidget *parent) 
         shown->popup(m_rows->viewport()->mapToGlobal(at));
     });
     connect(&work, &AssemblyWork::listChanged, this, &MateRows::list);
+    connect(&checks, &LiftChecks::changed, this, &MateRows::list);
     connect(&work, &AssemblyWork::choiceChanged, this, [this] {
         if (m_rows->property("open").toString() != m_work.open())
             list();
@@ -80,6 +85,7 @@ void MateRows::list() {
     m_isShowing = true;
     m_rows->clear();
     m_rows->setProperty("open", m_work.open());
+    listLifts(was);
     const auto parent = m_work.list().groupAt(m_work.open());
     for (const auto &mate : m_work.mates().mates) {
         if (mate.parent != parent)
@@ -126,22 +132,48 @@ void MateRows::listLinks(const QString &parent, const QString &was) {
     }
 }
 
+/** While the weights are worked out again, the last warnings stay and say so. */
+void MateRows::listLifts(const QString &was) {
+    for (const auto &value : m_checks.checks()) {
+        const auto check = value.toObject();
+        if (check["result"_L1].toString() == "good"_L1)
+            continue;
+        const auto name = check["name"_L1].toString(), id = check["instances"_L1].toArray().first().toString();
+        const auto title = m_checks.isCurrent() ? LiftChecks::titleOf(check) : tr("Working out the weight…");
+        auto *row = new QListWidgetItem(pictureIcon(u"link-broken"_s), name + u'\n' + tr("%1 · range %2", "what is wrong, and the range of the springs").arg(title, check["range"_L1].toString()), m_rows);
+        row->setData(Qt::UserRole, id);
+        row->setData(LIFT, true);
+        row->setData(Qt::AccessibleTextRole, tr("Warning, %1, %2", "a lift mechanism and what is wrong").arg(name, title));
+        row->setToolTip(m_checks.isCurrent() ? check["words"_L1].toString() : title);
+        if (id == was)
+            m_rows->setCurrentItem(row);
+    }
+}
+
+bool MateRows::isLift() const { return m_rows->currentItem() && m_rows->currentItem()->data(LIFT).toBool(); }
 bool MateRows::isLink() const { return m_rows->currentItem() && m_rows->currentItem()->data(LINK).toBool(); }
 
 void MateRows::edit() {
-    if (const auto id = current(); !id.isEmpty())
+    const auto id = current();
+    if (isLift())
+        QTimer::singleShot(0, this, [this, id] { emit liftWanted(id); });
+    else if (!id.isEmpty())
         QTimer::singleShot(0, this, [this, id, isOne = isLink()] { isOne ? emit linkWanted(id) : emit editWanted(id); }); // not while the list works with the row
 }
 
 void MateRows::remove() {
     const auto id = current();
-    if (!id.isEmpty() && (isLink() || m_work.mayRemoveMates({id})))
+    if (!id.isEmpty() && !isLift() && (isLink() || m_work.mayRemoveMates({id})))
         m_work.run(isLink() ? u"delete_links"_s : u"delete_mates"_s, {{isLink() ? "links"_L1 : "mates"_L1, QJsonArray{id}}});
 }
 
 QMenu *MateRows::menu() {
     auto *menu = new QMenu(this);
     menu->setObjectName(u"mateMenu"_s);
+    if (isLift()) {
+        menu->addAction(tr("Lift mechanism…"), this, &MateRows::edit)->setObjectName(u"lift-check"_s);
+        return menu;
+    }
     menu->addAction(isLink() ? tr("Edit link") : tr("Edit joint"), this, &MateRows::edit)->setObjectName(u"mate-edit"_s);
     if (const auto *mate = isLink() ? nullptr : m_work.mates().mate(current()); mate && LinkList::drivenWay(*mate))
         menu->addAction(tr("Drive joint"), this, [this, id = mate->id] { emit driveWanted(id); })->setObjectName(u"mate-drive"_s);

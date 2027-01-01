@@ -110,6 +110,7 @@ struct Part {
      * the number of the features.
      */
     std::optional<std::size_t> marker = {};
+    std::shared_ptr<const json::Object> weight = {}; ///< What a member typed of its weight (R-MOT-015): see part_weight.h; null for nothing.
 };
 
 /**
