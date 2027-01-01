@@ -10,7 +10,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
   HBoxLayout(spacing: 0) { ToolButton("Make jumper"); ToolButton("Make trace") }.id("E14"); Callout(14)
   ToolButton("Auto layout ▾").id("E10"); Callout(10)
   ToolButton("Place from case"); ToolButton("Design check"); ToolButton("Build sheet")
-  ToolButton("Mill this board").disabled().id("E17"); Callout(17)
 } left: {
   Label("Model tree")
   TreeWidget {
@@ -111,6 +110,10 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       ListWidget { ListWidgetItem("SDA and 5V overlap"); ListWidgetItem("SCL is not routed") }
     }
     .id("E8")
+    HBoxLayout(spacing: 4) {
+      PushButton("Mill this board").id("E17")
+      Callout(17)
+    }
     Spacer()
   }
   .padding(.horizontal, 6)

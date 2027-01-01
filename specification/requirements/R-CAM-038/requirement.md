@@ -2,8 +2,8 @@
 id: R-CAM-038
 title: Mill this board
 status: active
-version: 0.3.0
-rev: 1
+version: pending
+rev: 3
 page: REQ.CAM
 slot: reqs
 order: 38
@@ -11,7 +11,7 @@ source: [F-CAM-8.C5, F-CAM-8.AC2, F-CAM-8.AC4]
 constrained_by: [A-CAM-1, A-ELEC-1, A-CAM-3]
 design: [SCR-CAM-05.I1, SCR-CAM-05.E1, SCR-CAM-05.S2, SCR-CAM-05.S3]
 requires: [R-CAM-036, R-CAM-026]
-hash: 044bb8d8f7fd
+hash: f5f612d2f183
 refs: [A-CAM-1, A-CAM-3]
 pins: [specification@0.21.4]
 ---
@@ -25,4 +25,9 @@ C6: A-CAM-1 MUST keep a job for viewing after its board was deleted.
 C7: A-CAM-1 MUST refuse to post such a job.
 C8: A-CAM-3 MUST write the board's job as one file per side with the bit changes inside it for a profile in the mode "one file per setup".
 C9: A-CAM-3 MUST refuse a board's job while its machine profile is not Ready.
+C10: A-CAM-1 MUST make the registration pins anew when the job is made again and a pin stands in or too near the board or its copper, or in the way of the outline bit.
+C11: A-CAM-1 MUST refuse to make the job again when no good place for the pins exists, and say why.
+C12: A-CAM-1 MUST make a typed depth that went through the board before go through it after the board changed its thickness.
+C13: A-CAM-1 MUST tell the member what it changed by itself when the job was made again, in the job and before the files are written: new places of pins with the warning not to use pin holes that were drilled before, depths and tabs.
+C14: A-CAM-3 MUST refuse a board's job in which the hole of a pin goes through the board or its copper.
 V1: The handheld's double-sided board goes from one click to two clean setups.

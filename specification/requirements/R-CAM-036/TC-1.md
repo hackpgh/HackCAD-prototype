@@ -1,12 +1,12 @@
 ---
 id: TC-1
-title: Night light
+title: One side, two hole sizes
 verifies: [C1, C4, C7, C8]
 ---
 
 **Runner.** GoogleTest (core)
 
-**Given** the night-light board, with 0.9 and 1.0 mm drills and a 1/16 in end mill owned, in 1.6 mm stock.
+**Given** a board of 70 x 50 mm with 12 holes of 0.9 mm and 30 of 1.0 mm, with 0.9 and 1.0 mm drills and a 1/16 in end mill owned, in 1.6 mm stock.
 
 **When** the job is made.
 

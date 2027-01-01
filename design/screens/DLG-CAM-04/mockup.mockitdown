@@ -120,6 +120,14 @@ VStack(alignment: .leading, spacing: 16) {
         .frame(maxWidth: .infinity, alignment: .leading).id("E7")
         Callout(7)
       }
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Does it mill the circuit boards here? Mill this board then takes it without asking.")
+          HStack(spacing: 14) { RadioButton("Yes"); RadioButton("No", checked: true) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E13")
+        Callout(13)
+      }
     }
     Page(step: "step 5 of 6", heading: "Air-cut test", height: 1290) {
       HStack(alignment: .top, spacing: 8) {

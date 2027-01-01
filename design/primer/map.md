@@ -6,7 +6,7 @@ DLG-ASM-01 | screens | active | 0.17.4 r3 | - | Joint
 DLG-CAM-01 | screens | active | pending r4 | - | Job setup
 DLG-CAM-02 | screens | active | pending r2 | - | Add setup
 DLG-CAM-03 | screens | active | pending r6 | - | Post G-code
-DLG-CAM-04 | screens | active | pending r8 | - | Machine setup
+DLG-CAM-04 | screens | active | pending r9 | - | Machine setup
 DLG-CAM-05 | screens | active | 0.4.0 r1 | - | Relief
 DLG-CAM-06 | screens | active | 0.4.0 r1 | - | Height map
 DLG-CAM-07 | screens | active | pending r2 | - | Import copper layers
@@ -148,11 +148,11 @@ SCR-CAM-01 | screens | active | pending r12 | - | CAM workspace
 SCR-CAM-02 | screens | active | pending r9 | - | Operation panel
 SCR-CAM-03 | screens | active | pending r3 | - | Simulation
 SCR-CAM-04 | screens | active | pending r5 | - | Setup sheet
-SCR-CAM-05 | screens | active | pending r4 | - | Board milling
+SCR-CAM-05 | screens | active | pending r7 | - | Board milling
 SCR-CAM-06 | screens | active | pending r3 | - | Tool library
 SCR-DRAW-01 | screens | active | 0.17.4 r12 | - | Drawing workspace
 SCR-ELEC-01 | screens | active | pending r8 | - | Breadboard view
-SCR-ELEC-02 | screens | active | pending r8 | - | Board view
+SCR-ELEC-02 | screens | active | pending r9 | - | Board view
 SCR-ELEC-03 | screens | active | pending r2 | - | Schematic view
 SCR-ELEC-04 | screens | active | pending r4 | - | Linked board panel
 SCR-ELEC-05 | screens | active | 0.4.0 r1 | - | Layout result card and fix chip

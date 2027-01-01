@@ -1755,7 +1755,9 @@ The colours are our own: bare board green, top copper orange, bottom copper plum
 
 In the running app a part that is dragged keeps its traces where they are; stretching them is the next step (S5). Until then, delete the traces that no longer fit and click Assist, or draw them again with Delete and re-route.
 
-The picture also shows what later issues add: jumpers, overlaps, gaps and the case.
+The picture also shows what later issues add: jumpers, overlaps and the case.
+
+**As built (#125).** Mill this board stands in the panel below the design check and not in the toolbar, because what it says and asks needs room: the machine, the errors, the open connections and what the job leaves out. The gaps are those of the milling job, so they show only once the board has a job; they follow every edit of the board. In the picture the button to choose a finer bit is drawn at the mark; in the app it is in the panel, below the list of the gaps.
 
 **Mockup.**
 
@@ -1772,7 +1774,6 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
   HBoxLayout(spacing: 0) { ToolButton("Make jumper"); ToolButton("Make trace") }.id("E14"); Callout(14)
   ToolButton("Auto layout ▾").id("E10"); Callout(10)
   ToolButton("Place from case"); ToolButton("Design check"); ToolButton("Build sheet")
-  ToolButton("Mill this board").disabled().id("E17"); Callout(17)
 } left: {
   Label("Model tree")
   TreeWidget {
@@ -1873,6 +1874,10 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
       ListWidget { ListWidgetItem("SDA and 5V overlap"); ListWidgetItem("SCL is not routed") }
     }
     .id("E8")
+    HBoxLayout(spacing: 4) {
+      PushButton("Mill this board").id("E17")
+      Callout(17)
+    }
     Spacer()
   }
   .padding(.horizontal, 6)
@@ -1892,7 +1897,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 - state overlap open: Mill this board is disabled, with "Clear 1 overlap first.". Not built yet (#132)
 - state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown; Board, Design check and Board to 3D stay enabled
 - state part without height: after Board to 3D → "2 parts have no height: C3, J2. Type a height."
-- state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board.". Not built yet (#125)
+- state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board. Update the job first."
 - state extra copper: a trace or a via joins pins that the netlist keeps apart → it has a red outline and the marker "Extra connection"; nothing is removed
 
 **Elements.**
@@ -1917,8 +1922,8 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SC
 | Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129) |
 | Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor". Not built yet (#129) |
 | Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height |
-| Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125) |
-| Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit. Not built yet (#125) |
+| Mill this board | the board and its milling job | in the panel, below the design check: makes the milling job and opens the CAM tab with it; while the design check has errors it stays here and lists them, and with open connections it asks first, with "Mill it with open connections"; without exactly one machine that is marked for circuit boards it asks for the machine; once there is a job that fits the board it reads "Go to the milling job"; below it a list of what the job does not make, each with its place |
+| Gap marks | gaps the bit of the job cannot cut | an amber ring around each on the board with "0.28 mm gap, the bit needs 0.4 mm"; the same gaps as a list in the panel, where a click goes to the place, and Choose a finer bit, which opens the isolation on the CAM tab. At most eight rings have their words on the board, the list has all |
 | Connections made | connections made of the total | "9 / 10" in the panel of the board |
 | KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file opens DLG-ELEC-01 with that card picked; the board that is drawn stays |
 

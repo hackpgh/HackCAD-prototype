@@ -1010,6 +1010,14 @@ VStack(alignment: .leading, spacing: 16) {
         .frame(maxWidth: .infinity, alignment: .leading).id("E7")
         Callout(7)
       }
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Does it mill the circuit boards here? Mill this board then takes it without asking.")
+          HStack(spacing: 14) { RadioButton("Yes"); RadioButton("No", checked: true) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E13")
+        Callout(13)
+      }
     }
     Page(step: "step 5 of 6", heading: "Air-cut test", height: 1290) {
       HStack(alignment: .top, spacing: 8) {
@@ -1099,6 +1107,7 @@ VStack(alignment: .leading, spacing: 16) {
 | Result | checks | "Ready" with a check mark, or Not ready with the list of what is missing and its step; below it who changed what and when |
 | Save to space library | - | Shares a ready profile with every member; Replace version N when the space has another version than the one that this machine is made from, after showing who and what |
 | Name | member | What members see in the machine list, such as "Shapeoko, back bench"; on the first step, filled with the name of the machine copied |
+| Circuit boards | member | "Does it mill the circuit boards here? Mill this board then takes it without asking." Yes or No, on the step with the bit changes; no machine has Yes before a member says so, and a copy of a machine starts without it. It is shared with the machine, and it does not undo the air-cut test |
 
 </div>
 
@@ -2003,7 +2012,9 @@ HStack(alignment: .top, spacing: 20) {
 
 The whole board sequence, made in one action and still open to change.
 
-**As built (#100).** The sequence (E2) is the list of the job that every machining job has, and a click on an isolation opens E3 and E4 beside it. A board comes from files, through Import copper layers (DLG-CAM-07). A board drawn in HackCAD as the source, with E1, E5, S2, S3, Mill this board and Go to the board, is not built yet, nor is the height map (E6). "Before you cut" (E7) stands below the values of every isolation, because a calculation cannot know whether the blank is flat or the files are right.
+**As built (#100).** The sequence (E2) is the list of the job that every machining job has, and a click on an isolation opens E3 and E4 beside it. A board comes from files, through Import copper layers (DLG-CAM-07). The height map (E6) is not built yet. "Before you cut" (E7) stands below the values of every isolation, because a calculation cannot know whether the blank is flat or the files are right.
+
+**As built (#125).** Mill this board (SCR-ELEC-02) makes the same kind of job from a board of the project, and the source (E1) links the two. The paths that are shown always belong to the board as it is now. Whether they were looked at is another question, so after an edit the job counts as out of date until Update job is clicked, and until then it cannot be posted. Undo back to the board of the job makes it current again. Nets that touch (E5) are named by the design check on the board and not here.
 
 **Mockup.**
 
@@ -2037,13 +2048,11 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
   Label("Board milling")
   VBoxLayout(alignment: .leading, spacing: 10) {
     HStack(spacing: 6) { Text("Source").bold(); Callout(1) }
-    HStack(spacing: 8) {
-      Image(systemName: "link")
-      Text("Main board").bold()
-      Text("linked").foregroundStyle(.secondary)
-      Spacer()
+    VStack(alignment: .leading, spacing: 6) {
+      Text("From the board Main board · linked")
+      PushButton("Go to the board")
     }
-    .padding(8).frame(maxWidth: .infinity).background(.surface).border(.separator).cornerRadius(3).id("E1").ref("F-CAM-8.AC1")
+    .frame(maxWidth: .infinity, alignment: .leading).id("E1").ref("F-CAM-8.AC1")
     HStack(spacing: 6) { Text("Isolation").bold(); Callout(3) }
     VStack(alignment: .leading, spacing: 8) {
       BitCard(picture: "SCR-CAM-06/bit-v30.svg", name: "30° V-bit, 0.1 mm tip", note: "drawer C2")
@@ -2060,13 +2069,12 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
     VStack(alignment: .leading, spacing: 8) {
       AmberLine(text: "2 gaps are narrower than the bit's 0.15 mm cut")
       VStack(alignment: .leading, spacing: 2) { Text("Gap 1 · 0.12 mm wide, the bit cuts 0.15 mm"); Text("Gap 2 · 0.14 mm wide, the bit cuts 0.15 mm") }
-      HStack(spacing: 6) { PushButton("Use 10° engraver: it cuts 0.12 mm wide"); PushButton("Go to the board") }
+      PushButton("Use 10° engraver: it cuts 0.12 mm wide")
     }
     .frame(maxWidth: .infinity, alignment: .leading).id("E4").ref("F-CAM-8.AC3")
     HStack(spacing: 6) { Text("Touching nets").bold(); Callout(5) }
     VStack(alignment: .leading, spacing: 8) {
       RedLine(text: "SDA touches 5V")
-      PushButton("Go to the board")
     }
     .frame(maxWidth: .infinity, alignment: .leading).id("E5")
     HStack(spacing: 6) { Text("Height map").bold(); Callout(6) }
@@ -2074,7 +2082,7 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
     HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 4) {
         Text("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.")
-        Text("HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.")
+        Text("HackCAD checks the moves against the copper of your board, not that the circuit does what you want. Test with a meter that no nets touch before you put power on the board.")
         Text("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.")
       }
       .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).id("E7")
@@ -2092,8 +2100,8 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
 **States.**
 
 - state no board: opened from CAM with nothing selected → Import copper layers (DLG-CAM-07) opens
-- state linked: the board changed → operations refresh, and the simulation is marked out of date
-- state link broken: the board was deleted → the operations stay for viewing and cannot be posted, with Choose another board
+- state linked: the board changed → the paths shown follow the board, the simulation is marked out of date, and the job cannot be posted until Update job is clicked: "The milling job is older than the board. Update the job first."
+- state link broken: the board was deleted → "The board of this job was deleted. Choose another board."; the operations stay for viewing and cannot be posted, and Choose another board lists the other milled boards, if there are any
 
 **Elements.**
 
@@ -2101,13 +2109,13 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Source | board | For a board of the project its name with a link mark; a board from files is a part of the project, whose files Import copper layers (DLG-CAM-07) read |
+| Source | board | For a board of the project "From the board ‹name› · linked" with Go to the board, and Update job when the board changed; a board from files is a part of the project, whose files Import copper layers (DLG-CAM-07) read, and has no such line. After an update it lists what the update changed by itself, such as new places of the pins or a depth that goes through a thicker board, until the next update. It stands above the sequence and above the values of an isolation |
 | Sequence | job | Isolation top, flip with pins, isolation bottom, drill passes by size, outline with tabs; sides appear only when they exist |
 | Isolation | V-bit | Bit with "Choose another", then "Depth", "Passes", "Overlap" and the speeds, each change worked out at once, with the resulting width, such as "‹n› passes · clears ‹width›" |
-| Narrow gaps | board and bit | "‹n› gaps are narrower than the bit's ‹width› cut", marked on the board and listed with their widths; a button names the finer bit or the smaller depth that fits, if there is one; for a board of the project also Go to the board |
-| Touching nets | board | "SDA touches 5V", with Go to the board |
+| Narrow gaps | board and bit | "‹n› gaps are narrower than the bit's ‹width› cut", marked on the board and listed with their widths; a button names the finer bit or the smaller depth that fits, if there is one; Go to the board is at the source (E1), and the board view marks the same gaps |
+| Touching nets | board | "SDA touches 5V", with Go to the board. Not built here: the design check on the board names nets that touch, and no job is made or updated before they are apart |
 | Height map | machine profile | Off or On, with the points measured so far |
-| Before you cut | fixed text | That the widths are right only for a flat blank, the tip that is entered and Z zeroed on the copper; that the moves are checked against the copper read from the files and not against the member's drawing, so the nets are tested with a meter before power; and the dust |
+| Before you cut | fixed text | That the widths are right only for a flat blank, the tip that is entered and Z zeroed on the copper; that the moves are checked against the copper read from the files and not against the member's drawing, or for a board of the project against its copper and not whether the circuit does what is wanted, so the nets are tested with a meter before power; and the dust |
 
 </div>
 

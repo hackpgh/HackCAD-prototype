@@ -4,8 +4,8 @@ title: Milling a circuit board
 
 # Milling a circuit board
 
-How HackCAD turns the copper, holes and outline of a circuit board into a [machining job](machining-jobs.md), as the code is built (#100). It implements R-CAM-035 and
-R-CAM-036 on the screens DLG-CAM-07 and SCR-CAM-05. A board is an ordinary job: its paths, [simulation](toolpath-simulation.md) and [G-code](g-code.md) are the ones of every
+How HackCAD turns the copper, holes and outline of a circuit board into a [machining job](machining-jobs.md), as the code is built (#100, #125). It implements R-CAM-035,
+R-CAM-036, R-CAM-038 and R-ELEC-016 on the screens DLG-CAM-07, SCR-CAM-05 and SCR-ELEC-02. A board comes from files, or straight from a [board drawn in HackCAD](circuit-boards.md). A board is an ordinary job: its paths, [simulation](toolpath-simulation.md) and [G-code](g-code.md) are the ones of every
 other job.
 
 !!! warning "Nobody has milled a board with it"
@@ -16,7 +16,29 @@ other job.
     Milling it makes fine glass dust. Use dust extraction and a fitting dust mask, and do not blow or sweep the dust off. The import, the isolation and the setup sheet say so too. The words
     are general, because no source with limits was at hand.
 
-## What a member can do
+## A board drawn in HackCAD
+
+1. **Mill this board** in the panel of the board makes the whole job with one click and opens the CAM tab on it: blank, zero, setups, isolation, holes and outline.
+   One machine that is marked for circuit boards in its [setup](machine-setup.md) is taken. When none or several are marked, HackCAD asks for the machine.
+2. Errors of the design check are listed, and no job is made. Connections that are still open only ask for a confirmation.
+3. The job is **linked**. After an edit of the board it is out of date: the board and the CAM tab say so, and there is no G-code. **Update job** brings it up to the board. Undoing the edit does so too.
+4. **Update job keeps** bits, feeds, passes, tabs and the pins while they still fit. An operation that was deleted comes back; switch it off when you do not want it. An operation that has nothing left to cut goes.
+5. **Update job changes by itself** what would be wrong for the new board, and lists it in the job and in the notes before the files:
+    - **Pins.** A pin that now stands in or too near the board or its copper, or in the way of the outline bit, gets a new place, as do the others. Do not use pin holes that were drilled before: start with a new blank, or drill the new holes first. When the blank has no good place for them, the update is refused with the reason.
+    - **Depths.** A typed depth that went through the board before goes through it again. A cut that was blind and now goes through is named.
+    - **Tabs** as high as a thinner board become lower.
+6. When copper comes to a side that had none, or leaves one, other setups are needed. HackCAD asks before it makes the job anew.
+7. **Gaps that are too narrow** for the bit of the job are marked on the board too, at the same places, with both widths. They are worked out from the board as it is now, so moving a trace shows at once whether it helped. **Choose a finer bit** goes to the isolation.
+8. What the job does not make is listed with its place, for example a part without a known footprint, or a hole whose operation is switched off. That list does not stop the G-code: read it.
+9. **A deleted board** leaves its job to look at, without G-code. **Choose another board** links the job to another one.
+
+| Counts as a change of the board | Does not count |
+|---|---|
+| Copper and its nets, pads, vias, holes, outline, cut-outs, thickness, rules, bit and depth | Names, labels, silkscreen, the bodies of parts |
+
+The bottom is kept as seen from above, and is turned over only in the setup that mills it. Filled copper areas and copper text do not exist on a board of HackCAD.
+
+## A board from files
 
 1. **Import copper layers** in the CAM toolbar opens a panel beside the view. It takes an SVG or DXF file each for the top copper, the bottom copper, the holes and the board outline. The outline and one side of copper are enough.
 2. The panel says how large the board is, how many pieces of copper each side has and which holes there are, before anything is made. A size that is off by 25.4 shows a wrong unit.
@@ -74,7 +96,7 @@ Reading is shared with [drawings on a face](decoration.md). There the same list 
 | Copper on the bottom | The same, with the blank turned over from the start | – |
 | Copper on both sides | Holes of the registration pins, isolation of the top | Turned [on the X axis](two-sided-jobs.md): isolation of the bottom, holes, outline with tabs |
 
-The outline comes last, so the board is held until then. Four tabs, 2 mm wide and 0.5 mm high, hold it in the blank. The drill goes 0.5 mm into the spoilboard.
+The outline comes last, so the board is held until then. Openings inside the board are cut after the holes and just before the outline, with tabs as well. Four tabs, 2 mm wide and 0.5 mm high, hold it in the blank. A small opening gets as many as find room; a piece that is left without tabs is named with its place. The drill goes 0.5 mm into the spoilboard.
 
 ### Isolation
 
@@ -90,6 +112,9 @@ The outline comes last, so the board is held until then. Four tabs, 2 mm wide an
 - A hole takes a drill within 0.05 mm of its size. Without one, the operation needs a bit and names the nearest that is there.
 - A hole whose drill would take copper of a trace that does not belong to it is named, and there is no G-code until it is solved.
 - The outline takes a bit of at most 2 mm. Copper nearer than 0.2 mm to the outline is named with its place; that is a warning and does not stop the G-code.
+- A hole, an opening or an outline that does not go through the board is named before the files are written. It is not refused, as it may be wanted.
+- A hole of a registration pin in the board or its copper stops the G-code. In the waste of an opening it is allowed, and so is a pin that is typed into an ordinary part.
+- When the body of the board was changed in Model, nobody knows where the copper lies. Then holes, openings and the outline are held back too, also with the isolation switched off.
 
 ## What keeps the copper safe
 
@@ -104,6 +129,7 @@ When Z is zeroed on the table and not on the copper, the isolation warns: the th
 
 ```mermaid
 flowchart TD
+  drawn["Board of the project<br/><small>project_board, worked out from the model as it is</small>"] --> source
   files["SVG and DXF files"] --> read["board_layers<br/><small>units, sides, what is wrong</small>"]
   read --> board["MilledBoard<br/><small>a step of the project</small>"]
   board --> source["board_copper<br/><small>the board that a body is</small>"]
@@ -117,26 +143,36 @@ flowchart TD
 |---|---|
 | `src/core/cam/board_layers.h` | Reads the files into a board, or says what is wrong and where |
 | `src/core/cam/milled_board.h` | The board as a step of the project, and the side that a setup sees |
+| `src/core/cam/project_board.h` | A board of the project as machining sees it, its revision mark, how a job stands to it, and what is left out |
+| `src/core/cam/board_update.h` | The commands `mill_board` and `update_board_job` |
+| `src/core/cam/project_board_view.cpp` | The view behind the box on the board: state, problem, gaps, what is left out |
 | `src/core/cam/copper.h`, `crossings.h` | Nets, narrow gaps and the ways around copper; `src/core/groups.h` joins what touches, for the assembly solver as well |
 | `src/core/cam/isolate.h` | The isolation: width, passes, what is refused |
 | `src/core/cam/board_job.h` | The setups, operations and bits of a new job, and the finer bit or depth on offer |
 | `src/core/cam/copper_check.h` | The check in the simulation |
 | `src/core/cam/board_views.cpp` | The views `board_import` and `board_milling` |
 | `src/shell/board_import_panel.h`, `isolation_panel.h`, `gap_layer.h`, `board_work.h` | The two panels, the marks in the view, and what joins them |
+| `src/shell/board_mill_box.h`, `board_source.h`, `mill_work.h` | The box Mill this board, the line of the source in the isolation, and the work behind both in the background |
+
+`board_copper` answers which board a body is, imported or of the project; everything after it is the same for both. The job stores the revision mark of the board that it was made for. Paths are always worked out
+from the model as it is now, and posting compares the marks, so old G-code is not written for a changed board.
 
 ### Where the next steps fit
 
-- **A board drawn in HackCAD** (#125): `board_copper` answers which board a body is. It knows imported boards; one of the project is added there, and everything after it stays.
 - **Height probing** (#101): every isolation move is a list of points at one depth. Nothing is built for it yet.
 
 ## Known limits
 
+- **A board [linked from KiCad](kicad-link.md) is not milled** as a board of the project. Export its copper, holes and outline as SVG or DXF and import them.
 - **Never tried on a machine**, and no file of a real board program was compared; the tests write their own files.
 - **No speeds for circuit boards.** No bit of the starter set has a published chip load for them. Type the feed of the maker, or enter the chip load in the [tool library](tool-library.md); without it there is no G-code.
 - **A two-sided board needs a drill for the pins** as well.
 - **Layers cannot be read again** into a board that is there. Undo and import once more, or make a new job.
 - **Gerber and drill files** are not read. Export SVG or DXF.
-- **Cut-outs inside the board** get no tabs and are cut before the holes are drilled (#441).
+- **Jumpers** are not there yet (#129), so the night light has no holes for one.
+- **On a large board** one click or Update job can hold the window for about 0.3 s. The search for gaps runs in the background.
+- **A job saved before 2027-01-01** does not know for which thickness its depths were typed. Update job leaves them; a cut that does not go through is named before the files.
+- **Each machine has to be marked** for circuit boards once, in its setup. None is marked at first, and a copy of a machine does not take the mark over.
 - **A hole that is drawn as a wide ring** is read at the middle of its line, so it can be too large (#442).
 - **An SVG contour drawn with a line of 0.1 mm or more** is read as a trace along that line, without a note (#443). Look at the picture and at the number of pieces of copper.
 - **Nets are pieces of copper.** Files have no names of nets, so a trace that is broken by mistake is not found.
@@ -150,7 +186,10 @@ flowchart TD
 | `board_isolation_test.cpp` | On random copper on both sides, the moves are drawn on a raster of their own: no trace loses copper, and all nets are apart or their gap is named. Widths, offers, refusals, files in mm and inches |
 | `board_drill_test.cpp` | The order, the holes of both sides on their pads, drills that are missing, a hole into a trace, tabs, copper near the edge, the finished G-code |
 | `board_import_test.cpp` | Open and crossing outlines, units, mirroring, nested copper, kinds that are not read, white over copper, holes without copper, a bottom that fits both ways |
+| `project_board_test.cpp` | Boards of the project: copper of every kind, both sides and holes at places worked out by hand, the revision mark, Update job, a deleted board, gaps, what is left out, openings |
+| `viewport_mill_board_test.cpp` | The same in the window, with the mouse |
 | `drawing_test.cpp` | The readers: every kind that is named, solids, dots, what is transparent |
+| `project_board_update_test.cpp` | Boards that change size, place or thickness: pins, depths, tabs, small openings, and what is refused or named |
 | `viewport_board_milling_test.cpp` | Both panels, the list of gaps, the offer, two setups |
 
 ## Revision history
@@ -160,3 +199,5 @@ flowchart TD
 | 1 | 2026-12-31 | The page: import of layers, isolation, holes and outline (#100) |
 | 2 | 2026-12-31 | After a review (#100): what is not read is named or refused, white over copper, holes without copper, the picture of a side, a zero beside the copper, dust and the meter |
 | 3 | 2026-12-31 | After a second review (#100): white in every spelling, more than one colour, style rules, damaged paths, a side that no hole meets |
+| 4 | 2026-12-31 | A board drawn in HackCAD is milled with one click and stays linked to its job; openings have tabs and come after the holes (#125) |
+| 5 | 2027-01-01 | After a review (#125): an update makes pins, depths and tabs right for the new board and lists what it changed; small openings; cuts that do not go through |

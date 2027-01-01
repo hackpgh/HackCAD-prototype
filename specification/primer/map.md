@@ -148,10 +148,10 @@ R-CAM-031 | requirements | active | 0.2.0 r0 | REQ.CAM | Grayscale image to reli
 R-CAM-032 | requirements | active | 0.2.0 r0 | REQ.CAM | Depth map from a model or mesh
 R-CAM-033 | requirements | active | 0.2.0 r0 | REQ.CAM | Relief roughing and finishing
 R-CAM-034 | requirements | active | 0.2.0 r0 | REQ.CAM | Lost detail and relief calculation time
-R-CAM-035 | requirements | active | pending r3 | REQ.CAM | Isolation cuts around copper
-R-CAM-036 | requirements | active | pending r3 | REQ.CAM | Board sequence: drilling, flip and outline
+R-CAM-035 | requirements | active | pending r4 | REQ.CAM | Isolation cuts around copper
+R-CAM-036 | requirements | active | pending r5 | REQ.CAM | Board sequence: drilling, flip and outline
 R-CAM-037 | requirements | active | 0.3.0 r1 | REQ.CAM | Height map for shallow cuts
-R-CAM-038 | requirements | active | 0.3.0 r1 | REQ.CAM | Mill this board
+R-CAM-038 | requirements | active | pending r3 | REQ.CAM | Mill this board
 R-CAM-039 | requirements | active | 0.2.0 r0 | REQ.CAM | Touching nets block posting
 R-CAM-040 | requirements | active | pending r5 | REQ.CAM | One place from which a depth counts
 R-DRW-001 | requirements | active | 0.21.0 r3 | REQ.DRW | Sheets, projection and scale
@@ -183,7 +183,7 @@ R-ELEC-012 | requirements | active | pending r1 | REQ.ELEC | Route assist
 R-ELEC-013 | requirements | active | pending r2 | REQ.ELEC | Controller template and the KiCad suggestion
 R-ELEC-014 | requirements | active | pending r1 | REQ.ELEC | Three views of one netlist
 R-ELEC-015 | requirements | active | pending r1 | REQ.ELEC | First schematic from the netlist
-R-ELEC-016 | requirements | active | 0.3.0 r1 | REQ.ELEC | Mill this board
+R-ELEC-016 | requirements | active | pending r3 | REQ.ELEC | Mill this board
 R-ELEC-017 | requirements | active | 0.2.0 r0 | REQ.ELEC | Promote a breadboard
 R-ELEC-018 | requirements | active | 0.2.0 r0 | REQ.ELEC | Jumpers
 R-ELEC-019 | requirements | active | 0.2.0 r0 | REQ.ELEC | Auto-placement spike: evidence before auto layout

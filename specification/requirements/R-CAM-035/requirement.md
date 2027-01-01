@@ -3,7 +3,7 @@ id: R-CAM-035
 title: Isolation cuts around copper
 status: active
 version: pending
-rev: 3
+rev: 4
 page: REQ.CAM
 slot: reqs
 order: 35
@@ -11,7 +11,7 @@ source: [F-CAM-8.C1, F-CAM-8.C2, F-CAM-8.AC3, F-CAM-8.AC5]
 constrained_by: [A-CAM-1, A-XCH-1, A-ELEC-1, A-UI-1]
 design: [DLG-CAM-07.E1, DLG-CAM-07.E2, DLG-CAM-07.E3, DLG-CAM-07.E5, DLG-CAM-07.E6, DLG-CAM-07.S1, SCR-CAM-05.E1, SCR-CAM-05.E3, SCR-CAM-05.E4, SCR-CAM-05.E7, SCR-CAM-05.S1, SCR-CAM-05.A1]
 requires: [R-CAM-014]
-hash: 62f2e8ad446d
+hash: 0a3bc013ca40
 pins: [specification@0.21.4]
 refs: [A-CAM-1, A-UI-1]
 ---

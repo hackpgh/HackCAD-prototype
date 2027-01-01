@@ -10,4 +10,4 @@ verifies: [C1, C2, C3]
 
 **When** Mill this board is called.
 
-**Then** the first gives the four operations on that machine; the second asks for a machine and makes no job.
+**Then** the first gives the five operations on that machine (isolation, three hole sizes, outline); the second asks for a machine and makes no job.

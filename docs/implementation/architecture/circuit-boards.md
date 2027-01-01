@@ -156,7 +156,7 @@ These values are HackCAD's own, and no paper backs them:
 ## Known limits
 
 - **Nothing was milled, soldered or held against a real part.** Print the board or measure the parts before copper is cut.
-- **Copper is only drawn.** Files for the milling machine, a copper fill and a print of the board are not built.
+- **A copper fill and a print of the board** are not built. [Mill this board](board-milling.md#a-board-drawn-in-hackcad) makes the job for the machine.
 - **Traces stay when a part moves**, and the airwire comes back. Stretching is a later issue (#132); [Assist](route-assist.md) can make the connection again.
 - **The bit is typed at the board.** It is not taken from a machine or a list of tools.
 - **The USB-C socket gives a design error.** Its pads are 0.29 to 0.45 mm apart, and common bits need 0.40 mm. That is true, not a fault of the check.
@@ -183,3 +183,4 @@ These values are HackCAD's own, and no paper backs them:
 | 3 | 2026-12-30 | Extra connections of copper; the switcher over the board (#128) |
 | 4 | 2026-12-31 | Assist, Tidy routing and the card Game controller, on [their own page](route-assist.md) (#118) |
 | 5 | 2026-12-31 | Link a KiCad file can be picked, on [its own page](kicad-link.md) (#117) |
+| 6 | 2026-12-31 | Mill this board and the marks of narrow gaps (#125) |

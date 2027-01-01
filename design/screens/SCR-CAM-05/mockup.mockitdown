@@ -27,13 +27,11 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
   Label("Board milling")
   VBoxLayout(alignment: .leading, spacing: 10) {
     HStack(spacing: 6) { Text("Source").bold(); Callout(1) }
-    HStack(spacing: 8) {
-      Image(systemName: "link")
-      Text("Main board").bold()
-      Text("linked").foregroundStyle(.secondary)
-      Spacer()
+    VStack(alignment: .leading, spacing: 6) {
+      Text("From the board Main board · linked")
+      PushButton("Go to the board")
     }
-    .padding(8).frame(maxWidth: .infinity).background(.surface).border(.separator).cornerRadius(3).id("E1").ref("F-CAM-8.AC1")
+    .frame(maxWidth: .infinity, alignment: .leading).id("E1").ref("F-CAM-8.AC1")
     HStack(spacing: 6) { Text("Isolation").bold(); Callout(3) }
     VStack(alignment: .leading, spacing: 8) {
       BitCard(picture: "SCR-CAM-06/bit-v30.svg", name: "30° V-bit, 0.1 mm tip", note: "drawer C2")
@@ -50,13 +48,12 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
     VStack(alignment: .leading, spacing: 8) {
       AmberLine(text: "2 gaps are narrower than the bit's 0.15 mm cut")
       VStack(alignment: .leading, spacing: 2) { Text("Gap 1 · 0.12 mm wide, the bit cuts 0.15 mm"); Text("Gap 2 · 0.14 mm wide, the bit cuts 0.15 mm") }
-      HStack(spacing: 6) { PushButton("Use 10° engraver: it cuts 0.12 mm wide"); PushButton("Go to the board") }
+      PushButton("Use 10° engraver: it cuts 0.12 mm wide")
     }
     .frame(maxWidth: .infinity, alignment: .leading).id("E4").ref("F-CAM-8.AC3")
     HStack(spacing: 6) { Text("Touching nets").bold(); Callout(5) }
     VStack(alignment: .leading, spacing: 8) {
       RedLine(text: "SDA touches 5V")
-      PushButton("Go to the board")
     }
     .frame(maxWidth: .infinity, alignment: .leading).id("E5")
     HStack(spacing: 6) { Text("Height map").bold(); Callout(6) }
@@ -64,7 +61,7 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
     HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 4) {
         Text("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.")
-        Text("HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.")
+        Text("HackCAD checks the moves against the copper of your board, not that the circuit does what you want. Test with a meter that no nets touch before you put power on the board.")
         Text("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.")
       }
       .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).id("E7")

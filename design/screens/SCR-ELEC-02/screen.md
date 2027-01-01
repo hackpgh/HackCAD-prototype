@@ -3,13 +3,13 @@ id: SCR-ELEC-02
 title: Board view
 status: active
 version: pending
-rev: 8
+rev: 9
 area: ELEC
 source: [SRC-19#p6, SRC-19#p7, SRC-19#p8, SRC-19#p10, SRC-19#p11, SRC-19#p25, SRC-21#p10, SRC-21#p12, SRC-28#p14, SRC-28#p19, SRC-16#p26]
 serves: [F-ELEC-2, F-ELEC-4 (E9 E10 E11 I7 S5 S6), F-ELEC-5 (E12 E13 I9)]
 satisfies: [F-ELEC-2.AC1, F-ELEC-2.AC2, F-ELEC-2.AC3, F-ELEC-2.AC4, F-ELEC-2.AC5, F-ELEC-2.AC6, F-ELEC-2.AC7, F-ELEC-2.AC8, F-ELEC-2.AC9, F-ELEC-2.AC10, F-ELEC-2.AC11, F-ELEC-2.AC12, F-ELEC-4.AC7, F-ELEC-4.AC9, F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9]
 maturity: draft
-hash: bdc06f093ba0
+hash: 1c631e88224b
 pins: [definition@0.12.4]
 refs: [DLG-ELEC-01, SCR-ELEC-01, SCR-ELEC-04, SCR-ELEC-05]
 ---
@@ -30,8 +30,8 @@ E13: Drive chip | parts positioned from or driving the case | "Case → Part" or
 E14: Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper. Not built yet (#129)
 E15: Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor". Not built yet (#129)
 E16: Board to 3D | at the right of the view switcher | shows the board as a solid with component bodies, and lists parts without a known height
-E17: Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them. Not built yet (#125)
-E18: Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit. Not built yet (#125)
+E17: Mill this board | the board and its milling job | in the panel, below the design check: makes the milling job and opens the CAM tab with it; while the design check has errors it stays here and lists them, and with open connections it asks first, with "Mill it with open connections"; without exactly one machine that is marked for circuit boards it asks for the machine; once there is a job that fits the board it reads "Go to the milling job"; below it a list of what the job does not make, each with its place
+E18: Gap marks | gaps the bit of the job cannot cut | an amber ring around each on the board with "0.28 mm gap, the bit needs 0.4 mm"; the same gaps as a list in the panel, where a click goes to the place, and Choose a finer bit, which opens the isolation on the CAM tab. At most eight rings have their words on the board, the list has all
 E19: Connections made | connections made of the total | "9 / 10" in the panel of the board
 E20: KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now, in the panel; Not now is kept with the board. Link a KiCad file opens DLG-ELEC-01 with that card picked; the board that is drawn stays
 S1: state new board: no outline yet → millimetre grid and the hint "Drag a rectangle from the centre, or type the size", with OK and Cancel below the fields
@@ -42,7 +42,7 @@ S5: state dragging a part: its traces stretch; after a pause they are re-routed 
 S6: state overlap open: Mill this board is disabled, with "Clear 1 overlap first.". Not built yet (#132)
 S7: state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown; Board, Design check and Board to 3D stay enabled
 S8: state part without height: after Board to 3D → "2 parts have no height: C3, J2. Type a height."
-S9: state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board.". Not built yet (#125)
+S9: state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board. Update the job first."
 S10: state extra copper: a trace or a via joins pins that the netlist keeps apart → it has a red outline and the marker "Extra connection"; nothing is removed
 I1: entry: Board in the switcher, a board in the tree or its step, promotion, or Board, Place part, Route and Design check in the toolbar; a tool that is not of the board shows the model again
 I2: drag parts from the library, or click one that is not on the board yet; dashed guides appear when centres line up with another part within 0.5 mm; a connector within 3 mm of the outline turns outward and snaps to it

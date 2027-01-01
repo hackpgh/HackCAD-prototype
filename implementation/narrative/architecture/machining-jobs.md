@@ -61,8 +61,8 @@ A setup starts from [what the setups before leave of the blank](toolpaths.md#wha
 A job cuts a part as it stands in Model. What [Assembly](assembly.md) places is never offered as part or as blank, and moving a placed part changes
 nothing in the job.
 
-A [circuit board](circuit-boards.md) drawn in HackCAD can be the part of a job like any other. The job sees its outline and thickness, not its traces, so a
-changed trace does not make the job out of date. The components on the board are bodies of their own and stand in the same list.
+A [circuit board](circuit-boards.md) drawn in HackCAD can be the part of a job like any other. The job sees its outline, thickness and copper, so a
+changed trace makes the job [out of date](board-milling.md#a-board-drawn-in-hackcad) until it is updated. The components on the board are bodies of their own and stand in the same list.
 
 An operation keeps its bit, what the cut asks of it (`need`) and its settings. The job keeps the material, when a member chose one, and the bits it uses. What an operation cuts is kept
 as the lasting names of the faces; its path is never kept. A field that this version does not know is kept.
@@ -93,7 +93,7 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 - **The blank is a box** along the axes of the model. A blank body, such as a casting, counts with its outer box, for the paths too; only the [simulation](toolpath-simulation.md) and the check of the grip take its real shape.
 - **Room for clamps** beside the blank is not part of this check; nor is the height of the blank against the travel in Z. The simulation finds a move that goes further than the machine, also in Z.
 - **A piece from the stock library** has to be as thick as the part or thicker: "3/4 in" plywood is 23/32 in, so it does not hold a part of exactly 3/4 in.
-- **A circuit board** is [milled from imported files](board-milling.md); a board drawn in HackCAD has no job yet (#125).
+- **A circuit board** has [a page of its own](board-milling.md), for boards drawn in HackCAD and for imported files.
 
 ## Revision history
 
@@ -108,6 +108,7 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 | 6 | 2026-12-30 | A new job has the cuts of its model; toolpaths have their own page (#92) |
 | 7 | 2026-12-30 | Holes, lines and facing have toolpaths too (#93) |
 | 8 | 2026-12-30 | From where depths count, whatever the zero is (#423) |
+| 9 | 2026-12-31 | A board drawn in HackCAD has a job (#125) |
 | 9 | 2026-12-30 | What holds the blank is part of a setup, and the simulation has its own page (#95) |
 | 10 | 2026-12-31 | Add setup asks how the blank is turned; both sides have their own page (#94) |
 | 11 | 2026-12-31 | The list says when posted files no longer match the job (#96) |

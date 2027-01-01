@@ -3,7 +3,7 @@ id: R-CAM-036
 title: "Board sequence: drilling, flip and outline"
 status: active
 version: pending
-rev: 3
+rev: 5
 page: REQ.CAM
 slot: reqs
 order: 36
@@ -11,7 +11,7 @@ source: [F-CAM-8.AC1, F-CAM-8.AC2, F-CAM-8.C3, F-CAM-8.C4]
 constrained_by: [A-CAM-1]
 design: [DLG-CAM-07.E4, SCR-CAM-05.E2]
 requires: [R-CAM-035, R-CAM-017, R-CAM-011]
-hash: 4728215a3827
+hash: 5867bedb1e6a
 refs: [A-CAM-1]
 pins: [specification@0.21.4]
 ---
@@ -27,4 +27,8 @@ C8: A-CAM-1 MUST turn a board with copper on the bottom alone over for its one s
 C9: A-CAM-1 MUST name a hole that cuts more than 0.02 mm into copper that is not its own pad, with its place, and treat it as a finding that blocks posting.
 C10: A-CAM-1 MUST name every hole that has no copper on either side, with its place, and MUST NOT block the job for it.
 C11: A-CAM-1 MUST say for a board with copper on both sides and holes that the holes are not plated, so that the sides have to be joined by hand.
-V1: The night light's job lists four operations, with 12 holes of 0.9 mm and 30 of 1.0 mm.
+C12: A-CAM-1 MUST cut an opening inside the board after the holes and before the outline, with tabs of the same size as those of the outline.
+C13: A-CAM-1 MUST lower the number of tabs that nobody typed to what finds room, and name with its place a piece that is left without tabs.
+C14: A-CAM-1 MUST name every hole, opening and outline that does not go through the board, before the files are written.
+C15: A-CAM-1 MUST hold back holes, openings and the outline of a board with copper when it cannot be worked out where the copper lies.
+V1: A board with 12 holes of 0.9 mm and 30 of 1.0 mm gives a job of four operations.

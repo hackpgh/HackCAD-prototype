@@ -6,4 +6,6 @@ The colours are our own: bare board green, top copper orange, bottom copper plum
 
 In the running app a part that is dragged keeps its traces where they are; stretching them is the next step (S5). Until then, delete the traces that no longer fit and click Assist, or draw them again with Delete and re-route.
 
-The picture also shows what later issues add: jumpers, overlaps, gaps and the case.
+The picture also shows what later issues add: jumpers, overlaps and the case.
+
+**As built (#125).** Mill this board stands in the panel below the design check and not in the toolbar, because what it says and asks needs room: the machine, the errors, the open connections and what the job leaves out. The gaps are those of the milling job, so they show only once the board has a job; they follow every edit of the board. In the picture the button to choose a finer bit is drawn at the mark; in the app it is in the panel, below the list of the gaps.

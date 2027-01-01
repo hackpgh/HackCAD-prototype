@@ -97,6 +97,7 @@ another computer is not touched until **Reload** is clicked.
   Otherwise the part is a block over its courtyard, with the height from the library or 2 mm, and is marked as estimated.
 - **Not taken over, but named**: copper areas, inner traces, drawings on copper, texts, paste openings and unknown layers. A pad of an odd shape becomes a simpler one.
 - **Only the nearest edge counts** for a connector. Openings for ports in a case are not built (R-ELEC-027).
+- **It is not milled from here**, because HackCAD does not know its copper. Mill this board and the G-code of any job of its body are refused, and the reason names [Import copper layers](board-milling.md#a-board-from-files).
 - **Its parts are not in the circuit** of the project, so they cannot be wired. A copy brings them in, as blocks without their 3D models.
 - **The design check** only says that KiCad checks this board. A linked board is not offered on a mounting plate.
 
