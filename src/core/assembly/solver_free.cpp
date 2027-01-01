@@ -1,6 +1,8 @@
 // What is left to move of an assembly (R-ASM-012): how many ways, which ones, and which bodies have to do with each other.
 #include "core/assembly/solver_system.h"
 
+#include "core/groups.h"
+
 #include <Eigen/QR>
 #include <Eigen/SVD>
 
@@ -9,7 +11,6 @@
 #include <cmath>
 #include <cstddef>
 #include <map>
-#include <numeric>
 #include <utility>
 #include <vector>
 
@@ -18,22 +19,8 @@ using namespace detail;
 
 namespace {
 
+using core::Groups;
 using Eigen::MatrixXd;
-
-/** Things that are put into groups two by two. */
-class Groups {
-  public:
-    explicit Groups(std::size_t count) : up_(count) { std::iota(up_.begin(), up_.end(), std::size_t{0}); }
-    std::size_t of(std::size_t one) {
-        while (up_[one] != one)
-            one = up_[one] = up_[up_[one]];
-        return one;
-    }
-    void join(std::size_t one, std::size_t other) { up_[of(one)] = of(other); }
-
-  private:
-    std::vector<std::size_t> up_;
-};
 
 constexpr double SAME = 1e-7; ///< Below this share of the largest, a movement is a rounding.
 

@@ -164,7 +164,7 @@ bool DrawingFields::eventFilter(QObject *watched, QEvent *event) {
     return QObject::eventFilter(watched, event);
 }
 
-// trace: R-FEAT-027.C4
+// trace: R-FEAT-027.C4, C11
 void DrawingFields::showReport() {
     m_choose->setToolTip(m_file.isEmpty() ? tr("Choose an SVG or DXF file, or drop one on a face") : tr("%1: choose another SVG or DXF file, or drop one on a face").arg(m_file));
     m_choose->setText(m_file.isEmpty() ? tr("Choose…") : m_file);
@@ -180,6 +180,11 @@ void DrawingFields::showReport() {
             words << tr("%1 open").arg(open);
         if (const int texts = m_read["texts"_L1].toInt(); texts > 0)
             words << (texts == 1 ? tr("1 text left out: turn it into paths first") : tr("%1 texts left out: turn them into paths first").arg(texts));
+        QStringList unread;
+        for (const auto &one : m_read["unread"_L1].toArray())
+            unread << one.toString();
+        if (!unread.isEmpty())
+            words << tr("not read as drawn: %1").arg(unread.join(tr(", ")));
         if (!m_read["hasUnits"_L1].toBool())
             words << tr("the file names no unit: check the width");
     }

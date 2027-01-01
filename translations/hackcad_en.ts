@@ -2034,6 +2034,161 @@
     </message>
 </context>
 <context>
+    <name>BoardImportPanel</name>
+    <message>
+        <source>The bottom is drawn as seen from below</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the board outline, and the copper of one side or of both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import copper layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The traces, pads and copper areas of the upper side, as SVG or DXF.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The traces, pads and copper areas of the lower side, as SVG or DXF.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A circle for each hole that is drilled, as SVG or DXF.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The closed line around the board, as SVG or DXF.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Most programs draw the bottom as if you looked through the board from above. Turn this on when writing on the bottom reads the right way round in the file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the unit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pixels (96 per inch)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files do not say in which unit they are drawn. Compare the size below with your board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unit of the files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the whole board is. Measure yours: the holes and the outline go through it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How thick the copper on the board is. 0.035 mm is usual, sold as 1 oz.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the files hold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the job</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the board into the project and plans the isolation, the holes and the outline in their order.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave this layer out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Not ready: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is neither an SVG nor a DXF file. Export the layer as one of them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 cannot be read: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is larger than 10 MB. Export only this layer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holes: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom copper, seen from above through the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top copper, seen from above</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BoardMode</name>
     <message>
         <source>Parts go on a board. Pick how you want to make the board.</source>
@@ -3171,6 +3326,29 @@
     </message>
 </context>
 <context>
+    <name>BoardWork</name>
+    <message>
+        <source>Import copper layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isolation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the files of the copper, the holes and the outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bit goes around all copper. Test the nets with a meter before you put power on the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a narrow gap in the list to see it, or take a finer bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BodiesButton</name>
     <message>
         <source>Show bodies</source>
@@ -3521,6 +3699,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Import copper layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>CAM toolbar</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3531,6 +3713,10 @@
     </message>
     <message>
         <source>Choose the machine, the blank and its zero.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mill a circuit board from the SVG or DXF files of its copper, holes and outline.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5996,6 +6182,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1 texts left out: turn them into paths first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not read as drawn: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9292,6 +9486,103 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>%1 overlaps %2 by %3 cubic millimetres</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>IsolationPanel</name>
+    <message>
+        <source>Narrow gaps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.
+HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.
+Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isolation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the bit goes into the board. It has to get through the copper; deeper makes the cut wider.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How often the bit goes around the copper, each time further out. A wider gap is easier to solder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Passes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much of a pass lies over the one before. With less than half, thin threads of copper can stay between them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overlap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spindle speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Feed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plunge feed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from the bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Empty, it is worked out from what the bit says about circuit boards. Type the number of the maker of your bit if it says nothing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The copper on both sides of such a gap stays joined. Choose one to see it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No bit is chosen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>T%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isolation · bottom copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isolation · top copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap %1 · %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -18878,6 +19169,18 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The blank lies flat, and its thickness is measured if Z is not zeroed on the copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glass dust: extraction on and a fitting dust mask; do not blow or sweep it off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Afterwards: test with a meter that no nets touch before you put power on the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>fit T%1, %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -18915,6 +19218,10 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>It runs: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For a circuit board</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

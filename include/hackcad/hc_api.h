@@ -195,6 +195,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `jobs`: the machining jobs with their setups and operations, whether the machine reaches the blank, and what stands in the way of a
  *   simulation and of posting (R-CAM-001). Can be read apart.
  * - `job_plan`: a machining job worked out before it is made: the blank, its size and where the zero lies. Can be read apart.
+ * - `board_import`: what the files of the layers of a board hold, before import_board makes it (R-CAM-035). Can be read apart.
+ * - `board_milling`: how wide the isolations of a job cut, the gaps that are too narrow for them and what gets into those. Can be read apart.
  * - `toolpaths`: where the bit goes in each operation of a job, how long that takes, and what the bit does not reach (R-CAM-009 to
  *   R-CAM-012). It is worked out from the shapes, which can take a second: read it with hc_query_apart().
  * - `setup_turn`: how the blank is turned before a setup, as words and pictures, and whether its pins stand in their holes (R-CAM-017,

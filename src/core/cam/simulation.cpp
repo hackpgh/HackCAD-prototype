@@ -1,5 +1,7 @@
 #include "core/cam/simulation.h"
 
+#include "core/cam/copper_check.h"
+
 #include "core/cam/playback.h"
 #include "core/cam/run_time.h"
 #include "core/stock/library.h"
@@ -110,6 +112,8 @@ class Cutting {
         for (const auto &one : operation.path.wanted)
             if (one.kind == Wanted::Kind::lines)
                 lines_.emplace_back(one.rings, one);
+            else if (one.kind == Wanted::Kind::strip)
+                strips_ = one.z;
             else if (one.kind == Wanted::Kind::hole && (operation.type == "tap" || operation.type == "pin_holes"))
                 holes_.push_back(one);
         lowest = operation.lowest;
@@ -117,9 +121,11 @@ class Cutting {
 
     /**
      * How deep somebody asked to cut at a place although the body has no such cut: engraved lines get deeper than drawn when they are to be
-     * wider, which their operation says, a thread is wider than the hole that the body shows, and a member can put a pin into the part.
+     * wider, which their operation says, the model of a board has no grooves between its copper, a thread is wider than the hole that the body shows, and a member can put a pin into the part.
      */
     std::optional<double> allowed(Point plan) const {
+        if (strips_)
+            return lying_.height(*strips_); // check_copper() looks whether it is beside the copper
         if (lines_.empty() && holes_.empty())
             return {};
         const auto at = lying_.place(plan);
@@ -140,6 +146,7 @@ class Cutting {
     Lying lying_;
     std::vector<std::pair<Space, Wanted>> lines_;
     std::vector<Wanted> holes_;
+    std::optional<double> strips_; ///< How deep an isolation goes.
 };
 
 class Sweep {
@@ -203,6 +210,7 @@ class Sweep {
         stock_.top.settle();
         stock_.underside.settle();
         find_uncut(result_, program_, step.setup, stock_, *part_);
+        check_copper(result_, program_, step.setup);
         if (settings_.stop())
             throw Stopped();
     }
@@ -392,7 +400,7 @@ std::string text_of(const Finding &one, Units units) {
     const auto size = stock::length_text(one.size, units);
     switch (one.kind) {
     case Trouble::gouge:
-        return size + (one.what == BOARD ? " deeper into the board than intended" : " too deep");
+        return size + (one.what == BOARD ? " deeper into the board than intended" : one.what == INTO_COPPER ? " into the copper that has to stay" : " too deep");
     case Trouble::uncut:
         return size + " left";
     case Trouble::rapid:

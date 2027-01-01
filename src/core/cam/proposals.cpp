@@ -3,11 +3,15 @@
 #include "core/attach/part_name.h"
 #include "core/cam/hole_path.h"
 #include "core/cam/hole_place.h"
+#include "core/cam/isolate.h"
 #include "core/cam/made.h"
+#include "core/cam/milled_board.h"
 #include "core/cam/order.h"
 #include "core/cam/toolpath.h"
+#include "core/cam/turn.h"
 #include "core/cam/work_parts.h"
 #include "core/features/hole_sizes.h"
+#include "core/stock/library.h"
 #include "core/tolerance/tolerance.h"
 
 #include <algorithm>
@@ -15,6 +19,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <map>
 #include <numbers>
 #include <set>
 #include <string>
@@ -31,6 +36,10 @@ constexpr double TRIED = 0.5;
 /** A drill before a bore leaves at least this much of the diameter for it, in mm. */
 constexpr double LEFT_TO_BORE = 0.5;
 
+// trace: R-CAM-036.C5
+/** What holds a board in its blank: four thin tabs. */
+json::Value board_tabs() { return json::Value{json::Object{{"count", json::Value{4.0}}, {"height", json::Value{0.5}}, {"width", json::Value{2.0}}}}; }
+
 /** What two operations have in common that cut a face in the same way: their type, and for a contour its place in the order. */
 std::string way_of(const Operation &operation) {
     return operation.type == "contour" || operation.type == "outline" ? "contour " + std::to_string(rank_of(operation)) : operation.type;
@@ -39,12 +48,13 @@ std::string way_of(const Operation &operation) {
 /** Reads the faces of the body one after the other and puts them with the operation that cuts them. */
 class Reading {
   public:
-    Reading(const Model &model, const Job &job, const Workpiece &piece) : piece_(piece), body_(job.body), steps_(steps_of(model)), reader_(piece) {
+    Reading(const Model &model, const Job &job, const Setup &setup, const Workpiece &piece) : piece_(piece), body_(job.body), steps_(steps_of(model)), reader_(piece), units_(model.units) {
         for (const auto &setup : job.setups)
             for (const auto &operation : setup.operations)
                 for (const auto &one : operation.geometry)
                     if (const auto name = attach::part_name_from(one.member("face")))
                         cut_.emplace(way_of(operation), name->path);
+        look_at_copper(model, job, setup);
     }
 
     void read(bool last, bool only, bool blank_is_larger) {
@@ -53,19 +63,24 @@ class Reading {
         for (const auto &round : rounds_of(piece_))
             if (!round.outer)
                 opening(round);
-            else if (last && blank_is_larger && (!only || other_side_.empty()))
+        board_holes();
+        for (const auto &round : rounds_of(piece_))
+            if (round.outer && last && blank_is_larger && (!only || other_side_.empty())) {
                 add(nullptr, "Outline", "contour", round.walls, {.side = "outside", .need = {}});
+                if (is_board_ && !found_.empty() && is_outline(found_.back().operation))
+                    found_.back().operation.settings.emplace("tabs", board_tabs());
+            }
     }
 
     Proposals result() {
         Proposals result{.operations = {}, .other_side = std::move(other_side_)};
         for (auto &one : found_) {
-            if (!is_reached(one))
+            if (one.operation.type != ISOLATE && !is_reached(one))
                 continue;
             for (const auto face : one.faces)
                 if (const auto name = piece_.body->name_of(kernel::Part::face, face, body_))
                     one.operation.geometry.push_back(json::Value{json::Object{{"face", attach::to_json(*name)}}});
-            if (!one.operation.geometry.empty())
+            if (!one.operation.geometry.empty() || one.operation.type == ISOLATE)
                 result.operations.insert(result.operations.begin() + static_cast<std::ptrdiff_t>(place_for(result.operations, one.operation)), std::move(one.operation));
         }
         return result;
@@ -227,9 +242,46 @@ class Reading {
     /** An operation of a type, to ask whether the job has one like it. */
     static Operation like(const char *type) { return {.id = {}, .name = {}, .type = type, .geometry = {}, .tool = {}, .settings = {}}; }
 
+    // trace: R-CAM-036.C1
+    /** The copper that looks up in this setup, when nothing cuts around it yet, and whether the other side has some that waits. */
+    void look_at_copper(const Model &model, const Job &job, const Setup &setup) {
+        const auto source = board_copper(model, body_);
+        if (!source)
+            return;
+        is_board_ = true;
+        const auto side = copper_side(*source, piece_);
+        const auto is_isolated = [&](bool here) {
+            return std::ranges::any_of(job.setups, [&](const Setup &one) {
+                const auto turn = turn_between(setup.flip, one.flip);
+                return (turn == Turn::stays || turn == Turn::half) == here && std::ranges::any_of(one.operations, [](const Operation &operation) { return operation.type == ISOLATE; });
+            });
+        };
+        if (!side.copper.empty() && !is_isolated(true))
+            found_.push_back({nullptr, {.id = {}, .name = side.top ? "Isolation, top" : "Isolation, bottom", .type = ISOLATE, .geometry = {}, .tool = {}, .settings = {}}, {}});
+        if (!side.below.empty() && !is_isolated(false))
+            other_side_.emplace_back(side.top ? "Copper at the bottom" : "Copper at the top");
+    }
+
+    /** One drilling for each size of the holes of a board, the smallest first. */
+    void board_holes() {
+        for (const auto &[size, faces] : holes_) {
+            const double wide = static_cast<double>(size) / 100;
+            add(nullptr, "Holes " + stock::length_text(wide, units_), "drill", faces, {.side = {}, .need = {{"hole", json::Value{wide}}}});
+        }
+    }
+
+    bool is_board_hole(const Feature &step, std::uint32_t face) const {
+        return step.type == MILLED_BOARD && std::ranges::any_of(piece_.body->index.faces().at(face - 1), [](const std::string &path) { return path.find("/drill-") != std::string::npos; });
+    }
+
     void opening(const Round &round) {
         for (const auto face : round.walls) {
             const auto [step, role] = maker_of(face);
+            if (step && is_board_hole(*step, face)) {
+                if (!is_made(face))
+                    holes_[std::lround(rims_of(face).high * 100)].push_back(face);
+                return;
+            }
             if (!step || step->type == "artwork" || (step->type == "hole" && setting(*step, "kind") != "slot"))
                 continue;
             return add(step, "Opening", "contour", {face}, {.side = "inside", .need = {}});
@@ -262,13 +314,16 @@ class Reading {
     std::set<std::pair<std::string, std::string>> cut_; ///< The way of an operation of the job, and the name of a face that it cuts.
     std::vector<Found> found_;
     std::vector<std::string> other_side_;
+    std::map<long, std::vector<std::uint32_t>> holes_; ///< Of a board: their walls by the diameter, in hundredths of a mm.
+    Units units_;
+    bool is_board_ = false;
 };
 
 } // namespace
 
 // trace: R-CAM-009.C1
 Proposals proposals(const Model &model, const Job &job, const Setup &setup, const Workpiece &piece) {
-    Reading reading(model, job, piece);
+    Reading reading(model, job, setup, piece);
     // A blank of the size of the part has nothing around it to cut away.
     const bool larger = job.blank.kind != "margin" || job.blank.margin > LEVEL;
     reading.read(&setup == &job.setups.back(), job.setups.size() == 1, larger);

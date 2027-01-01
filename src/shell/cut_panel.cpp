@@ -473,6 +473,15 @@ std::optional<QString> CutPanel::material() const {
     return m_materials->currentData().toString();
 }
 
+QJsonObject CutPanel::limitsOf(const QJsonObject &machine) {
+    const auto feed = machine["maxFeed"_L1].toObject(), spindle = machine["spindle"_L1].toObject();
+    QJsonObject limits;
+    for (const auto &[name, value] : {std::pair{u"feedXY"_s, feed["xy"_L1]}, {u"feedZ"_s, feed["z"_L1]}, {u"lowest"_s, spindle["lowest"_L1]}, {u"highest"_s, spindle["highest"_L1]}})
+        if (value.isDouble())
+            limits.insert(name, value);
+    return limits;
+}
+
 QJsonObject CutPanel::arguments() const {
     const auto asked = question();
     auto settings = asked["settings"_L1].toObject();
@@ -495,12 +504,7 @@ QJsonObject CutPanel::arguments() const {
         args.insert(u"geometry"_s, geometry);
     if (!m_bit.isEmpty())
         args.insert(u"bit"_s, m_bit);
-    const auto feed = m_machine["maxFeed"_L1].toObject(), spindle = m_machine["spindle"_L1].toObject();
-    QJsonObject limits;
-    for (const auto &[name, value] : {std::pair{u"feedXY"_s, feed["xy"_L1]}, {u"feedZ"_s, feed["z"_L1]}, {u"lowest"_s, spindle["lowest"_L1]}, {u"highest"_s, spindle["highest"_L1]}})
-        if (value.isDouble())
-            limits.insert(name, value);
-    if (!limits.isEmpty())
+    if (const auto limits = limitsOf(m_machine); !limits.isEmpty())
         args.insert(u"limits"_s, limits);
     return args;
 }

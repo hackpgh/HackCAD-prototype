@@ -43,6 +43,8 @@ public:
 
     /** The machine of the job as its library has it, whose limits the numbers keep; empty when it is not there. */
     void setMachine(const QJsonObject &machine);
+    /** `limits` of the commands: what a machine of the library can do, as far as it says so. */
+    static QJsonObject limitsOf(const QJsonObject &machine);
     /** The rows that say what it cuts and what its toolpath says. */
     CutShape &shape() const { return *m_shape; }
     /** Takes a bit of the library for this cut, as somebody chose it. */

@@ -3,6 +3,7 @@
  * Outlines of SVG 1.1 and 2 files (R-FEAT-027 C1, C2, C7): shapes, paths, groups, transforms, simple style sheets, and copies of what is in
  * the same file. Scripts, pictures, links and entities are not even looked at.
  */
+#include "core/artwork/colour.h"
 #include "core/artwork/drawing.h"
 #include "core/artwork/numbers.h"
 #include "core/exchange/xml_tags.h"
@@ -86,25 +87,95 @@ double number_of(std::string_view text, double otherwise = 0) {
 struct Style {
     bool filled = true, stroked = false, shown = true;
     Inside rule = Inside::any_direction;
+    double width = 1; ///< Of the line, before the element is moved.
+    Ink::End end = Ink::End::flat;
+    bool round_corners = false;
+    double fill_alpha = 1, line_alpha = 1;         ///< `fill-opacity` and `stroke-opacity`.
+    std::string_view fill = "black", line = "black", colour = "black"; ///< As the file writes them; the last is `currentColor`.
+    bool dashed = false, marked = false, faint = false;
+    bool clipped = false, masked = false, filtered = false; ///< By this element itself.
 };
+
+/** The name in `url(#name)`, `url` for something in another file, and nothing for a colour. */
+std::string_view id_of(std::string_view paint) {
+    if (!paint.starts_with("url("))
+        return {};
+    auto name = paint.substr(4, paint.find(')') - 4);
+    const auto from = name.find('#');
+    if (from == std::string_view::npos)
+        return "url";
+    name.remove_prefix(from + 1);
+    return name.substr(0, name.find_first_of("\"' \t"));
+}
+
+/** Whether a text is a word of CSS, in which large and small letters are the same. */
+bool is_word(std::string_view text, std::string_view word) {
+    return std::ranges::equal(text, word, [](char a, char b) { return (a >= 'A' && a <= 'Z' ? a + 32 : a) == b; });
+}
+
+/** A piece of a file to be shown: not long, and nothing in it but plain letters. */
+std::string quoted(std::string_view text) {
+    constexpr std::size_t MOST = 60;
+    std::string all(text.substr(0, MOST));
+    std::ranges::replace_if(all, [](char c) { return c < ' ' || c > '~'; }, '?');
+    return '"' + all + (text.size() > MOST ? "...\"" : "\"");
+}
+
+/** What a shape is painted with. */
+struct Paint {
+    std::optional<Colour> colour; ///< Nothing for a gradient, a pattern and what is not understood.
+    std::string_view id;          ///< What it is painted with instead of a colour.
+    [[nodiscard]] bool is_white() const { return colour && colour->rgb == 0xffffff; }
+    [[nodiscard]] double alpha() const { return colour ? colour->alpha : 1; }
+    [[nodiscard]] std::string name() const { return colour ? text_of(*colour) : id.empty() ? "" : "gradient"; }
+};
+Paint paint_of(std::string_view text, const Style &style) {
+    const auto id = id_of(text);
+    return {id.empty() ? colour_of(is_word(text, "currentcolor") ? style.colour : text) : std::nullopt, id};
+}
 
 void set(Style &style, bool &hidden, std::string_view name, std::string_view value) {
     value = trimmed(value.substr(0, value.find('!')));
     if (value.empty() || value == "inherit")
         return;
-    const auto paints = [&] { return value != "none" && value != "transparent"; };
-    if (name == "fill")
-        style.filled = paints();
-    else if (name == "stroke")
-        style.stroked = paints();
+    if (name == "fill") {
+        style.filled = !is_word(value, "none");
+        style.fill = value;
+    } else if (name == "stroke") {
+        style.stroked = !is_word(value, "none");
+        style.line = value;
+    } else if (name == "color") {
+        if (!is_word(value, "currentcolor"))
+            style.colour = value;
+    } else if (name == "stroke-width")
+        style.width = std::max(0.0, number_of(value, style.width));
+    else if (name == "stroke-linecap")
+        style.end = value == "round" ? Ink::End::round : value == "square" ? Ink::End::square : Ink::End::flat;
+    else if (name == "stroke-linejoin")
+        style.round_corners = value != "miter";
     else if (name == "fill-rule")
         style.rule = value == "evenodd" ? Inside::every_second : Inside::any_direction;
     else if (name == "visibility")
         style.shown = value == "visible";
     else if (name == "display")
         hidden = hidden || value == "none";
-    else if (name == "opacity")
-        hidden = hidden || whole_number(value) == 0.0;
+    else if (name == "opacity") {
+        hidden = hidden || alpha_of(value) == 0;
+        style.faint = style.faint || alpha_of(value) < 1;
+    } else if (name == "fill-opacity")
+        style.fill_alpha = alpha_of(value);
+    else if (name == "stroke-opacity")
+        style.line_alpha = alpha_of(value);
+    else if (name == "stroke-dasharray")
+        style.dashed = std::ranges::any_of(numbers_in(value), [](double length) { return length > 0; });
+    else if (name.starts_with("marker"))
+        style.marked = value != "none";
+    else if (name == "clip-path")
+        style.clipped = value != "none";
+    else if (name == "mask")
+        style.masked = value != "none";
+    else if (name == "filter")
+        style.filtered = value != "none";
 }
 
 void set_all(Style &style, bool &hidden, std::string_view declarations) {
@@ -163,6 +234,8 @@ class Pen {
     void to(const Point2 &point) {
         if (point.x != at.x || point.y != at.y)
             run_.push_back(Line{at, point});
+        else
+            stayed_ = true;
         at = point;
     }
     void curve(const Point2 &a, const Point2 &b, const Point2 &end) {
@@ -211,22 +284,31 @@ class Pen {
     void end() {
         if (!run_.empty())
             runs.push_back(std::exchange(run_, {}));
+        else if (stayed_)
+            dots.push_back(at);
+        stayed_ = false;
     }
     [[nodiscard]] std::size_t size() const { return run_.size(); }
     Point2 at, first;
     std::vector<Outline> runs;
+    std::vector<Point2> dots; ///< Lines without length, of which only the ends are seen.
+    bool damaged = false;     ///< Whether it ended at a mistake, and not at the end of its text.
 
   private:
     Outline run_;
+    bool stayed_ = false;
 };
 
-/** The path data of section 8.3. At a mistake the path ends there, as browsers do it. */
+/** The path data of section 8.3. At a mistake the path ends there, as browsers do it, and is damaged. */
 void path(Pen &pen, std::string_view text) {
+    if (trimmed(text) == "none")
+        return;
     char command = 0, before = 0;
     Point2 control; // of the curve before, for S and T
     std::size_t curves = 0;
     while (curves++ <= MOST_CURVES + 1) {
         skip(text);
+        pen.damaged = !text.empty();
         if (text.empty())
             break;
         const bool letter = (text[0] >= 'a' && text[0] <= 'z') || (text[0] >= 'A' && text[0] <= 'Z');
@@ -243,7 +325,7 @@ void path(Pen &pen, std::string_view text) {
         std::array<double, 7> n{};
         static const std::map<char, std::size_t> COUNTS{{'m', 2}, {'l', 2}, {'h', 1}, {'v', 1}, {'c', 6}, {'s', 4}, {'q', 4}, {'t', 2}, {'a', 7}, {'z', 0}};
         const auto count = COUNTS.find(kind);
-        if (count == COUNTS.end())
+        if (count == COUNTS.end() || (before == 0 && kind != 'm'))
             break;
         bool whole = true;
         for (std::size_t i = 0; i < count->second && whole; ++i) {
@@ -307,8 +389,10 @@ bool draw(Pen &pen, const Tags &tag) {
         auto points = tag.value("points");
         for (bool first = true;; first = false) {
             const auto x = next_number(points), y = x ? next_number(points) : std::nullopt;
-            if (!y || pen.size() > MOST_CURVES)
+            if (!y || pen.size() > MOST_CURVES) {
+                pen.damaged = x || !points.empty();
                 break;
+            }
             first ? pen.start({*x, *y}) : pen.to({*x, *y});
         }
         name == "polygon" ? pen.close() : pen.end();
@@ -378,6 +462,7 @@ class Reader {
     struct State {
         Move move;
         Style style;
+        bool clipped = false, masked = false, filtered = false; ///< By an element around it.
     };
 
     /** The names and the style sheets of the whole file. */
@@ -407,25 +492,46 @@ class Reader {
         return std::nullopt;
     }
 
+    /** Whether a rule names one element, class or ID, which is all that is understood. */
+    static bool is_simple(std::string_view selector) {
+        return selector.find_first_of(" \t\r\n<>+~:[]{}*@&") == std::string_view::npos && selector.find_first_of(".#", 1) == std::string_view::npos;
+    }
+    static bool is_about_paint(std::string_view declarations) {
+        static constexpr std::array<std::string_view, 9> PAINT{"fill", "stroke", "opacity", "color", "display", "visibility", "clip-path", "mask", "marker"};
+        return std::ranges::any_of(PAINT, [&](std::string_view name) { return declarations.find(name) != std::string_view::npos; });
+    }
+
     /** `.a, path { fill: none }`: names of elements, classes and IDs, each alone. */
     void rules(std::string_view sheet) {
+        if (sheet.find("@import") != std::string_view::npos)
+            add_unread(runs_.unread, "@import", {}, true);
         while (rules_.size() < MOST_RULES) {
             const auto open = sheet.find('{'), close = sheet.find('}');
-            if (open == std::string_view::npos || close == std::string_view::npos || close < open)
+            if (open == std::string_view::npos)
                 return;
+            if (close == std::string_view::npos || close < open) {
+                add_unread(runs_.unread, "damaged style sheet", {}, true);
+                return;
+            }
             auto names = sheet.substr(0, open);
             if (const auto data = names.rfind("CDATA["); data != std::string_view::npos)
                 names.remove_prefix(data + 6);
             if (const auto comment = names.rfind("*/"); comment != std::string_view::npos)
                 names.remove_prefix(comment + 2);
             const auto declarations = sheet.substr(open + 1, close - open - 1);
+            const bool is_plain = declarations.find("/*") == std::string_view::npos;
             while (!names.empty() && rules_.size() < MOST_RULES) {
                 const auto end = std::min(names.find(','), names.size());
-                rules_.emplace(trimmed(names.substr(0, end)), declarations);
+                const auto one = trimmed(names.substr(0, end));
+                rules_.emplace(one, declarations);
+                if (!(is_simple(one) && is_plain) && is_about_paint(declarations))
+                    add_unread(runs_.unread, "rule of a style sheet " + quoted(one), {}, true);
                 names.remove_prefix(std::min(end + 1, names.size()));
             }
             sheet.remove_prefix(close + 1);
         }
+        if (sheet.find('{') != std::string_view::npos)
+            add_unread(runs_.unread, "rules of style sheets after the first 20,000", {}, true);
     }
 
     /** Counts the work for some letters more; false when it is too much. */
@@ -447,7 +553,9 @@ class Reader {
     /** The style of an element inside another; false when it is not shown at all. */
     bool styled(Style &style, const Tags &tag) {
         bool hidden = false;
-        for (const std::string_view name : {"fill", "stroke", "fill-rule", "visibility", "display", "opacity"})
+        style.clipped = style.masked = style.filtered = false;
+        for (const std::string_view name : {"color", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "fill-rule", "visibility", "display", "opacity", "fill-opacity", "stroke-opacity",
+                                            "stroke-dasharray", "marker", "marker-start", "marker-mid", "marker-end", "clip-path", "mask", "filter"})
             set(style, hidden, name, tag.value(name));
         if (!rules_.empty()) {
             apply(style, hidden, std::string(tag.name()));
@@ -468,7 +576,7 @@ class Reader {
     std::optional<Refusal> walk(Tags tags, const State &outside, int copies) {
         static const std::set<std::string_view> LEFT_OUT{"defs",   "symbol", "clipPath", "mask",          "pattern", "marker", "metadata", "script",
                                                          "style",  "title",  "desc",     "foreignObject", "filter",  "text",   "image",    "linearGradient",
-                                                         "radialGradient"};
+                                                         "radialGradient", "flowRoot"};
         std::vector<State> open{outside};
         std::size_t left_out = 0; // how deep in an element that is not drawn
         bool first = true;
@@ -496,10 +604,12 @@ class Reader {
                 left_out += inside;
                 continue;
             }
-            runs_.texts += tags.name() == "text";
+            runs_.texts += tags.name() == "text" || tags.name() == "flowRoot";
             State here = open.back();
             const bool asked = first && copies > 0; // a symbol is drawn where it is used
             if ((LEFT_OUT.contains(tags.name()) && !(asked && tags.name() == "symbol")) || !styled(here.style, tags)) {
+                if (const bool image = tags.name() == "image"; (image || tags.name() == "foreignObject") && styled(here.style, tags) && here.style.shown)
+                    add_unread(runs_.unread, tags.name(), here.move.after(transform_of(tags.value("transform"))).of({number_of(tags.value("x")), number_of(tags.value("y"))}), image);
                 left_out += inside;
                 first = false;
                 continue;
@@ -511,13 +621,16 @@ class Reader {
                 here.move = here.move.after({1, 0, 0, 1, number_of(tags.value("x")), number_of(tags.value("y"))}).after(view_move(tags, w, h));
             }
             first = false;
+            here.clipped |= here.style.clipped;
+            here.masked |= here.style.masked;
+            here.filtered |= here.style.filtered;
             if (tags.name() == "use") {
                 if (auto why = copy(tags, here, copies))
                     return why;
             } else if (here.style.shown) {
                 Pen pen;
                 if (draw(pen, tags))
-                    take(std::move(pen.runs), here);
+                    take(pen, here);
                 if (runs_.curves > MOST_CURVES)
                     return too_many_curves();
             }
@@ -529,11 +642,12 @@ class Reader {
 
     std::optional<Refusal> copy(const Tags &tag, State here, int copies) {
         const auto link = tag.value("href");
-        if (!link.starts_with('#')) // something in another file
+        const auto target = link.starts_with('#') ? ids_.find(link.substr(1)) : ids_.end();
+        if (target == ids_.end()) {
+            if (here.style.shown)
+                add_unread(runs_.unread, "copy of something outside the file", here.move.of({number_of(tag.value("x")), number_of(tag.value("y"))}), true);
             return std::nullopt;
-        const auto target = ids_.find(link.substr(1));
-        if (target == ids_.end())
-            return std::nullopt;
+        }
         if (copies >= MOST_COPIES_IN_COPIES)
             return Refusal{"This SVG file has too many copies inside each other."};
         here.move = here.move.after({1, 0, 0, 1, number_of(tag.value("x")), number_of(tag.value("y"))});
@@ -545,19 +659,83 @@ class Reader {
         return walk(target->second, here, copies + 1);
     }
 
-    void take(std::vector<Outline> lines, const State &here) {
+    /** Names what an element has that HackCAD does not draw. */
+    void unread(const State &here, const Paint *fill, const Paint *line, const Point2 &at) {
+        const auto &style = here.style;
+        // A gradient paints everything; a pattern does not.
+        const auto pattern = [&](const Paint *paint) {
+            const auto found = paint ? ids_.find(paint->id) : ids_.end();
+            return paint && !paint->id.empty() && (found == ids_.end() || !found->second.name().ends_with("Gradient"));
+        };
+        const auto add = [&](bool has, std::string_view what, bool area) {
+            if (has)
+                add_unread(runs_.unread, what, at, area);
+        };
+        add(here.clipped, "clip path", true);
+        add(here.masked, "mask", true);
+        add(here.filtered, "filter", false);
+        add(pattern(fill) || pattern(line), "pattern", true);
+        for (const auto &[paint, text] : {std::pair{fill, style.fill}, {line, style.line}})
+            if (paint && !paint->colour && paint->id.empty())
+                add(true, "colour " + quoted(is_word(text, "currentcolor") ? style.colour : text), true);
+        add(style.marked, "marker", true);
+        add(style.dashed && line, "dashed line", true);
+    }
+
+    void take(const Pen &pen, const State &here) {
         std::vector<Outline> all;
-        for (const auto &line : lines) {
+        for (const auto &line : pen.runs) {
             all.push_back(moved(line, here.move));
             runs_.curves += all.back().size();
         }
+        const auto &style = here.style;
+        const auto fill = paint_of(style.fill, style), line = paint_of(style.line, style);
+        const double fill_alpha = style.fill_alpha * fill.alpha(), line_alpha = style.line_alpha * line.alpha();
+        const bool filled = style.filled && fill_alpha > 0, stroked = style.stroked && line_alpha > 0;
+        const double width = stroked ? style.width * here.move.scale() : 0;
+        const bool faint = style.faint || (filled && fill_alpha < 1) || (stroked && line_alpha < 1);
+        if (pen.damaged && (filled || stroked))
+            add_unread(runs_.unread, "damaged path", here.move.of(pen.at), true);
+        if (width > 0 && style.end != Ink::End::flat)
+            for (const auto &dot : pen.dots)
+                end_of_nothing(dot, here, line, faint);
         if (all.empty())
             return;
-        if (here.style.filled) {
+        if (filled || stroked)
+            unread(here, filled ? &fill : nullptr, width > 0 ? &line : nullptr, start_of(all.front().front()));
+        const auto &first = filled ? fill : line;
+        const Ink ink{.lines = all, .filled = filled, .rule = style.rule, .width = width, .end = style.end, .round_corners = style.round_corners, .paper = first.is_white(), .colour = first.name(), .faint = faint};
+        if (filled && width > 0 && fill.name() != line.name()) { // two colours: first the area, then its line
+            runs_.inks.push_back(ink);
+            runs_.inks.back().width = 0;
+            runs_.inks.push_back(ink);
+            runs_.inks.back().filled = false;
+            runs_.inks.back().paper = line.is_white();
+            runs_.inks.back().colour = line.name();
+        } else if (filled || width > 0)
+            runs_.inks.push_back(ink);
+        if (filled) {
             runs_.filled.push_back(std::move(all));
-            runs_.rules.push_back(here.style.rule);
-        } else if (here.style.stroked)
+            runs_.rules.push_back(style.rule);
+        } else if (stroked)
             std::ranges::move(all, std::back_inserter(runs_.lines));
+    }
+
+    /** A line without length has a round or a square end, and that is all of it. */
+    void end_of_nothing(const Point2 &at, const State &here, const Paint &line, bool faint) {
+        const double half = here.style.width / 2;
+        Outline shape;
+        if (here.style.end == Ink::End::round)
+            shape.push_back(kernel::Circle{at, half});
+        else {
+            const std::array<Point2, 4> corners{{{at.x - half, at.y - half}, {at.x + half, at.y - half}, {at.x + half, at.y + half}, {at.x - half, at.y + half}}};
+            for (std::size_t i = 0; i < corners.size(); ++i)
+                shape.push_back(Line{corners[i], corners[(i + 1) % corners.size()]});
+        }
+        shape = moved(shape, here.move);
+        runs_.curves += shape.size();
+        unread(here, nullptr, &line, here.move.of(at));
+        runs_.inks.push_back({.lines = {std::move(shape)}, .filled = true, .paper = line.is_white(), .colour = line.name(), .faint = faint, .dot = true});
     }
 
     std::string_view text_;

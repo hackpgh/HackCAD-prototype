@@ -90,6 +90,8 @@ json::Value to_json(const Bit &bit);
 
 /** Reads what the schema has checked already. */
 Bit bit_of(const json::Value &value);
+/** The bits of the library that came along in `bits`. */
+std::vector<Bit> library_in(const json::Value &args);
 
 /** Reads a bit of a file; the reason when it cannot be used. */
 std::variant<Bit, std::string> read_bit(const json::Value &value);

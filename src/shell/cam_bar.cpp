@@ -17,7 +17,8 @@
 using Qt::StringLiterals::operator""_s;
 
 CamBar::CamBar(QWidget *parent)
-    : QWidget(parent), m_job(new QAction(tr("Job setup"), this)), m_setup(new QAction(tr("Add setup"), this)), m_strip(new ToolStrip) {
+    : QWidget(parent), m_job(new QAction(tr("Job setup"), this)), m_setup(new QAction(tr("Add setup"), this)),
+      m_board(new QAction(tr("Import copper layers"), this)), m_strip(new ToolStrip) {
     nameScreenPart(*this, QLatin1StringView("SCR-CAM-01.E1"), tr("CAM toolbar"));
     setProperty("takesToolbarPlace", true); // as high as the toolbar it stands for
     m_job->setObjectName(u"cam-job"_s);
@@ -28,6 +29,9 @@ CamBar::CamBar(QWidget *parent)
         if (m_hasJob)
             emit setupWanted();
     });
+    m_board->setObjectName(u"cam-board"_s); // a job of its own, so it needs none
+    m_board->setToolTip(tr("%1\n%2").arg(m_board->text(), tr("Mill a circuit board from the SVG or DXF files of its copper, holes and outline.")));
+    connect(m_board, &QAction::triggered, this, &CamBar::boardWanted);
 
     const auto later = [this](const QString &text, const QString &name) {
         auto *action = new QAction(text, this);
@@ -77,7 +81,7 @@ CamBar::CamBar(QWidget *parent)
 }
 
 QString CamBar::reason(const QString &action) const {
-    if (action == m_job->objectName())
+    if (action == m_job->objectName() || action == m_board->objectName())
         return {};
     if (!m_hasJob)
         return tr("create a job first");
@@ -104,5 +108,5 @@ void CamBar::showJob(bool hasJob) {
         m_ends.last()->setToolTip(tr("%1\n%2").arg(m_ends.last()->text(), tr("Show how the blank lies, how it is turned over and where the pins are.")));
     }
     const auto marked = hasJob ? m_later : QList<QAction *>{m_setup} + m_cuts + m_ends;
-    m_strip->setTools({{.title = {}, .actions = {m_job, m_setup}}, {.title = {}, .actions = m_cuts}, {.title = {}, .actions = m_ends}}, m_job, marked);
+    m_strip->setTools({{.title = {}, .actions = {m_job, m_setup, m_board}}, {.title = {}, .actions = m_cuts}, {.title = {}, .actions = m_ends}}, m_job, marked);
 }

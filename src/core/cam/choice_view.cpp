@@ -37,14 +37,6 @@ json::Object object_in(const json::Value &args, const char *name) {
     return object ? *object : json::Object{};
 }
 
-std::vector<Bit> bits_in(const json::Value &args) {
-    std::vector<Bit> result;
-    if (const auto *given = args.member("bits"))
-        for (const auto &one : *given->as<json::Array>())
-            result.push_back(bit_of(one));
-    return result;
-}
-
 /** A chip load is far thinner than what length_text() rounds to. */
 std::string chip_text(double chip_load, Units units) {
     char written[48];
@@ -173,7 +165,7 @@ json::Object depth_json(const Workpiece &piece, const Operation &operation, cons
 } // namespace
 
 json::Value bit_choice(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
-    const auto bits = bits_in(args);
+    const auto bits = library_in(args);
     const auto *given = args.member("machine");
     const auto limits = given ? limits_of(machine_of(*given)) : Limits{};
     const auto plan = eval::plan_of(model);

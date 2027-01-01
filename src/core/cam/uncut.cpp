@@ -82,6 +82,8 @@ class Leftover {
                 case Wanted::Kind::lines:
                     lines(operation, bit, one);
                     break;
+                case Wanted::Kind::strip:
+                    break; // too narrow for the cells; check_copper() measures the moves
                 }
             const auto last = std::ranges::find_if(result_.steps.rbegin(), result_.steps.rend(), [&](const Step &step) { return step.setup == number_ && step.operation == i; });
             if (last == result_.steps.rend())

@@ -175,6 +175,8 @@
         { "$ref": "#/$defs/command:accept_offer" },
         { "$ref": "#/$defs/command:set_cut_list" },
         { "$ref": "#/$defs/command:set_plan_set" },
+        { "$ref": "#/$defs/command:import_board" },
+        { "$ref": "#/$defs/command:add_board_job" },
         { "$ref": "#/$defs/command:add_job" },
         { "$ref": "#/$defs/command:change_job" },
         { "$ref": "#/$defs/command:delete_job" },
@@ -4140,6 +4142,58 @@
       "additionalProperties": false,
       "properties": { "waste": { "type": "number" }, "kerf": { "type": "number" }, "keepGrain": { "type": "boolean" } }
     },
+    "copper_layer": {
+      "description": "One file of a board (R-CAM-035 C1): `name` with its ending, .svg or .dxf, its content as `text` with one character for each byte, and what 1 stands for in it when the file does not say so, `px` for 1/96 in.",
+      "type": "object",
+      "required": ["name", "text"],
+      "additionalProperties": false,
+      "properties": { "name": { "type": "string" }, "text": { "type": "string" }, "unit": { "enum": ["mm", "in", "px"] } }
+    },
+    "board_job": {
+      "description": "What a new job for a board is made with, as `command:add_job` has it, and the `bits` of the library that its operations choose from.",
+      "type": "object",
+      "required": ["machine"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "machine": { "$ref": "#/$defs/machine_ref" },
+        "travel": { "$ref": "#/$defs/reach" },
+        "body": { "description": "The board. An import takes the one that it makes.", "$ref": "#/$defs/id" },
+        "blank": { "$ref": "#/$defs/blank" },
+        "zero": { "$ref": "#/$defs/work_zero" },
+        "workholding": { "oneOf": [{ "$ref": "#/$defs/workholding" }, { "type": "null" }] },
+        "bits": { "type": "array", "items": { "$ref": "#/$defs/bit" } }
+      }
+    },
+    "command:import_board": {
+      "description": "Makes a board that is milled from the files of its layers (R-CAM-035 C1, C2), and with `job` the job that mills it. Refused with the layer and the place when an outline is open, when nobody knows the unit of a file, or when the outline or all copper is missing.",
+      "properties": {
+        "type": { "const": "import_board" },
+        "args": {
+          "type": "object",
+          "required": ["outline"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/name" },
+            "top": { "$ref": "#/$defs/copper_layer" },
+            "bottom": { "$ref": "#/$defs/copper_layer" },
+            "holes": { "$ref": "#/$defs/copper_layer" },
+            "outline": { "$ref": "#/$defs/copper_layer" },
+            "thickness": { "description": "Of the board, in mm; 1.6 when missing.", "type": "number", "minimum": 0.2, "maximum": 10 },
+            "copper": { "description": "How thick the copper is, in mm; 0.035 when missing.", "type": "number", "minimum": 0.01, "maximum": 0.2 },
+            "bottomFromBelow": { "description": "Whether the file of the bottom copper shows it as it looks when the board is turned over. Otherwise it is seen through the board from above, as most programs write it.", "type": "boolean" },
+            "job": { "$ref": "#/$defs/board_job" }
+          }
+        }
+      }
+    },
+    "command:add_board_job": {
+      "description": "Makes the job that mills a board (R-CAM-036 C1, C2): isolation, one drilling for each size of its holes and the outline, in two setups with registration pins when both sides have copper.",
+      "properties": {
+        "type": { "const": "add_board_job" },
+        "args": { "$ref": "#/$defs/board_job", "required": ["machine", "body"] }
+      }
+    },
     "command:add_job": {
       "description": "Makes a machining job with one setup (R-CAM-001 C1). Without `blank` it is the part and the usual margin, 12.7 mm in a project in inches and otherwise 10 mm; without `zero` the front left corner on top. Refused when the blank does not hold the part or is larger than the travel.",
       "properties": {
@@ -4551,7 +4605,8 @@
         "depthPerPass": { "description": "In mm.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
         "preset": { "description": "How hard it cuts; `normal` when missing. Feed, speed and depth come from it and the bit unless they are typed (R-CAM-007).", "$ref": "#/$defs/cam_preset" },
         "tabs": { "$ref": "#/$defs/tabs" },
-        "passes": { "description": "In how many layers of the same depth a face is cut (R-CAM-015 C2).", "type": "integer", "minimum": 1, "maximum": 100 },
+        "passes": { "description": "In how many layers of the same depth a face is cut (R-CAM-015 C2), or how often an isolation goes around the copper; 3 when missing (R-CAM-035 C4).", "type": "integer", "minimum": 1, "maximum": 100 },
+        "overlap": { "description": "How much of the width of its cut a pass of an isolation goes over the one before, in percent; 50 when missing (R-CAM-035 C4).", "type": "number", "minimum": 0, "maximum": 90 },
         "below": { "description": "How far a drill goes below the blank at a hole that goes through, in mm; 0.5 when missing.", "type": "number", "minimum": 0, "maximum": 100 },
         "acceptedDifference": { "description": "The difference between a hole and its drill that the member accepted, in mm (R-CAM-013 C7).", "type": "number", "minimum": 0, "maximum": 1000 },
         "feed": { "description": "In mm/min, as `plungeFeed`.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
@@ -4570,6 +4625,7 @@
         "depthPerPass": { "oneOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }] },
         "tabs": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/tabs" }] },
         "passes": { "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 1, "maximum": 100 }] },
+        "overlap": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 0, "maximum": 90 }] },
         "below": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 0, "maximum": 100 }] },
         "acceptedDifference": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 0, "maximum": 1000 }] },
         "preset": { "description": "Takes typed numbers away.", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/cam_preset" }] },
@@ -7464,6 +7520,20 @@
         }
       }
     },
+    "feature:milled_board": {
+      "description": "A board that is milled, from imported layers (R-CAM-035).",
+      "properties": {
+        "type": { "const": "milled_board" },
+        "params": {
+          "type": "object",
+          "required": ["data", "at"],
+          "properties": {
+            "data": { "description": "The SHA-256 of its form, holes and copper, which `geometry` has.", "$ref": "#/$defs/import_hash" },
+            "at": { "$ref": "#/$defs/import_place" }
+          }
+        }
+      }
+    },
     "feature:reference_board": {
       "properties": {
         "type": { "const": "reference_board" },
@@ -8365,6 +8435,20 @@
         "simulated": { "type": "object", "additionalProperties": { "type": "string" } },
         "posted": { "type": "object", "additionalProperties": { "type": "string" } }
       }
+    },
+    "query:board_import": {
+      "description": "The arguments of the view `board_import` of hc_query(): `args` as import_board takes them, with whatever layers there are so far.",
+      "type": "object",
+      "required": ["args"],
+      "additionalProperties": false,
+      "properties": { "args": { "type": "object" } }
+    },
+    "query:board_milling": {
+      "description": "The arguments of the view `board_milling` of hc_query(): a job, and the bits of the library for what it names instead.",
+      "type": "object",
+      "required": ["job"],
+      "additionalProperties": false,
+      "properties": { "job": { "type": "string" }, "bits": { "type": "array", "items": { "$ref": "#/$defs/bit" } } }
     },
     "query:bit_choice": {
       "description": "The arguments of the view `bit_choice` of hc_query(): the bits of the library, the machine, and the operation with what somebody chose or typed for it so far: `type`, `geometry`, `need`, `settings` and `material` count over those of the `operation`. `setup` says from which side a new one is cut. `tool` is the bit whose numbers are wanted; without it that of the operation, or else the recommended one.",
@@ -11046,7 +11130,7 @@
       "required": ["code", "text", "setup", "operation", "value"],
       "additionalProperties": false,
       "properties": {
-        "code": { "enum": ["placement", "pins", "grip", "operation", "empty_setup", "number", "thickness", "tap_reversal", "z_travel", "no_simulation", "old_simulation", "finding", "zero_cut_away", "machine_missing", "machine_not_ready", "template", "read_back"] },
+        "code": { "enum": ["placement", "pins", "grip", "operation", "empty_setup", "number", "thickness", "tap_reversal", "z_travel", "no_simulation", "old_simulation", "finding", "copper", "zero_cut_away", "machine_missing", "machine_not_ready", "template", "read_back"] },
         "text": { "type": "string", "minLength": 1 },
         "setup": { "type": "string" },
         "operation": { "type": "string" },
@@ -13341,15 +13425,16 @@
       }
     },
     "drawing_report": {
-      "description": "What a drawing file has (R-FEAT-027 C2, C4): its size in mm, whether the file says its units, how many texts were left out, its outlines as drawn and with small gaps closed, and points of its `lines` for a picture.",
+      "description": "What a drawing file has (R-FEAT-027 C2, C4): its size in mm, whether the file says its units, how many texts were left out, what else is `unread`, such as `HATCH (2)`, its outlines as drawn and with small gaps closed, and points of its `lines` for a picture.",
       "type": "object",
-      "required": ["width", "height", "hasUnits", "texts", "asDrawn", "gapsClosed", "lines"],
+      "required": ["width", "height", "hasUnits", "texts", "unread", "asDrawn", "gapsClosed", "lines"],
       "additionalProperties": false,
       "properties": {
         "width": { "type": "number" },
         "height": { "type": "number" },
         "hasUnits": { "type": "boolean" },
         "texts": { "type": "integer", "minimum": 0 },
+        "unread": { "type": "array", "items": { "type": "string" } },
         "asDrawn": { "$ref": "#/$defs/drawing_ends" },
         "gapsClosed": { "$ref": "#/$defs/drawing_ends" },
         "lines": {
@@ -14716,6 +14801,112 @@
         "speedLimited": { "type": "boolean" }, "feedLimited": { "type": "boolean" }, "plungeLimited": { "type": "boolean" }, "usualSpeed": { "type": "boolean" },
         "plainFeed": { "type": "number" }, "over": { "type": "integer", "minimum": 0 },
         "texts": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "copper_layer_note": {
+      "description": "Something to know about a layer of a board, or why it cannot be used: `at` in mm in its file, and `needsUnit` when only the unit is missing.",
+      "type": "object",
+      "required": ["layer", "text", "needsUnit"],
+      "additionalProperties": false,
+      "properties": {
+        "layer": { "enum": ["", "top", "bottom", "holes", "outline"] },
+        "text": { "type": "string" },
+        "needsUnit": { "type": "boolean" },
+        "at": { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" } } }
+      }
+    },
+    "view:board_import": {
+      "description": "What hc_query() gives for `board_import` (SCR-CAM-05): the size of the board, its copper and its holes by size, `notes` on what was left out, and for a picture the `lines` of one `side`, the bottom if it has copper, with the holes and the edge, in mm from the middle as seen from above; or only `problem`, why no board can be made from the files.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "$ref": "#/$defs/copper_layer_note" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "size": { "type": "string" },
+        "copper": { "type": "string" },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["diameter", "count", "text"],
+            "additionalProperties": false,
+            "properties": { "diameter": { "type": "number" }, "count": { "type": "integer" }, "text": { "type": "string" } }
+          }
+        },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/copper_layer_note" } },
+        "side": { "enum": ["top", "bottom"] },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["open", "points"],
+            "additionalProperties": false,
+            "properties": { "open": { "type": "boolean" }, "points": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } }
+          }
+        }
+      }
+    },
+    "view:board_milling": {
+      "description": "What hc_query() gives for `board_milling` (SCR-CAM-05): for each isolation of a job how wide it cuts and clears, the gaps between nets that are narrower than the bit, in the model, and an `offer` that gets into them, a bit or a depth (R-CAM-035 C6, C9); and the drillings that need a bit (R-CAM-036 C4). `board` is false for a job that cuts something else.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "board": { "type": "boolean" },
+        "copper": { "type": "string" },
+        "thickness": { "description": "Of the copper, in mm.", "type": "number" },
+        "drills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["operation", "text"],
+            "additionalProperties": false,
+            "properties": { "operation": { "$ref": "#/$defs/id" }, "text": { "type": "string" } }
+          }
+        },
+        "isolations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["operation", "setup", "depth", "passes", "overlap"],
+            "additionalProperties": false,
+            "properties": {
+              "operation": { "$ref": "#/$defs/id" },
+              "setup": { "$ref": "#/$defs/id" },
+              "side": { "enum": ["top", "bottom"] },
+              "depth": { "type": "number" },
+              "passes": { "type": "integer" },
+              "overlap": { "type": "number" },
+              "problem": { "type": "string" },
+              "width": { "description": "Of one cut, in mm.", "type": "number" },
+              "widthText": { "type": "string" },
+              "clears": { "type": "number" },
+              "summary": { "type": "string" },
+              "gapsText": { "type": "string" },
+              "gapWarnings": {
+                "description": "What the warnings of the operation say about these gaps, for a panel that lists the gaps itself.",
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["at", "width", "text"],
+                  "additionalProperties": false,
+                  "properties": { "at": { "$ref": "#/$defs/point_xyz" }, "width": { "type": "number" }, "text": { "type": "string" } }
+                }
+              },
+              "offer": {
+                "type": "object",
+                "required": ["width", "text"],
+                "additionalProperties": false,
+                "properties": { "width": { "type": "number" }, "text": { "type": "string" }, "bit": { "$ref": "#/$defs/bit" }, "depth": { "type": "number" } }
+              }
+            }
+          }
+        }
       }
     },
     "view:bit_choice": {

@@ -302,4 +302,187 @@ TEST(Drawing, large_drawings_with_ordinary_styles_are_read) {
     EXPECT_EQ(good("a.svg", svg("<style>.a{fill:red}</style><defs><circle id='a' class='a' r='1'/></defs>" + repeated("<use href='#a'/>", 50'000))).filled.size(), 50'000U);
 }
 
+
+/** The kinds that were not read, as `HATCH (2)*`, where the star says that they may be an area. */
+std::string kinds(const std::vector<Unread> &unread) {
+    std::string all;
+    for (const auto &one : unread)
+        all += (all.empty() ? "" : ", ") + named(one) + (one.area ? "*" : "");
+    return all;
+}
+Painted painted(std::string_view name, const std::string &text) {
+    auto read = read_painted(name, text);
+    if (const auto *why = std::get_if<core::Refusal>(&read)) {
+        ADD_FAILURE() << why->reason;
+        return {};
+    }
+    return std::get<Painted>(std::move(read));
+}
+
+/** R-FEAT-027 TC-7, C11: what a DXF file has and HackCAD does not read is named with its place. */
+TEST(Drawing, dxf_names_what_it_does_not_read) {
+    const std::string hatch = "0\nHATCH\n8\n0\n10\n0\n20\n0\n2\nSOLID\n91\n1\n92\n2\n93\n3\n10\n5\n20\n6\n10\n8\n20\n6\n10\n8\n20\n9\n";
+    const auto read = good("a.dxf", dxf(line(0, 0, 4, 0) + hatch + hatch + "0\nPOINT\n8\n0\n10\n3\n20\n4\n0\nDIMENSION\n8\n0\n10\n1\n20\n1\n", "4"));
+    EXPECT_EQ(kinds(read.unread), "HATCH (2)*, POINT, DIMENSION");
+    ASSERT_FALSE(read.unread.empty());
+    ASSERT_TRUE(read.unread[0].at);
+    EXPECT_NEAR(read.unread[0].at->x, 5, 1e-9);
+    EXPECT_NEAR(read.unread[0].at->y, 6, 1e-9);
+    // What is in space, a mesh, and a block that is not there.
+    EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nCIRCLE\n8\n0\n10\n1\n20\n1\n40\n2\n210\n1\n230\n0\n")).unread), "CIRCLE that is not flat*");
+    EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nELLIPSE\n8\n0\n10\n1\n20\n1\n11\n2\n21\n0\n40\n0.5\n210\n1\n230\n0\n")).unread), "ELLIPSE that is not flat*");
+    EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nPOLYLINE\n8\n0\n70\n64\n0\nVERTEX\n8\n0\n10\n7\n20\n1\n0\nVERTEX\n8\n0\n10\n8\n20\n1\n0\nSEQEND\n")).unread), "POLYLINE as a mesh*");
+    EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nINSERT\n8\n0\n2\nGONE\n10\n1\n20\n1\n")).unread), "INSERT of a missing block*");
+    // In a block it is named where the block stands, and not at all on a layer that is switched off.
+    const auto block = good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nINSERT\n8\n0\n2\nB\n10\n10\n20\n20\n", "4", "0\nBLOCK\n2\nB\n10\n0\n20\n0\n" + hatch + "0\nENDBLK\n"));
+    ASSERT_EQ(kinds(block.unread), "HATCH*");
+    EXPECT_NEAR(block.unread[0].at->x, 15, 1e-9);
+    EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nHATCH\n60\n1\n10\n0\n20\n0\n0\nVIEWPORT\n10\n0\n20\n0\n")).unread), "");
+    // A file with nothing else says so.
+    EXPECT_NE(refused("a.dxf", dxf(hatch)).find("HATCH"), std::string::npos) << refused("a.dxf", dxf(hatch));
+}
+
+/** R-FEAT-027 TC-7, C11: a SOLID goes 1, 2, 4, 3, and is a triangle when its last two corners are one. */
+TEST(Drawing, dxf_solids_are_filled_shapes) {
+    const std::string square = "8\n0\n10\n1\n20\n1\n11\n4\n21\n1\n12\n1\n22\n3\n13\n4\n23\n3\n";
+    for (const std::string kind : {"SOLID", "TRACE"}) {
+        const auto read = good("a.dxf", dxf("0\n" + kind + "\n" + square, "4"));
+        ASSERT_EQ(read.filled.size(), 1U) << kind;
+        EXPECT_NEAR(area_of(read.filled), 6, 1e-9);
+        EXPECT_EQ(kinds(read.unread), "");
+    }
+    EXPECT_NEAR(area_of(good("a.dxf", dxf("0\nSOLID\n8\n0\n10\n0\n20\n0\n11\n4\n21\n0\n12\n0\n22\n2\n", "4")).filled), 4, 1e-9);
+    EXPECT_NEAR(all_of(good("a.dxf", dxf("0\nSOLID\n210\n0\n220\n0\n230\n-1\n" + square, "4"))).low.x, -4, 1e-9);
+}
+
+TEST(Drawing, dxf_lines_of_an_uneven_width_say_so) {
+    const auto one = [](const std::string &widths) { return painted("a.dxf", dxf("0\nLWPOLYLINE\n8\n0\n10\n0\n20\n0\n" + widths + "10\n5\n20\n0\n", "4")).inks.at(0); };
+    EXPECT_TRUE(one("40\n1\n41\n2\n").uneven);
+    EXPECT_FALSE(one("40\n1\n41\n1\n").uneven);
+    EXPECT_NEAR(one("40\n1\n41\n1\n").width, 1, 1e-9);
+    EXPECT_FALSE(one("").uneven);
+}
+
+/** Lines without length: their ends alone are seen. */
+TEST(Drawing, svg_dots_are_the_ends_of_their_line) {
+    const std::string size = R"(width="50mm" height="50mm" viewBox="0 0 50 50")";
+    const std::string lines = R"(" fill="none" stroke="black" stroke-width="2")";
+    for (const std::string &shape : {R"(<path d="M10 10h0)" + lines + "%/>", R"(<path d="M10 10z)" + lines + "%/>", R"(<path d="M10 10L10 10L10 10)" + lines + "%/>",
+                                     R"(<line x1="10" y1="10" x2="10" y2="10)" + lines + "%/>", R"(<polyline points="10,10 10,10)" + lines + "%/>"}) {
+        const auto read = [&](const std::string &cap) {
+            auto text = shape;
+            return painted("a.svg", svg(text.replace(text.find('%'), 1, cap.empty() ? "" : " stroke-linecap=\"" + cap + "\""), size)).inks;
+        };
+        const auto round = read("round"), square = read("square");
+        ASSERT_EQ(round.size(), 1U) << shape;
+        ASSERT_EQ(square.size(), 1U) << shape;
+        EXPECT_TRUE(round[0].filled && round[0].dot);
+        const auto &circle = std::get<kernel::Circle>(round[0].lines.at(0).at(0));
+        EXPECT_NEAR(circle.radius, 1, 1e-9);
+        EXPECT_NEAR(circle.centre.x, 10, 1e-9);
+        EXPECT_NEAR(circle.centre.y, all_of(good("a.svg", svg(R"(<rect x="0" y="10" width="1" height="1"/>)", size))).high.y, 1e-9);
+        EXPECT_NEAR(box_of(square[0].lines.at(0)).width(), 2, 1e-9);
+        EXPECT_NEAR(box_of(square[0].lines.at(0)).height(), 2, 1e-9);
+        EXPECT_TRUE(read("").empty()) << shape;
+    }
+    // Only to move the pen draws nothing.
+    EXPECT_TRUE(painted("a.svg", svg(R"(<path d="M10 10M20 20" stroke="black" stroke-linecap="round"/>)")).inks.empty());
+    // Square ends turn with the element, and a drawing that wants outlines hears of its dots.
+    const auto turned = good("a.svg", svg(R"x(<path d="M0 0h9"/><rect width="4" height="4"/><path transform="rotate(45)" d="M10 10h0" stroke="black" stroke-width="2" stroke-linecap="square"/>)x", size));
+    EXPECT_EQ(turned.filled.size(), 1U);
+    EXPECT_EQ(kinds(turned.unread), "dot");
+}
+
+/** What is not to be seen is not there, whichever way the file says so. */
+TEST(Drawing, svg_what_is_transparent_is_not_drawn) {
+    const std::string shape = "d='M0 0h4v4h-4z'";
+    for (const std::string gone : {"fill-opacity='0'", "fill-opacity='0%'", "style='fill-opacity:0.0'", "opacity='0%'", "fill='#ff000000'", "fill='#f000'", "fill='rgba(255,0,0,0)'", "fill='rgb(255 0 0 / 0%)'",
+                                   "stroke-opacity='0' fill='none' stroke='red'", "visibility='hidden'", "visibility='collapse'", "display='none'"})
+        EXPECT_TRUE(painted("a.svg", svg("<path " + gone + " " + shape + "/>")).inks.empty()) << gone;
+    EXPECT_TRUE(painted("a.svg", svg("<g fill-opacity='0'><path " + shape + "/></g>")).inks.empty());
+    EXPECT_EQ(painted("a.svg", svg("<g fill-opacity='0'><path fill-opacity='1' " + shape + "/></g>")).inks.size(), 1U);
+    const auto line = painted("a.svg", svg("<path fill-opacity='0' stroke='red' " + shape + "/>")).inks;
+    ASSERT_EQ(line.size(), 1U);
+    EXPECT_FALSE(line[0].filled);
+    for (const std::string half : {"opacity='0.5'", "fill-opacity='50%'", "fill='#ff000080'"}) {
+        const auto inks = painted("a.svg", svg("<path " + half + " " + shape + "/>")).inks;
+        ASSERT_EQ(inks.size(), 1U) << half;
+        EXPECT_TRUE(inks[0].faint) << half;
+    }
+    EXPECT_FALSE(painted("a.svg", svg("<path opacity='1' fill='#ff0000ff' " + shape + "/>")).inks.at(0).faint);
+}
+
+/** R-FEAT-027 TC-7, C11: the same for an SVG file. */
+TEST(Drawing, svg_names_what_it_does_not_read) {
+    const std::string size = R"(width="50mm" height="50mm" viewBox="0 0 50 50")", shape = "<rect x='5' y='5' width='4' height='4'/>";
+    const std::string defs = "<defs><clipPath id='c'><rect width='1' height='1'/></clipPath><pattern id='p'/><linearGradient id='l'/></defs>";
+    const auto said = [&](const std::string &inside) { return kinds(good("a.svg", svg(defs + shape + inside, size)).unread); };
+    EXPECT_EQ(said(""), "");
+    EXPECT_EQ(said("<g clip-path='url(#c)'>" + shape + shape + "</g>"), "clip path (2)*");
+    EXPECT_EQ(said("<g style='clip-path:url(#c)'><g clip-path='none'>" + shape + "</g></g>"), "clip path*");
+    EXPECT_EQ(said("<g clip-path='none' mask='none' style='marker:none;filter:none;stroke-dasharray:none'>" + shape + "</g>"), "");
+    EXPECT_EQ(said("<path mask='url(#m)' d='M0 0h1v1z'/>"), "mask*");
+    EXPECT_EQ(said("<path fill='url(#p)' d='M0 0h1v1z'/>"), "pattern*");
+    EXPECT_EQ(said("<path fill='url(#l)' d='M0 0h1v1z'/>"), "");
+    EXPECT_EQ(said("<path marker-end='url(#m)' d='M0 0h1v1z'/>"), "marker*");
+    EXPECT_EQ(said("<path stroke-dasharray='3 2' stroke='red' d='M0 0h1v1z'/>"), "dashed line*");
+    EXPECT_EQ(said("<image x='10' y='20' width='5' height='5'/><image display='none'/>"), "image*");
+    EXPECT_EQ(said("<use href='#gone'/><use href='other.svg#a'/>"), "copy of something outside the file (2)*");
+    EXPECT_EQ(said("<foreignObject><p/></foreignObject>"), "foreignObject");
+    EXPECT_EQ(said("<style>g .a, .b > .c{fill:none} @font-face{src:x} .d:hover{cursor:help}</style>"), R"(rule of a style sheet "g .a"*, rule of a style sheet ".b > .c"*)");
+    // Whatever keeps a rule from being understood, its selector is named, and the rules beside it count.
+    for (const std::string selector : {"g path", "*", ":root", "[d]", "path.a", "g&gt;path", "@media print"})
+        EXPECT_EQ(said("<style>" + selector + "{stroke:#000}</style>"), "rule of a style sheet \"" + selector + "\"*");
+    EXPECT_EQ(said("<style>path{/* a line */ fill:none}</style>"), "rule of a style sheet \"path\"*");
+    EXPECT_EQ(said("<style>@import url(a.css);</style>"), "@import*");
+    EXPECT_EQ(said("<style>" + repeated(".a{}", 20'000) + "path{fill:none}</style>"), "rules of style sheets after the first 20,000*");
+    EXPECT_EQ(said("<style>.a{fill:none} path{fill:none</style>"), "damaged style sheet*");
+    EXPECT_EQ(said("<style>/* g path */ .a, path, #b {fill:none}\n@font-face{src:x} /* end */</style>"), "");
+    // A long one is cut, and letters that are no letters of a selector do no harm.
+    EXPECT_LT(said("<style>" + std::string(5000, 'a') + " b\xff\xfe{fill:none}</style>").size(), 120U);
+    const auto image = good("a.svg", svg(shape + "<image x='10' y='20' width='5' height='5'/>", size));
+    ASSERT_TRUE(!image.unread.empty() && image.unread[0].at);
+    EXPECT_NEAR(image.unread[0].at->x, 10, 1e-9);
+    EXPECT_NEAR(image.unread[0].at->y - all_of(image).high.y, -15, 1e-9);
+}
+
+/** R-FEAT-027 TC-7, C11: a path ends at its first mistake, and the rest of it is not lost in silence. */
+TEST(Drawing, svg_damaged_paths_are_named) {
+    const std::string size = R"(width="50mm" height="50mm" viewBox="0 0 50 50")", shape = "<rect x='5' y='5' width='4' height='4'/>";
+    const auto said = [&](const std::string &inside) { return kinds(good("a.svg", svg(shape + inside, size)).unread); };
+    for (const std::string d : {"M0 0h4v4z M9 9h4v4x", "M0 0h4v4 L 7", "M0 0h4v4h 3 oops", "M0 0h4 a1 1 0 2 0 3 3", "L 10 10 L 20 0", "0 0 h4v4z", "M0 0h4v4z 5 5"})
+        EXPECT_EQ(said("<path d='" + d + "'/>"), "damaged path*") << d;
+    EXPECT_EQ(said("<polyline points='0,0 4,0 4,4 7'/><polygon points='0,0 4,0 a 4,4'/>"), "damaged path (2)*");
+    for (const std::string d : {"", " ", "none", "M0 0h4v4z", "M0,0 4,0 4,4z m1 1 2 0 0 2z ", "M10 10M20 20"})
+        EXPECT_EQ(said("<path d='" + d + "'/><polygon points='0,0 4,0 4,4 '/>"), "") << d;
+    // What is not painted is not missed.
+    EXPECT_EQ(said("<path fill='none' d='M0 0h4 oops'/><path display='none' d='M0 0h4 oops'/>"), "");
+    const auto damaged = good("a.svg", svg(shape + "<path d='M10 20h5v5 L 7'/>", size));
+    ASSERT_TRUE(!damaged.unread.empty() && damaged.unread[0].at);
+    EXPECT_NEAR(damaged.unread[0].at->x, 15, 1e-9);
+}
+
+/** White is white in every spelling, and a colour that is not understood is named. */
+TEST(Drawing, svg_colours_are_compared_by_their_value) {
+    const std::string shape = " d='M0 0h4v4h-4z'/>";
+    const auto is_paper = [&](const std::string &attributes) {
+        const auto all = painted("a.svg", svg("<path " + attributes + shape));
+        EXPECT_EQ(kinds(all.unread), "") << attributes;
+        return all.inks.size() == 1 && all.inks[0].paper;
+    };
+    for (const std::string white : {"white", "White", "#fff", "#FfF", "#ffff", "#FFFfff", "#ffffffff", "rgb(255,255,255)", "RGB(255 255 255)", "rgb( 100% , 100% , 100% )", "rgba(255,255,255,1)", "rgb(255 255 255 / 100%)",
+                                    "hsl(0, 0%, 100%)", "hsla(120deg 50% 100% / 1)", "#ffffff icc-color(a, 1)"}) {
+        EXPECT_TRUE(is_paper("fill='" + white + "'")) << white;
+        EXPECT_TRUE(is_paper("fill='none' stroke='" + white + "'")) << white;
+        EXPECT_TRUE(is_paper("style='fill: " + white + " !important'")) << white;
+    }
+    EXPECT_TRUE(is_paper("color='#FFF' fill='currentColor'"));
+    for (const std::string other : {"black", "Red", "#000", "#fffffe", "rgb(0,0,0)", "rgb(255,255,0)", "hsl(0,100%,50%)", "currentColor", "LightGoldenrodYellow"})
+        EXPECT_FALSE(is_paper("fill='" + other + "'")) << other;
+    for (const std::string none : {"none", "None", "transparent"})
+        EXPECT_TRUE(painted("a.svg", svg("<path fill='" + none + "'" + shape)).inks.empty()) << none;
+    for (const std::string odd : {"var(--x)", "lab(100% 0 0)", "#ff", "#ggg", "whitish", "rgb(255,255)", "context-fill"})
+        EXPECT_EQ(kinds(painted("a.svg", svg("<path fill='" + odd + "'" + shape)).unread), "colour \"" + odd + "\"*") << odd;
+}
+
 } // namespace

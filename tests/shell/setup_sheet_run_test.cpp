@@ -95,6 +95,7 @@ private slots:
     void twoSetupsOnOnePage();
     void eachWayToChangeABit_data();
     void eachWayToChangeABit();
+    void aCircuitBoardHasChecksOfItsOwn();
     void notReadyToRun();
     void eightBitsOnOnePage_data();
     void eightBitsOnOnePage();
@@ -121,6 +122,25 @@ void SetupSheetRunTest::twoSetupsOnOnePage() {
             QVERIFY2(words.contains(one), qPrintable(one));
     QVERIFY(!words.contains(u"DRY RUN"_s) && !words.contains(u"NOT READY"_s));
     QVERIFY2(!words.contains(u"is safe"_s) && !words.contains(u"safe to"_s), "nobody can say that from here");
+}
+
+// tests: R-CAM-028/TC-4
+// trace: R-CAM-028.C9, SCR-CAM-04.E6
+void SetupSheetRunTest::aCircuitBoardHasChecksOfItsOwn() {
+    const Posted posted{.bits = {{1, 2}, {3, 4}}};
+    auto job = jobWith(posted.bits);
+    const QStringList checks{u"do not blow or sweep"_s, u"fitting dust mask"_s, u"with a meter"_s, u"lies flat"_s};
+    const auto plain = wordsOf(printed(job, posted.run(job)).pages[0]);
+    for (const auto &one : checks)
+        QVERIFY2(!plain.contains(one), qPrintable(one));
+    job.setups[1].operations[0].type = u"isolation"_s;
+    const auto file = printed(job, posted.run(job));
+    QCOMPARE(file.pages.size(), 1);
+    const auto words = wordsOf(file.pages[0]);
+    for (const auto &one : checks)
+        QVERIFY2(words.contains(one), qPrintable(one + u" is not in "_s + words));
+    job.setups[1].operations[0].state = OperationState::Off;
+    QVERIFY(!wordsOf(printed(job, posted.run(job)).pages[0]).contains(u"with a meter"_s));
 }
 
 void SetupSheetRunTest::eachWayToChangeABit_data() {

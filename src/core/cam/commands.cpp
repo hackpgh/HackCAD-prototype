@@ -3,8 +3,10 @@
 #include "core/cam/depth.h"
 #include "core/cam/feeds.h"
 #include "core/cam/grip.h"
+#include "core/cam/isolate.h"
+#include "core/cam/job_fields.h"
+#include "core/cam/milled_board.h"
 #include "core/cam/order.h"
-#include "core/cam/proposals.h"
 #include "core/cam/remaining.h"
 #include "core/cam/toolpath.h"
 #include "core/cam/turn.h"
@@ -92,68 +94,6 @@ template <typename Change> Outcome with_operation(const Model &before, const jso
                 return Problem(change(job, setup, place->second, result));
             });
     return project_commands::unknown("operation", id);
-}
-
-/** How far the machine moves, as whoever sends the command read it in its profile; what is missing there is not known (R-CAM-002 C7). */
-Reach reach_in(const json::Value &args) {
-    const auto *travel = args.member("travel");
-    return travel ? Reach{.x = field_in<double>(*travel, "x"), .y = field_in<double>(*travel, "y")} : Reach{};
-}
-
-/** Refuses a blank that does not hold the part or that the machine cannot reach, and a zero beside it (R-CAM-002 C3 to C5). */
-Problem check_blank(const Model &model, const Job &job, const Reach &reach) {
-    const auto placed = place(model, job.body, job.blank);
-    if (!placed.problem.empty())
-        return Refusal{placed.problem};
-    if (const auto fit = fit_of(*placed.blank, reach, job.machine.name, model.units); fit.state == Fit::State::large)
-        return Refusal{fit.text};
-    if (auto problem = zero_problem(*placed.blank, job.zero))
-        return Refusal{*std::move(problem)};
-    return {};
-}
-
-/** The fields of a job that `add_job` and `change_job` share. */
-void take_job(Job &job, const json::Value &args) {
-    if (auto name = field_in<std::string>(args, "name"))
-        job.name = *std::move(name);
-    if (const auto *machine = args.member("machine"))
-        job.machine = {.id = text_in(*machine, "id"), .name = text_in(*machine, "name")};
-    if (auto body = field_in<std::string>(args, "body"))
-        job.body = *std::move(body);
-    if (const auto *blank = args.member("blank"))
-        job.blank = blank_of(*blank);
-    if (const auto *zero = args.member("zero"))
-        job.zero = zero_of(*zero);
-    if (auto material = field_in<std::string>(args, "material"))
-        job.material = *std::move(material);
-}
-
-/** What holds the blank; null when nobody has chosen it any more. */
-void take_holding(Setup &setup, const json::Value &args) {
-    if (const auto *holding = args.member("workholding"))
-        setup.holding = holding->as<std::monostate>() ? Workholding{} : workholding_of(*holding);
-}
-
-Setup new_setup(Model &model, const Job &job) { return {.id = "setup-" + next_number(model, "setup"), .name = setup_name(job.setups.size())}; }
-
-/** Puts an operation where it belongs in the order of the cuts. */
-void put_in_order(std::vector<Operation> &operations, Operation one) {
-    const auto place = place_for(operations, one);
-    operations.insert(operations.begin() + static_cast<std::ptrdiff_t>(place), std::move(one));
-}
-
-// trace: R-CAM-009.C1, R-CAM-009.C2
-/** Adds what the shapes ask for in a setup and nothing cuts yet; how many that were. */
-std::size_t take_from_model(const Model &before, Model &after, Job &job, std::size_t place) {
-    const auto piece = workpiece_in(before, job, job.setups[place]);
-    if (!piece)
-        return 0;
-    auto found = proposals(before, job, job.setups[place], *piece).operations;
-    for (auto &one : found) {
-        one.id = "operation-" + next_number(after, "operation");
-        put_in_order(job.setups[place].operations, std::move(one));
-    }
-    return found.size();
 }
 
 Outcome add_job(const Model &before, const json::Value &args) {
@@ -424,6 +364,13 @@ Problem take_operation(const Model &model, Job &job, const Setup &setup, Operati
     if (settings)
         if (auto problem = cut_problem(*settings->as<json::Object>(), chosen && chosen->bit ? &*chosen->bit : nullptr, model.units))
             return Refusal{*std::move(problem)};
+    if (settings && operation.type == ISOLATE) {
+        auto asked = operation.settings;
+        take_settings(asked, args);
+        const auto source = board_copper(model, job.body);
+        if (auto problem = isolation_problem(isolation_in(asked), source ? source->board->copper : COPPER_THICKNESS, model.units); !problem.empty())
+            return Refusal{std::move(problem)};
+    }
     if (auto need = field_in<json::Object>(args, "need"))
         operation.need = *std::move(need);
     if (const auto on = field_in<bool>(args, "on"))

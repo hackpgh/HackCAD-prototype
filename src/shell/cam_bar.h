@@ -29,6 +29,8 @@ signals:
     void jobWanted();
     /** Another setup is to be added. */
     void setupWanted();
+    /** A circuit board is to be taken from the files of its copper. */
+    void boardWanted();
     /** The setup sheet is to be shown. */
     void sheetWanted();
     /** A cut of this type is to be planned, by its ID in the schema such as `pocket`. */
@@ -38,7 +40,7 @@ signals:
     void postWanted();
 
 private:
-    QAction *m_job, *m_setup;
+    QAction *m_job, *m_setup, *m_board;
     QList<QAction *> m_cuts, m_later; ///< All cuts in their order, and of the whole bar what is not built yet.
     QList<QAction *> m_ends;
     ToolStrip *m_strip;

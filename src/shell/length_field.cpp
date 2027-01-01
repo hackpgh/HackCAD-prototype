@@ -7,9 +7,9 @@
 namespace {
 
 /** A length in the units of the project with as many decimals as calipers show, without zeros at the end. */
-QString decimals(const Project &project, double length) {
+QString decimals(const Project &project, double length, int more = 0) {
     const bool isMetric = project.units().id == QLatin1StringView("mm");
-    auto text = QString::number(isMetric ? length : length / 25.4, 'f', isMetric ? 2 : 3);
+    auto text = QString::number(isMetric ? length : length / 25.4, 'f', (isMetric ? 2 : 3) + more);
     while (text.endsWith(u'0'))
         text.chop(1);
     if (text.endsWith(u'.'))
@@ -46,8 +46,9 @@ LengthField::LengthField(Project &project, QWidget *parent) : QLineEdit(parent),
     showLength();
 }
 
-void LengthField::showExactly() {
+void LengthField::showExactly(int moreDecimals) {
     m_isExact = true;
+    m_moreDecimals = moreDecimals;
     showLength();
 }
 
@@ -97,7 +98,7 @@ void LengthField::read() {
 /** Writes the length into the field. */
 void LengthField::showLength() {
     const auto shown = m_project.show(m_length);
-    m_shown = m_isExact && shown.rounded ? decimals(m_project, m_length) : shown.text;
+    m_shown = m_isExact && shown.rounded ? decimals(m_project, m_length, m_moreDecimals) : shown.text;
     setText(m_shown);
     showProblem({});
 }

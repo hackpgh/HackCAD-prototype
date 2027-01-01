@@ -7,12 +7,13 @@
 
 #include <algorithm>
 #include <cmath>
-#include <optional>
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace core::cam {
 namespace {
@@ -158,6 +159,14 @@ Bit bit_of(const json::Value &value) {
         bit.owner = owner == "space" ? BitOwner::space : owner == "member" ? BitOwner::member : BitOwner::built_in;
     bit.file = text_of(value, "file");
     return bit;
+}
+
+std::vector<Bit> library_in(const json::Value &args) {
+    std::vector<Bit> result;
+    if (const auto *given = args.member("bits"))
+        for (const auto &one : *given->as<json::Array>())
+            result.push_back(bit_of(one));
+    return result;
 }
 
 std::variant<Bit, std::string> read_bit(const json::Value &value) {

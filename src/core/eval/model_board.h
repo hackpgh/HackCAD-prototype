@@ -26,6 +26,9 @@ void place_component(Plan &plan, Step step, std::string_view part);
 kernel::Result<Solid> reference_board(const Inputs &inputs);
 void read_reference_board(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
 
+/** A board that is milled, from imported layers: as reference_board() makes it, but it is a part (R-CAM-035 C1). */
+void read_milled_board(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
+
 /** A plate that carries finished boards, which is printed (R-ELEC-024). */
 kernel::Result<Solid> mounting_plate(const Inputs &inputs);
 void read_mounting_plate(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);

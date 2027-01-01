@@ -114,6 +114,14 @@ eval::Step typed_board() {
     return step;
 }
 
+/** The same board, milled from imported layers (#100). */
+eval::Step milled_board() {
+    auto step = typed_board();
+    step.id = "milled_board-1";
+    step.type = "milled_board";
+    return step;
+}
+
 /** A plate with a standoff that has a hole for its insert, and a corner support beside a board without holes. */
 eval::Step mounting_plate() {
     using features::joint::Piece;
@@ -428,6 +436,7 @@ TEST(names, every_step_names_every_face) {
         {"board", {circuit_board()}},
         {"board_component", {button()}},
         {"reference_board", {typed_board()}},
+        {"milled_board", {milled_board()}},
         {"mounting_plate", {mounting_plate()}},
         // A printed gear with the bore for a flat shaft, and the holes for its motor (#109).
         {"gear", {[] {

@@ -10,6 +10,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <iterator>
 #include <map>
 #include <numbers>
 #include <optional>
@@ -261,7 +262,7 @@ class Reader {
                     head.values.push_back(pairs.now());
                     start = pairs;
                 }
-                blocks_.emplace(head.text(2), Block{start, head.point(10)});
+                blocks_.emplace(head.text(2), Block{start, head.point(10), (head.flags(70) & (4 | 8)) != 0});
                 if (pairs.is(0, "BLOCK") || pairs.is(0, "ENDSEC"))
                     section = {};
             }
@@ -278,6 +279,7 @@ class Reader {
     struct Block {
         Pairs start;
         Point2 base;
+        bool elsewhere = false; ///< Its content is in another file.
     };
     struct Layer {
         std::string_view name;
@@ -310,10 +312,13 @@ class Reader {
             if (item.type == "VERTEX" && line) {
                 if (!(item.flags(70) & 16)) // not a point that only pulls the curve
                     corners.push_back({item.point(10), item.number(42)});
+                std::ranges::copy_if(item.values, std::back_inserter(line->values), [](const auto &pair) { return pair.code == 40 || pair.code == 41; }); // its width there
                 return std::nullopt;
             }
             if (line && !item.type.empty()) {
-                if (!(line->flags(70) & (16 | 64))) // no mesh
+                if (line->flags(70) & (16 | 64))
+                    unread("POLYLINE as a mesh", *line, move, true, corners.empty() ? Point2{} : corners.front().at);
+                else
                     take(polyline(std::exchange(corners, {}), line->flags(70) & 1), *line, move);
                 line.reset();
                 corners.clear();
@@ -352,12 +357,73 @@ class Reader {
         return Move{item.number(230, 1) < 0 ? -1.0 : 1.0, 0, 0, 1, 0, 0};
     }
 
-    void take(const Outline &line, const Item &item, const Move &move) {
-        if (const auto side = seen(item); side && !line.empty())
-            put(line, move.after(*side));
+    /** Names an entity that is not read as it is drawn. @param area whether it may be one @param at a point of it, when its first is none */
+    void unread(std::string what, const Item &item, const Move &move, bool area, std::optional<Point2> at = {}) {
+        const auto first = at ? *at : item.point(10);
+        add_unread(runs_.unread, what.substr(0, 60), move.after(seen(item).value_or(Move{})).of(first), area);
     }
-    void put(const Outline &line, const Move &move) {
+
+    /** What HackCAD has no outline for. */
+    void other(const Item &item, const Move &move, int depth) {
+        static const std::set<std::string_view> NOTHING{"SEQEND", "VERTEX", "VIEWPORT", "ENDSEC", "ENDBLK", "BLOCK"}; // no drawing of their own
+        // Words, measures and marks: lines or letters, but never copper.
+        static const std::set<std::string_view> MARKS{"DIMENSION", "ARC_DIMENSION", "LARGE_RADIAL_DIMENSION", "LEADER", "MLEADER", "MULTILEADER", "TOLERANCE", "POINT", "RAY", "XLINE", "LIGHT", "ACAD_TABLE"};
+        if (NOTHING.contains(item.type))
+            return;
+        if (item.type == "ATTRIB" || item.type == "ATTDEF") { // an ATTDEF in a block is only the place of the ATTRIB
+            runs_.texts += (item.flags(70) & 1) == 0 && (item.type == "ATTRIB" || depth == 0);
+            return;
+        }
+        const auto points = item.points(10);
+        const bool raised = item.type == "HATCH" || item.type == "MPOLYGON"; // their first point is only a height
+        unread(std::string(item.type), item, move, !MARKS.contains(item.type), raised && points.size() > 1 ? std::optional(points[1]) : std::nullopt);
+    }
+
+    /** A filled shape with three or four corners, of which the last two are the wrong way round. */
+    void solid(const Item &item, const Move &move) {
+        const auto side = seen(item);
+        if (!side)
+            return unread(std::string(item.type) + " that is not flat", item, move, true);
+        const auto third = item.point(12), fourth = item.all(13).empty() ? third : item.point(13);
+        const auto line = moved(polyline({{item.point(10)}, {item.point(11)}, {fourth}, {third}}, true), move.after(*side));
+        if (line.empty())
+            return;
+        runs_.curves += line.size();
+        runs_.inks.push_back({.lines = {line}, .filled = true});
+        runs_.filled.push_back({line});
+        runs_.rules.push_back(Inside::any_direction);
+    }
+
+    /** The width of a polyline that has one and the same everywhere; nothing when it changes. */
+    static std::optional<double> width_of(const Item &item) {
+        if (item.type != "LWPOLYLINE" && item.type != "POLYLINE")
+            return 0;
+        double all = item.type == "LWPOLYLINE" ? item.number(43) : item.number(40);
+        bool first = true;
+        for (const auto &pair : item.values)
+            if (pair.code == 40 || pair.code == 41) {
+                const double width = whole_number(pair.value).value_or(0);
+                if (!std::exchange(first, false) && width != all)
+                    return std::nullopt;
+                all = width;
+            }
+        return all;
+    }
+
+    void take(const Outline &line, const Item &item, const Move &move) {
+        if (line.empty())
+            return;
+        const auto side = seen(item);
+        if (!side)
+            return unread(std::string(item.type) + " that is not flat", item, move, true);
+        const auto width = width_of(item);
+        put(line, move.after(*side), width.value_or(0));
+        runs_.inks.back().uneven = !width;
+    }
+    /** @param width of the line before it is moved; 0 when it has none */
+    void put(const Outline &line, const Move &move, double width = 0) {
         runs_.lines.push_back(moved(line, move));
+        runs_.inks.push_back({.lines = {runs_.lines.back()}, .width = width > 0 ? width * move.scale() : 0});
         runs_.curves += runs_.lines.back().size();
     }
 
@@ -396,14 +462,20 @@ class Reader {
             return block(item, move, depth);
         else if (item.type == "TEXT" || item.type == "MTEXT")
             ++runs_.texts;
+        else if (item.type == "SOLID" || item.type == "TRACE")
+            solid(item, move);
+        else
+            other(item, move, depth);
         return std::nullopt;
     }
 
     void ellipse(const Item &item, const Move &move) {
         const auto centre = item.point(10), major = item.point(11);
         const double ratio = item.number(40), side = item.number(230, 1) < 0 ? -1 : 1;
-        if (!(ratio > 0) || (major.x == 0 && major.y == 0) || !seen(item))
+        if (!(ratio > 0) || (major.x == 0 && major.y == 0))
             return;
+        if (!seen(item))
+            return unread("ELLIPSE that is not flat", item, move, true);
         const double from = item.number(41);
         double by = std::fmod(item.number(42, 2 * std::numbers::pi) - from, 2 * std::numbers::pi);
         if (by <= 1e-9)
@@ -439,8 +511,10 @@ class Reader {
     std::optional<Refusal> block(const Item &item, const Move &move, int depth) {
         const auto found = blocks_.find(item.text(2));
         const auto side = seen(item);
-        if (found == blocks_.end() || !side)
+        if (found == blocks_.end() || found->second.elsewhere || !side) {
+            unread(side ? "INSERT of a missing block" : "INSERT that is not flat", item, move, true);
             return std::nullopt;
+        }
         if (depth >= MOST_BLOCKS_IN_BLOCKS)
             return Refusal{"This DXF file has too many blocks inside each other."};
         const auto turn = move.after(*side).after(turned(item.number(50), item.point(10)));
@@ -462,7 +536,7 @@ class Reader {
     std::set<std::string_view> hidden_;
     std::optional<Layer> layer_;
     double unit_ = 1;
-    Runs runs_{.filled = {}, .rules = {}, .lines = {}, .has_units = false};
+    Runs runs_{.filled = {}, .rules = {}, .lines = {}, .inks = {}, .has_units = false};
     std::size_t pairs_ = 0, copies_ = 0;
 };
 

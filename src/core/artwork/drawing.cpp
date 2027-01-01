@@ -171,10 +171,25 @@ Joined joined(std::vector<Outline> lines, double within) {
     return all;
 }
 
+void add_unread(std::vector<Unread> &to, std::string_view what, std::optional<kernel::Point2> at, bool area) {
+    constexpr std::size_t MOST_KINDS = 30;
+    const auto same = [&](std::string_view name) { return std::ranges::find_if(to, [&](const Unread &one) { return one.what == name && one.area == area; }); };
+    auto found = same(what);
+    if (found == to.end() && to.size() >= MOST_KINDS)
+        found = same(what = "something else");
+    if (found != to.end())
+        ++found->count;
+    else
+        to.push_back({.what = std::string(what), .at = at, .area = area});
+}
+std::string named(const Unread &unread) { return unread.what + (unread.count > 1 ? " (" + std::to_string(unread.count) + ")" : ""); }
+
 Refusal too_large_a_file() { return {"This file is too large: HackCAD reads drawings up to 50 MB."}; }
 Refusal too_many_curves() { return {"This drawing is too large: HackCAD reads up to 100,000 lines and curves."}; }
 
-std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_view bytes) {
+namespace {
+
+ReadRuns read_runs(std::string_view name, std::string_view bytes) {
     if (bytes.size() > MOST_DRAWING_BYTES)
         return too_large_a_file();
     const auto ends = [&](std::string_view ending) {
@@ -183,13 +198,38 @@ std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_v
     };
     if (!ends(".svg") && !ends(".dxf"))
         return Refusal{"HackCAD reads drawings from SVG and DXF files."};
-    auto read = ends(".svg") ? read_svg(bytes) : read_dxf(bytes);
+    return ends(".svg") ? read_svg(bytes) : read_dxf(bytes);
+}
+
+const char *const TOO_LARGE_NUMBERS = "This file has numbers that are too large to be a drawing.";
+
+} // namespace
+
+std::variant<Painted, Refusal> read_painted(std::string_view name, std::string_view bytes) {
+    auto read = read_runs(name, bytes);
+    if (auto *refusal = std::get_if<Refusal>(&read))
+        return std::move(*refusal);
+    auto &runs = std::get<Runs>(read);
+    if (runs.curves > MOST_CURVES)
+        return too_many_curves();
+    for (const auto &ink : runs.inks)
+        if (!std::ranges::all_of(ink.lines, all_numbers) || !(ink.width < 1e6))
+            return Refusal{TOO_LARGE_NUMBERS};
+    return Painted{.inks = std::move(runs.inks), .has_units = runs.has_units, .texts = runs.texts, .unread = std::move(runs.unread)};
+}
+
+std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_view bytes) {
+    auto read = read_runs(name, bytes);
     if (auto *refusal = std::get_if<Refusal>(&read))
         return std::move(*refusal);
     auto &runs = std::get<Runs>(read);
     Drawing drawing;
     drawing.has_units = runs.has_units;
     drawing.texts = runs.texts;
+    drawing.unread = std::move(runs.unread);
+    for (const auto &ink : runs.inks)
+        if (ink.dot)
+            add_unread(drawing.unread, "dot", box_of(ink.lines.front()).middle(), false);
     std::size_t curves = 0;
     const auto good = [&](const Outline &outline) {
         curves += outline.size();
@@ -199,7 +239,7 @@ std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_v
         std::vector<Outline> closed;
         for (auto &outline : runs.filled[i]) {
             if (!good(outline))
-                return Refusal{"This file has numbers that are too large to be a drawing."};
+                return Refusal{TOO_LARGE_NUMBERS};
             const auto from = start_of(outline.front()), to = end_of(outline.back());
             if (!is_circle(outline)) { // a filled area is closed, whatever its line does
                 if (apart(from, to) <= SAME_POINT)
@@ -218,7 +258,7 @@ std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_v
     std::vector<Outline> lines;
     for (auto &run : runs.lines) {
         if (!good(run))
-            return Refusal{"This file has numbers that are too large to be a drawing."};
+            return Refusal{TOO_LARGE_NUMBERS};
         // Each line once, and none that is only a point: some programs write both.
         Outline kept;
         for (auto &curve : run) {
@@ -237,6 +277,12 @@ std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_v
     drawing.open = std::move(found.open);
     if (curves > MOST_CURVES)
         return too_many_curves();
+    if (drawing.filled.empty() && drawing.loops.empty() && drawing.open.empty() && !drawing.unread.empty()) {
+        std::string what;
+        for (const auto &one : drawing.unread)
+            what += (what.empty() ? "" : ", ") + named(one);
+        return Refusal{"This file has no outlines that HackCAD reads. It has " + what + ". Turn that into paths or lines in the program that made it."};
+    }
     if (drawing.filled.empty() && drawing.loops.empty() && drawing.open.empty())
         return Refusal{drawing.texts ? "This file has no outlines, only text. Turn the text into paths in the program that made it."
                                                     : "This file has no outlines: it is empty, or has only pictures."};

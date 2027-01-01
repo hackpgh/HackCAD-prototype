@@ -15,9 +15,10 @@ namespace {
 constexpr int PINS = 0, OPENING = 3, OUTLINE = 9;
 /** What is not here, an engraving for one, comes just before the outline. */
 constexpr int OTHERS = 6;
-constexpr std::array<std::pair<std::string_view, int>, 10> RANKS{{{"pin_holes", PINS},
+constexpr std::array<std::pair<std::string_view, int>, 11> RANKS{{{"pin_holes", PINS},
                                                                   {"face", 1},
                                                                   {"pocket", 2},
+                                                                  {"isolation", 3},
                                                                   {"drill", 4},
                                                                   {"peck_drill", 4},
                                                                   {"spot", 4},

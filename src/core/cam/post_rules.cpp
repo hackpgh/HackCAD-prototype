@@ -97,6 +97,8 @@ class Rules {
             for (std::size_t j = 0; j < setup.operations.size(); ++j) {
                 const auto &operation = setup.operations[j];
                 numbers(setup, operation);
+                for (const auto &one : operation.path.blocks)
+                    add({.code = "copper", .text = operation.name + " in setup " + setup.name + ": " + with_stop(one), .setup = setup.id, .operation = operation.id});
                 if (std::ranges::none_of(checked_.steps, [&](const Step &step) { return step.setup == i && step.operation == j && !step.linking; }))
                     add({.code = "operation", .text = operation.name + " in setup " + setup.name + " has a toolpath without a move. Change it, or switch it off.", .setup = setup.id, .operation = operation.id});
                 if (operation.type == "tap" && checked_.machine)

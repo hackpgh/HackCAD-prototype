@@ -1749,6 +1749,24 @@
       "state": "saved"
     }
   },
+  "SCR-CAM-05": {
+    "E3": {},
+    "E4": {
+      "except": {
+        "‹n› gaps are narrower than the bit's ‹width› cut": "one gap is worded as one; the core's isolation tests check several"
+      }
+    },
+    "E7": {}
+  },
+  "DLG-CAM-07": {
+    "E1": {
+      "except": {
+        "The bottom is drawn as seen from below": "only once a bottom is chosen; viewport_board_milling_test checks it",
+        "Unit of the files": "only when a file names no unit; viewport_board_milling_test checks it"
+      }
+    },
+    "E6": {}
+  },
   "SCR-CAM-04": {
     "E4": {
       "except": {

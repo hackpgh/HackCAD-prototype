@@ -316,7 +316,7 @@ void ViewportArtworkTest::aDrawingInMillimetres() {
     QVERIFY(on.accept());
 }
 
-// trace: R-FEAT-027.C8
+// trace: R-FEAT-027.C8, C11
 void ViewportArtworkTest::whatADrawingLeavesOut() {
     Decorating on;
     on.start();
@@ -324,6 +324,11 @@ void ViewportArtworkTest::whatADrawingLeavesOut() {
     on.mode().bringIn(on.file(u"label.svg"_s, R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path d="M0 0H96V96H0Z"/><text x="5" y="5">Hi</text></svg>)"), on.seen(100, 100));
     QVERIFY(QTest::qWaitFor([&] { return on.panel().drawing().hasDrawing(); }, 10000));
     QCOMPARE(on.panel().drawing().report(), u"1 closed outline · 1 text left out: turn it into paths first · the file names no unit: check the width"_s);
+    // What is not read as it is drawn is named, and the rest can still be used.
+    on.mode().bringIn(on.file(u"plate.dxf"_s, "0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n10\n5\n20\n5\n40\n3\n0\nHATCH\n91\n0\n0\nHATCH\n91\n0\n0\nENDSEC\n0\nEOF\n"), on.seen(100, 100));
+    QVERIFY(QTest::qWaitFor([&] { return on.panel().drawing().report().contains(u"HATCH"_s); }, 10000));
+    QVERIFY2(on.panel().drawing().report().contains(u"not read as drawn: HATCH (2)"_s), qPrintable(on.panel().drawing().report()));
+    QVERIFY(on.panel().drawing().hasDrawing());
 }
 
 // trace: R-FEAT-027.C7

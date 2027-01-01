@@ -8,6 +8,7 @@
 #include "core/eval/key.h"
 #include "core/eval/model_library.h"
 #include "core/eval/model_steps.h"
+#include "core/json.h"
 #include "core/kernel/motion.h"
 #include "core/library/build.h"
 #include "core/library/view.h"
@@ -38,6 +39,14 @@ const core::electronics::Layout *layout_of(Step &step, const core::Feature &feat
         return found->get();
     model_steps::refuse(step, Error::lost_reference, "The drawing of its board is not in the project any longer.");
     return nullptr;
+}
+
+/** Where a board of its own lies, in the parameter `at`. */
+void take_place(Step &step, const core::Feature &feature) {
+    const auto at = feature.params.find("at");
+    const auto numbers = model_steps::numbers_of(at == feature.params.end() ? nullptr : &at->second, 12);
+    for (std::size_t i = 0; i < numbers.size(); ++i)
+        step.values["at" + std::to_string(i)] = numbers[i];
 }
 
 } // namespace
@@ -138,10 +147,20 @@ void read_reference_board(Step &step, const core::Feature &feature, const core::
     if (const auto *refused = std::get_if<core::Refusal>(&form))
         return model_steps::refuse(step, Error::bad_input, refused->reason);
     step.references["form"] = core::electronics::solid_text(std::get<core::electronics::BoardForm>(form));
-    const auto at = feature.params.find("at");
-    const auto numbers = model_steps::numbers_of(at == feature.params.end() ? nullptr : &at->second, 12);
-    for (std::size_t i = 0; i < numbers.size(); ++i)
-        step.values["at" + std::to_string(i)] = numbers[i];
+    take_place(step, feature);
+}
+
+void read_milled_board(Step &step, const core::Feature &feature, const core::Model &model, const Plan & /*plan*/, std::string_view /*part*/) {
+    step.references["process"] = "cnc";
+    const auto *hash = model_steps::text_of(feature.params, "data");
+    const auto kept = hash ? model.geometry.find(*hash) : model.geometry.end();
+    const auto read = kept == model.geometry.end() || !kept->second ? std::nullopt : ::json::parse(*kept->second);
+    const auto *form = read ? read->member("form") : nullptr;
+    const auto *text = form ? form->as<std::string>() : nullptr;
+    if (!text)
+        return model_steps::refuse(step, Error::bad_input, "The project does not keep the layers of this board. Import them again.");
+    step.references["form"] = *text;
+    take_place(step, feature);
 }
 
 kernel::Result<Solid> reference_board(const Inputs &inputs) {

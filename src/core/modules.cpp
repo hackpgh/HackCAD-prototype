@@ -6,6 +6,7 @@
 #include "core/attach/commands.h"
 #include "core/attach/views.h"
 #include "core/cabinets/cabinets.h"
+#include "core/cam/board_commands.h"
 #include "core/cam/cam.h"
 #include "core/drawing/views.h"
 #include "core/electronics/module.h"
@@ -101,6 +102,7 @@ const std::vector<Module> &modules() {
         {"print", print::commands(), print::views(), print::apart_views()},
         {"plans", plans::commands(), plans::views(), plans::apart_views()},
         {"cam", cam::commands(), cam::views(), cam::apart_views()},
+        {"board_milling", cam::board_commands(), cam::board_views(), cam::board_apart_views()},
         {"exchange", exchange::commands(), exchange::views(), {}},
         {"drawing", drawing::commands(), drawing::views(), drawing::apart_views()},
         {"electronics", electronics::commands(), electronics::views(), electronics::apart_views()},

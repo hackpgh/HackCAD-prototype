@@ -78,6 +78,9 @@ struct Program {
 /** What can go wrong. */
 enum class Trouble { gouge, uncut, rapid, too_short, clamp, travel };
 
+/** What a cut goes into when it takes the edge of a trace: Finding::what. */
+inline constexpr const char *INTO_COPPER = "copper";
+
 struct Finding {
     Trouble kind = Trouble::gouge;
     std::size_t setup = 0, operation = 0; ///< Their places in the program.

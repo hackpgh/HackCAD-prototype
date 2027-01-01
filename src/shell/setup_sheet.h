@@ -35,6 +35,8 @@ public:
     static QStringList steps(const CamJob &job, qsizetype setup, const Run &run);
     /** The lines of the safety check. */
     static QStringList checks(const PostReport &report);
+    /** More of them for a job that mills copper; empty for any other. */
+    static QStringList boardChecks(const CamJob &job);
     /** How much room the bit needs around the zero of a setup; empty while it is not known. */
     static QString freeSpace(const PostReport &report, const QString &setup);
 };

@@ -3,6 +3,7 @@
 #include "bit_words.h"
 #include "bit_library.h"
 #include "blank_layer.h"
+#include "board_work.h"
 #include "cam_bar.h"
 #include "cam_paths.h"
 #include "cut_panel.h"
@@ -53,7 +54,7 @@ bool isFlat(const StockFacts &stock) { return QStringList{u"board"_s, u"sheet"_s
 
 CamMode::CamMode(const ModeHost &host)
     : m_host(host), m_bar(new CamBar), m_overview(new JobOverview), m_panel(new JobPanel(host.project)), m_cut(new CutPanel(host.project)),
-      m_setups(new SetupWork(host, this)), m_layer(new BlankLayer(host.viewport, host.workspaces, this)), m_lines(new ToolpathLayer(host.viewport, host.workspaces, this)), m_paths(new CamPaths(host.project, this)),
+      m_setups(new SetupWork(host, this)), m_boards(new BoardWork(host, this)), m_layer(new BlankLayer(host.viewport, host.workspaces, this)), m_lines(new ToolpathLayer(host.viewport, host.workspaces, this)), m_paths(new CamPaths(host.project, this)),
       m_machines(new MachineLibrary(host.settings, this)),
       m_bits(new BitLibrary(host.settings, this)), m_desk(new SimulationDesk(m_host, [this] { return machineList(); }, this)),
       m_post(new PostDesk(m_host, [this] { return machineList(); }, m_desk->run(), this)),
@@ -105,6 +106,10 @@ CamMode::CamMode(const ModeHost &host)
     connect(m_post, &PostDesk::changed, this, &CamMode::read);
     connect(m_setups, &SetupWork::wanted, this, &CamMode::acceptSetup);
     connect(m_setups, &SetupWork::cancelled, this, &CamMode::close);
+    connect(m_bar, &CamBar::boardWanted, this, &CamMode::importBoard);
+    connect(m_boards, &BoardWork::wanted, this, &CamMode::acceptBoard);
+    connect(m_boards, &BoardWork::cancelled, this, &CamMode::close);
+    connect(m_boards, &BoardWork::libraryWanted, this, [this] { openLibrary([](ToolLibraryDialog &) {}); });
     connect(m_setups, &SetupWork::said, this, [this](const QString &words) {
         m_refused = words;
         announce();
@@ -200,11 +205,12 @@ CamMode::~CamMode() {
     delete m_panel.data();
     delete m_cut.data();
     delete m_setups; // with its panel
+    delete m_boards;
 }
 
 bool CamMode::isShown() const { return !m_host.project.isClosed() && m_host.workspaces.workspace() == WorkspaceSwitch::Cam; }
 
-bool CamMode::isReading() const { return m_soon.isActive() || m_reader.isRunning() || m_planner.isRunning() || m_chooser.isRunning() || m_setups->isReading() || m_paths->isRunning() || m_post->isRunning() || (m_isCutting && m_bits->isReading()); }
+bool CamMode::isReading() const { return m_soon.isActive() || m_reader.isRunning() || m_planner.isRunning() || m_chooser.isRunning() || m_setups->isReading() || m_boards->isReading() || m_paths->isRunning() || m_post->isRunning() || (m_isCutting && m_bits->isReading()); }
 
 JobPanel &CamMode::panel() const { return *m_panel; }
 
@@ -216,7 +222,7 @@ QWidget *CamMode::bar() const { return m_bar; }
 
 bool CamMode::wantsEscape() const { return isShown() && isPanelOpen(); }
 
-bool CamMode::isPanelOpen() const { return m_isSettingUp || m_isCutting || m_isSimulating || m_setups->isOpen(); }
+bool CamMode::isPanelOpen() const { return m_isSettingUp || m_isCutting || m_isSimulating || m_setups->isOpen() || m_boards->isOpen(); }
 
 bool CamMode::isPlaying() const { return m_isSimulating && m_desk->canPlay(); }
 
@@ -269,8 +275,10 @@ void CamMode::ask() {
         return; // m_soon asks again
     if (isShown() && m_isSettingUp)
         m_planner.read(m_panel->question());
-    if (isShown())
+    if (isShown()) {
         m_setups->ask();
+        m_boards->ask(m_bits->bits());
+    }
     if (isShown() && m_isCutting) {
         auto question = m_cut->question();
         question.insert(u"bits"_s, m_bits->bits());
@@ -286,8 +294,11 @@ void CamMode::take(const QJsonObject &answer) {
         m_jobs << CamJob::from(one.toObject());
     if (m_jobs.isEmpty())
         m_job.clear();
-    else if (std::exchange(m_isNew, false) || !job())
+    else if (std::exchange(m_isNew, false) || !job()) {
         m_job = m_jobs.last().id;
+        if (m_boards->takeNew()) // its narrow gaps are the first thing to know
+            openCut(BoardWork::firstIsolation(*job()));
+    }
     if (m_library)
         m_library->showTools(job() ? job()->tools : QList<CamTool>(), job() ? job()->gap : QString());
     if (m_isCutting && (!job() || (!m_cut->operation().isEmpty() && !operationOf(*job(), m_cut->operation())))) {
@@ -295,6 +306,8 @@ void CamMode::take(const QJsonObject &answer) {
         readPaths();
         return;
     }
+    if (!m_boards->canStay(job()))
+        close();
     if (m_setups->isOpen() && (!job() || job()->id != m_setups->panel().job() || (!m_setups->panel().setup().isEmpty() && !setupOf(*job(), m_setups->panel().setup()))))
         close();
     readPaths();
@@ -309,11 +322,13 @@ void CamMode::show() {
         m_paths->putInto(*shown);
         if (m_isCutting)
             m_cut->shape().showPath(operationOf(*shown, m_cut->operation()));
+        m_boards->showJob(*shown);
     }
     m_bar->showJob(job() != nullptr);
     m_overview->showJobs(m_jobs, m_job);
     m_overview->setVisible(isOn && !isPanelOpen());
     m_setups->show(isOn);
+    m_boards->show(isOn);
     m_cut->setVisible(isOn && m_isCutting);
     m_panel->setVisible(isOn && m_isSettingUp);
     m_desk->show(job(), isOn && m_isSimulating);
@@ -331,7 +346,7 @@ void CamMode::showChosen() {
             if (setup.id == m_overview->setups().setup())
                 for (const auto &operation : setup.operations)
                     operations << operation.id;
-    m_lines->show(operations, m_isCutting ? m_cut->operation() : m_overview->setups().operation());
+    m_lines->show(operations, m_isCutting ? m_cut->operation() : m_boards->isOpen() ? m_boards->operation() : m_overview->setups().operation());
 }
 
 /** The blank of the job that is being set up, else that of the job as the chosen setup has it. */
@@ -407,6 +422,7 @@ void CamMode::close() {
         return;
     m_isCutting = m_isSettingUp = m_isSimulating = false;
     m_setups->close();
+    m_boards->close();
     if (m_library)
         m_library->reject();
     m_planner.cancel();
@@ -471,11 +487,10 @@ QJsonArray CamMode::selected() {
 
 /** Opens the panel for a new operation in the chosen setup, for what is selected. */
 void CamMode::planCut(const QString &type) {
-    const auto *shown = job();
-    if (!isShown() || !shown)
+    if (!isShown() || !job())
         return;
     close();
-    m_cut->begin(*shown, m_overview->setups().setup(), type, {});
+    m_cut->begin(*job(), m_overview->setups().setup(), type, {});
     if (!m_host.selection.items().empty())
         if (const auto geometry = selected(); !geometry.isEmpty())
             m_cut->shape().setGeometry(geometry);
@@ -484,11 +499,16 @@ void CamMode::planCut(const QString &type) {
 
 /** Opens the panel for an operation that is there. */
 void CamMode::openCut(const QString &operation) {
-    const auto *shown = job();
-    const auto *known = shown ? operationOf(*shown, operation) : nullptr;
-    if (!isShown() || !known)
+    if (!isShown() || !job() || !operationOf(*job(), operation))
         return;
-    close();
+    close(); // this shows the jobs again, so what pointed into them before is gone
+    const auto *shown = job();
+    const auto *known = operationOf(*shown, operation);
+    if (BoardWork::isFor(*known)) {
+        const auto *machine = m_machines->find(shown->machine);
+        m_boards->open(shown->id, operation, machine ? machine->read : QJsonObject());
+        return openPanel(false);
+    }
     m_cut->edit(*shown, *known);
     openPanel();
 }
@@ -496,18 +516,34 @@ void CamMode::openCut(const QString &operation) {
 /** Opens the panel for a setup that is there, or for another one when `setup` is empty. */
 // trace: DLG-CAM-02.I1
 void CamMode::openSetup(const QString &setup) {
+    if (!isShown() || !job() || (!setup.isEmpty() && !setupOf(*job(), setup)))
+        return;
+    close(); // this shows the jobs again, so what pointed into them before is gone
     const auto *shown = job();
-    if (!isShown() || !shown)
-        return;
     const auto *known = setupOf(*shown, setup);
-    if (!known && !setup.isEmpty())
-        return;
-    close();
     const auto *machine = m_machines->find(shown->machine);
     m_setups->open(*shown, known, machine ? machine->read : QJsonObject());
     m_isRailOpened = m_host.openProperties(true) || m_isRailOpened;
     show();
     ask();
+}
+
+// trace: SCR-CAM-05.I1, DLG-CAM-07.I1
+void CamMode::importBoard() {
+    if (!isShown())
+        return;
+    close();
+    m_boards->openImport(m_machines->machines(), job() ? job()->machine : QString());
+    openPanel(false);
+}
+
+void CamMode::acceptBoard(const QString &command, const QJsonObject &args) {
+    if (!run(command, args))
+        return m_boards->refuse(m_refused);
+    if (!m_boards->finish())
+        return;
+    m_isNew = true;
+    close();
 }
 
 void CamMode::acceptSetup(const QString &command, const QJsonObject &args) {
@@ -517,8 +553,8 @@ void CamMode::acceptSetup(const QString &command, const QJsonObject &args) {
         m_setups->panel().refuse(m_refused);
 }
 
-void CamMode::openPanel() {
-    m_isCutting = true;
+void CamMode::openPanel(bool isCut) {
+    m_isCutting = isCut;
     showMachine();
     m_machines->readAgain();
     m_bits->readAgain(); // it asks again when they are there
@@ -550,7 +586,12 @@ void CamMode::openLibrary(const std::function<void(ToolLibraryDialog &)> &start)
     m_library->offerUse();
     if (const auto *shown = job())
         m_library->showTools(shown->tools, shown->gap);
-    connect(m_library, &ToolLibraryDialog::used, m_cut, &CutPanel::setBit);
+    connect(m_library, &ToolLibraryDialog::used, this, [this](const QJsonObject &bit) {
+        if (m_boards->isOpen())
+            m_boards->setBit(bit);
+        else
+            m_cut->setBit(bit);
+    });
     connect(m_library, &ToolLibraryDialog::renumberWanted, this, &CamMode::renumber);
     start(*m_library);
     m_library->open();
@@ -647,6 +688,8 @@ std::optional<QString> CamMode::hint() const {
                                                 : tr("Click a corner of the blank to put the zero there, or drag the zero");
     if (m_setups->isOpen())
         return tr("The pins stand beside the part, on the line around which the blank is turned");
+    if (m_boards->isOpen())
+        return m_boards->hint();
     if (m_isCutting)
         return m_cut->shape().isShapeMissing()
                    ? tr("Click %1 in the view, then Use selection").arg(cutKind(m_cut->type())->pick)

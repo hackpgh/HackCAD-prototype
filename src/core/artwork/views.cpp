@@ -99,7 +99,7 @@ json::Value read_text(const Session & /*session*/, const json::Value &args) {
 
 } // namespace
 
-// trace: R-FEAT-027.C4
+// trace: R-FEAT-027.C4, C11
 json::Value report_json(const Drawing &drawing) {
     const auto plain = counted(drawing, false), joined = counted(drawing, true);
     json::Array lines;
@@ -112,11 +112,15 @@ json::Value report_json(const Drawing &drawing) {
     }
     for (const auto &line : plain.open_lines)
         add_line(lines, line, true, points);
+    std::vector<std::string> unread;
+    for (const auto &one : drawing.unread)
+        unread.push_back(named(one));
     const auto box = box_of(drawing);
     return {json::Object{{"width", {box.empty() ? 0 : box.width()}},
                          {"height", {box.empty() ? 0 : box.height()}},
                          {"hasUnits", {drawing.has_units}},
                          {"texts", {static_cast<double>(drawing.texts)}},
+                         {"unread", texts_json(unread)},
                          {"asDrawn", counted_json(plain)},
                          {"gapsClosed", counted_json(joined)},
                          {"lines", {std::move(lines)}}}};

@@ -2,6 +2,7 @@
 
 #include "core/attach/part_name.h"
 #include "core/cam/depth.h"
+#include "core/cam/isolate.h"
 #include "core/cam/turn.h"
 #include "core/cam/v_cut.h"
 #include "core/cam/work_parts.h"
@@ -262,7 +263,7 @@ PathStore &paths() {
     return store;
 }
 
-bool has_toolpath(const std::string &type) { return type == "pocket" || type == "face" || type == "pin_holes" || is_contour(type) || is_hole_work(type) || is_line_work(type); }
+bool has_toolpath(const std::string &type) { return type == "pocket" || type == "face" || type == "pin_holes" || type == ISOLATE || is_contour(type) || is_hole_work(type) || is_line_work(type); }
 
 Target target_of(const attach::Body &body, const json::Array &geometry) {
     Target result;
@@ -415,7 +416,7 @@ Toolpath made_path(const Shop &shop, const Operation &operation, const Workpiece
         return {.progress = Progress::off};
     if (!has_toolpath(operation.type))
         return {.progress = operation.tool.empty() ? Progress::needs_bit : Progress::not_built};
-    if (operation.geometry.empty() && operation.type != "face" && operation.type != "pin_holes")
+    if (operation.geometry.empty() && operation.type != "face" && operation.type != "pin_holes" && operation.type != ISOLATE)
         return fail(asks_for(operation.type));
     const auto target = target_of(*piece.body, operation.geometry);
     if (!target.problem.empty())
@@ -431,6 +432,8 @@ Toolpath made_path(const Shop &shop, const Operation &operation, const Workpiece
     if (operation.type != "pocket" && !is_contour(operation.type)) {
         if (operation.type == "pin_holes")
             cut_pin_holes(shop, operation, piece, bit, result);
+        else if (operation.type == ISOLATE)
+            cut_isolation(shop, operation, piece, bit, result);
         else
             (operation.type == "face" ? cut_face : is_line_work(operation.type) ? cut_lines : cut_holes)(shop, operation, piece, target.chosen, bit, result);
         if (result.stopped)
@@ -474,6 +477,8 @@ Toolpath toolpath(const Shop &shop, const Operation &operation, const Workpiece 
     if (result.progress == Progress::ready)
         if (auto problem = hits_pin(shop, operation, piece, result); !problem.empty())
             return {.progress = Progress::problem, .problem = std::move(problem), .warnings = std::move(result.warnings), .numbers = result.numbers};
+    if (result.progress == Progress::ready && (operation.type == "contour" || is_hole_work(operation.type)))
+        check_board(shop, operation, piece, *tool_in(shop.job, operation.tool)->bit, result);
     return result;
 }
 

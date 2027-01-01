@@ -104,7 +104,7 @@ void SetupSheetDialog::showPages() {
     QStringList words{!now.isReady() ? tr("Not ready to run") : now.report.isDryRun ? tr("Dry run") : QString()};
     for (qsizetype i = 0; i < job.setups.size(); ++i)
         words << job.setups[i].name << SetupSheet::steps(job, i, now) << SetupSheet::freeSpace(now.report, job.setups[i].id) << job.setups[i].turn["check"_L1].toString();
-    words << SetupSheet::checks(now.report);
+    words << SetupSheet::checks(now.report) << SetupSheet::boardChecks(job);
     words.removeAll(QString());
     m_preview->setAccessibleDescription(words.join(u'\n'));
 }

@@ -17,6 +17,7 @@ int breakLines(QTextLayout &layout, int width) {
     QTextOption option;
     option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     layout.setTextOption(option);
+    layout.setText(QString(layout.text()).replace(u'\n', QChar::LineSeparator)); // which is what ends a line in a layout
     layout.beginLayout();
     int count = 0;
     for (auto line = layout.createLine(); line.isValid(); line = layout.createLine(), ++count)

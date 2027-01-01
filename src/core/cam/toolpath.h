@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "core/cam/copper.h"
 #include "core/cam/choice.h"
 #include "core/cam/feeds.h"
 #include "core/cam/job.h"
@@ -60,7 +61,8 @@ struct Wanted {
         room,    ///< Everything over a floor.
         contour, ///< What the bit covers along its ways, but not the tabs.
         hole,    ///< A round hole that ends as the bit does.
-        lines    ///< A shape whose floor gets deeper with the distance from its edges.
+        lines,   ///< A shape whose floor gets deeper with the distance from its edges.
+        strip    ///< What the bit covers along its ways beside copper.
     };
     Kind kind = Kind::room;
     double z = 0;                   ///< Its floor; of a hole the tip of the bit; of lines the lowest that the bit gets.
@@ -68,7 +70,20 @@ struct Wanted {
     std::vector<Tabs> tabs = {};    ///< Of each way.
     cutting::Point at = {};         ///< Of a hole,
     double radius = 0;              ///< and how wide it is there.
-    double surface = 0;             ///< Of lines: where they begin.
+    double surface = 0;             ///< Of lines and strips: where they begin.
+    std::shared_ptr<const Copper> copper = {}; ///< Of strips: what has to stay.
+};
+
+/** What an isolation does to its side of a board (R-CAM-035). */
+struct Isolated {
+    double width = 0;   ///< Of one cut.
+    double cleared = 0; ///< Of the strip that all passes clear along the copper.
+    bool top = true;    ///< The side of the board.
+    struct Gap {
+        cutting::Point at;
+        double width = 0;
+    };
+    std::vector<Gap> gaps = {}; ///< Those that are too narrow for it, in the coordinates of the setup, the narrowest first.
 };
 
 /** What came out for an operation. */
@@ -86,6 +101,8 @@ struct Toolpath {
     int tabs = 0;
     double depth = 0;                            ///< How far the bit goes below the top of the blank, as the panel shows it (R-CAM-040).
     bool stopped = false;
+    std::vector<std::string> blocks = {};        ///< Why no file may be written although there is a path (R-CAM-035 C8); each without a full stop.
+    std::optional<Isolated> isolated = {};       ///< Of an isolation.
 };
 
 /** What every operation of a job shares. */

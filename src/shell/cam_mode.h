@@ -20,6 +20,7 @@
 
 class BitLibrary;
 class BlankLayer;
+class BoardWork;
 class CamBar;
 class CamPaths;
 class CutPanel;
@@ -56,6 +57,8 @@ public:
     CutPanel &cut() const;
     /** The panel Add setup, the turn in the view and the setup sheet. */
     SetupWork &setups() const { return *m_setups; }
+    /** The panels of a circuit board: its files, and the isolation of a side. */
+    BoardWork &boards() const { return *m_boards; }
     SimulationDesk &simulation() const { return *m_desk; }
 
     PostDesk &posts() const { return *m_post; }
@@ -77,8 +80,10 @@ private:
     void accept();
     void openCut(const QString &operation);
     void planCut(const QString &type);
-    void openPanel();
+    void openPanel(bool isCut = true);
     void openSetup(const QString &setup);
+    void importBoard();
+    void acceptBoard(const QString &command, const QJsonObject &args);
     void acceptSetup(const QString &command, const QJsonObject &args);
     void simulate();
     void post();
@@ -115,6 +120,7 @@ private:
     QPointer<CutPanel> m_cut;
     QPointer<ToolLibraryDialog> m_library;
     SetupWork *m_setups;
+    BoardWork *m_boards;
     BlankLayer *m_layer;
     ToolpathLayer *m_lines;
     CamPaths *m_paths;

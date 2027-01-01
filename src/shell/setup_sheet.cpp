@@ -32,7 +32,7 @@ constexpr double MARGIN = 11, TITLE = 4.6, BANNER = 6.5, TEXT = 3.2, GAP = 2.5;
 struct Pictures {
     double plan, stills; ///< The height of the blank from above, and of the pictures of the turn.
 };
-constexpr std::array SIZES{Pictures{.plan = 75, .stills = 44}, Pictures{.plan = 56, .stills = 36}, Pictures{.plan = 44, .stills = 28}};
+constexpr std::array SIZES{Pictures{.plan = 75, .stills = 44}, Pictures{.plan = 56, .stills = 36}, Pictures{.plan = 44, .stills = 28}, Pictures{.plan = 34, .stills = 22}};
 
 /** A piece of a page: it draws itself `width` mm wide at the origin. */
 struct Piece {
@@ -200,10 +200,10 @@ QList<Piece> bitPieces(const CamJob &job, const PostReport &report, double width
 }
 
 // trace: SCR-CAM-04.E6
-Piece checkPiece(const PostReport &report, double width) {
+Piece checkPiece(const QString &title, const QStringList &lines, double width) {
     constexpr double EDGE = 2;
-    QList<Piece> pieces{wordsPiece(SetupSheet::tr("Safety check"), width - 2 * EDGE, TEXT, true)};
-    for (const auto &line : SetupSheet::checks(report))
+    QList<Piece> pieces{wordsPiece(title, width - 2 * EDGE, TEXT, true)};
+    for (const auto &line : lines)
         pieces << rowPiece({u"☐"_s, line}, {6, width - 2 * EDGE - 6});
     const auto all = column(pieces);
     return {.height = all.height + 2 * EDGE, .draw = [all, width](QPainter &painter, double perMm) {
@@ -339,6 +339,17 @@ QStringList SetupSheet::checks(const PostReport &report) {
     return lines << tr("HackCAD cannot see where the blank lies on the machine, or the clamps: look before you start");
 }
 
+// trace: R-CAM-028.C9, SCR-CAM-04.E6
+QStringList SetupSheet::boardChecks(const CamJob &job) {
+    const bool isBoard = std::ranges::any_of(job.setups, [](const CamSetup &setup) {
+        return std::ranges::any_of(setup.operations, [](const CamOperation &one) { return one.type == "isolation"_L1 && one.state != OperationState::Off; });
+    });
+    if (!isBoard)
+        return {};
+    return {tr("The blank lies flat, and its thickness is measured if Z is not zeroed on the copper"), tr("Glass dust: extraction on and a fitting dust mask; do not blow or sweep it off"),
+            tr("Afterwards: test with a meter that no nets touch before you put power on the board")};
+}
+
 // trace: SCR-CAM-04.E3, R-CAM-018.C5, R-CAM-028.C4
 QStringList SetupSheet::steps(const CamJob &job, qsizetype setup, const Run &run) {
     const auto &shown = job.setups[setup];
@@ -397,7 +408,10 @@ QList<PaperPage> SetupSheet::pages(const CamJob &job, const Run &run, bool onLet
         for (qsizetype i = 0; i < job.setups.size(); ++i)
             pieces << setupPieces(job, i, run, width, pictures);
         const double bits = width * 0.6;
-        return pieces << sideBySide(column(bitPieces(job, run.report, bits - GAP)), checkPiece(run.report, width - bits), bits);
+        pieces << sideBySide(column(bitPieces(job, run.report, bits - GAP)), checkPiece(tr("Safety check"), checks(run.report), width - bits), bits);
+        if (const auto lines = boardChecks(job); !lines.isEmpty())
+            pieces << gap() << checkPiece(tr("For a circuit board"), lines, width);
+        return pieces;
     };
     QList<QList<Piece>> sheets;
     for (const auto &pictures : SIZES)

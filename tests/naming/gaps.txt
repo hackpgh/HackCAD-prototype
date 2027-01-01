@@ -138,6 +138,12 @@ living_hinge: merge
 living_hinge: draw again
 living_hinge: reorder
 living_hinge: suppress
+milled_board: resize
+milled_board: divide
+milled_board: merge
+milled_board: draw again
+milled_board: reorder
+milled_board: suppress
 mirror: resize
 mirror: divide
 mirror: merge
