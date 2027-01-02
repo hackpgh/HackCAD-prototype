@@ -4,6 +4,7 @@
 #include "core/attach/follow.h"
 #include "core/attach/links.h"
 #include "core/attach/projection.h"
+#include "core/attach/sources.h"
 #include "core/json.h"
 
 #include <algorithm>
@@ -51,8 +52,8 @@ bool any_changed(const Model &before, const Model &after, const std::string &fea
 }
 
 /** Whether the plane of a sketch may be another one. */
-bool plane_changed(const Model &before, const Feature &was, const Model &after, const Feature &is) {
-    if (may_have_moved(before, was, after, is))
+bool plane_changed(const Changes &changes, const Model &before, const Feature &was, const Model &after, const Feature &is) {
+    if (may_have_moved(changes, before, was, after, is))
         return true;
     const auto attachment = is.params.find("attachment");
     if (attachment == is.params.end())
@@ -63,9 +64,13 @@ bool plane_changed(const Model &before, const Feature &was, const Model &after, 
 }
 
 /** Puts the overlays of one sketch where their sketches are now; whether anything in it changed. */
-bool refresh(const Model &before, const Model &after, const Feature &feature, sketch::Sketch &sketch) {
+bool refresh(const Changes &changes, const Model &before, const Model &after, const Feature &feature, sketch::Sketch &sketch) {
     const auto was = feature_of(before, feature.id);
-    const bool moved = was && plane_changed(before, *was, after, feature);
+    const bool moved = was && plane_changed(changes, before, *was, after, feature);
+    const auto source_moved = [&](const std::string &id, const Feature &is) {
+        const auto then = feature_of(before, id);
+        return !then || plane_changed(changes, before, *then, after, is);
+    };
     bool changed = false;
     for (std::size_t i = 0; i < sketch.overlays.size(); ++i) {
         if (sketch.overlays[i].part)
@@ -79,7 +84,7 @@ bool refresh(const Model &before, const Model &after, const Feature &feature, sk
                 overlay.name = gone->name;
             overlay.lost = lost;
             changed = true;
-        } else if (lost || (!moved && !any_changed(before, after, id))) {
+        } else if (lost || (!moved && !any_changed(before, after, id) && !source_moved(id, *source))) {
             continue;
         }
         if (lost)
@@ -95,6 +100,7 @@ bool refresh(const Model &before, const Model &after, const Feature &feature, sk
 /** refresh() for every sketch that has overlays; whether any of them changed. */
 bool follow_overlays(const Model &before, Model &after) {
     bool any = false;
+    const Changes changes(before, after);
     for (auto &part : after.parts)
         for (std::size_t i = 0; i < part->features.size(); ++i) {
             const auto feature = part->features[i];
@@ -102,7 +108,7 @@ bool follow_overlays(const Model &before, Model &after) {
                 continue;
             auto read = sketch::from_json(feature->params);
             auto *sketch = std::get_if<sketch::Sketch>(&read);
-            if (!sketch || !refresh(before, after, *feature, *sketch))
+            if (!sketch || !refresh(changes, before, after, *feature, *sketch))
                 continue;
             put_drawing(part, i, *sketch);
             any = true;

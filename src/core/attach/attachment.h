@@ -27,6 +27,8 @@
 
 namespace core::attach {
 
+class Changes;
+
 /** What became of the face that an attachment names. */
 struct Found {
     naming::Outcome outcome;
@@ -83,13 +85,14 @@ std::shared_ptr<const Feature> feature_of(const Model &model, std::string_view i
 /** Whether a feature may have another shape than before, or is gone, or new. */
 bool has_changed(const Model &before, const Model &after, const std::string &feature);
 
-/** Whether a sketch may lie on another plane than before. */
-bool may_have_moved(const Model &before, const Feature &was, const Model &after, const Feature &is);
+/** Whether a sketch may lie on another plane than before; `changes` are those between the two models. */
+bool may_have_moved(const Changes &changes, const Model &before, const Feature &was, const Model &after, const Feature &is);
 
 /**
  * To be called after every command. A sketch that has just lost what it was attached to gets the plane it had
  * (`lastPlane` in its settings); one that has found it again forgets that plane. What the face looks like is noted again
- * while it is found, and never while it is lost (R-HIST-005 C10, C11). Then the projected edges follow their sources
+ * while it is found, and never while it is lost (R-HIST-005 C10, C11). Every step before the sketch counts, not only the one
+ * that its face is named after (#428). Then the projected edges follow their sources
  * (projection.h).
  */
 void settle(const Model &before, Model &after);

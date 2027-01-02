@@ -446,7 +446,7 @@ void follow_sources(const Model &before, Model &after) {
             const auto was = sources.empty() ? nullptr : feature_of(before, feature->id);
             if (!was)
                 continue;
-            const bool plane_moved = may_have_moved(before, *was, after, *feature);
+            const bool plane_moved = may_have_moved(changes, before, *was, after, *feature);
             const auto stale = [&](const std::string &id) { return changes.reach(id, feature->id) || (plane_moved && changes.shows(feature->id)); };
             if (std::none_of(sources.begin(), sources.end(), stale))
                 continue;
