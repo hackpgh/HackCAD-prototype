@@ -349,7 +349,7 @@ The board is milled on the Genmitsu desktop with the same two-sided method as th
 ![Step 22: Mill the double-sided board](img/retro-handheld/step-22.jpg)
 
 1. On the board, choose Mill this board: the operations are created for you.
-2. Probe a height map first (5 × 3 grid). The machine profile records that this mill has a probe; without one, HackCAD would use a manual Z-touch routine instead.
+2. In the isolation, tick Height map and measure it first (5 × 3 grid). Set Z at the spot that the dialog names, and after every bit change at the same spot again. Touch each point by hand and type its height. HackCAD writes a probing program instead when the profile of the machine has a probe; none that comes with HackCAD does.
 3. Note the registration pins for the flip, as in the router table.
 4. Click Simulate, then Post G-code.
 

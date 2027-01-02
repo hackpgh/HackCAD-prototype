@@ -1240,7 +1240,11 @@ AppWindow(tab: "CAM", type: "3D print", units: "mm · 0.01", selected: "Top face
 
 **Kind:** Dialog · **Use cases:** [UC-CAM-03](#uc-cam-03) · **Status:** draft
 
-**Purpose.** Measures the copper before a shallow cut, with or without a probe.
+**Purpose.**
+
+Measures the copper before a shallow cut, with or without a probe.
+
+**As built (#101).** The dialog stays open beside the window, so that the member can go between the machine and the computer. Numbers, colours and places are those of the side that is being cut: after the board is turned over, the other side has a map of its own. Heights are measured from Z zero on the copper, a raised place is above zero. Z has to be set again after a bit change; this does no harm at the same spot, and at another one it makes every cut too deep or too shallow, so the spot is named. A height that stands out is asked about because −0.05 typed in inches is −1.27 mm. When all or many heights are typed in the wrong unit, they agree with each other, so they are also compared with the zero, where the copper is at 0, and with their neighbours. A wrong sign on all heights cannot be seen, so the sign is written down. An answer that was meant for the points of another grid is refused, and the dialog takes no height while it waits for the new grid. No machine that HackCAD ships with is marked as having a probe, because none of them was tried with one, so the method is Touch off by hand there and the probe steps do not appear.
 
 **Mockup.**
 
@@ -1251,12 +1255,13 @@ import "hackcad/cam"
 @Screen(title: "Height map", id: "DLG-CAM-06", device: .fit, chrome: "windows", window: "dialog")
 
 VStack(alignment: .leading, spacing: 16) {
+  Text("Use the bit that will cut the isolation, with the spindle off. Set X, Y and Z zero first, and do not move the board until the isolation is cut. The heights of setup Top count from one spot, its Z zero: top, front-left corner, at X0 Y0. Mark it. Set Z only there and always in the same way: before you measure, after every bit change and before the cut. Copper that lies lower than the zero is a minus number.").id("E6")
   HStack(alignment: .top, spacing: 20) {
     VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 8) { Text("Map").bold(); Callout(5); Spacer(); AmberLine(text: "11 of 15 points").frame(width: 130) }
       VStack(alignment: .leading, spacing: 8) {
         Image("DLG-CAM-06/map.svg").resizable().frame(width: 560, height: 330)
-        HStack(spacing: 24) { Text("Highest: point 8, +0.17 mm"); Text("Lowest: point 1, −0.04 mm") }
+        HStack(spacing: 24) { Text("Highest: point 8, +0.47 mm"); Text("Lowest: point 1, −0.04 mm") }
       }
       .id("E5")
     }
@@ -1265,11 +1270,25 @@ VStack(alignment: .leading, spacing: 16) {
         HStack(spacing: 8) { Text("Columns"); SpinBox(value: 5).frame(width: 56); Text("Rows"); SpinBox(value: 3).frame(width: 56) }.id("E1")
         Callout(1)
       }
-      HStack(spacing: 8) { HStack(spacing: 8) { Text("Method"); Text("Touch off by hand").bold() }.id("E2").ref("F-CAM-6.AC5"); Callout(2) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Text("Method"); Text("Touch off by hand").bold(); Text("Readings in"); Text("mm").bold() }.id("E2").ref("F-CAM-6.AC5"); Callout(2) }
+      StateCaption(text: "When a height stands out:")
+      HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Point 8 is 0.45 mm higher than the points around it suggest. It is 0.47 mm, entered in mm. Measure it again, or confirm it if it is right.")
+          PushButton("Point 8 is right")
+        }.id("E8")
+        Callout(8)
+      }
+      StateCaption(text: "When the heights do not fit the zero, or are far from it:")
+      PushButton("These heights are right")
+      StateCaption(text: "When they were entered in another unit than the one of the machine:")
+      Text("All 15 heights were entered in inches, but the machine works in mm. Point 5, for example: -0.05 in is -1.27 mm. Were they really read in inches? If not, enter them again in mm. If they were, confirm it.")
+      PushButton("They were read in inches")
+      HStack(spacing: 8) { Text("Setup Top: the side that is up when the job begins.").id("E9"); Callout(9) }
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 10) {
-          Text("Move to point 12. Lower the bit until it just touches the copper. Type the Z you read.")
-          HStack(spacing: 8) { Text("Point 12"); LineEdit("0.06 mm").state(.focused).frame(width: 90); PushButton("Next point", default: true) }
+          Text("Move to point 12: X 27 mm, Y 53 mm. Lower the bit until it just touches the copper. Type the Z you read. Raise the bit before you move on.")
+          HStack(spacing: 8) { Text("Point 12"); LineEdit("0.06").state(.focused).frame(width: 90); PushButton("Next point", default: true) }
         }
         .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.blue).cornerRadius(3).id("E4")
         Callout(4)
@@ -1278,9 +1297,9 @@ VStack(alignment: .leading, spacing: 16) {
       StateCaption(text: "On a machine with a probe, the method is Probe and the steps are:")
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
-          HStack(spacing: 8) { Text("1"); PushButton("Save probe file") }
+          HStack(spacing: 8) { Text("1"); PushButton("Save probe file…") }
           HStack(spacing: 8) { Text("2"); Text("Run it") }
-          HStack(spacing: 8) { Text("3"); PushButton("Load results") }
+          HStack(spacing: 8) { Text("3"); PushButton("Load results…") }
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E3")
         Callout(3)
@@ -1288,7 +1307,7 @@ VStack(alignment: .leading, spacing: 16) {
     }
     .frame(width: 320)
   }
-  HStack(spacing: 8) { PushButton("Turn off height map"); Spacer() }
+  HStack(spacing: 8) { PushButton("Clear the heights"); PushButton("Turn off height map"); Spacer(); PushButton("Close") }.id("E7")
 }
 .padding(16)
 ```
@@ -1296,7 +1315,13 @@ VStack(alignment: .leading, spacing: 16) {
 **States.**
 
 - state incomplete: points are missing → "11 of 15 points" and posting stays blocked while the height map is on
-- state suspicious: a point is more than 1.5 mm from zero → "Point 7 is 2.4 mm low. Measure it again."
+- state suspicious: a point is more than 1.5 mm from zero → "Point 7 is 2.4 mm low. Measure it again.", in the unit of the reading, and the value is not taken
+- state dropped: the zero, the blank, the machine or the area that is cut changed → no point counts any more, and the reason stands where the guide is
+- state hindered: a point lies beside the blank, too near to a clamp or a pin, or on or next to a place that is cut away before → it is named with the reason, and another number of columns or rows is asked for; with a height at a place that is cut away there is no G-code
+- state no probe file: the machine has a probe, and its file cannot be made → the reason stands at the probe steps, and touching off by hand stays possible
+- state stands out: a height differs by more than 0.3 mm from what the points around it suggest, or by more than 0.5 mm from a neighbour → the point is ringed in the map and named with what was typed and its unit, and there is no G-code until it is confirmed (E8) or measured again
+- state does not fit the zero: the heights at the zero of the job, or nearest to it, are too far from 0, or all points are known and one is more than 0.6 mm from 0 → the height is named with what was typed and its unit, in one question for all heights, and there is no G-code until the heights are confirmed (E8) or measured again
+- state another unit: all points are known and some were entered in another unit than the one of the machine → before any other question it is asked whether they were really read in it, with one height in both units, and there is no G-code until that is confirmed (E8) or they are entered again
 
 **Elements.**
 
@@ -1304,18 +1329,23 @@ VStack(alignment: .leading, spacing: 16) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Grid | board size | Columns and rows, 5 × 3 by default, drawn on the board with numbers |
-| Method | machine profile | "Probe" if the machine has one; otherwise "Touch off by hand" |
-| Probe steps | generated file | Save probe file, run it, then Load results |
-| Manual steps | guide | "Move to point 4. Lower the bit until it just touches the copper. Type the Z you read." with Next point |
-| Map | measured values | Coloured map with the numbers shown, and the highest and lowest point |
+| Grid | board size | Columns and rows, 5 × 3 by default and from 2 × 2 to 20 × 20, over the area that the isolation cuts; the points are drawn over its outline with their numbers. Another grid drops what was measured |
+| Method | machine profile | "Touch off by hand"; "Probe" stands above it, and is chosen, if the machine has one and its profile knows the moves for it. Beside it is the unit the readings are in, mm or in, which starts as the unit of the machine |
+| Probe steps | generated file | "Save probe file…", run it, then "Load results…", with a reminder to test the contact by hand first and not to resume a file that stopped because a point was not touched but to raise the bit by hand first; the results are X, Y and Z in each line, in this order |
+| Manual steps | guide | "Move to point ‹n›: X ‹x›, Y ‹y›. Lower the bit until it just touches the copper. Type the Z you read. Raise the bit before you move on." with "Next point"; X and Y are what the machine shows at the point. A refused reading stays in the field with its point |
+| Map | measured values | Coloured map with the numbers shown, the count as "‹n› of ‹n› points", and the highest and the lowest point; a click on a point chooses it to measure it again |
+| Before you measure | fixed text | That the bit of the isolation is used with the spindle off, that X, Y and Z zero are set first, that the board is not moved until the isolation is cut, at which spot alone Z is set, before measuring, after every bit change and before the cut, what to do when that spot cannot be touched, and that lower copper is a minus number, or a plus number on a machine whose Z counts down |
+| Actions | map | "Clear the heights" drops all that was measured, "Turn off height map" (I2) and "Close"; closing keeps the heights in the job |
+| Confirm | states S6, S7 and S8 | "Point ‹n› is right" accepts a height that stands out as it was read, and "These heights are right" heights that do not fit the zero or are far from it, and "They were read in inches" or "They were read in mm" the unit; any change of a height asks again |
+| Side | setup | The setup, the side that lies up in it and how the blank was turned, above the manual steps and the probe steps, so that nobody measures or loads the other side |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Height map in SCR-CAM-05
+- entry: Height map in SCR-CAM-05: On opens it, and so does Measure the copper there
 - Turn off height map removes the block, and the isolation is cut flat
+- Enter in the reading does the same as Next point, and the next point that is not measured is chosen
 
 ### DLG-CAM-07 Import copper layers { #dlg-cam-07 }
 
@@ -2014,9 +2044,11 @@ HStack(alignment: .top, spacing: 20) {
 
 The whole board sequence, made in one action and still open to change.
 
-**As built (#100).** The sequence (E2) is the list of the job that every machining job has, and a click on an isolation opens E3 and E4 beside it. A board comes from files, through Import copper layers (DLG-CAM-07). The height map (E6) is not built yet. "Before you cut" (E7) stands below the values of every isolation, because a calculation cannot know whether the blank is flat or the files are right.
+**As built (#100).** The sequence (E2) is the list of the job that every machining job has, and a click on an isolation opens E3 and E4 beside it. A board comes from files, through Import copper layers (DLG-CAM-07). "Before you cut" (E7) stands below the values of every isolation, because a calculation cannot know whether the blank is flat or the files are right.
 
 **As built (#125).** Mill this board (SCR-ELEC-02) makes the same kind of job from a board of the project, and the source (E1) links the two. The paths that are shown always belong to the board as it is now. Whether they were looked at is another question, so after an edit the job counts as out of date until Update job is clicked, and until then it cannot be posted. Undo back to the board of the job makes it current again. Nets that touch (E5) are named by the design check on the board and not here.
+
+**As built (#101).** The height map (E6) belongs to the side that the isolation cuts, and a side with several isolations has one map. It is off until somebody turns it on, and the cut is then flat as before.
 
 **Mockup.**
 
@@ -2080,10 +2112,15 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
     }
     .frame(maxWidth: .infinity, alignment: .leading).id("E5")
     HStack(spacing: 6) { Text("Height map").bold(); Callout(6) }
-    HStack(spacing: 12) { RadioButton("Off"); RadioButton("On", checked: true); Text("11 of 15 points") }.id("E6")
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 12) { RadioButton("Off"); RadioButton("On", checked: true) }
+      Text("11 of 15 points. No G-code for this setup until all points are measured.")
+      PushButton("Measure the copper…")
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E6")
     HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 4) {
-        Text("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.")
+        Text("The widths are right only for heights that were measured with this bit and this zero, a bit with the tip that is entered, and a blank that does not move afterwards.")
         Text("HackCAD checks the moves against the copper of your board, not that the circuit does what you want. Test with a meter that no nets touch before you put power on the board.")
         Text("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.")
       }
@@ -2116,8 +2153,8 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
 | Isolation | V-bit | Bit with "Choose another", then "Depth", "Passes", "Overlap" and the speeds, each change worked out at once, with the resulting width, such as "‹n› passes · clears ‹width›" |
 | Narrow gaps | board and bit | "‹n› gaps are narrower than the bit's ‹width› cut", marked on the board and listed with their widths; a button names the finer bit or the smaller depth that fits, if there is one; Go to the board is at the source (E1), and the board view marks the same gaps |
 | Touching nets | board | "SDA touches 5V", with Go to the board. Not built here: the design check on the board names nets that touch, and no job is made or updated before they are apart |
-| Height map | machine profile | Off or On, with the points measured so far |
-| Before you cut | fixed text | That the widths are right only for a flat blank, the tip that is entered and Z zeroed on the copper; that the moves are checked against the copper read from the files and not against the member's drawing, or for a board of the project against its copper and not whether the circuit does what is wanted, so the nets are tested with a meter before power; and the dust |
+| Height map | machine profile | Off or On, for the side of this isolation; while it is on, the points measured so far as "‹n› of ‹n› points", that there is no G-code before all are measured, what is asked about the heights, which of them was measured where the blank is cut away before, or why the heights were dropped, and "Measure the copper…", which opens the height map (DLG-CAM-06) again |
+| Before you cut | fixed text | That the widths are right only for a flat blank, the tip that is entered and Z zeroed on the copper, or with the height map on only for heights measured with this bit and this zero and a blank that does not move afterwards; that the moves are checked against the copper read from the files and not against the member's drawing, or for a board of the project against its copper and not whether the circuit does what is wanted, so the nets are tested with a meter before power; and the dust |
 
 </div>
 

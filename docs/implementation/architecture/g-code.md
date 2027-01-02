@@ -69,6 +69,7 @@ Every request checks the job anew; nothing switches a check off. All reasons are
 | `zero_cut_away` | Z has to be set by hand where the wood is gone by then |
 | `tap_reversal` | A thread, on a machine whose G-code cannot turn the spindle back |
 | `machine_missing`, `machine_not_ready`, `template` | The profile is gone, has gaps, or has commands that cannot be used |
+| `height_map` | A [height map](height-map.md) is on and a point is missing, a question about its heights is open, a height was measured where the copper is cut away before, its heights do not count any more, Z cannot be set at the zero, or an isolation leaves its grid |
 | `read_back` | The text does not do what the simulation showed. That is a mistake in HackCAD |
 
 An operation that is switched off is not in the files, and the dialog says so. The job is always posted with all its setups.
@@ -94,6 +95,8 @@ A **dry run** makes the same moves with the same feeds, higher up. It stops at t
 
 The profile says how. With `setup` there is one file per setup: up, spindle off, 3 s, and then exactly the block of the machine. After it, everything is stated again, because somebody may have moved the machine.
 With `bit` there is one file for each bit, numbered in the order in which they run.
+
+When an isolation that follows a [height map](height-map.md) comes later in the file, a comment before the stop names the one spot where Z may be set.
 
 A router that is switched by hand, as on the Shapeoko 3 XL, gets a stop (`M0`) with a comment wherever it has to be switched on or off.
 
@@ -141,7 +144,7 @@ As long as no air-cut test confirms the machine, dialog, question before cutting
 - **Never run on a machine.** All checks are calculations.
 - **The values of the Shapeoko 3 XL** are published ones and were not compared with the machine at the space, among them travel, feeds and the kind of Z axis.
 - **No threads on the Shapeoko.** Its router cannot turn back.
-- **No probe.** The block for it is checked and never written. Z is set by hand.
+- **Z zero is set by hand.** The block `probe` of a template is used only by the program that measures a [height map](height-map.md#the-probing-program), and no machine that comes with HackCAD has one.
 - **The commands of a template** have no form; they are written into the file of the machine. Its other values are changed in the [setup of the machine](machine-setup.md), which opens from Job setup.
 - **HackCAD cannot see where the blank sits.** Dialog and sheet give the room that is needed on each side of zero.
 - **What was posted** is remembered on this computer; for a project without a file only while it is open. A changed file on the disk is not noticed, and neither is one that was renamed, moved or posted on another computer. A file on a card is named only while the card is in the computer.
@@ -175,3 +178,5 @@ What only a person can check, on the real machine, stands in TC-M1 of R-CAM-024 
 | 3 | 2026-12-31 | The box for a circuit board on the setup sheet (#100) |
 | 4 | 2026-12-31 | Values of a machine are changed in its setup (#97) |
 | 5 | 2026-12-31 | A machine that no air-cut test confirms is named as such (#97) |
+| 6 | 2027-01-01 | Height maps and their reasons, and the block for a probe (#101) |
+| 7 | 2027-01-01 | The one spot for Z beside a stop for another bit (#101) |

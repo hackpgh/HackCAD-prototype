@@ -10,7 +10,7 @@ other job.
 
 !!! warning "Nobody has milled a board with it"
     The paths are checked by calculation on random copper. No machine has cut one. Try the first board on a scrap of copper-clad material, with the whole blank lying flat: 0.05 mm of height
-    already changes the width of the cut. Test with a meter that no nets touch before you put power on a board.
+    already changes the width of the cut. A [height map](height-map.md) evens that out. Test with a meter that no nets touch before you put power on a board.
 
 !!! danger "The dust of circuit board is harmful"
     Milling it makes fine glass dust. Use dust extraction and a fitting dust mask, and do not blow or sweep the dust off. The import, the isolation and the setup sheet say so too. The words
@@ -104,7 +104,7 @@ The outline comes last, so the board is held until then. Openings inside the boa
 - The first pass has its edge on the copper. Each further pass goes outwards by the width less the overlap. Three passes with 50 % overlap clear twice the width of one cut.
 - A gap that is at most 0.005 mm narrower than the cut is cut all the same. Each side loses less than that.
 - With an overlap under 50 %, thin threads of copper can stay between passes.
-- The depth goes from the thickness of the copper to 0.5 mm; 0.1 mm is the default. All passes run at that depth.
+- The depth goes from the thickness of the copper to 0.5 mm; 0.1 mm is the default. With a [height map](height-map.md) it is at least 0.01 mm more than the copper. All passes run at that depth.
 - For narrow gaps HackCAD offers the widest bit of the space or the member that gets in, else a smaller depth that is still 0.03 mm deeper than the copper. When neither fits, it offers nothing.
 
 ### Holes and outline
@@ -159,7 +159,7 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 
 ### Where the next steps fit
 
-- **Height probing** (#101): every isolation move is a list of points at one depth. Nothing is built for it yet.
+- **Uneven blanks** (#101): the isolation follows a [height map](height-map.md) that a member measures.
 
 ## Known limits
 
@@ -176,7 +176,7 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 - **A hole that is drawn as a wide ring** is read at the middle of its line, so it can be too large (#442).
 - **An SVG contour drawn with a line of 0.1 mm or more** is read as a trace along that line, without a note (#443). Look at the picture and at the number of pieces of copper.
 - **Nets are pieces of copper.** Files have no names of nets, so a trace that is broken by mistake is not found.
-- **A blank that is not flat** is not known. There is no height map yet (#101).
+- **A blank that is not flat** is known only when a member measures a [height map](height-map.md) of each side.
 
 ## Tests
 
@@ -202,3 +202,4 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 | 4 | 2026-12-31 | A board drawn in HackCAD is milled with one click and stays linked to its job; openings have tabs and come after the holes (#125) |
 | 5 | 2027-01-01 | After a review (#125): an update makes pins, depths and tabs right for the new board and lists what it changed; small openings; cuts that do not go through |
 | 6 | 2027-01-01 | Holes and pads of jumpers (#129) |
+| 7 | 2027-01-01 | The isolation can follow a height map (#101) |

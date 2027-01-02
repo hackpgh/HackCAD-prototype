@@ -188,7 +188,7 @@ The Shapeoko 3 XL (`data/library/shapeoko-3-xl.json`, made by `library_maker` fr
 | `src/core/eval/model_kept_parts.h`, `.cpp` | What a mirror keeps of a library part when Keep linked is switched off, written and read back |
 | `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: settings with padlocks, Insert as and its line, Insert |
 | `src/shell/library_insert.h`, `.cpp` | `LibraryInsert`: Insert and the tree's Insert as as commands, the modes shown in the tree |
-| `src/shell/model_tree.h`, `.cpp` | `showInserted()`, the Insert as menu |
+| `src/shell/model_tree.h`, `model_tree_modes.cpp` | `showInserted()`, the Insert as menu |
 | `src/core/library/machines.h`, `.cpp` | The view `machine_travel`: the travel boxes, the feet, and what reaches in |
 | `src/shell/library_drag.h`, `.cpp` | `LibraryDrag`: a part dragged out of the rail |
 | `src/shell/library_placing.h`, `.cpp` | `LibraryPlacing`: the part in the view until Enter or Esc, with its ghost cut |

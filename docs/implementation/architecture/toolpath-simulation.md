@@ -67,6 +67,8 @@ The blank is a field of heights with cells of 0.1 mm or smaller, one height for 
 | Too close to a clamp or pin | The bit or its holder comes nearer than 2 mm to a clamp or a jaw that was entered, or nearer than 1 mm to a registration pin |
 | Out of travel | The setup needs more way than the machine has |
 
+With a [height map](height-map.md) the blank is as uneven as it was measured, and the isolation is checked against that surface.
+
 What the round or pointed shape of a bit leaves in a corner is a note under "Good to know" and no problem.
 The limits are fixed, and all of it runs on the processor. The findings are therefore the same on every computer and at every speed of playback.
 
@@ -141,3 +143,4 @@ The ways between the cuts are the ones that a file has: straight up to the safe 
 | 1 | 2026-12-30 | The page: checks, playback, run time and workholding (#95) |
 | 2 | 2026-12-31 | Jobs with two sides: the turned blank, registration pins, the board, a clamp on a pin (#94) |
 | 3 | 2026-12-31 | The ways between the cuts are those of the G-code; the keys go to the list of jobs (#96) |
+| 4 | 2027-01-01 | A blank as it was measured (#101) |

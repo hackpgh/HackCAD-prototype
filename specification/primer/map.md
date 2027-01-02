@@ -138,7 +138,7 @@ R-CAM-021 | requirements | active | pending r1 | REQ.CAM | Simulation playback a
 R-CAM-022 | requirements | active | pending r3 | REQ.CAM | Workholding and grip check
 R-CAM-023 | requirements | active | pending r3 | REQ.CAM | Nothing unsafe can be posted
 R-CAM-024 | requirements | active | pending r2 | REQ.CAM | Motion rules in every G-code file
-R-CAM-025 | requirements | active | pending r3 | REQ.CAM | Dialect templates and the file's summary
+R-CAM-025 | requirements | active | pending r4 | REQ.CAM | Dialect templates and the file's summary
 R-CAM-026 | requirements | active | pending r2 | REQ.CAM | Bit changes follow the machine's profile
 R-CAM-027 | requirements | active | pending r2 | REQ.CAM | Dry run on by default for a first job
 R-CAM-028 | requirements | active | pending r2 | REQ.CAM | One-page setup sheet
@@ -150,7 +150,7 @@ R-CAM-033 | requirements | active | 0.2.0 r0 | REQ.CAM | Relief roughing and fin
 R-CAM-034 | requirements | active | 0.2.0 r0 | REQ.CAM | Lost detail and relief calculation time
 R-CAM-035 | requirements | active | pending r4 | REQ.CAM | Isolation cuts around copper
 R-CAM-036 | requirements | active | pending r5 | REQ.CAM | Board sequence: drilling, flip and outline
-R-CAM-037 | requirements | active | 0.3.0 r1 | REQ.CAM | Height map for shallow cuts
+R-CAM-037 | requirements | active | pending r6 | REQ.CAM | Height map for shallow cuts
 R-CAM-038 | requirements | active | pending r3 | REQ.CAM | Mill this board
 R-CAM-039 | requirements | active | 0.2.0 r0 | REQ.CAM | Touching nets block posting
 R-CAM-040 | requirements | active | pending r5 | REQ.CAM | One place from which a depth counts

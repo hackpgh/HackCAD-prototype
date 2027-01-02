@@ -99,6 +99,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `side_export` | `job`, `setup`, `format` (`dxf` or `svg`) | The text of [one side as a drawing](two-sided-jobs.md#a-side-as-a-drawing), its layers and what is not in it, or why there is none |
 | `board_import` | `args`, the files as `import_board` takes them | [What the files of a circuit board hold](board-milling.md), its size, copper and holes, and what is wrong with them, before anything is made; also read apart |
 | `board_milling` | `job`, `bits` as `hc_bits_text` gives them | [The isolations of a board](board-milling.md): the width of a cut, the narrow gaps, the bit or depth that would fit, and holes without a drill; also read apart |
+| `height_map` | `setup`, `machines` | [The height map of a setup](height-map.md): its points and readings, whether a probe or a hand measures, the probing program, and what is wrong; also read apart |
 | `text_outlines` | `words`; optional `font`, `letters`, `align` | The outlines of [words while they are typed](decoration.md) |
 | `artwork` | `feature` | What a step that raises or engraves something is made of ([Decoration and inlay](decoration.md)) |
 | `turning` | `feature`; optional `square` | The sketch of a [turning profile](turning.md), and how much of the blank would stay square |
@@ -288,6 +289,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `add_setup`, `change_setup`, `delete_setup` | `job`, or `setup` for one that exists; optional `flip` (`none`, `x`, `y`) and `pins`, or `diameter` for two pins in the margin, with another `margin` in the same step ([Jobs that cut both sides](two-sided-jobs.md)). The last setup of a job stays | Undo, the setup |
 | `import_board` | `outline` and `top`, `bottom` or both, each with `name`, `text` and, when the file names none, `unit`; optional `holes`, `thickness`, `copper`, `bottomFromBelow`, `name`, and `job` as `add_board_job` takes it ([Milling a circuit board](board-milling.md)) | Undo, the board as a part, with its job when asked |
 | `add_board_job` | `machine`, `body` of a board; optional `bits` | Undo, the job with its setups, isolation, holes and outline |
+| `change_height_map`, `set_heights`, `load_heights` | `setup` with `on`, `columns` and `rows`; the readings of points, or the `text` of a file of results ([Height map](height-map.md)) | Undo |
 | `add_model_operations` | `setup` | Undo, an [operation for each shape](toolpaths.md#which-cuts-a-part-asks-for) that has none yet |
 | `add_operation`, `change_operation`, `move_operation`, `delete_operation` | `setup` and `type`, or `operation`; optional `name`, `bit` or `tool`, `need`, `settings`, `depthFromBlank` ([a typed depth](toolpaths.md#from-where-a-depth-counts)), `limits` of the machine, `geometry`, `on`; to move it `to` and another `setup` | Undo, the operation |
 | `renumber_tools` | `job` | Undo; the bits of the job are T1, T2 and so on in the order of use |
@@ -372,6 +374,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `plans` | `plans/choice.cpp`: `set_plan_set` ([Printed plans](plans.md)) | `plans/views.cpp`: `plan_set` (also read apart) | `tests/core/examples/plans.h` |
 | `cam` | `cam/commands.cpp`: `add_`/`change_`/`delete_` `job`, `setup`, `operation`, `move_operation`, `add_model_operations` and `renumber_tools` ([Machining jobs](machining-jobs.md)) | `cam/views.cpp`: `jobs`, `job_plan`; `cam/choice_view.cpp`: `bit_choice`; `cam/toolpaths_view.cpp`: `toolpaths`; `cam/turn_view.cpp`: `setup_turn`; `cam/side_export.cpp`: `side_export` | `tests/core/examples/cam.h` |
 | `board_milling` | `cam/board_commands.cpp`: `import_board`, `add_board_job` ([Milling a circuit board](board-milling.md)) | `cam/board_views.cpp`: `board_import`, `board_milling` (both also read apart) | `tests/core/examples/board_milling.h` |
+| `height_map` | `cam/height_commands.cpp`: `change_height_map`, `set_heights`, `load_heights` ([Height map](height-map.md)) | `cam/height_views.cpp`: `height_map` (also read apart) | `tests/core/examples/height_map.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;

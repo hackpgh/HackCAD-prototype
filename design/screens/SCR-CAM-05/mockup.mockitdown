@@ -57,10 +57,15 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Iso
     }
     .frame(maxWidth: .infinity, alignment: .leading).id("E5")
     HStack(spacing: 6) { Text("Height map").bold(); Callout(6) }
-    HStack(spacing: 12) { RadioButton("Off"); RadioButton("On", checked: true); Text("11 of 15 points") }.id("E6")
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 12) { RadioButton("Off"); RadioButton("On", checked: true) }
+      Text("11 of 15 points. No G-code for this setup until all points are measured.")
+      PushButton("Measure the copper…")
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E6")
     HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 4) {
-        Text("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.")
+        Text("The widths are right only for heights that were measured with this bit and this zero, a bit with the tip that is entered, and a blank that does not move afterwards.")
         Text("HackCAD checks the moves against the copper of your board, not that the circuit does what you want. Test with a meter that no nets touch before you put power on the board.")
         Text("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off.")
       }

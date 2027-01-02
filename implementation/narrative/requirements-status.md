@@ -87,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (41)
+## Not started (40)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -99,7 +99,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-032 | Depth map from a model or mesh | — | 0.2.0 |  |  |
 | R-CAM-033 | Relief roughing and finishing | — | 0.2.0 |  |  |
 | R-CAM-034 | Lost detail and relief calculation time | — | 0.2.0 |  |  |
-| R-CAM-037 | Height map for shallow cuts | — | 0.3.0 |  |  |
 | R-CAM-039 | Touching nets block posting | — | 0.2.0 |  |  |
 | R-DRW-012 | Add a view to a sheet | — | 0.21.0 |  |  |
 | R-DRW-013 | Notes on a sheet | — | 0.21.0 |  |  |
@@ -133,7 +132,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (290)
+## Implemented (291)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -199,7 +198,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-022 | Workholding and grip check | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
 | R-CAM-023 | Nothing unsafe can be posted | 0.3.0 | 0.3.0 | 2026-12-31 | #96 |
 | R-CAM-024 | Motion rules in every G-code file | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
-| R-CAM-025 | Dialect templates and the file's summary | 0.2.0 | 0.2.0 | 2026-12-31 | #97 |
+| R-CAM-025 | Dialect templates and the file's summary | 0.2.0 | 0.2.0 | 2027-01-01 | #101 |
 | R-CAM-026 | Bit changes follow the machine's profile | 0.3.0 | 0.3.0 | 2026-12-31 | #96 |
 | R-CAM-027 | Dry run on by default for a first job | 0.2.0 | 0.2.0 | 2026-12-31 | #96 |
 | R-CAM-028 | One-page setup sheet | 0.2.0 | 0.2.0 | 2026-12-31 | #100 |
@@ -207,6 +206,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-030 | Air-cut test and corrections | 0.3.0 | 0.3.0 | 2026-12-31 | #97 |
 | R-CAM-035 | Isolation cuts around copper | 0.2.0 | 0.2.0 | 2026-12-31 | #125 |
 | R-CAM-036 | Board sequence: drilling, flip and outline | 0.3.0 | 0.3.0 | 2027-01-01 | #125 |
+| R-CAM-037 | Height map for shallow cuts | 0.3.0 | 0.3.0 | 2027-01-01 | #101 |
 | R-CAM-038 | Mill this board | 0.3.0 | 0.3.0 | 2027-01-01 | #125 |
 | R-DRW-004 | Dimensions by clicking edges | 0.21.0 | 0.21.0 | 2026-12-25 | #68 |
 | R-DRW-006 | Section and detail views on sheets | 0.21.0 | 0.21.0 | 2026-12-25 | #69 |

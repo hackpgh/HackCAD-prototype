@@ -4,12 +4,13 @@ import "hackcad/cam"
 @Screen(title: "Height map", id: "DLG-CAM-06", device: .fit, chrome: "windows", window: "dialog")
 
 VStack(alignment: .leading, spacing: 16) {
+  Text("Use the bit that will cut the isolation, with the spindle off. Set X, Y and Z zero first, and do not move the board until the isolation is cut. The heights of setup Top count from one spot, its Z zero: top, front-left corner, at X0 Y0. Mark it. Set Z only there and always in the same way: before you measure, after every bit change and before the cut. Copper that lies lower than the zero is a minus number.").id("E6")
   HStack(alignment: .top, spacing: 20) {
     VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 8) { Text("Map").bold(); Callout(5); Spacer(); AmberLine(text: "11 of 15 points").frame(width: 130) }
       VStack(alignment: .leading, spacing: 8) {
         Image("DLG-CAM-06/map.svg").resizable().frame(width: 560, height: 330)
-        HStack(spacing: 24) { Text("Highest: point 8, +0.17 mm"); Text("Lowest: point 1, −0.04 mm") }
+        HStack(spacing: 24) { Text("Highest: point 8, +0.47 mm"); Text("Lowest: point 1, −0.04 mm") }
       }
       .id("E5")
     }
@@ -18,11 +19,25 @@ VStack(alignment: .leading, spacing: 16) {
         HStack(spacing: 8) { Text("Columns"); SpinBox(value: 5).frame(width: 56); Text("Rows"); SpinBox(value: 3).frame(width: 56) }.id("E1")
         Callout(1)
       }
-      HStack(spacing: 8) { HStack(spacing: 8) { Text("Method"); Text("Touch off by hand").bold() }.id("E2").ref("F-CAM-6.AC5"); Callout(2) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Text("Method"); Text("Touch off by hand").bold(); Text("Readings in"); Text("mm").bold() }.id("E2").ref("F-CAM-6.AC5"); Callout(2) }
+      StateCaption(text: "When a height stands out:")
+      HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Point 8 is 0.45 mm higher than the points around it suggest. It is 0.47 mm, entered in mm. Measure it again, or confirm it if it is right.")
+          PushButton("Point 8 is right")
+        }.id("E8")
+        Callout(8)
+      }
+      StateCaption(text: "When the heights do not fit the zero, or are far from it:")
+      PushButton("These heights are right")
+      StateCaption(text: "When they were entered in another unit than the one of the machine:")
+      Text("All 15 heights were entered in inches, but the machine works in mm. Point 5, for example: -0.05 in is -1.27 mm. Were they really read in inches? If not, enter them again in mm. If they were, confirm it.")
+      PushButton("They were read in inches")
+      HStack(spacing: 8) { Text("Setup Top: the side that is up when the job begins.").id("E9"); Callout(9) }
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 10) {
-          Text("Move to point 12. Lower the bit until it just touches the copper. Type the Z you read.")
-          HStack(spacing: 8) { Text("Point 12"); LineEdit("0.06 mm").state(.focused).frame(width: 90); PushButton("Next point", default: true) }
+          Text("Move to point 12: X 27 mm, Y 53 mm. Lower the bit until it just touches the copper. Type the Z you read. Raise the bit before you move on.")
+          HStack(spacing: 8) { Text("Point 12"); LineEdit("0.06").state(.focused).frame(width: 90); PushButton("Next point", default: true) }
         }
         .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.blue).cornerRadius(3).id("E4")
         Callout(4)
@@ -31,9 +46,9 @@ VStack(alignment: .leading, spacing: 16) {
       StateCaption(text: "On a machine with a probe, the method is Probe and the steps are:")
       HStack(alignment: .top, spacing: 8) {
         VStack(alignment: .leading, spacing: 8) {
-          HStack(spacing: 8) { Text("1"); PushButton("Save probe file") }
+          HStack(spacing: 8) { Text("1"); PushButton("Save probe file…") }
           HStack(spacing: 8) { Text("2"); Text("Run it") }
-          HStack(spacing: 8) { Text("3"); PushButton("Load results") }
+          HStack(spacing: 8) { Text("3"); PushButton("Load results…") }
         }
         .frame(maxWidth: .infinity, alignment: .leading).id("E3")
         Callout(3)
@@ -41,6 +56,6 @@ VStack(alignment: .leading, spacing: 16) {
     }
     .frame(width: 320)
   }
-  HStack(spacing: 8) { PushButton("Turn off height map"); Spacer() }
+  HStack(spacing: 8) { PushButton("Clear the heights"); PushButton("Turn off height map"); Spacer(); PushButton("Close") }.id("E7")
 }
 .padding(16)

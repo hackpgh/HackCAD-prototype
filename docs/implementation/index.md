@@ -30,6 +30,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Machining jobs](architecture/machining-jobs.md)
 - [Jobs that cut both sides](architecture/two-sided-jobs.md)
 - [Milling a circuit board](architecture/board-milling.md)
+- [Height map for shallow cuts](architecture/height-map.md)
 - [Tool library and speeds](architecture/tool-library.md)
 - [Toolpaths for pockets and contours](architecture/toolpaths.md)
 - [Simulation of a job](architecture/toolpath-simulation.md)
