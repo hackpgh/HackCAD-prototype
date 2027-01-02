@@ -99,7 +99,7 @@ saved file in a context of its own (`Project::publishSample`) and never touches 
 ## Known limits
 
 - **Built-in samples are built in the window's thread**, not beside it: half a second for Handheld on a fast computer, longer on a slow one.
-- **No motion study, no moving pictures:** a project has no motion study yet, so DLG-LIB-02 does not offer it, its picture is the
+- **No moving pictures:** the [motion studies](motion-studies.md) of a project go along with its sample, without a choice in DLG-LIB-02. Its picture is the
   view as it is (no "Moving"), and gallery cards stand still (SCR-LIB-03 E1, I2).
 - **No size in the details** (SCR-LIB-03 E3): a sample's size is not stored with it yet.
 - **No test yet** that a member's own samples show while the space cannot be reached (R-LIB-011 C6, #360); the code does it.

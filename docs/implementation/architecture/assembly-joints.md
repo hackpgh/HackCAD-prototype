@@ -116,7 +116,7 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 ## Limits
 
-- Not built here: motion studies. [Positioning parts](assembly-positions.md), [Links and motors](assembly-links.md), [Printed gears](gears.md) and [Belts and pulleys](belts.md) have pages of their own.
+- [Positioning parts](assembly-positions.md), [Links and motors](assembly-links.md), [Printed gears](gears.md), [Belts and pulleys](belts.md) and [Motion studies](motion-studies.md) have pages of their own.
 - A part inside a closed sub-assembly cannot be moved from outside ("movable from outside", R-ASM-002 C3).
 - A [circuit board](circuit-boards.md) moves as one part, with the components on it: a potentiometer on it does not turn by itself. Joints follow its size, thickness and holes. An offer on a
   component never cuts it; an offer on the plate cuts the plate in 3D, as Insert does in Model, and the drawing of the board does not know that hole. Add holes for screws in the drawing.
@@ -143,6 +143,7 @@ In the window (`assembly_scale_test`: 500 parts, 4,248,000 triangles, 1920 x 108
 
 | Version | Date | Change |
 |---|---|---|
+| 7 | 2027-01-01 | Motion studies have a page of their own (#111) |
 | 6 | 2027-01-01 | A warning for lift mechanisms in the list (#114) |
 | 5 | 2026-12-31 | The solver also holds positioning constraints, which have a page of their own (#105) |
 | 4 | 2026-12-30 | Belts have a page of their own (#110) |

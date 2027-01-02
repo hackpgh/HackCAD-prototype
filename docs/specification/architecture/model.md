@@ -216,12 +216,15 @@ erDiagram
     enum linkType
     map sizes
     number speed
-    string study_range
-    list_string_ study_plots
-    list_string_ study_envelopes
+    enum study_kind
+    list_map_ study_plots
+    boolean study_references
     boolean reverse
     list_number_ offsets
     map motor
+    boolean study_collisions
+    string study_mate
+    list_map_ study_rows
   }
   Part {
     string id PK
@@ -619,7 +622,7 @@ The code says `mate`, because a joint in the code is one that cuts wood; members
 
 #### M-MOT-1 — Motion link and study
 
-Motion added on top of joints. A link makes one joint follow another by a ratio, as gears and belts do, and works in both directions; a drive turns a joint; a study says which joint to run, over what range and what to plot (SRC-15#p17, SRC-15#p22). Plots and collisions are results and are not saved. Links and drives are built (#108); studies (F6 to F8) are not yet.
+Motion added on top of joints. A link makes one joint follow another by a ratio, as gears and belts do, and works in both directions; a drive turns a joint; a study says which joint to run, over what range and what to plot (SRC-15#p17, SRC-15#p22). Plots and collisions are results and are not saved. Links and drives are built (#108), and studies (#111).
 
 **Level.** entity · **Realizes.** F-MOT-1, F-MOT-2, F-MOT-3
 
@@ -630,13 +633,16 @@ Motion added on top of joints. A link makes one joint follow another by a ratio,
 | F3 | linkType: enum · optional — gears, belt, screw or rack |
 | F4 | sizes: map · optional — teeth, driven teeth, pitch, lead and module as numbers, from which the ratio is worked out; each is read from the parts until it is typed |
 | F5 | speed: number · optional — of a drive, in rpm or mm/s; read from the motor part until it is typed |
-| F6 | study.range: string · optional — one cycle, full travel of each joint, or from and to values |
-| F7 | study.plots: list<string> · optional — joint values to record |
-| F8 | study.envelopes: list<string> · optional — reference instances, such as a camera, that count as obstacles |
+| F6 | study.kind: enum · of a study — turn for one turn of a motor, travel for every joint to its limits, press for every switch with a button, or custom for values over time |
+| F7 | study.plots: list<map> · optional — the joints with their free movement that are shown as curves, at most 6; none for the one that HackCAD picks |
+| F8 | study.references: boolean · of a study — whether reference bodies, such as a camera, count as obstacles; true unless turned off |
 | F9 | reverse: boolean · optional — of a link: the other direction than the parts themselves would turn |
 | F10 | offsets: list<number> · optional — of a link: how far apart the two movements were when the link took hold, one for each driver |
 | F11 | motor: map · optional — of a link, for the firmware numbers: steps per turn, 200 by default, and microsteps, 16 by default |
-| R1 | driver: → M-ASM-2 (1..*) — the joints that lead; more than one only for lead screws that go together |
+| F12 | study.collisions: boolean · of a study — whether it looks for parts that hit each other; true unless turned off |
+| F13 | study.mate: string · optional — of one turn: the joint whose motor turns |
+| F14 | study.rows: list<map> · optional — of a custom study: for each joint its values in mm or degrees at times in seconds; between two of them it moves evenly |
+| R1 | driver: → M-ASM-2 (1..*) — of a link or a drive: the joints that lead; more than one only for lead screws that go together |
 | R2 | driven: → M-ASM-2 (0..1) — the joint that follows; none for a drive |
 | I1 | Links MUST NOT form a loop with disagreeing ratios |
 | I2 | A ratio MUST NOT be zero |

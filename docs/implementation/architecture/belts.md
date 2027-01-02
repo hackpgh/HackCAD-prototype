@@ -69,7 +69,7 @@ Best guesses, which no maker's document confirms:
 - The panel takes one idler. The command `add_belt_drive` takes several.
 - The pulley of the motor has to be held by a joint that turns. The driven part has to move on a slider that goes along the belt, to 10 degrees; from 0.5 degrees the panel says so.
 - An idler slot is not found in the parts; type how far it goes.
-- A part in the way is told, not refused. It is checked where the parts stand, not over the whole travel; that is motion studies (#111).
+- A part in the way is told, not refused. It is checked where the parts stand, not over the whole travel; a [motion study](motion-studies.md) does that.
 - The two M3 holes for the clamp have to be made by hand.
 - The offsets of a motor are changed later by snapping it again. The panel opens when the motor is let go, not during the drag, and lists only parts that are directly in the open sub-assembly.
 - A loop of 240 mm, which R-MOT-006 has as an example, was found in no shop's list; type its length if you have one.
@@ -89,4 +89,5 @@ Best guesses, which no maker's document confirms:
 
 | Version | Date | Change |
 |---|---|---|
+| 2 | 2027-01-01 | Motion studies are built (#111) |
 | 1 | 2026-12-30 | First version (#110) |

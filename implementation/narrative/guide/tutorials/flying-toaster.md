@@ -243,12 +243,12 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 1. Click Motion ▸ One turn of motor.
 2. Click Plot ▸ Rocker angle. The flap is 43°. Drag the scrubber under the plot to move the model to any moment.
-3. In Parameters, change rocker_l to 15. Run the study again.
-4. Tick Collision check and click Run.
+3. In Parameters, change rocker_l to 15. Click Run again.
+4. Read Results: Collision check is on by default.
 
-**Why:** a shorter rocker swings further for the same crank. The plot shows the result before you print, and the collision check makes sure the wing never hits the body or the other links.
+**Why:** a shorter rocker swings further for the same crank. The plot shows the result before you print, and the collision check shows whether the wing hits the body. Links that a joint connects are not compared with each other.
 
-**What happens:** the plot now shows a 51° flap. Collision check: no contacts in one turn.
+**What happens:** the plot now shows a 51° flap beside the earlier curve, which is dashed. Results: No collisions.
 
 ## Part 4 · Lights
 
@@ -331,7 +331,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 ![Step 24: Publish to the space gallery](img/flying-toaster/step-24.jpg)
 
 1. Click Project ▸ Publish as sample project.
-2. Choose the HackPGH gallery, Tick Include motion study and Include pin map.
+2. Choose the HackPGH gallery and tick Include pin map. The motion study goes along by itself.
 
 **Why:** a sample project is a whole project that others can start from, unlike a template part. Including the study and the pin map lets the next maker change the linkage and keep the code in step.
 

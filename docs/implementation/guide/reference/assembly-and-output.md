@@ -137,7 +137,26 @@ press **Stop** or Esc, or a limit is reached. Undo takes the whole run back. The
 - The panel says when pulleys are out of line, when a part is in the way, and when too few teeth hold the belt.
 - HackCAD does not work out the tension. The clamp is a first design that nobody has printed yet, and its two screw holes are yours to make.
 
-Planned: motion studies that take the driven joint as their input.
+### Test how it moves
+
+Choose **Motion** in the Assembly toolbar. Pick a quick test, and it runs at once. Your parts stay where they are: only the picture moves.
+
+| Quick test | Use it to see |
+|---|---|
+| **Test full travel** | Whether each joint can go from one end to the other, alone and then all together |
+| **One turn of motor** | What one turn of a motor does, such as how far a wing flaps |
+| **Press buttons** | Whether each button cap in a case reaches the switch under it |
+| **Custom** | A movement of your own: type where each joint stands at each time |
+
+- **See any moment.** Press **Play**, or drag the handle under the curves. The arrow keys move it too, and Space plays and pauses.
+- **Read how far something goes.** Under **Plot**, pick up to six joints. Each shows its lowest and highest value and the range between.
+- **Compare a change.** Change a size, then choose **Run again**. The curve from before stays as a dashed line. Until you run it again, the old result is grey.
+- **Find what hits.** The movement stops at the first contact, and the panel names both parts. Click a result to go to its moment. **Show all collisions** looks through the rest.
+- **Camera, hand or wall.** Reference parts count too. Switch off **Include reference parts** if they should not.
+- **When it gets stuck,** the panel says which joint stops and at what value.
+
+Read the results line with care. **No collisions** means that the whole movement was looked at. **Not checked** means that HackCAD does not know: the check was stopped or off, or a part could not be used. Parts that a joint connects are never
+compared with each other, and a graze of less than a millimetre can be missed. HackCAD does not know forces: a mechanism that moves freely here can still jam or be too heavy for its motor.
 
 ## Checking
 
@@ -146,7 +165,7 @@ Planned: motion studies that take the driven joint as their input.
 | Interference | Lists parts that overlap, with the overlap shown in red, and the tightest gap. Fits by design (a press fit, a screw in its thread, an insert) are listed apart, with what they are |
 | Section | Slices the view along a plane so you can see inside: lips, sockets, clearances |
 | Explode | Spreads parts apart along their joint directions. The slider runs from assembled to exploded; Space plays it while the panel is open. The list below sets the build order |
-| Motion study | Key joint values over time; Play runs it and checks for collisions at every step. Export as video |
+| Motion | Moves the joints to test them, shows curves over time and looks for collisions on the way. See [Test how it moves](#test-how-it-moves) |
 | Measure (M) | Distance, angle or radius between anything you click. Shows as a reference value; nothing changes |
 | Reference body | A body marked reference (a camera envelope, a hand, a wall) that's checked for clearance but never made |
 

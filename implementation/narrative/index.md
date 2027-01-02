@@ -46,6 +46,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Lift mechanisms and their springs](architecture/lift-check.md)
 - [Positioning parts](architecture/assembly-positions.md)
 - [Explode and interference](architecture/assembly-explode.md)
+- [Motion studies](architecture/motion-studies.md)
 - [Bill of materials](architecture/bill-of-materials.md)
 - [Joinery](architecture/joinery.md)
 - [Cabinets, drawers and panels from boards](architecture/cabinets.md)

@@ -13,10 +13,10 @@ title: "Helpers: assembly and electronics"
 | Drive this gear | Right-click a gear in Assembly, or the panel of its pair | Adds the motor, the bore for its shaft and long holes to set it (UF-15) |
 | Linkage check and Suggest | Linkage sketch | Names the linkage type as you type; Suggest proposes lengths for a target swing angle (UF-73) |
 | Mirror mechanism | Mirror, with a mechanism selected | Copies bodies, joints and drive together, with a shared input (UF-74) |
-| Test full travel | Motion | Runs each joint to both limits, then all together (UF-19) |
-| Plot scrubber | Under a motion plot | Moves the model to that moment (UF-75) |
+| Test full travel | **Motion** in Assembly | Runs each joint to both limits, then all together, and looks for collisions on the way (UF-19) |
+| Plot scrubber | Under the curves of Motion | Moves the model to that moment; the arrow keys work too (UF-75) |
 | Weight against spring range | Inserting a lift mechanism in Assembly, **Lift mechanism…** in its menu in the tree, or its warning above the joints | Shows the calculated weight of the moving part against the range of the springs, live in green, amber or red, lists what was counted and suggests a better mechanism. No colour while anything about the weight is unknown. What will stand on the panel is not counted, and the ranges of the built-in mechanisms are examples (UF-47) |
-| Button-press check | Interference | Checks with buttons pressed, not only at rest (UF-65) |
+| Press buttons | **Motion** in Assembly | Presses each button cap and says whether it reaches its switch, falls short or binds. Not checked when nobody stated how far the switch goes (UF-65) |
 | See-through parts | Model, Assembly, Motion | Parts in front of the selection turn faded with dashed edges so the selected part and its motion stay visible; clear the selection to restore shading |
 | Hints | Idler slots and eccentric spacers | A tension note with the twang test; an animation of the spacer closing the gap (UF-21, UF-22) |
 | Part constraints | Assembly, boards | Centre on, concentric, distance, align, equal spacing, symmetric, angle and lock for whole parts. Placed parts are solid, partly placed show arrows, free parts are dashed (UF-105) |

@@ -49,7 +49,7 @@ M-ELEC-2 | model | active | pending r4 | ARCH.2 | Board and breadboard layout
 M-FEAT-1 | model | active | 0.21.4 r4 | ARCH.2 | Feature
 M-LIB-1 | model | active | 0.21.4 r7 | ARCH.2 | Library component
 M-LIB-2 | model | active | 0.21.1 r0 | ARCH.2 | Space library records
-M-MOT-1 | model | active | pending r1 | ARCH.2 | Motion link and study
+M-MOT-1 | model | active | pending r2 | ARCH.2 | Motion link and study
 M-PART-1 | model | active | 0.21.2 r1 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.21.1 r1 | ARCH.2 | Parameter set and variant
@@ -308,9 +308,9 @@ R-MOT-004 | requirements | active | 0.2.0 r0 | REQ.MOT | Gear geometry, joints m
 R-MOT-005 | requirements | active | 0.2.0 r0 | REQ.MOT | Drive this gear
 R-MOT-006 | requirements | active | pending r1 | REQ.MOT | Belt drive with real lengths
 R-MOT-007 | requirements | active | pending r1 | REQ.MOT | Snap a motor to a rail end
-R-MOT-008 | requirements | active | 0.2.0 r0 | REQ.MOT | Motion study with plot and scrubber
-R-MOT-009 | requirements | active | 0.2.0 r0 | REQ.MOT | Collisions and tight clearances during motion
-R-MOT-010 | requirements | active | 0.2.0 r0 | REQ.MOT | Test full travel and Press buttons
+R-MOT-008 | requirements | active | pending r1 | REQ.MOT | Motion study with plot and scrubber
+R-MOT-009 | requirements | active | pending r1 | REQ.MOT | Collisions and tight clearances during motion
+R-MOT-010 | requirements | active | pending r1 | REQ.MOT | Test full travel and Press buttons
 R-MOT-011 | requirements | active | 0.2.0 r0 | REQ.MOT | Linkage sketch with a live check
 R-MOT-012 | requirements | active | 0.2.0 r0 | REQ.MOT | Suggest lengths and Make links
 R-MOT-013 | requirements | active | 0.2.0 r0 | REQ.MOT | Mirror a mechanism

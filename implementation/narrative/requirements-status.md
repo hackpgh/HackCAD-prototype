@@ -87,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (38)
+## Not started (35)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -118,9 +118,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MACH-009 | Mirror warning and casting title block | — | 0.2.0 |  |  |
 | R-MACH-010 | Draft check and draft | — | 0.2.0 |  |  |
 | R-MACH-011 | Machining allowance and core check | — | 0.2.0 |  |  |
-| R-MOT-008 | Motion study with plot and scrubber | — | 0.2.0 |  |  |
-| R-MOT-009 | Collisions and tight clearances during motion | — | 0.2.0 |  |  |
-| R-MOT-010 | Test full travel and Press buttons | — | 0.2.0 |  |  |
 | R-MOT-011 | Linkage sketch with a live check | — | 0.2.0 |  |  |
 | R-MOT-012 | Suggest lengths and Make links | — | 0.2.0 |  |  |
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
@@ -130,7 +127,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (293)
+## Implemented (296)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -310,6 +307,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-005 | Drive this gear | 0.2.0 | 0.2.0 | 2026-12-30 | #109 |
 | R-MOT-006 | Belt drive with real lengths | 0.2.0 | 0.2.0 | 2026-12-30 | #110 |
 | R-MOT-007 | Snap a motor to a rail end | 0.2.0 | 0.2.0 | 2026-12-30 | #110 |
+| R-MOT-008 | Motion study with plot and scrubber | 0.2.0 | 0.2.0 | 2027-01-01 | #111 |
+| R-MOT-009 | Collisions and tight clearances during motion | 0.2.0 | 0.2.0 | 2027-01-01 | #111 |
+| R-MOT-010 | Test full travel and Press buttons | 0.2.0 | 0.2.0 | 2027-01-01 | #111 |
 | R-MOT-015 | Moving weight against the spring range | 0.2.0 | 0.2.0 | 2027-01-01 | #114 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |

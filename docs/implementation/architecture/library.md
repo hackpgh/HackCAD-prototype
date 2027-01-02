@@ -30,7 +30,7 @@ catalogue's shelves, such as `hardware` or `motion`), `exposed` (the open settin
 them, `sizes` (rows of formulas by setting), `connectors` (`axis` or `seat`, a point and a direction), `footprint` (cylinders, cones
 and slots, which with a `corner` are rounded recesses, in formulas of the settings) and `metadata` (`source`, `standard`, `tags`, `bom`, `supplier`, `owner`, `licence`, `bought`, `process`,
 and the `screw` of a router base). A part that comes in one size has no `sizes`.
-`electronic` makes it a part for [circuit boards](circuit-boards.md): pins, pads, holes, outline, height and ports (#116), and its `symbol` in [the schematic](circuit-views.md) (#128); its `board` makes it a [module](electronics-modules.md) with holes and ports (#121).
+`electronic` makes it a part for [circuit boards](circuit-boards.md): pins, pads, holes, outline, height and ports (#116), the `travel` of a switch for [Press buttons](motion-studies.md) (#111), and its `symbol` in [the schematic](circuit-views.md) (#128); its `board` makes it a [module](electronics-modules.md) with holes and ports (#121).
 The part's frame: the seat on z = 0, the axis along z, what goes into the host below.
 
 Three things let a part follow a length that people set (#66):
@@ -312,3 +312,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 19 | 2026-12-30 | Modules with the measures of their boards; seven more of them (#121) |
 | 20 | 2027-01-01 | Two lift-top mechanisms as examples, and `spring` in a part file (#114) |
 | 21 | 2027-01-01 | Three displays with the place of their picture, and Measure my display (#124) |
+| 22 | 2027-01-01 | The travel of a switch, in `electronic`, and that of the tactile button (#111) |

@@ -3,18 +3,18 @@ id: SCR-ASM-01
 title: Assembly workspace
 status: active
 version: pending
-rev: 9
+rev: 10
 maturity: draft
 area: ASM
 kind: Workspace
 serves: [F-ASM-1, F-ASM-2 (E3 E5 E7 I3), F-ASM-3 (E6), F-ASM-4 (E8)]
 satisfies: [F-ASM-1.AC1, F-ASM-1.AC2, F-ASM-1.AC3, F-ASM-1.AC4, F-ASM-2.AC1, F-ASM-2.AC2, F-ASM-2.AC5, F-ASM-3.AC5, F-ASM-4.AC3, F-ASM-4.AC4]
-hash: ff14ed40bfb7
+hash: 22600e6118d7
 pins: [definition@0.12.4]
 refs: [DLG-MOTION-06, SCR-ASM-04]
 ---
 
-E1: Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Position, Links, Explode, Interference, Print BOM; later also Motion
+E1: Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Position, Links, Motion, Explode, Interference, Print BOM
 E2: Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show "Gantry · 24 parts"
 E3: Joints list | joints and links | Under the tree while there are joints, "Joints of the assembly": type mark, the two part names and limits; "added automatically" on joints made for touching parts, "not needed" on one that others make up for, "cannot be held" on one that does not fit any longer; links stand under them with their kind and ratio, "incomplete" on one that has lost a joint; double-click changes one, Delete takes it away. Above them a warning for each lift mechanism whose result is not green, with its name, the result and the range, "Too light · range 14 to 22 lb"; a click opens DLG-MOTION-06
 E4: Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited

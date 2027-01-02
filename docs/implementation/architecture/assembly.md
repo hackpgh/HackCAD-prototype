@@ -23,6 +23,7 @@ on [Bill of materials](bill-of-materials.md). How they are held in their places 
   **Use another part** in the properties.
 - **Joint** joins two parts, so that a drag moves them only as the joint allows ([Joints of the assembly](assembly-joints.md)).
 - **Explode** and **Interference** pull the parts apart and find those that are in each other ([Explode and interference](assembly-explode.md)).
+- **Motion** moves the mechanism to test it, with curves and a check for collisions ([Motion studies](motion-studies.md)).
 - **Print BOM** lists what to make and to buy, and the chips above the tree show only some processes ([Bill of materials](bill-of-materials.md)).
 - **Export assembly** saves a STEP file with every part once and all its places. The sub-assemblies are not in the file: all places are in one list.
 
@@ -160,6 +161,7 @@ Not measured: the minimum hardware, Windows and Linux.
 | R-ASM-002 TC-4, R-ASM-003 TC-2, the workspace | `tests/shell/assembly_test.cpp` |
 | Joints | [Joints of the assembly](assembly-joints.md#tests) |
 | Explode, interference, bill of materials | [Explode and interference](assembly-explode.md#tests), [Bill of materials](bill-of-materials.md#tests) |
+| Motion studies | [Motion studies](motion-studies.md#tests) |
 | R-ASM-003 TC-1, C3 with a slider, and the speed of see-through parts, x-ray and wireframe | `tests/shell/assembly_scale_test.cpp` |
 
 ## Revision history
@@ -169,3 +171,4 @@ Not measured: the minimum hardware, Windows and Linux.
 | 1 | 2026-12-30 | The entity of a placing and the rest of the window files (audit, #402) |
 | 2 | 2026-12-30 | Explode, interference and the bill of materials have pages of their own (#104) |
 | 3 | 2026-12-31 | Positioning has a page of its own (#105) |
+| 4 | 2027-01-01 | Motion studies (#111) |

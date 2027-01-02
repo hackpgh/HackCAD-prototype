@@ -310,9 +310,9 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 2. Click Test full travel: the slide runs from 0 to 500 and the pan from −45° to 45°, each to both limits, then both together.
 3. Click Play.
 
-**Why:** each joint worked on its own; a motion study moves both together, the way a real camera move does. HackCAD checks for collisions every 0.1 s, including the camera envelope and the cable chain.
+**Why:** each joint worked on its own; a motion study moves both together, the way a real camera move does. HackCAD looks for collisions along the whole way, including the camera envelope. How far the cable chain bends is not checked: compare its radius with the data sheet.
 
-**What happens:** the slider plays the move. The panel reports no collisions and that the chain never bends too tightly, and warns that at full travel the camera is 12 mm from the idler end. A different camera may need a shorter travel.
+**What happens:** the slider plays the move. The panel reports no collisions, and warns that at full travel the camera is 12 mm from the idler end. A different camera may need a shorter travel.
 
 ### Step 22 · Lay out the print plates
 

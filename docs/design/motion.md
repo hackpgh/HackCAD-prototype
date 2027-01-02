@@ -970,7 +970,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly
 
 **Kind:** Panel · **Use cases:** [UC-MOTION-03](#uc-motion-03) · **Status:** draft
 
-**Purpose.** One click for the usual tests, with the plot and the model always showing the same moment.
+**Purpose.**
+
+One click for the usual tests, with the plot and the model always showing the same moment.
+
+The studies are kept as what was asked. Their results are worked out again, so after a project is opened the panel offers Run and shows no old result. Nothing that the panel plays is a step of the history; adding, changing or deleting a study is one.
 
 **Mockup.**
 
@@ -982,7 +986,7 @@ import "hackcad/motion"
 
 VStack(alignment: .leading, spacing: 14) {
   Titled(title: "flying toaster") {
-    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Rocker at −6°", hint: "Drag the scrubber to move the model to any moment") tools: {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Rocker at −6°", hint: "Drag the scrubber to move the model to any moment · Space plays and pauses · Esc closes") tools: {
       AssemblyTools(on: "Motion")
     } left: {
       Label("Assembly tree")
@@ -1010,9 +1014,9 @@ VStack(alignment: .leading, spacing: 14) {
         Viewport(picture: "SCR-MOTION-01/viewport.svg", cube: "shared/cube-iso.svg")
         VStack(alignment: .leading, spacing: 6) {
           HStack(spacing: 8) {
-            Label("Plot"); ComboBox(items: ["Rocker angle", "Crank angle"], currentText: "Rocker angle").frame(width: 150); Callout(3)
+            PushButton("Plot ▾"); Callout(3)
+            Text("Rocker on Body right: lowest −21° · highest 22°,"); Text("swings 43°").bold()
             Spacer()
-            Text("lowest −21° · highest 22°,"); Text("swings 43°").bold()
           }
           VStack(spacing: 0) { Image("SCR-MOTION-01/plot.svg").resizable().frame(width: 868, height: 231) }.id("E4")
           HStack(spacing: 8) { Callout(4); Text("Scrubber").font(.caption).foregroundStyle(.secondary) }
@@ -1021,11 +1025,16 @@ VStack(alignment: .leading, spacing: 14) {
       }
     } right: {
       VBoxLayout(alignment: .leading, spacing: 11) {
-        HStack(spacing: 8) { Text("Motion").bold(); Spacer(); Text("Quick tests"); Callout(1) }
+        Text("Motion").bold()
+        HStack(spacing: 6) {
+          HStack(spacing: 6) { ComboBox(items: ["One turn of Crank on N20 motor", "Test full travel"], currentText: "One turn of Crank on N20 motor").frame(width: 212); PushButton("×") }.id("E9"); Callout(9)
+        }
+        HStack(spacing: 8) { Text("Quick tests").foregroundStyle(.secondary); Callout(1) }
         VStack(spacing: 5) {
           PushButton("Test full travel").frame(maxWidth: .infinity)
-          PushButton("One turn of motor", checked: true).frame(maxWidth: .infinity)
+          PushButton("One turn of motor").frame(maxWidth: .infinity)
           PushButton("Press buttons").frame(maxWidth: .infinity)
+          PushButton("Custom").frame(maxWidth: .infinity)
         }
         .frame(width: 256).id("E1")
         HStack(spacing: 6) {
@@ -1040,24 +1049,32 @@ VStack(alignment: .leading, spacing: 14) {
         VStack(alignment: .leading, spacing: 7) {
           Text("✓ No collisions").bold().foregroundStyle(.green)
           Text("Tight clearances").foregroundStyle(.secondary)
-          Text("Coupler is 0.8 mm from Body at 0.42 s")
+          PushButton("Coupler is 0.8 mm from Body at 151°").frame(maxWidth: .infinity)
+          Text("Parts that a joint connects are not compared with each other.")
         }
         .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.separator).cornerRadius(3).id("E6")
-        HStack(spacing: 8) { Text("Custom").bold(); Callout(7) }
-        TableWidget(columns: ["Time", "Crank", "Rocker"], rows: [["0 s", "0°", "18°"], ["0.5 s", "180°", "−17°"], ["1 s", "360°", "18°"]]).id("E7")
         Spacer()
       }
       .padding(6).frame(maxHeight: .infinity)
     } history: {
-      Step(label: "Make links"); Step(label: "Joints"); Step(label: "Drive: N20 motor"); Step(label: "Wing"); Step(label: "Motion study", state: "active"); RollbackBar()
+      Step(label: "Make links"); Step(label: "Joints"); Step(label: "Drive: N20 motor"); Step(label: "Wing", state: "active"); RollbackBar()
     }
   }
   OtherState(when: "Out of date: the parameter rocker_l was changed after the run", width: 664) {
     HStack(spacing: 8) {
-      Label("Plot"); ComboBox(items: ["Rocker angle"], currentText: "Rocker angle").frame(width: 150); Spacer()
+      PushButton("Plot ▾"); Text("Rocker on Body right: lowest −21° · highest 22°, swings 43°"); Spacer()
       PushButton("Run again", default: true).id("E8"); Callout(8)
     }
     Image("SCR-MOTION-01/plot-old.svg").resizable().frame(width: 640, height: 170)
+    Text("Something was changed since this run: it shows the model as it was")
+  }
+  OtherState(when: "A study made with Custom shows its table below the results", width: 664) {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) {
+        TableWidget(columns: ["Time (s)", "Crank on N20 motor (°)"], rows: [["0", "0"], ["1", "90"], ["2", "45"]]).frame(width: 300).id("E7"); Callout(7)
+      }
+      HStack(spacing: 8) { PushButton("Add a time"); PushButton("Add a joint ▾") }
+    }
   }
 }
 .padding(4)
@@ -1067,9 +1084,10 @@ VStack(alignment: .leading, spacing: 14) {
 
 - state empty: no joint can move → "Nothing can move yet. Add a joint." with Joint
 - state clean: → "No collisions" with a check mark, and any tight clearances below it
-- state collision: → playback stopped at the first contact, parts outlined in red with hatching
-- state out of date: → plot greyed with Run again
+- state collision: → playback stopped at the first contact, parts outlined in red with hatching; Show all collisions goes on to the end of the movement
+- state out of date: → plot greyed with Run again and a line that says so; the scrubber moves the plot's cursor and no longer the model
 - state stuck: the mechanism cannot reach the end → "The crank stops at 118°"
+- state running: → a line says that it works and that Esc stops it; what was not looked at reads "not checked"
 
 **Elements.**
 
@@ -1077,14 +1095,15 @@ VStack(alignment: .leading, spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Quick tests | joints | Test full travel, One turn of motor, and Press buttons |
+| Quick tests | joints | Test full travel, One turn of motor, Press buttons and Custom; a click adds the study to the project and runs it at once |
 | Play and speed | study | Play, Pause, and 0.25× to 4× |
-| Plot | joint values | Any joint's value over the study, with its lowest, highest and range, such as "swings 43°" |
+| Plot | joint values | Up to six joints, picked in the menu Plot, each with its lowest, highest and range, such as "swings 43°"; the curves carry the names of their joints at the end, and the one from before a change is dashed; in a window too low for curves the ranges stay |
 | Scrubber | study time | Under the plot and on the same scale; dragging it moves the model |
 | Collision check | member | On by default, with Include reference parts |
-| Results | checks | Collisions with parts and time, then tight clearances such as "Camera is 12 mm from Idler end plate at 500 mm" |
-| Custom | member | Values of each joint over time, for members who want them |
-| Run again | study | Appears when a parameter has changed since the run |
+| Results | checks | Collisions with parts and time, then tight clearances such as "Camera is 12 mm from Idler end plate at 500 mm", what overlaps before anything moves, what was not checked and why; for Press buttons a line for each switch |
+| Custom | member | Of a study made with Custom: a table with the values of each joint over time, where times and joints can be added |
+| Run again | study | Appears when a parameter, a joint or a part has changed since the run |
+| Studies | project | The studies that are kept with the project, to choose one; a cross deletes the chosen one |
 
 </div>
 
@@ -1092,6 +1111,7 @@ VStack(alignment: .leading, spacing: 14) {
 
 - entry: Motion in the Assembly toolbar
 - Clicking a result moves the scrubber to its moment
+- While the study stands at its start, a part can be dragged by hand, and what is linked goes with it; that is one step to undo
 
 ### SCR-MOTION-02 Links and drive { #scr-motion-02 }
 

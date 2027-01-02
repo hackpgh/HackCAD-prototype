@@ -157,13 +157,13 @@ page_id: REQ.MOT
 - The motion engine must run One turn of motor as one full turn of the driven joint at its speed, solved at steps of at most 2 degrees and at most 0.1 s.
 - The motion engine must plot any joint's value with its lowest, highest and range, in degrees or in the project's length unit.
 - The app window must move the model to the scrubber's moment within 33 ms, and the plot's cursor with it, in both directions.
-- The motion engine must store studies with the project, and must mark a result out of date when a parameter, a joint or a part that it depends on changes.
-- The motion engine must run the study again on request, and must show the earlier curve in a dashed line beside the new one.
+- The motion engine must store studies with the project as what was asked, without their results, and must mark a result out of date when a parameter, a joint or a part that it depends on changes.
+- The motion engine must run the study again on request, and must show the curve of the last run that differs in a dashed line beside the new one, until the project is closed.
 - The motion engine must stop at the last valid position and report the joint value when the mechanism cannot go on, and must not draw a curve past that position.
 - The motion engine must let free joints be dragged outside a study with all linked parts following.
 - The app window must tell several curves apart by line style and a label as well as colour, and must play in steps when the system asks for reduced motion.
 
-**Rationale.** The values are the toaster's (SRC-24#p18) and follow from the geometry: 42.6 and 51.0 degrees. The steps in time match the collision check of SRC-27#p22. The 2 degrees and 33 ms are assumed.
+**Rationale.** A result is never stored, so a project that is opened again cannot show one that is out of date as if it were true. The values are the toaster's (SRC-24#p18) and follow from the geometry: 42.6 and 51.0 degrees. The steps in time match the collision check of SRC-27#p22. The 2 degrees and 33 ms are assumed.
 
 **Verification.** GoogleTest compares with the exact geometry; Qt Test for the scrubber. The flap reads 43 degrees with an 18 mm rocker and 51 degrees with 15 mm.
 
@@ -177,7 +177,8 @@ page_id: REQ.MOT
 
 - The motion engine must check for collisions at least every 0.1 s of the study and at least every 2 mm of movement of any part, and must narrow the first contact down to 0.1 mm or 0.1 degrees.
 - The motion engine must stop playback at the first contact and report both parts, the time and the joint values.
-- The motion engine must include reference bodies unless the member turns them off, and must leave out pairs that a joint or an intended fit holds in contact.
+- The motion engine must include reference bodies unless the member turns them off, and must leave out pairs that a joint connects, that gears, a rack or a lead screw let work on each other, or that an intended fit holds in contact, and must say that parts connected by a joint are not compared.
+- The motion engine must list a pair that shares volume before anything moves, and say that it is not followed.
 - The motion engine must report each pair of parts that are not joined and come closer than 20 mm at the end of a joint's travel, or closer than 1 mm at any time, with the distance and the moment.
 - The motion engine must check all of the study's time even after the first contact when the member asks for the complete list.
 - The motion engine must report "not checked", and not "no collisions", when the check was cancelled or failed, or for a part that could not be checked.
@@ -199,8 +200,9 @@ page_id: REQ.MOT
 - The motion engine must run joints tied by a link once, through their driver.
 - The motion engine must bring every joint back to where it was when the study ends or is stopped.
 - The motion engine must check each button cap that lies over a switch by moving it by the switch's travel, and report "reaches the switch", "does not reach" with the missing distance, or "binds" with the part that it hits.
+- The motion engine must say "not checked" of a switch whose travel nobody stated, that is a shape without a button, or that has no cap within 10 mm over its button.
 
-**Rationale.** Keyframes are unfamiliar to most members (UF-19). Interference at rest does not show a button that binds when it is pressed (UF-65). Caps move along the switch's own axis; its travel comes from the library part.
+**Rationale.** Keyframes are unfamiliar to most members (UF-19). Interference at rest does not show a button that binds when it is pressed (UF-65). Caps move along the switch's own axis; its travel comes from the library part. The 10 mm are our own.
 
 **Verification.** GoogleTest with the slider and a case with three buttons. The slide runs from 0 to 500 and the pan from -45° to 45°, and then both together.
 

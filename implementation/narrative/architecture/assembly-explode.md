@@ -70,7 +70,7 @@ R-ASM-009 C9 allows 30 s. Many pairs in it stand the same way to each other. 500
 
 ## Limits
 
-- A check looks at positions that stand still. It does not find a clash in the middle of a movement; motion studies are #111.
+- A check looks at positions that stand still. It does not find a clash in the middle of a movement; [motion studies](motion-studies.md) do.
 - An overlap of more than 3,000 triangles is listed, but not drawn in red.
 - A joint that cannot reach its end is named, and the check goes on with where it got to. The message does not say whether a link or another part held it.
 - The way out of a part is a straight line, along its joint or a face.
@@ -90,5 +90,6 @@ R-ASM-009 C9 allows 30 s. Many pairs in it stand the same way to each other. 500
 
 | Version | Date | Change |
 |---|---|---|
+| 3 | 2027-01-01 | What two bodies share is worked out in `meetings.cpp`, which motion studies ask too (#111) |
 | 2 | 2026-12-30 | Links and motors beside the exploded view, and linked joints when all are open or closed (#104, #108) |
 | 1 | 2026-12-30 | The page: Explode and interference of the assembly (#104) |

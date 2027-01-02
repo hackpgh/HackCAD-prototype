@@ -114,9 +114,9 @@ The test holds each gear to 250 triangles a tooth at the fineness of the screen 
 - The gears stand on the part by joints, not on its face: when the part gets thicker, the gears stay where they were. Change the pair to bring them along.
 - Deleting a motor leaves its holes; delete their step in History. A bought part cannot be cut, so it cannot carry a motor this way.
 - A motor on the side of the gear needs a holder of its own. The list offers each motor in its first size.
-- Dragging the pinion does not check again whether it runs into another part. Use [Interference](assembly-explode.md).
+- Dragging the pinion does not check again whether it runs into another part. Use [Interference](assembly-explode.md) or a [motion study](motion-studies.md).
 - The flat on the shafts of NEMA 14 and 17 is drawn up to the pilot, because the seller gives its depth but not its length.
-- Belts have [a page of their own](belts.md); motion studies are #111.
+- Belts have [a page of their own](belts.md).
 - Nothing was printed or tried by hand yet.
 
 ## Tests
@@ -137,3 +137,4 @@ The test holds each gear to 250 triangles a tooth at the fineness of the screen 
 |---|---|---|
 | 1 | 2026-12-30 | First version (#109) |
 | 2 | 2026-12-30 | Belts are built (#110) |
+| 3 | 2027-01-01 | Motion studies are built (#111) |
