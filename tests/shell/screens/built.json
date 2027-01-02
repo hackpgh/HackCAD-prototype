@@ -1826,7 +1826,41 @@
         "‹n› gaps are narrower than the bit's ‹width› cut": "one gap is worded as one; the core's isolation tests check several"
       }
     },
+    "E6": {
+      "state": "height map",
+      "except": {
+        "‹n› of ‹n› points": "why there is no G-code follows in the same line; viewport_board_milling_test reads it"
+      }
+    },
     "E7": {}
+  },
+  "DLG-CAM-06": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "Probe": "only on a machine with a probe; viewport_board_milling_test checks it"
+      }
+    },
+    "E3": {
+      "state": "probe"
+    },
+    "E4": {},
+    "E5": {
+      "except": {
+        "‹n› of ‹n› points": "what is missing for the G-code follows in the same line; viewport_board_milling_test reads it"
+      }
+    },
+    "E6": {},
+    "E7": {},
+    "E8": {
+      "except": {
+        "These heights are right": "only when the heights do not fit the zero or are far from it; viewport_board_milling_test checks it",
+        "They were read in inches": "only when heights were entered in another unit than the machine's; viewport_board_milling_test checks it",
+        "They were read in mm": "only on a machine in inches with heights in mm; viewport_board_milling_test checks the button in inches"
+      },
+      "state": "stands out"
+    },
+    "E9": {}
   },
   "DLG-CAM-07": {
     "E1": {

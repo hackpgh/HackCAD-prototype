@@ -43,6 +43,7 @@ std::vector<std::string> lines_of(std::string_view text);
 /** What a block is filled in with; all of it is text that is ready to be written. */
 struct Places {
     std::string tool_number = {}, tool_name = {}, spindle_speed = {}, safe_height = {}, program_name = {}, units = {}, wait_time = {};
+    std::string probe_depth = {}, probe_feed = {}; ///< Of the block `probe` (probe_file.h): as low as a probing move may go, and how fast.
 };
 
 /** The lines of a block, filled in: exactly what the profile says (R-CAM-026 C3). Names are shortened where a line would get too long. */

@@ -64,6 +64,8 @@ struct Course {
     std::string name = {}; ///< What the template gets for `{program_name}`, in plain letters.
     /** The test of a machine that nobody knows yet (air_cut.h), a dry run at its own heights: it begins with the moves of AIR_BEGINNING, and also the ways to it go at its feed, never as fast as the machine can. */
     bool air_cut = false;
+    /** What stands beside a stop for another bit that comes before a cut along measured heights: where Z may be set again (height_spot.h). */
+    std::string same_spot = {};
 
     const Planned &operation(const Step &step) const { return program.setups[step.setup].operations[step.operation]; }
     bool by_hand() const { return machine.control != "gcode"; }

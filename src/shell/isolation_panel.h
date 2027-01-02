@@ -17,6 +17,7 @@
 class BoardSource;
 class LengthField;
 class PlaceList;
+class HeightChoice;
 class Project;
 class RateField;
 class WrappedLabel;
@@ -50,6 +51,9 @@ public:
     /** Shows from which board of the project the job comes, and the texts that belong to it. */
     void showSource(const CamJob &job);
     BoardSource &source() const { return *m_source; }
+    HeightChoice &heights() const { return *m_heights; }
+    /** Shows the height map of its setup, as the view `height_map` of the core has it; empty while it is not known. */
+    void showHeights(const QJsonObject &map);
     /** Shows what of the board the job does not make, each with its `text` and `at` in the model. */
     void showLeft(const QJsonArray &left);
     /** Takes a bit of the library for it, as somebody chose it. */
@@ -79,6 +83,7 @@ private:
     void change(const QString &key, const QJsonValue &value);
     void send(QJsonObject args);
     void showProblems();
+    void showChecks();
     void showGaps(const QJsonObject &read);
 
     QString m_operation, m_tool, m_refused, m_problem, m_ownProblem;
@@ -97,5 +102,7 @@ private:
     QPushButton *m_offered;
     BoardSource *m_source;
     PlaceList *m_left;
+    HeightChoice *m_heights;
     QLabel *m_checks;
+    bool m_isLevelled = false, m_isOwnBoard = false;
 };

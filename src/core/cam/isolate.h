@@ -39,8 +39,9 @@ struct Isolation {
     double overlap = USUAL_OVERLAP; ///< In percent of the width of a cut.
 };
 Isolation isolation_in(const json::Object &settings);
-/** Why they cannot be used; empty when they can. */
-std::string isolation_problem(const Isolation &isolation, double copper, Units units);
+// trace: R-CAM-037.C25
+/** Why they cannot be used; empty when they can. A cut that follows measured heights may be LEVEL_GIVES too shallow, so it has to go deeper by that. */
+std::string isolation_problem(const Isolation &isolation, double copper, bool levelled, Units units);
 
 /** How wide a bit cuts at a depth, or in `problem` why that cannot be told or it cannot cut so deep (C3). */
 struct CutWidth {

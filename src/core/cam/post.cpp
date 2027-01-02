@@ -2,6 +2,7 @@
 
 #include "core/cam/gcode_reader.h"
 #include "core/cam/gcode_writer.h"
+#include "core/cam/height_spot.h"
 #include "core/cam/milled_board.h"
 #include "core/stock/library.h"
 
@@ -98,6 +99,7 @@ class Writing {
         // Grbl moves nothing by hand while a file is held: https://github.com/gnea/grbl/blob/master/grbl/system.c (checked 2026-12-31).
         if (changes && !measures_bits(course_.machine))
             result.emplace_back("The file stops for every bit, and Z has to be set again at that stop. Not every program that sends files lets you do that. Try it in the dry run. If it does not work, do not cut with this file: the profile of the machine then has to say one file for each bit.");
+        heights(result);
         if (course_.by_hand() && !course_.dry_run)
             result.emplace_back("The file stops where the spindle has to be switched on or off, and says so. Nobody but you can see whether it runs.");
         for (const auto &setup : job_.setups)
@@ -114,6 +116,23 @@ class Writing {
     }
 
   private:
+    // trace: R-CAM-037.C21, R-CAM-037.C26
+    /** Of each setup that follows its heights: between which they lie, and where Z has to be set. */
+    void heights(std::vector<std::string> &result) const {
+        bool any = false;
+        for (const auto &part : parts_) {
+            const auto *surface = followed_in(course_, part.first, part.last);
+            if (!surface)
+                continue;
+            const auto &name = course_.program.setups[part.setup].name;
+            result.push_back("The isolation of setup " + name + " follows the measured heights. " + span_text(*surface, course_.machine.units == "in"));
+            result.push_back(same_spot_text(job_, name, measures_bits(course_.machine), model_.units));
+            any = true;
+        }
+        if (any)
+            result.push_back(spot_gone_text());
+    }
+
     // trace: R-CAM-036.C7, R-CAM-038.C4, R-CAM-038.C13, R-CAM-036.C14
     /** What changed in the job of a board, and what its paths leave undone. */
     void of_board(std::vector<std::string> &result) const {
@@ -187,7 +206,7 @@ Posting post(const Model &model, const Job &job, const std::vector<Machine> &mac
         result.reasons.push_back({.code = "operation", .text = "This job has nothing to cut. Add an operation first."});
     if (!result.reasons.empty())
         return result;
-    const Writing writing(model, job, {.program = *planning.program, .steps = steps, .machine = *machine, .dry_run = wish.dry_run, .name = plain(wish.written.project)}, wish);
+    const Writing writing(model, job, {.program = *planning.program, .steps = steps, .machine = *machine, .dry_run = wish.dry_run, .name = plain(wish.written.project), .same_spot = spot_again_text(job)}, wish);
     writing.files(result, damage);
     if (!result.reasons.empty()) {
         result.files.clear();

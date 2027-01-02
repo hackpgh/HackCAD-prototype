@@ -24,13 +24,15 @@ struct Place {
     std::string_view name;
     std::string Places::*text;
 };
-constexpr std::array<Place, 7> PLACES{{{"tool_number", &Places::tool_number},
+constexpr std::array<Place, 9> PLACES{{{"tool_number", &Places::tool_number},
                                        {"tool_name", &Places::tool_name},
                                        {"spindle_speed", &Places::spindle_speed},
                                        {"safe_height", &Places::safe_height},
                                        {"program_name", &Places::program_name},
                                        {"units", &Places::units},
-                                       {"wait_time", &Places::wait_time}}};
+                                       {"wait_time", &Places::wait_time},
+                                       {"probe_depth", &Places::probe_depth},
+                                       {"probe_feed", &Places::probe_feed}}};
 
 /** What HackCAD itself writes, and all that a template may have for a controller that nobody named (C5). */
 constexpr std::array<std::string_view, 15> GENERIC{"G0", "G1", "G2", "G3", "G4", "G17", "G20", "G21", "G54", "G90", "G94", "M0", "M2", "M3", "M5"};
@@ -75,7 +77,7 @@ constexpr double SAMPLE_HEIGHT = 432.1875;
 
 /** A block as it may look in a file; a name is `_`, which can only be read in a comment. */
 std::vector<std::string> sample_of(const Template &dialect, std::string_view block) {
-    return filled(dialect, block, {.tool_number = "1", .tool_name = "_", .spindle_speed = "10000", .safe_height = "432.1875", .program_name = "_", .units = "mm", .wait_time = "3"});
+    return filled(dialect, block, {.tool_number = "1", .tool_name = "_", .spindle_speed = "10000", .safe_height = "432.1875", .program_name = "_", .units = "mm", .wait_time = "3", .probe_depth = "-3.0625", .probe_feed = "51"});
 }
 
 /** What is said of a command that the controller does not know. */
@@ -116,6 +118,8 @@ class Checker {
                 const auto place = line.substr(at + 1, end - at - 1);
                 if (std::ranges::find(PLACES, place, &Place::name) == PLACES.end())
                     return where(name, i + 1) + "has an unknown place {" + std::string(place) + "}";
+                if (place.starts_with("probe_") && name != "probe")
+                    return where(name, i + 1) + "has {" + std::string(place) + "}, which only the block `probe` may have";
                 at = end;
             }
         }

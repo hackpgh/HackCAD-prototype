@@ -5,6 +5,7 @@
 #pragma once
 
 #include "core/cam/simulation.h"
+#include "core/cam/stock_field.h"
 
 #include <cstddef>
 #include <vector>
@@ -42,6 +43,8 @@ struct Step {
     Move move = {};
     double speed = 0;              ///< The highest, in mm/s.
     double begin = 0, end = 0;     ///< When, in seconds from the start of the job.
+    /** How high the measured surface is over the top of the blank where it begins and ends; 0 for an operation that is cut flat (R-CAM-037). */
+    double raised_from = 0, raised_to = 0;
 };
 
 /**
@@ -49,6 +52,12 @@ struct Step {
  * nobody simulated. Every operation ends in the safe height.
  */
 std::vector<Step> steps_of(const Program &program);
+
+/**
+ * Those of a step in a blank that is drawn flat: seen from the surface that somebody measured (R-CAM-037 V1). The stock of a simulation
+ * is always flat, so that a cut is as deep in it as it is in the real copper.
+ */
+std::vector<Stroke> strokes_in_stock(const Lying &lying, const Step &step, double part = 1);
 
 /**
  * Sets when each step begins and ends: every move gets faster and slower as the machine can, corners are taken as fast as Grbl takes them,

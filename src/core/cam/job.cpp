@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <numeric>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -38,15 +39,41 @@ template <typename One> std::vector<One> list_of(const json::Value &value, std::
     return result;
 }
 
+/** How many letters have to be changed, added or left out between two short words. */
+std::size_t letters_between(std::string_view a, std::string_view b) {
+    std::vector<std::size_t> row(b.size() + 1);
+    std::iota(row.begin(), row.end(), std::size_t{0});
+    for (std::size_t i = 1; i <= a.size(); ++i) {
+        std::size_t before = std::exchange(row[0], i);
+        for (std::size_t j = 1; j <= b.size(); ++j)
+            before = std::exchange(row[j], std::min({row[j] + 1, row[j - 1] + 1, before + (a[i - 1] == b[j - 1] ? 0 : 1)}));
+    }
+    return row.back();
+}
+
+// trace: R-CAM-037.C24
+/** Whether a field that nobody knows is a height map whose name was written wrong: then the cut must not become a flat one in silence. */
+bool is_height_map(const std::string &name) {
+    std::string plain;
+    for (const char one : name)
+        if (one != '_' && one != '-' && one != ' ')
+            plain += one >= 'A' && one <= 'Z' ? static_cast<char>(one + 32) : one;
+    return letters_between(plain, "heightmap") <= 2;
+}
+
 Setup setup_of(const json::Value &value) {
     const auto *holding = value.member("workholding");
+    const auto *heights = value.member("heightMap");
+    auto unknown = others(value, {"id", "name", "flip", "pins", "operations", "workholding", "heightMap"});
+    const bool misspelt = std::erase_if(unknown, [](const auto &field) { return is_height_map(field.first); }) > 0;
     return {.id = text_of(value, "id"),
             .name = text_of(value, "name"),
             .flip = text_of(value, "flip"),
             .pins = list_of(value, "pins", &pin_of),
             .operations = list_of(value, "operations", &operation_of),
             .holding = holding ? workholding_of(*holding) : Workholding{},
-            .unknown = others(value, {"id", "name", "flip", "pins", "operations", "workholding"})};
+            .height_map = heights ? height_map_of(*heights) : misspelt ? unreadable_map() : HeightMap{},
+            .unknown = std::move(unknown)};
 }
 
 /** The IDs of the bits that the operations use, each once, in the order they come first. */
@@ -159,6 +186,8 @@ json::Value to_json(const Setup &setup) {
     json::Object object{{"id", text(setup.id)}, {"name", text(setup.name)}, {"flip", text(setup.flip)}, {"pins", list_json(setup.pins)}, {"operations", list_json(setup.operations)}};
     if (setup.holding.is_set())
         object.emplace("workholding", to_json(setup.holding));
+    if (setup.height_map.is_set())
+        object.emplace("heightMap", to_json(setup.height_map));
     return joined(setup.unknown, std::move(object));
 }
 

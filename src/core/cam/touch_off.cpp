@@ -55,9 +55,13 @@ std::vector<Refused> cut_away(const Course &course, const Job &job, Playback &pl
                 continue;
             told.insert(part.setup);
             const auto &operation = course.operation(step);
+            // trace: R-CAM-037.C21
+            // The zero belongs to the job: one at the bottom would make the heights of any setup useless.
+            const bool measured = std::ranges::any_of(job.setups, [](const Setup &one) { return one.height_map.on || !one.height_map.heights.empty(); });
             result.push_back({.setup = setup.id,
                               .operation = operation.id,
-                              .text = "Z has to be set by hand before " + operation.name + " in setup " + setup.name + ", but the blank is cut away at the zero by then. Put the zero at the bottom of the blank."});
+                              .text = "Z has to be set by hand before " + operation.name + " in setup " + setup.name + ", but the blank is cut away at the zero by then. " +
+                                      (measured ? "Choose another zero on the top, where nothing is cut, and measure the heights again." : "Put the zero at the bottom of the blank.")});
         }
     return result;
 }

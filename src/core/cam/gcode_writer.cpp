@@ -1,5 +1,8 @@
 #include "core/cam/gcode_writer.h"
 
+#include "core/cam/gcode_header.h"
+#include "core/cam/height_spot.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -70,7 +73,7 @@ class Writer {
         for (std::size_t i = part_.first; i < part_.last; ++i) {
             const auto &step = course_.steps[i];
             if (i > part_.first)
-                between(course_.steps[i - 1], step);
+                between(course_.steps[i - 1], step, i);
             take(step);
         }
         end();
@@ -178,11 +181,18 @@ class Writer {
         line((course_.air_cut ? "G1 X" : "G0 X") + numbers_.text(*at_[0]) + " Y" + numbers_.text(*at_[1]) + (course_.air_cut ? feed_word(step.speed) : std::string()));
     }
 
-    void between(const Step &before, const Step &step) {
+    void between(const Step &before, const Step &step, std::size_t place) {
         if (!same_bit(course_, before, step)) {
             up();
             spindle_off(before);
             wait();
+            // trace: R-CAM-037.C21
+            if (!measures_bits(course_.machine) && followed_in(course_, place, part_.last)) {
+                std::vector<std::string> words;
+                say(words, plain(course_.same_spot));
+                for (const auto &one : words)
+                    line(one);
+            }
             block("bit_change", step);
             modes();
             begin(step);

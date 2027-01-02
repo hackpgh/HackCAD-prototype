@@ -7,6 +7,7 @@
 #include "apart_reader.h"
 #include "board_import_panel.h"
 #include "cam_job.h"
+#include "height_work.h"
 #include "isolation_panel.h"
 #include "machine_library.h"
 #include "workspace_mode.h"
@@ -53,7 +54,7 @@ public:
     bool canStay(const CamJob *job) const;
 
     /** Whether an answer of the core is awaited. */
-    bool isReading() const { return m_files.isRunning() || m_isolations.isRunning(); }
+    bool isReading() const { return m_files.isRunning() || m_isolations.isRunning() || m_heights->isReading(); }
     /** Asks the core again about what is open. @param bits of the library */
     void ask(const QJsonArray &bits);
     /** Shows what the job says about the open operation. */
@@ -69,6 +70,7 @@ public:
     BoardImportPanel &files() const { return *m_import; }
     IsolationPanel &isolation() const { return *m_isolation; }
     GapLayer &gaps() const { return *m_gaps; }
+    HeightWork &heights() const { return *m_heights; }
 
 signals:
     /** The board is to be imported, or its isolation changed, by this command. */
@@ -85,6 +87,7 @@ private:
     QPointer<BoardImportPanel> m_import;
     QPointer<IsolationPanel> m_isolation;
     GapLayer *m_gaps;
+    HeightWork *m_heights;
     QString m_job;
     QJsonArray m_bits;
     bool m_isNew = false;

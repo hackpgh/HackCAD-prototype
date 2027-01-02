@@ -1,5 +1,6 @@
 #include "core/cam/gcode_header.h"
 
+#include "core/cam/height_spot.h"
 #include "core/cam/turn.h"
 #include "core/stock/library.h"
 
@@ -93,6 +94,19 @@ std::vector<std::string> heading_of(const Course &course, const Job &job, const 
             said = before(j);
         if (!said)
             line(bit_text(operation) + (operation.bit.drawer.empty() ? "" : ", drawer " + operation.bit.drawer) + ", " + stock::decimals(std::round(operation.path.numbers.speed)) + " rpm");
+    }
+    if (const auto *surface = followed_in(course, part.first, part.last)) {
+        line("Height map: the isolation follows the heights measured on setup " + setup.name + ". Only for this board, as it lay when it was measured, with the same zero. For another board, or after it was moved, measure again.");
+        line(span_text(*surface, inch));
+    }
+    // trace: R-CAM-037.C21
+    // Also in a file that comes before the one with the isolation: Z is set for both.
+    auto last = part.last;
+    while (last < course.steps.size() && course.steps[last].setup == part.setup)
+        ++last;
+    if (followed_in(course, part.first, last)) {
+        line(same_spot_text(job, setup.name, measures_bits(course.machine), course.program.units));
+        line(spot_gone_text());
     }
     const auto &first = course.operation(course.steps[part.first]);
     line("Fit " + bit_text(first) + ". Then touch off Z at the zero.");

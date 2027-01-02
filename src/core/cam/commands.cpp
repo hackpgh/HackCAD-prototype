@@ -47,6 +47,7 @@ template <typename Change> Outcome with_job_at(const Model &before, std::size_t 
     if (Problem refused = change(job, result))
         return *refused;
     sort_out_tools(job);
+    drop_old_heights(job);
     if (job == *before.jobs[place])
         return Refusal{SAME_ALREADY};
     result.model.jobs[place] = std::make_shared<const Job>(std::move(job));
@@ -371,7 +372,7 @@ Problem take_operation(const Model &model, Job &job, const Setup &setup, Operati
         auto asked = operation.settings;
         take_settings(asked, args);
         const auto source = board_copper(model, job.body);
-        if (auto problem = isolation_problem(isolation_in(asked), source ? source->board->copper : COPPER_THICKNESS, model.units); !problem.empty())
+        if (auto problem = isolation_problem(isolation_in(asked), source ? source->board->copper : COPPER_THICKNESS, setup.height_map.on, model.units); !problem.empty())
             return Refusal{std::move(problem)};
     }
     if (auto need = field_in<json::Object>(args, "need"))

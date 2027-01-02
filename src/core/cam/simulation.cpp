@@ -220,8 +220,8 @@ class Sweep {
     void move(const Step &step, const Cutting &cutting) {
         travel(step);
         into_board(step, cutting);
-        const auto strokes = strokes_of(*lying_, step.from, step.from_z, step.move);
-        keep_off(step, cutting, strokes);
+        keep_off(step, cutting, strokes_of(*lying_, step.from, step.from_z, step.move)); // that is where it really is
+        const auto strokes = strokes_in_stock(*lying_, step);
         auto &side = stock_.side(lying_->side());
         const bool rapid = step.move.motion == Motion::rapid;
         Worst through;

@@ -3,6 +3,7 @@
 #include "board_import_panel.h"
 #include "drawing_drop.h"
 #include "gap_layer.h"
+#include "height_choice.h"
 #include "isolation_panel.h"
 #include "project.h"
 #include "screen_part.h"
@@ -14,7 +15,7 @@
 using namespace Qt::StringLiterals;
 
 BoardWork::BoardWork(const ModeHost &host, QObject *parent)
-    : QObject(parent), m_import(new BoardImportPanel(host.project)), m_isolation(new IsolationPanel(host.project)), m_gaps(new GapLayer(host.viewport, this)),
+    : QObject(parent), m_import(new BoardImportPanel(host.project)), m_isolation(new IsolationPanel(host.project)), m_gaps(new GapLayer(host.viewport, this)), m_heights(new HeightWork(host, this)),
       m_files(host.project, u"board_import"_s,
               [this](const QJsonObject &read) {
                   if (isImporting())
@@ -42,6 +43,10 @@ BoardWork::BoardWork(const ModeHost &host, QObject *parent)
     connect(m_import, &ToolPanel::edited, this, [this] { ask(m_bits); });
     connect(m_import, &ToolPanel::accepted, this, [this] { emit wanted(u"import_board"_s, m_import->arguments(m_bits)); });
     connect(m_isolation, &IsolationPanel::changeWanted, this, [this](const QJsonObject &args) { emit wanted(u"change_operation"_s, args); });
+    connect(m_heights, &HeightWork::wanted, this, &BoardWork::wanted);
+    connect(m_heights, &HeightWork::mapRead, m_isolation, &IsolationPanel::showHeights);
+    connect(&m_isolation->heights(), &HeightChoice::switched, m_heights, &HeightWork::turn);
+    connect(&m_isolation->heights(), &HeightChoice::opened, m_heights, &HeightWork::openDialog);
     connect(m_isolation, &IsolationPanel::otherBitWanted, this, &BoardWork::libraryWanted);
     connect(m_isolation, &IsolationPanel::gapsChanged, this, &BoardWork::showGaps);
     connect(m_isolation, &IsolationPanel::placeChosen, m_gaps, &GapLayer::lookAt);
@@ -79,6 +84,7 @@ void BoardWork::open(const QString &job, const QString &operation, const QJsonOb
     m_job = job;
     m_isolation->begin(operation);
     m_isolation->setMachine(machine);
+    m_heights->begin(machine);
 }
 
 void BoardWork::close() {
@@ -86,6 +92,7 @@ void BoardWork::close() {
     m_files.cancel();
     m_isolations.cancel();
     m_gaps->show({}, -1);
+    m_heights->close();
 }
 
 QString BoardWork::operation() const { return m_open == Panel::Isolation ? m_isolation->operation() : QString(); }
@@ -98,14 +105,20 @@ void BoardWork::ask(const QJsonArray &bits) {
     m_bits = bits;
     if (isImporting())
         m_files.read(m_import->question());
-    else if (isOpen())
+    else if (isOpen()) {
         m_isolations.read({{u"job"_s, m_job}, {u"bits"_s, bits}});
+        m_heights->ask();
+    }
 }
 
 void BoardWork::showJob(const CamJob &job) {
     m_isolation->showSource(job);
-    if (const auto *known = m_open == Panel::Isolation ? operationOf(job, m_isolation->operation()) : nullptr)
+    if (const auto *known = m_open == Panel::Isolation ? operationOf(job, m_isolation->operation()) : nullptr) {
         m_isolation->showOperation(*known);
+        for (const auto &setup : job.setups)
+            if (std::ranges::any_of(setup.operations, [known](const CamOperation &one) { return one.id == known->id; }))
+                m_heights->setSetup(setup.id);
+    }
 }
 
 void BoardWork::show(bool isShown) {
@@ -125,7 +138,7 @@ void BoardWork::setBit(const QJsonObject &bit) {
 void BoardWork::refuse(const QString &reason) {
     if (isImporting())
         m_import->refuse(reason);
-    else if (isOpen())
+    else if (!m_heights->refuse(reason) && isOpen())
         m_isolation->refuse(reason);
 }
 

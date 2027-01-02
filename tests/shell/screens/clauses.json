@@ -72,6 +72,21 @@
     },
     "not_in_mockup": []
   },
+  "DLG-CAM-06": {
+    "title": "Height map",
+    "clauses": {
+      "E1": "Grid | board size | Columns and rows, 5 × 3 by default and from 2 × 2 to 20 × 20, over the area that the isolation cuts; the points are drawn over its outline with their numbers. Another grid drops what was measured",
+      "E2": "Method | machine profile | \"Touch off by hand\"; \"Probe\" stands above it, and is chosen, if the machine has one and its profile knows the moves for it. Beside it is the unit the readings are in, mm or in, which starts as the unit of the machine",
+      "E3": "Probe steps | generated file | \"Save probe file…\", run it, then \"Load results…\", with a reminder to test the contact by hand first and not to resume a file that stopped because a point was not touched but to raise the bit by hand first; the results are X, Y and Z in each line, in this order",
+      "E4": "Manual steps | guide | \"Move to point ‹n›: X ‹x›, Y ‹y›. Lower the bit until it just touches the copper. Type the Z you read. Raise the bit before you move on.\" with \"Next point\"; X and Y are what the machine shows at the point. A refused reading stays in the field with its point",
+      "E5": "Map | measured values | Coloured map with the numbers shown, the count as \"‹n› of ‹n› points\", and the highest and the lowest point; a click on a point chooses it to measure it again",
+      "E6": "Before you measure | fixed text | That the bit of the isolation is used with the spindle off, that X, Y and Z zero are set first, that the board is not moved until the isolation is cut, at which spot alone Z is set, before measuring, after every bit change and before the cut, what to do when that spot cannot be touched, and that lower copper is a minus number, or a plus number on a machine whose Z counts down",
+      "E7": "Actions | map | \"Clear the heights\" drops all that was measured, \"Turn off height map\" (I2) and \"Close\"; closing keeps the heights in the job",
+      "E8": "Confirm | states S6, S7 and S8 | \"Point ‹n› is right\" accepts a height that stands out as it was read, and \"These heights are right\" heights that do not fit the zero or are far from it, and \"They were read in inches\" or \"They were read in mm\" the unit; any change of a height asks again",
+      "E9": "Side | setup | The setup, the side that lies up in it and how the blank was turned, above the manual steps and the probe steps, so that nobody measures or loads the other side"
+    },
+    "not_in_mockup": []
+  },
   "DLG-CAM-07": {
     "title": "Import copper layers",
     "clauses": {
@@ -677,8 +692,8 @@
       "E3": "Isolation | V-bit | Bit with \"Choose another\", then \"Depth\", \"Passes\", \"Overlap\" and the speeds, each change worked out at once, with the resulting width, such as \"‹n› passes · clears ‹width›\"",
       "E4": "Narrow gaps | board and bit | \"‹n› gaps are narrower than the bit's ‹width› cut\", marked on the board and listed with their widths; a button names the finer bit or the smaller depth that fits, if there is one; Go to the board is at the source (E1), and the board view marks the same gaps",
       "E5": "Touching nets | board | \"SDA touches 5V\", with Go to the board. Not built here: the design check on the board names nets that touch, and no job is made or updated before they are apart",
-      "E6": "Height map | machine profile | Off or On, with the points measured so far",
-      "E7": "Before you cut | fixed text | That the widths are right only for a flat blank, the tip that is entered and Z zeroed on the copper; that the moves are checked against the copper read from the files and not against the member's drawing, or for a board of the project against its copper and not whether the circuit does what is wanted, so the nets are tested with a meter before power; and the dust"
+      "E6": "Height map | machine profile | Off or On, for the side of this isolation; while it is on, the points measured so far as \"‹n› of ‹n› points\", that there is no G-code before all are measured, what is asked about the heights, which of them was measured where the blank is cut away before, or why the heights were dropped, and \"Measure the copper…\", which opens the height map (DLG-CAM-06) again",
+      "E7": "Before you cut | fixed text | That the widths are right only for a flat blank, the tip that is entered and Z zeroed on the copper, or with the height map on only for heights measured with this bit and this zero and a blank that does not move afterwards; that the moves are checked against the copper read from the files and not against the member's drawing, or for a board of the project against its copper and not whether the circuit does what is wanted, so the nets are tested with a meter before power; and the dust"
     },
     "not_in_mockup": []
   },

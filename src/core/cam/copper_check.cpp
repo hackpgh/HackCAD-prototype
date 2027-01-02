@@ -129,9 +129,10 @@ void check_copper(Simulation &result, const Program &program, std::size_t setup)
         const Outside copper(*first.copper, first.radius + 2 * STEP);
         // How wide the bit is at the surface when its tip is at a height.
         const auto half = [&](double z) { return bit.slope() > 0 ? std::min(bit.radius(), bit.tip() + (first.surface - z) / bit.slope()) : bit.radius(); };
-        Squares<Point> cut(STEP);
+        Squares<Point> cut(2 * STEP); // wider than the steps that look for a place, or rounding on the edge of a square can skip one
         const Step *last = nullptr;
         bool was_down = false;
+        const double gives = operation.path.level ? LEVEL_GIVES + 1e-6 : COPPER_GIVES;
         for (const auto &step : result.steps) {
             if (step.setup != setup || step.operation != i)
                 continue;
@@ -140,12 +141,14 @@ void check_copper(Simulation &result, const Program &program, std::size_t setup)
             Point worst_at;
             bool deep = false;
             walk(step.from, step.move.to, step.move.sweep, step.move.centre, [&](Point p, double part) {
-                const double z = step.from_z + (step.move.z - step.from_z) * part;
+                // trace: R-CAM-037.V1
+                // Over the copper where it was measured, and not only at the ends of a move: between them the height may bend.
+                const double z = step.from_z + (step.move.z - step.from_z) * part - (operation.path.level ? operation.path.level->at(p) : 0);
                 if (z >= first.surface - 1e-6) {
                     was_down = false;
                     return;
                 }
-                deep = deep || z < first.z - COPPER_GIVES;
+                deep = deep || z < first.z - gives;
                 double into = half(z) - copper.from(p);
                 if (!was_down && copper.in_area(p))
                     into = 2 * half(z);
@@ -154,7 +157,7 @@ void check_copper(Simulation &result, const Program &program, std::size_t setup)
                     worst = into;
                     worst_at = p;
                 }
-                if (z <= first.z + 1e-6)
+                if (z <= first.z + (operation.path.level ? LEVEL_GIVES : 1e-6))
                     cut.add(p, p, p);
             });
             if (worst > COPPER_GIVES + 1e-6 || deep) {

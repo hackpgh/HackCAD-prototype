@@ -127,6 +127,10 @@ class JobWay {
             const double usual = numbers_.feed.value_or(0), flat = std::max(std::abs(way[0]), std::abs(way[1]));
             step.speed = std::min(flat > 1e-9 ? limits.feed_xy.value_or(usual) / flat : 1e18, std::abs(way[2]) > 1e-9 ? limits.feed_z.value_or(usual) / std::abs(way[2]) : 1e18) / 60;
         }
+        if (const auto &level = program_.setups[setup_].operations[operation_].path.level) {
+            step.raised_from = level->at(at_);
+            step.raised_to = level->at(move.to);
+        }
         steps_.push_back(step);
         at_ = move.to;
         z_ = move.z;
@@ -172,6 +176,13 @@ std::vector<Step> steps_of(const Program &program) {
     }
     time(result, program);
     return result;
+}
+
+// trace: R-CAM-037.V1
+std::vector<Stroke> strokes_in_stock(const Lying &lying, const Step &step, double part) {
+    auto flat = step.move;
+    flat.z -= step.raised_to;
+    return strokes_of(lying, step.from, step.from_z - step.raised_from, flat, part);
 }
 
 // trace: R-CAM-021.C3

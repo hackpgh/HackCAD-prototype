@@ -458,6 +458,8 @@ class Reader {
             if ((part - now) * wanted.length() > 3 * READ_BACK)
                 return "it goes back on its way";
             part = std::max(part, now);
+            if (!rapid && below_the_copper(step, here))
+                return "it goes deeper under the measured copper than this cut is";
         }
         if (!rapid)
             if (const double feed = step.speed * 60; *feed_ > feed + 1e-4 || *feed_ < feed - 0.01)
@@ -468,6 +470,13 @@ class Reader {
         part_of_step_ = done ? 0 : part;
         next_ += done ? 1 : 0;
         return {};
+    }
+
+    // trace: R-CAM-037.C8
+    /** Whether a cut that follows the height map is too deep under the height that was measured there, whatever the toolpath says. */
+    bool below_the_copper(const Step &step, const Place &here) const {
+        const auto &path = course_.operation(step).path;
+        return path.level && !path.wanted.empty() && here.z < path.level->at(here.at) + path.wanted.front().z - LEVEL_GIVES - READ_BACK;
     }
 
     // trace: R-CAM-024.C10

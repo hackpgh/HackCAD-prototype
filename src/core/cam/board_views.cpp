@@ -140,7 +140,7 @@ json::Value isolation_json(const Model &model, const Job &job, const Setup &setu
     result.emplace("side", text(side.top ? "top" : "bottom"));
     if (!side.problem.empty())
         return with(side.problem);
-    if (auto problem = isolation_problem(isolation, source.board->copper, units); !problem.empty())
+    if (auto problem = isolation_problem(isolation, source.board->copper, setup.height_map.on, units); !problem.empty())
         return with(std::move(problem));
     const auto *tool = tool_in(job, operation.tool);
     if (!tool || !tool->bit)

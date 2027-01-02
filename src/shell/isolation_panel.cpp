@@ -8,6 +8,7 @@
 #include "interface_scale.h"
 #include "length_field.h"
 #include "operation_panel_parts.h"
+#include "height_choice.h"
 #include "place_list.h"
 #include "rate_field.h"
 #include "screen_part.h"
@@ -62,7 +63,7 @@ IsolationPanel::IsolationPanel(Project &project, QWidget *parent)
       m_speed(new RateField(RateField::Kind::speed, project)), m_feed(new RateField(RateField::Kind::feed, project)), m_plunge(new RateField(RateField::Kind::feed, project)),
       m_summary(sentence(u"isolationSummary"_s)), m_path(sentence(u"isolationPath"_s, WordsFrom::data)), m_troubles(sentence(u"isolationProblem"_s)), m_warnings(sentence(u"isolationWarnings"_s)),
       m_gapsText(sentence(u"isolationGaps"_s)), m_drills(sentence(u"isolationDrills"_s)), m_list(rowList(u"isolationGapList"_s, tr("Narrow gaps"))), m_offered(new SentenceButton),
-      m_source(new BoardSource), m_left(new PlaceList(u"isolationLeft"_s, tr("Not milled"))), m_checks(quietLabel({}, true)) {
+      m_source(new BoardSource), m_left(new PlaceList(u"isolationLeft"_s, tr("Not milled"))), m_heights(new HeightChoice), m_checks(quietLabel({}, true)) {
     auto *layout = panelLayout(*this);
     m_heading->setObjectName(u"isolationHeading"_s);
     m_source->setObjectName("SCR-CAM-05.E1"_L1); // the job overview has one as well
@@ -71,7 +72,7 @@ IsolationPanel::IsolationPanel(Project &project, QWidget *parent)
     auto *column = new QVBoxLayout(all);
     setScaledMargins(*column, 0);
     setScaledSpacing(*column, 10);
-    for (auto *part : {static_cast<QWidget *>(m_source), static_cast<QWidget *>(m_troubles), static_cast<QWidget *>(m_warnings), makeGaps(), makeCut(), static_cast<QWidget *>(m_drills), static_cast<QWidget *>(m_left)})
+    for (auto *part : {static_cast<QWidget *>(m_source), static_cast<QWidget *>(m_troubles), static_cast<QWidget *>(m_warnings), makeGaps(), makeCut(), static_cast<QWidget *>(m_drills), static_cast<QWidget *>(m_left), static_cast<QWidget *>(m_heights)})
         column->addWidget(part);
     // trace: R-CAM-035.C15, SCR-CAM-05.E7
     m_checks->setWordWrap(true);
@@ -174,8 +175,21 @@ QWidget *IsolationPanel::makeGaps() {
 // trace: R-CAM-035.C15, SCR-CAM-05.E1, SCR-CAM-05.E7
 void IsolationPanel::showSource(const CamJob &job) {
     m_source->showJob(job);
-    m_checks->setText(tr("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.") + u'\n' +
-                      (job.board.state == JobBoard::State::None
+    m_isOwnBoard = job.board.state != JobBoard::State::None;
+    showChecks();
+}
+
+// trace: SCR-CAM-05.E6
+void IsolationPanel::showHeights(const QJsonObject &map) {
+    m_heights->showMap(map);
+    m_isLevelled = map["on"_L1].toBool();
+    showChecks();
+}
+
+void IsolationPanel::showChecks() {
+    m_checks->setText((m_isLevelled ? tr("The widths are right only for heights that were measured with this bit and this zero, a bit with the tip that is entered, and a blank that does not move afterwards.")
+                                    : tr("The widths are right only for a blank that lies flat, a bit with the tip that is entered, and Z zeroed on the copper.")) + u'\n' +
+                      (!m_isOwnBoard
                            ? tr("HackCAD checks the moves against the copper that it read from the files, not that the files match your drawing. Compare them, and test with a meter that no nets touch before you put power on the board.")
                            : tr("HackCAD checks the moves against the copper of your board, not that the circuit does what you want. Test with a meter that no nets touch before you put power on the board.")) +
                       u'\n' + tr("Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off."));

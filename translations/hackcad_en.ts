@@ -9812,6 +9812,318 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>HeightChoice</name>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure the copper…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height map off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height map on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure how high the copper lies at some points, by hand or with a probe. The isolation then follows the heights. Between the points they are estimated, so more points follow a warped board better.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No G-code for this setup yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The cut is flat, as the blank is taken to be.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 points</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No G-code for this setup until all points are measured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HeightDialog</name>
+    <message>
+        <source>Next point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save probe file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Load results…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear the heights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off height map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measured heights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Before you measure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The side to measure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>columns,</source>
+        <comment>after a number, as in: 5 columns, 3 rows</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>rows</source>
+        <comment>after a number, as in: 5 columns, 3 rows</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Method</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Readings in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure by hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1. Save the probe file.
+2. Connect the probe to the bit and the copper, and touch them by hand to test it.
+3. Run the file. The spindle stays off. If it stops with an error, a point was not touched: do not resume it. The bit may stand in the board then, so raise it by hand before anything else moves.
+4. Load the results: a text file with X, Y and Z in each line, in this order.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure with the probe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heights by point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z you read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height map: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Probe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Touch off by hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point %1, not measured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point %1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 points</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>– no G-code for this setup until all are measured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>– no G-code for this setup until point %1 is measured again or confirmed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They were read in inches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They were read in mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every point has a height, but point %1 has to be looked at. Choose it and measure it again, or confirm it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the bit that will cut the isolation, with the spindle off. Set X, Y and Z zero first, and do not move the board until the isolation is cut.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A question about the heights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>– no G-code for this setup until the heights are measured again or confirmed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>point %1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highest: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lowest: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point %1 %2. Choose another number of columns or rows.</source>
+        <comment>the second is the reason, such as: lies beside the blank</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point %1 is right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These heights are right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z at point %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every point has a height, but there is a question about all of them. Measure again, or answer it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All points are measured. Raise the bit. Run the simulation again before you post the job.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to point %1: X %2, Y %3. Lower the bit until it just touches the copper. Type the Z you read. Raise the bit before you move on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the Z of point %1 as a number, such as -0.05.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 cannot be read as a list of points.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HeightGrid</name>
+    <message>
+        <source>%1: %2</source>
+        <comment>the number of a point, and its height</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HeightWork</name>
+    <message>
+        <source>Save the probe file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>G-code (*.%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>height map</source>
+        <comment>part of a file name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved as %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Load the results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lists of points (*.txt *.csv *.ngc *.nc *.tap *.log);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The points are being worked out again. Save the file once they are shown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>HiddenMarks</name>
     <message>
         <source>Hidden marks</source>
@@ -10702,6 +11014,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>The copper on both sides of such a gap stays joined. Choose one to see it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The widths are right only for heights that were measured with this bit and this zero, a bit with the tip that is entered, and a blank that does not move afterwards.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -21368,6 +21684,14 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>Afterwards: test with a meter that no nets touch before you put power on the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The isolation follows measured heights. %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>at the spot where it was set for measuring</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

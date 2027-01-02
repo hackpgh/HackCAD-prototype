@@ -1,5 +1,6 @@
 #include "core/cam/isolate.h"
 
+#include "core/cam/surface_map.h"
 #include "core/cam/work_parts.h"
 #include "core/electronics/rules.h"
 #include "core/stock/library.h"
@@ -66,6 +67,32 @@ std::shared_ptr<const Isolating> kept(const Copper &copper, double width, int pa
     return made;
 }
 
+// trace: R-CAM-037.C9, R-CAM-037.C10
+/** Finds the surface that the isolation follows. It is cut flat, and nothing may be written, when its ways leave the grid: what is beside it nobody measured. */
+void level(const Shop &shop, const Operation &operation, const Workpiece &piece, const std::vector<std::shared_ptr<const Path>> &paths, Toolpath &result) {
+    const auto setup = std::ranges::find_if(shop.job.setups, [&](const Setup &one) { return std::ranges::find(one.operations, operation.id, &Operation::id) != one.operations.end(); });
+    if (setup == shop.job.setups.end())
+        return;
+    auto found = levelling_of(shop.job, *setup, piece, shop.model.units);
+    result.unlevelled = std::move(found.problem);
+    if (!found.surface)
+        return;
+    for (const auto &path : paths) {
+        const auto around = cut_box(*path);
+        for (const auto corner : {around.low, around.high})
+            if (!around.empty() && !found.surface->holds(corner)) {
+                result.unlevelled = "It goes beyond the grid of the height map, to " + place_text(corner, shop.model.units) + ", and nobody measured the copper there. Measure all points again: the grid is then laid around all copper that is cut free.";
+                return;
+            }
+    }
+    result.level = std::make_shared<const Surface>(*std::move(found.surface));
+}
+
+/** Whether the height map of the setup of an operation is on. */
+bool follows_heights(const Job &job, const std::string &operation) {
+    return std::ranges::any_of(job.setups, [&](const Setup &setup) { return setup.height_map.on && std::ranges::find(setup.operations, operation, &Operation::id) != setup.operations.end(); });
+}
+
 } // namespace
 
 Isolation isolation_in(const json::Object &settings) {
@@ -88,7 +115,9 @@ std::string fine_length(double mm, Units units) {
 }
 
 // trace: R-CAM-035.C10
-std::string isolation_problem(const Isolation &isolation, double copper, Units units) {
+std::string isolation_problem(const Isolation &isolation, double copper, bool levelled, Units units) {
+    if (levelled && !(isolation.depth >= copper + LEVEL_GIVES - 1e-9))
+        return "The copper is " + length(copper, units) + " thick, and a cut that follows the height map can be up to " + length(LEVEL_GIVES, units) + " too shallow. Go at least " + length(copper + LEVEL_GIVES, units) + " deep, not " + length(isolation.depth, units) + ", so that no copper is left.";
     if (!(isolation.depth >= copper - 1e-9))
         return "The copper is " + length(copper, units) + " thick, and " + length(isolation.depth, units) + " would not cut through it. Go at least that deep.";
     if (isolation.depth > DEEPEST_ISOLATION + 1e-9)
@@ -176,7 +205,7 @@ void cut_isolation(const Shop &shop, const Operation &operation, const Workpiece
     if (std::abs(piece.blank_top - piece.top) > 0.01)
         return fail("The copper is the surface of the board, so the blank must not be higher than the board. Choose a blank as thick as the board.");
     const auto isolation = isolation_in(operation.settings);
-    if (auto problem = isolation_problem(isolation, source->board->copper, units); !problem.empty())
+    if (auto problem = isolation_problem(isolation, source->board->copper, follows_heights(shop.job, operation.id), units); !problem.empty())
         return fail(std::move(problem));
     const auto cut = isolation_width(bit, isolation.depth, units);
     if (!cut.problem.empty())
@@ -198,6 +227,7 @@ void cut_isolation(const Shop &shop, const Operation &operation, const Workpiece
     const Depths depths{.top = piece.blank_top, .floor = piece.blank_top - isolation.depth, .per_pass = *result.numbers.depth};
     Isolated isolated{.width = cut.width, .cleared = cleared(cut.width, isolation.passes, isolation.overlap), .top = side.top, .gaps = {}};
     const auto copper = std::make_shared<const Copper>(side.copper);
+    std::vector<std::shared_ptr<const Path>> paths; // flat ones
     for (const auto &pass : found->passes) {
         if (pass.rings.empty())
             continue;
@@ -207,9 +237,19 @@ void cut_isolation(const Shop &shop, const Operation &operation, const Workpiece
         const auto path = shop.store.get(hash.key(), [&] { return follow(pass.rings, std::vector<Tabs>(pass.rings.size()), cutter, depths); });
         if (!path->problem.empty())
             return fail("No safe path. " + path->problem);
+        paths.push_back(path);
+    }
+    level(shop, operation, piece, paths, result);
+    std::size_t next = 0;
+    for (const auto &pass : found->passes) {
+        if (pass.rings.empty())
+            continue;
+        auto path = paths[next++];
+        if (result.level)
+            path = std::make_shared<const Path>(levelled(*path, *result.level, piece.blank_top + CLEARANCE));
         if (!take_path(result, shop, path))
             return;
-        result.floors.push_back(depths.floor);
+        result.floors.push_back(depths.floor + (result.level ? result.level->lowest() : 0));
         result.wanted.push_back({.kind = Wanted::Kind::strip, .z = depths.floor, .rings = pass.rings, .radius = cut.width / 2, .surface = piece.blank_top, .copper = copper});
     }
     // trace: R-CAM-035.C14

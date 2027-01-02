@@ -120,6 +120,7 @@ CamJob CamJob::from(const QJsonObject &read) {
                        .flip = one["flip"_L1].toString(), .turn = one["turn"_L1].toObject(), .operations = {}, .place = BlankPlace::from(one["box"_L1].toObject(box), one["frame"_L1].toObject()), .notes = {}, .otherSide = {}};
         for (const auto &note : one["notes"_L1].toArray())
             setup.notes << note.toString();
+        setup.heightZero = one["heightZero"_L1].toString();
         setup.workholding = one["workholding"_L1].toObject();
         setup.grip = CamGrip::from(one["grip"_L1].toObject());
         for (const auto &operation : one["operations"_L1].toArray())

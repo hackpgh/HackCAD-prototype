@@ -1,12 +1,15 @@
 #include "core/cam/post_rules.h"
 
 #include "core/cam/board_job.h"
+#include "core/cam/cut_before.h"
 #include "core/cam/grip.h"
+#include "core/cam/height_spot.h"
 #include "core/cam/job_key.h"
 #include "core/cam/placement.h"
 #include "core/cam/project_board.h"
 #include "core/cam/touch_off.h"
 #include "core/cam/turn.h"
+#include "core/json_fields.h"
 #include "core/stock/library.h"
 
 #include <algorithm>
@@ -116,6 +119,7 @@ class Rules {
                 numbers(setup, operation);
                 for (const auto &one : operation.path.blocks)
                     add({.code = "copper", .text = operation.name + " in setup " + setup.name + ": " + with_stop(one), .setup = setup.id, .operation = operation.id});
+                levels(program, i, operation);
                 if (std::ranges::none_of(checked_.steps, [&](const Step &step) { return step.setup == i && step.operation == j && !step.linking; }))
                     add({.code = "operation", .text = operation.name + " in setup " + setup.name + " has a toolpath without a move. Change it, or switch it off.", .setup = setup.id, .operation = operation.id});
                 if (operation.type == "tap" && checked_.machine)
@@ -127,6 +131,30 @@ class Rules {
         const Course course{.program = program, .steps = checked_.steps, .machine = *checked_.machine, .dry_run = checked_.dry_run};
         for (std::size_t i = 0; i < program.setups.size(); ++i)
             height(course, i);
+    }
+
+    // trace: R-CAM-037.C11, R-CAM-037.C12
+    /** A map that cannot be used, or one of a machine that turns its readings into other heights now. */
+    void levels(const Program &program, std::size_t index, const Planned &operation) {
+        const auto &setup = program.setups[index];
+        const auto refuse = [&](const std::string &why) { add({.code = "height_map", .text = operation.name + " in setup " + setup.name + " follows the height map. " + why, .setup = setup.id, .operation = operation.id}); };
+        if (!operation.path.unlevelled.empty())
+            return refuse(operation.path.unlevelled);
+        if (!operation.path.level || !checked_.machine)
+            return;
+        const auto place = std::ranges::find(checked_.job.setups, setup.id, &Setup::id);
+        const auto kept = json_fields::text_of(json::Value{place->height_map.measured_for}, "reading");
+        if (kept != reading_key(*checked_.machine))
+            return refuse("The units, directions or scales of " + checked_.machine->name + " were changed after the heights were measured. Measure all points again.");
+        // trace: R-CAM-037.C23
+        if (const auto fault = cut_away_fault(CutBefore(program, checked_.job, index), setup, place->height_map); !fault.empty())
+            return refuse(fault);
+        // trace: R-CAM-037.C21
+        double radius = 0;
+        for (const auto &one : setup.operations)
+            radius = std::max(radius, one.bit.width() / 2);
+        if (const auto fault = spot_fault(program, index, radius); !fault.empty())
+            refuse(fault);
     }
 
     // trace: R-CAM-023.C6

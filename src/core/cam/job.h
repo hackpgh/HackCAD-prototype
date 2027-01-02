@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/cam/bit.h"
+#include "core/cam/height_map.h"
 #include "core/cam/workholding.h"
 #include "core/json.h"
 #include "core/kernel/kernel.h"
@@ -72,6 +73,7 @@ struct Setup {
     std::vector<Pin> pins = {};
     std::vector<Operation> operations = {}; ///< In the order they are cut.
     Workholding holding = {};
+    HeightMap height_map = {}; ///< Of the copper, for its isolations (R-CAM-037).
     json::Object unknown = {};
 };
 

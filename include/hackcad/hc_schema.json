@@ -193,6 +193,9 @@
         { "$ref": "#/$defs/command:add_board_job" },
         { "$ref": "#/$defs/command:mill_board" },
         { "$ref": "#/$defs/command:update_board_job" },
+        { "$ref": "#/$defs/command:change_height_map" },
+        { "$ref": "#/$defs/command:set_heights" },
+        { "$ref": "#/$defs/command:load_heights" },
         { "$ref": "#/$defs/command:add_job" },
         { "$ref": "#/$defs/command:change_job" },
         { "$ref": "#/$defs/command:delete_job" },
@@ -4533,6 +4536,75 @@
         }
       }
     },
+    "command:change_height_map": {
+      "description": "Turns the height map of a setup on or off, chooses its grid, or clears its heights (R-CAM-037 C1, C11). Another grid clears them too; turning it off keeps them.",
+      "properties": {
+        "type": { "const": "change_height_map" },
+        "args": {
+          "type": "object",
+          "required": ["setup"],
+          "additionalProperties": false,
+          "properties": {
+            "setup": { "$ref": "#/$defs/id" },
+            "on": { "type": "boolean" },
+            "columns": { "type": "integer", "minimum": 2, "maximum": 20 },
+            "rows": { "type": "integer", "minimum": 2, "maximum": 20 },
+            "clear": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:set_heights": {
+      "description": "Takes the Z that a machine showed at points of the grid, in mm or `inches`, by their numbers from 1; without a `z` the height of a point goes away. `confirm` is the `question` of the view `height_map` that somebody answers: the heights it asks about are right (R-CAM-037 C6, C7, C22). `area`, `place`, `columns` and `rows` are those of the view when the points were measured; for another grid nothing is taken (C28).",
+      "properties": {
+        "type": { "const": "set_heights" },
+        "args": {
+          "type": "object",
+          "required": ["setup", "area", "place", "columns", "rows", "machines", "points"],
+          "additionalProperties": false,
+          "properties": {
+            "setup": { "$ref": "#/$defs/id" },
+            "area": { "$ref": "#/$defs/height_area" },
+            "place": { "type": "string", "minLength": 1 },
+            "columns": { "type": "integer", "minimum": 2, "maximum": 20 },
+            "rows": { "type": "integer", "minimum": 2, "maximum": 20 },
+            "machines": { "type": "array", "items": { "$ref": "#/$defs/machine_file" } },
+            "inches": { "type": "boolean" },
+            "confirm": { "type": "string" },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["point"],
+                "additionalProperties": false,
+                "properties": { "point": { "type": "integer", "minimum": 1, "maximum": 400 }, "z": { "type": "number" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "command:load_heights": {
+      "description": "Takes all heights of the grid from the `text` of a file with X, Y and Z in each line, as a machine measured them (R-CAM-037 C6, C7). It replaces all that there are, or nothing.",
+      "properties": {
+        "type": { "const": "load_heights" },
+        "args": {
+          "type": "object",
+          "required": ["setup", "area", "place", "columns", "rows", "machines", "text"],
+          "additionalProperties": false,
+          "properties": {
+            "setup": { "$ref": "#/$defs/id" },
+            "area": { "$ref": "#/$defs/height_area" },
+            "place": { "type": "string", "minLength": 1 },
+            "columns": { "type": "integer", "minimum": 2, "maximum": 20 },
+            "rows": { "type": "integer", "minimum": 2, "maximum": 20 },
+            "machines": { "type": "array", "items": { "$ref": "#/$defs/machine_file" } },
+            "inches": { "type": "boolean" },
+            "text": { "type": "string" }
+          }
+        }
+      }
+    },
     "command:change_setup": {
       "description": "Changes a setup. What is left out stays as it is; `pins` takes the place of all pins.",
       "properties": {
@@ -4918,7 +4990,26 @@
         "flip": { "$ref": "#/$defs/flip" },
         "pins": { "type": "array", "items": { "$ref": "#/$defs/registration_pin" } },
         "operations": { "type": "array", "items": { "$ref": "#/$defs/cam_operation" } },
-        "workholding": { "$ref": "#/$defs/workholding" }
+        "workholding": { "$ref": "#/$defs/workholding" },
+        "heightMap": { "$ref": "#/$defs/height_map" }
+      }
+    },
+    "height_area": { "description": "The low and the high corner of the grid of a height map, as x, y, x, y in the coordinates of its setup, in mm.", "type": "array", "items": { "type": "number" } },
+    "height_map": {
+      "description": "The heights that were measured on the copper for the isolations of a setup (R-CAM-037), in mm over its zero, by the numbers of the points: row by row from the front, each from the left; null where nobody measured yet. `measuredFor` is what they depend on, and `dropped` says why there are none any more. `inches` has what was entered for a point in inches, and null for one in mm. `confirmed` has the numbers of the points that were asked about and are right all the same, `unitConfirmed` says that they were read in another unit than the one of the machine, and `wholeConfirmed` that heights far from 0 are right, at the zero or anywhere. Fields that are not listed are kept; a map that cannot be read as it stands here is on and has no heights.",
+      "type": "object",
+      "properties": {
+        "on": { "type": "boolean" },
+        "columns": { "type": "integer" },
+        "rows": { "type": "integer" },
+        "area": { "$ref": "#/$defs/height_area" },
+        "heights": { "type": "array", "items": { "type": ["number", "null"] } },
+        "measuredFor": { "type": "object" },
+        "inches": { "type": "array", "items": { "type": ["number", "null"] } },
+        "confirmed": { "type": "array", "items": { "type": "integer" } },
+        "unitConfirmed": { "type": "boolean" },
+        "wholeConfirmed": { "type": "boolean" },
+        "dropped": { "type": "string" }
       }
     },
     "setup_grip": {
@@ -9101,6 +9192,13 @@
       "additionalProperties": false,
       "properties": { "job": { "type": "string" }, "bits": { "type": "array", "items": { "$ref": "#/$defs/bit" } } }
     },
+    "query:height_map": {
+      "description": "The arguments of the view `height_map` of hc_query(): a setup, and the machines that somebody has.",
+      "type": "object",
+      "required": ["setup"],
+      "additionalProperties": false,
+      "properties": { "setup": { "type": "string" }, "machines": { "type": "array", "items": { "$ref": "#/$defs/machine_file" } } }
+    },
     "query:mill_board": {
       "description": "The arguments of the view `mill_board` of hc_query(): a layout, the machines that somebody has, and the `job` that is to mill it from now on instead of the newest one that the board has.",
       "type": "object",
@@ -12004,7 +12102,7 @@
       "required": ["code", "text", "setup", "operation", "value"],
       "additionalProperties": false,
       "properties": {
-        "code": { "enum": ["job_out_of_date", "board_gone", "board_linked", "placement", "pins", "grip", "operation", "empty_setup", "number", "thickness", "tap_reversal", "z_travel", "no_simulation", "old_simulation", "finding", "copper", "zero_cut_away", "machine_missing", "machine_not_ready", "template", "read_back"] },
+        "code": { "enum": ["job_out_of_date", "board_gone", "board_linked", "placement", "pins", "grip", "operation", "empty_setup", "number", "thickness", "tap_reversal", "z_travel", "no_simulation", "old_simulation", "finding", "copper", "zero_cut_away", "height_map", "machine_missing", "machine_not_ready", "template", "read_back"] },
         "text": { "type": "string", "minLength": 1 },
         "setup": { "type": "string" },
         "operation": { "type": "string" },
@@ -16163,6 +16261,7 @@
                     "notes": { "description": "What a member has to know before this setup: what has to be cut first, a zero that was cut away, tabs that do not hold any more (R-CAM-040 C7, C8).", "type": "array", "items": { "type": "string" } },
                     "turn": { "$ref": "#/$defs/view:setup_turn" },
                     "workholding": { "$ref": "#/$defs/workholding" },
+                    "heightZero": { "description": "Where and when Z is set, while the height map of the setup is on (R-CAM-037 C21).", "type": "string" },
                     "grip": { "description": "Missing while the blank does not hold the body.", "$ref": "#/$defs/setup_grip" }
                   }
                 }
@@ -16300,6 +16399,48 @@
             }
           }
         }
+      }
+    },
+    "view:height_map": {
+      "description": "What hc_query() gives for `height_map` (DLG-CAM-06): the grid of a setup with the heights so far, in the coordinates of the setup and in mm, where its isolations go (`ways`, each as x, y, x, y and so on), and how the points are measured: with the `file` for a `probe`, or by `hand` and why. `problem` says why the heights cannot be measured or used as things are, `noFile` why there is no probing file. `zero` names the one spot where Z is set, `side` how the blank lies. `doubt` is the first open question about the heights, with the `point` that it is about unless it is about the zero, and as `text` with how many more there are; every point that is asked about is `doubtful`. `cutAway` says that a height was measured where the blank is cut away before. `reading`, `shown_x` and `shown_y` are what the machine shows at a point, in mm. Empty when there is no such setup.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopped": { "const": true },
+        "setup": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "on": { "type": "boolean" },
+        "columns": { "type": "integer" },
+        "rows": { "type": "integer" },
+        "count": { "type": "integer" },
+        "size": { "type": "integer" },
+        "dropped": { "type": "string" },
+        "problem": { "type": "string" },
+        "zero": { "type": "string" },
+        "side": { "type": "string" },
+        "doubt": { "type": "object", "required": ["question", "text"], "additionalProperties": false, "properties": { "point": { "type": "integer" }, "unit": { "description": "The one the heights were entered in, when the question is about that.", "enum": ["mm", "in"] }, "question": { "type": "string" }, "text": { "type": "string" } } },
+        "cutAway": { "type": "string" },
+        "units": { "description": "Of the machine.", "enum": ["mm", "in"] },
+        "machine": { "type": "string" },
+        "method": { "enum": ["probe", "hand"] },
+        "byHand": { "type": "string" },
+        "noFile": { "type": "string" },
+        "file": { "type": "object", "required": ["name", "text"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "text": { "type": "string" } } },
+        "blank": { "$ref": "#/$defs/height_area" },
+        "area": { "$ref": "#/$defs/height_area" },
+        "place": { "type": "string" },
+        "ways": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["point", "x", "y"],
+            "additionalProperties": false,
+            "properties": { "point": { "type": "integer" }, "x": { "type": "number" }, "y": { "type": "number" }, "height": { "type": "number" }, "reading": { "type": "number" }, "shown_x": {"type": "number"}, "shown_y": {"type": "number"}, "hindered": { "type": "string" }, "doubtful": { "const": true } }
+          }
+        },
+        "lowest": { "type": "integer" },
+        "highest": { "type": "integer" }
       }
     },
     "view:board_milling": {

@@ -14,6 +14,7 @@
 #include "extrude.h"
 #include "fits.h"
 #include "flex.h"
+#include "height_map.h"
 #include "history.h"
 #include "holes.h"
 #include "joints.h"
@@ -74,6 +75,7 @@ inline std::vector<Walk> all() {
         plans(),
         cam(),
         board_milling(),
+        height_map(),
     };
 }
 

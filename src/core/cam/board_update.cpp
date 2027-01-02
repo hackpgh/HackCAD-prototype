@@ -310,6 +310,17 @@ Problem bring_up(const Model &before, Model &after, Job &job, const json::Value 
     return {};
 }
 
+// trace: R-CAM-037.C12
+/** A job that is made anew keeps whether it goes by a height map, and its grid; the heights were those of the old one. */
+void keep_height_maps(const Job &old, Job &fresh) {
+    for (auto &setup : fresh.setups)
+        if (const auto same = std::ranges::find(old.setups, setup.flip, &Setup::flip); same != old.setups.end()) {
+            setup.height_map = same->height_map;
+            if (!setup.height_map.heights.empty())
+                setup.height_map.clear("The job was made anew after the heights were measured, so they do not count any more. Measure the points again.");
+        }
+}
+
 } // namespace
 
 Hindrance hindrance_of(const Model &model, const electronics::Layout &layout, const std::function<bool()> &stop) {
@@ -415,6 +426,7 @@ Outcome update_board_job(const Model &before, const json::Value &args) {
         fresh.board_changes = std::move(job.board_changes);
         if (const auto old = places_of_pins(job); fresh.board_changes.empty() && !old.empty() && old != places_of_pins(fresh))
             fresh.board_changes.emplace_back(MOVED_PINS);
+        keep_height_maps(job, fresh);
         job = std::move(fresh);
     } else {
         if (auto problem = anew_problem(before, job); !problem.empty())
@@ -423,6 +435,7 @@ Outcome update_board_job(const Model &before, const json::Value &args) {
             return *std::move(refused);
         remember_board(before, job);
     }
+    drop_old_heights(job);
     result.model.jobs[place] = std::make_shared<const Job>(std::move(job));
     return result;
 }

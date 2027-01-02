@@ -1,6 +1,7 @@
 // What Update job does with a board of another size or thickness (R-CAM-038, R-CAM-036), and what the posting stops or says after it.
 #include "../cabinet_work.h"
 #include "../kicad/linked_text.h"
+#include "core/cam/height_commands.h"
 #include "core/cam/project_board.h"
 #include "project_board_work.h"
 
@@ -254,6 +255,33 @@ TEST(project_board_update, tabs_as_high_as_a_thinner_board_become_lower) {
     EXPECT_TRUE(holds_text(work.job().board_changes, "tabs of Outline")) << joined(work.job().board_changes);
     const auto posting = work.post();
     EXPECT_TRUE(posting.reasons.empty()) << reasons_of(posting);
+}
+
+// trace: R-CAM-037.C12, R-CAM-037.C11
+// tests: R-CAM-037/TC-4
+TEST(project_board_update, heights_are_measured_again_after_a_change_of_the_board) {
+    const auto machine = known_machine();
+    for (const auto *change : {R"("thickness":0.8)", R"("width":75)"}) {
+        NightLight work;
+        ASSERT_EQ(work.mill_board(), "");
+        const auto setup = json::Value{work.job().setups.at(0).id};
+        const json::Value machines{json::Array{cam::to_json(machine)}};
+        ASSERT_EQ(work.refused("change_height_map", {{"setup", setup}, {"on", {true}}}), "");
+        const auto view = cam::height_views().front().read(work, json::Value{json::Object{{"setup", setup}, {"machines", machines}}});
+        json::Array points;
+        for (std::size_t i = 1; i <= cam_work::list(view, "points").size(); ++i)
+            points.push_back(json::Value{json::Object{{"point", num(static_cast<double>(i))}, {"z", num(0.05)}}});
+        ASSERT_EQ(work.refused("set_heights", {{"setup", setup}, {"area", *view.member("area")}, {"place", *view.member("place")}, {"columns", *view.member("columns")}, {"rows", *view.member("rows")}, {"machines", machines}, {"points", {std::move(points)}}}), "");
+        ASSERT_TRUE(work.job().setups.at(0).height_map.complete()) << change;
+
+        work.put("set_board", change);
+        ASSERT_EQ(work.update(), "");
+        const auto &map = work.job().setups.at(0).height_map;
+        EXPECT_TRUE(map.on) << change; // so there is no G-code before somebody measures again or turns it off
+        EXPECT_EQ(map.count(), 0U) << change;
+        EXPECT_NE(map.dropped.find("Measure the points again"), std::string::npos) << map.dropped;
+        EXPECT_NE(reasons_of(work.post()).find("height"), std::string::npos) << reasons_of(work.post());
+    }
 }
 
 // trace: R-CAM-036.C5, R-CAM-011.C2, R-CAM-036.C13

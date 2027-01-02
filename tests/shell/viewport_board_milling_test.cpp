@@ -1,5 +1,6 @@
 // Import copper layers and the isolation of a circuit board in the window: the files and what they hold, the job they become, the narrow
-// gaps in the list and in the view, and a bit that fits them (R-CAM-035, R-CAM-036, SCR-CAM-05, DLG-CAM-07).
+// gaps in the list and in the view, and a bit that fits them (R-CAM-035, R-CAM-036, SCR-CAM-05, DLG-CAM-07),
+// and the heights of its copper, measured by hand or with a probe (R-CAM-037, DLG-CAM-06).
 #include "app_window.h"
 #include "bit_library.h"
 #include "board_import_panel.h"
@@ -11,6 +12,9 @@
 #include "cam_shop.h"
 #include "drawing_picture.h"
 #include "gap_layer.h"
+#include "height_dialog.h"
+#include "setup_sheet.h"
+#include "height_work.h"
 #include "isolation_panel.h"
 #include "job_overview.h"
 #include "joinery_table.h"
@@ -24,9 +28,12 @@
 #include <QComboBox>
 #include <QJsonArray>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QSpinBox>
+#include <QTableWidget>
 #include <QToolButton>
 
 #include <algorithm>
@@ -77,6 +84,29 @@ struct Boarding : cam_shop::Shop {
         return true;
     }
     bool make(const QStringList &all) const { return openImport() && give(all) && press(layers(), u"boardOk"_s) && settled(); }
+    HeightDialog *heights() const { return mode().boards().heights().dialog(); }
+    // Turns the height map of the open isolation on, which opens its dialog; over 2 × 2 points.
+    bool measure() const {
+        part<QRadioButton>(isolation(), u"heightMapOn"_s).click();
+        if (!settled() || !heights() || !heights()->isVisible())
+            return false;
+        part<QSpinBox>(*heights(), u"heightColumns"_s).setValue(2);
+        if (!settled())
+            return false;
+        part<QSpinBox>(*heights(), u"heightRows"_s).setValue(2);
+        return settled();
+    }
+    bool read(const QString &height) const {
+        auto &field = part<QLineEdit>(*heights(), u"heightReading"_s);
+        field.setText(height);
+        QTest::keyClick(&field, Qt::Key_Return); // Next point is the default button
+        return settled();
+    }
+    // The height map that the project keeps.
+    QJsonObject map() const {
+        const auto args = QJsonDocument(QJsonObject{{u"setup"_s, cam().setups.value(0).id}}).toJson();
+        return QJsonDocument::fromJson(project.query(u"height_map"_s, args).value_or(QByteArray())).object();
+    }
     CamJob cam() const { return CamJob::from(job()); }
     QStringList types(int setup) const {
         QStringList all;
@@ -101,6 +131,13 @@ private slots:
     void aCutThatDoesNotGoThroughTheCopperIsRefused();
     void whatTheMemberHasToCheckIsSaid();
     void copperThatIsNotReadIsNotLeftOutInSilence();
+    void theCopperIsMeasuredByHandPointByPoint();
+    void aHeightThatCannotBeRightIsNotTaken();
+    void theResultsOfAProbeAreLoaded();
+    void heightsTypedBeforeTheAnswerComeToTheirPoint();
+    void aHeightThatStandsOutIsConfirmedOrMeasuredAgain();
+    void noHeightGoesToAPointOfAnotherGrid();
+    void heightsThatDoNotFitTheZeroAreConfirmedTogether();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportBoardMillingTest)
@@ -331,6 +368,369 @@ void ViewportBoardMillingTest::copperThatIsNotReadIsNotLeftOutInSilence() {
     const auto said = shop.words(shop.layers(), u"boardProblem"_s);
     QVERIFY2(said.contains(u"clip path"_s), qPrintable(said));
     QVERIFY(!Boarding::part<QPushButton>(shop.layers(), u"boardOk"_s).isEnabled());
+}
+
+// trace: R-CAM-037.C1, R-CAM-037.C3, R-CAM-037.C6, R-CAM-037.C11, SCR-CAM-05.E6, DLG-CAM-06.E1, DLG-CAM-06.E2, DLG-CAM-06.E4, DLG-CAM-06.E5, DLG-CAM-06.S1, DLG-CAM-06.A1, DLG-CAM-06.I1, DLG-CAM-06.I2
+// tests: R-CAM-037/TC-2, R-CAM-037/TC-4
+void ViewportBoardMillingTest::theCopperIsMeasuredByHandPointByPoint() {
+    const Boarding shop;
+    QVERIFY(shop.make({u"top"_s, u"outline"_s}));
+    const auto &panel = shop.isolation();
+    QVERIFY(Boarding::part<QRadioButton>(panel, u"heightMapOff"_s).isChecked());
+    QVERIFY(!Boarding::part<QPushButton>(panel, u"heightMapOpen"_s).isVisible());
+    QVERIFY(shop.words(panel, u"SCR-CAM-05.E7"_s).contains(u"flat"_s));
+    Boarding::part<QRadioButton>(panel, u"heightMapOn"_s).click();
+    QVERIFY(shop.settled());
+    auto *dialog = shop.heights();
+    QVERIFY(dialog && dialog->isVisible());
+    QVERIFY(!dialog->isModal());
+    QVERIFY2(shop.words(*dialog, u"heightCount"_s).startsWith(u"0 of 15 points"_s), qPrintable(shop.words(*dialog, u"heightCount"_s))); // 5 × 3 is offered
+    QVERIFY(shop.words(panel, u"heightMapWords"_s).contains(u"No G-code"_s));
+    QVERIFY(!shop.words(panel, u"SCR-CAM-05.E7"_s).contains(u"lies flat"_s));
+
+    // No machine of the library has a probe that is confirmed, so the steps are those by hand, and the dialog says why.
+    const auto &method = Boarding::part<QComboBox>(*dialog, u"DLG-CAM-06.E2"_s);
+    QCOMPARE(method.count(), 1);
+    QCOMPARE(method.currentText(), u"Touch off by hand"_s);
+    QVERIFY(!shop.words(*dialog, u"heightWhy"_s).isEmpty());
+    QVERIFY(!Boarding::part<QPushButton>(*dialog, u"heightSave"_s).isVisible());
+
+    QVERIFY(shop.measure()); // the click does nothing more, as it is on
+    QVERIFY(shop.words(*dialog, u"heightCount"_s).startsWith(u"0 of 4 points"_s));
+    const auto guide = shop.words(*dialog, u"heightGuide"_s);
+    QVERIFY2(guide.startsWith(u"Move to point 1: X "_s) && guide.contains(u"Type the Z you read"_s), qPrintable(guide));
+    auto &units = Boarding::part<QComboBox>(*dialog, u"heightUnits"_s);
+    units.setCurrentIndex(0); // mm
+    for (const auto &height : {u"-0.04"_s, u"0,05"_s, u"0.02"_s}) // a comma is a point too
+        QVERIFY(shop.read(height));
+    QVERIFY2(shop.words(*dialog, u"heightCount"_s).startsWith(u"3 of 4 points"_s), qPrintable(shop.words(*dialog, u"heightCount"_s)));
+    QVERIFY(shop.words(*dialog, u"heightGuide"_s).startsWith(u"Move to point 4: "_s));
+    QCOMPARE(shop.words(*dialog, u"heightEnds"_s), u"Highest: point 2, +0.05 mm\nLowest: point 1, -0.04 mm"_s);
+    QVERIFY(shop.read(u"0"_s));
+    QVERIFY(shop.words(*dialog, u"heightGuide"_s).contains(u"All points are measured"_s));
+    QCOMPARE(shop.map()["count"_L1].toInt(), 4);
+    QVERIFY(shop.words(panel, u"heightMapWords"_s).startsWith(u"4 of 4 points"_s));
+
+    // The same values as a table, in which one is corrected and one taken away.
+    auto &table = Boarding::part<QTableWidget>(*dialog, u"heightTable"_s);
+    QCOMPARE(table.rowCount(), 4);
+    QCOMPARE(table.item(1, 3)->text().toDouble(), 0.05);
+    QVERIFY(table.item(1, 3)->data(Qt::AccessibleTextRole).toString().startsWith(u"Point 2, "_s));
+    table.item(1, 3)->setText(u"0.06"_s);
+    QVERIFY(shop.settled());
+    QCOMPARE(shop.map()["points"_L1].toArray()[1].toObject()["height"_L1].toDouble(), 0.06);
+    table.item(2, 3)->setText({});
+    QVERIFY(shop.settled());
+    QCOMPARE(shop.map()["count"_L1].toInt(), 3);
+
+    QVERIFY(Boarding::press(*dialog, u"heightOff"_s));
+    QVERIFY(shop.settled());
+    QVERIFY(!dialog->isVisible());
+    QVERIFY(Boarding::part<QRadioButton>(panel, u"heightMapOff"_s).isChecked());
+    QVERIFY(!shop.map()["on"_L1].toBool());
+    QVERIFY(shop.words(panel, u"SCR-CAM-05.E7"_s).contains(u"lies flat"_s));
+}
+
+// trace: R-CAM-037.C7, DLG-CAM-06.S2
+// tests: R-CAM-037/TC-3
+void ViewportBoardMillingTest::aHeightThatCannotBeRightIsNotTaken() {
+    const Boarding shop;
+    QVERIFY(shop.make({u"top"_s, u"outline"_s}));
+    QVERIFY(shop.measure());
+    const auto &dialog = *shop.heights();
+    Boarding::part<QComboBox>(dialog, u"heightUnits"_s).setCurrentIndex(0);
+    QVERIFY(shop.read(u"0.01"_s));
+    QVERIFY(shop.read(u"-2.4"_s));
+    const auto said = shop.words(dialog, u"heightMessage"_s);
+    QVERIFY2(said.contains(u"oint 2"_s) && said.contains(u"2.4 mm"_s), qPrintable(said));
+    QVERIFY(shop.words(dialog, u"heightGuide"_s).startsWith(u"Move to point 2: "_s)); // it stays there
+    QCOMPARE(shop.map()["count"_L1].toInt(), 1);
+    QVERIFY(shop.read(u"deep"_s));
+    QVERIFY2(shop.words(dialog, u"heightMessage"_s).contains(u"point 2 as a number"_s), qPrintable(shop.words(dialog, u"heightMessage"_s)));
+    QCOMPARE(shop.map()["count"_L1].toInt(), 1);
+    QVERIFY(shop.read(u"0.02"_s));
+    QVERIFY(shop.words(dialog, u"heightMessage"_s).isEmpty());
+    QCOMPARE(shop.map()["count"_L1].toInt(), 2);
+
+    // In inches the same digits are another height.
+    Boarding::part<QComboBox>(dialog, u"heightUnits"_s).setCurrentIndex(1);
+    QVERIFY(shop.read(u"0.01"_s));
+    QVERIFY(std::abs(shop.map()["points"_L1].toArray()[2].toObject()["height"_L1].toDouble() - 0.254) < 1e-9);
+}
+
+// trace: R-CAM-037.C2, R-CAM-037.C6, DLG-CAM-06.E3
+// tests: R-CAM-037/TC-2, R-CAM-037/TC-3
+void ViewportBoardMillingTest::theResultsOfAProbeAreLoaded() {
+    const Boarding shop;
+    QVERIFY(shop.make({u"top"_s, u"outline"_s}));
+    QVERIFY(shop.measure());
+    auto map = shop.map(); // as the core would answer for a machine with a probe; that it does is checked there
+    map["method"_L1] = u"probe"_s;
+    map["file"_L1] = QJsonObject{{u"name"_s, u"lamp.nc"_s}, {u"text"_s, u"G38.2 Z-3 F50\n"_s}};
+
+    QTemporaryDir folder;
+    const auto results = folder.filePath(u"results.txt"_s);
+    QFile file(results);
+    QVERIFY(file.open(QIODevice::WriteOnly) && file.write("1 2 -0.01\n") > 0);
+    file.close();
+    QByteArray saved;
+    HeightDialog dialog({.save =
+                             [&saved](QWidget &, const QString &name, const QByteArray &bytes) {
+                                 saved = bytes;
+                                 return u"Saved as "_s + name;
+                             },
+                         .open = [&results](QWidget &) { return results; }});
+    QList<std::pair<QString, QJsonObject>> sent;
+    connect(&dialog, &HeightDialog::wanted, &dialog, [&sent](const QString &command, const QJsonObject &args) { sent.append({command, args}); });
+    dialog.begin(u"setup-1"_s, {{u"id"_s, u"probing"_s}});
+    dialog.showMap(map);
+    dialog.show();
+    settleLayout();
+    auto &method = Boarding::part<QComboBox>(dialog, u"DLG-CAM-06.E2"_s);
+    QCOMPARE(method.count(), 2);
+    QCOMPARE(method.currentText(), u"Probe"_s);
+    QVERIFY(!Boarding::part<QLineEdit>(dialog, u"heightReading"_s).isVisible());
+    QVERIFY(Boarding::press(dialog, u"heightSave"_s));
+    QCOMPARE(saved, "G38.2 Z-3 F50\n"_ba);
+    QCOMPARE(shop.words(dialog, u"heightSaved"_s), u"Saved as lamp.nc"_s);
+    QVERIFY(Boarding::press(dialog, u"heightLoad"_s));
+    QCOMPARE(sent.size(), 1);
+    QCOMPARE(sent[0].first, u"load_heights"_s);
+    QCOMPARE(sent[0].second["text"_L1].toString(), u"1 2 -0.01\n"_s);
+    QCOMPARE(sent[0].second["setup"_L1].toString(), u"setup-1"_s);
+    QCOMPARE(sent[0].second["place"_L1], map["place"_L1]);
+    dialog.refuse(u"The file has 14 points, and the grid has 15."_s);
+    QVERIFY(shop.words(dialog, u"heightMessage"_s).contains(u"14 points"_s));
+
+    method.setCurrentIndex(1); // by hand is always possible
+    settleLayout();
+    QVERIFY(Boarding::part<QLineEdit>(dialog, u"heightReading"_s).isVisible());
+    map.remove("file"_L1);
+    map["noFile"_L1] = u"Point 2 lies beside the blank."_s;
+    dialog.showMap(map);
+    method.setCurrentIndex(0);
+    settleLayout();
+    QVERIFY(!Boarding::part<QPushButton>(dialog, u"heightSave"_s).isEnabled());
+    QVERIFY(shop.words(dialog, u"heightWhy"_s).contains(u"beside the blank"_s));
+}
+
+// The view is worked out in the background, so a member who knows the heights types faster than it answers.
+// trace: R-CAM-037.C3, DLG-CAM-06.E4
+// tests: R-CAM-037/TC-2
+void ViewportBoardMillingTest::heightsTypedBeforeTheAnswerComeToTheirPoint() {
+    const Boarding shop;
+    QVERIFY(shop.make({u"top"_s, u"outline"_s}));
+    QVERIFY(shop.measure());
+    auto map = shop.map();
+    map["units"_L1] = u"mm"_s;
+    HeightDialog dialog({.save = {}, .open = {}});
+    QList<QJsonObject> sent;
+    QString refusal;
+    connect(&dialog, &HeightDialog::wanted, &dialog, [&](const QString &, const QJsonObject &args) {
+        sent.append(args);
+        if (!refusal.isEmpty())
+            dialog.refuse(refusal);
+    });
+    dialog.begin(u"setup-1"_s, {{u"id"_s, u"bench"_s}});
+    dialog.showMap(map);
+    dialog.show();
+    settleLayout();
+    auto &field = Boarding::part<QLineEdit>(dialog, u"heightReading"_s);
+    const auto keys = [&field](const QString &text, bool isEntered = true) {
+        QTest::keyClicks(&field, text);
+        if (isEntered)
+            QTest::keyClick(&field, Qt::Key_Return);
+    };
+    const auto last = [&sent] { return sent.last()["points"_L1].toArray()[0].toObject(); };
+    // What the core says once it has worked the map out with the heights of the first points.
+    const auto answer = [&](const QList<double> &heights) {
+        auto points = map["points"_L1].toArray();
+        for (qsizetype i = 0; i < heights.size(); ++i) {
+            auto one = points[i].toObject();
+            one["height"_L1] = one["reading"_L1] = heights[i];
+            points[i] = one;
+        }
+        map["points"_L1] = points;
+        map["count"_L1] = heights.size();
+        dialog.showMap(map);
+    };
+
+    keys(u"-0.04"_s);
+    QCOMPARE(last()["point"_L1].toInt(), 1);
+    QCOMPARE(last()["z"_L1].toDouble(), -0.04);
+    keys(u"-0.05"_s); // nothing has answered yet
+    QCOMPARE(sent.size(), 2);
+    QCOMPARE(last()["point"_L1].toInt(), 2);
+    QCOMPARE(last()["z"_L1].toDouble(), -0.05);
+    QVERIFY(shop.words(dialog, u"heightGuide"_s).startsWith(u"Move to point 3: "_s));
+    // The answer comes while the next height is typed: what stands there stays, with its minus.
+    keys(u"-"_s, false);
+    answer({-0.04});
+    QCOMPARE(field.text(), u"-"_s);
+    QVERIFY(shop.words(dialog, u"heightGuide"_s).startsWith(u"Move to point 3: "_s));
+    answer({-0.04, -0.05});
+    keys(u"0.06"_s);
+    QCOMPARE(last()["point"_L1].toInt(), 3);
+    QCOMPARE(last()["z"_L1].toDouble(), -0.06);
+
+    // A height that is refused stays there to be corrected.
+    refusal = u"Point 4 is 2.4 mm low."_s;
+    keys(u"-2.4"_s);
+    QCOMPARE(last()["point"_L1].toInt(), 4);
+    QCOMPARE(field.text(), u"-2.4"_s);
+    QVERIFY(shop.words(dialog, u"heightGuide"_s).startsWith(u"Move to point 4: "_s));
+    refusal.clear();
+    answer({-0.04, -0.05, -0.06});
+    QVERIFY(shop.words(dialog, u"heightMessage"_s).contains(u"2.4 mm low"_s));
+    keys(u"-0.02"_s); // over the refused one
+    QCOMPARE(last()["point"_L1].toInt(), 4);
+    QCOMPARE(last()["z"_L1].toDouble(), -0.02);
+
+    // Another grid has other places: nothing is taken before they are known.
+    answer({-0.04, -0.05, -0.06, -0.02});
+    const auto count = sent.size();
+    Boarding::part<QSpinBox>(dialog, u"heightColumns"_s).setValue(3);
+    QCOMPARE(sent.size(), count + 1);
+    QVERIFY(!field.isEnabled());
+    QVERIFY(!Boarding::part<QTableWidget>(dialog, u"heightTable"_s).isEnabled());
+    map["columns"_L1] = 3;
+    dialog.showMap(map);
+    QVERIFY(field.isEnabled());
+}
+
+// trace: R-CAM-037.C28, DLG-CAM-06.E4
+// tests: R-CAM-037/TC-14
+void ViewportBoardMillingTest::noHeightGoesToAPointOfAnotherGrid() {
+    const Boarding shop;
+    QVERIFY(shop.make({u"top"_s, u"outline"_s}));
+    QVERIFY(shop.measure());
+    auto &dialog = *shop.heights();
+    auto &field = Boarding::part<QLineEdit>(dialog, u"heightReading"_s);
+    auto &columns = Boarding::part<QSpinBox>(dialog, u"heightColumns"_s);
+
+    // Another grid, and the dialog is closed and opened before its points are known.
+    columns.setValue(3);
+    QVERIFY(!field.isEnabled());
+    dialog.close();
+    QVERIFY(Boarding::press(shop.isolation(), u"heightMapOpen"_s));
+    QVERIFY(dialog.isVisible());
+    QVERIFY(!field.isEnabled());
+    QVERIFY(!Boarding::part<QTableWidget>(dialog, u"heightTable"_s).isEnabled());
+    QVERIFY(shop.settled());
+    QVERIFY(field.isEnabled());
+    QCOMPARE(columns.value(), 3);
+
+    // The change is undone in the main window, and a height is typed for what the dialog still shows.
+    for (const bool isUndo : {true, false}) {
+        const int shown = columns.value();
+        isUndo ? shop.project.undo() : shop.project.redo();
+        QCOMPARE(columns.value(), shown);
+        field.setText(u"0.02"_s);
+        QTest::keyClick(&field, Qt::Key_Return);
+        const auto said = shop.words(dialog, u"heightMessage"_s);
+        QVERIFY2(said.contains(isUndo ? u"The grid has 2 columns and 2 rows now"_s : u"The grid has 3 columns and 2 rows now"_s), qPrintable(said));
+        QVERIFY(shop.settled());
+        QCOMPARE(columns.value(), isUndo ? 2 : 3);
+        QCOMPARE(shop.map()["count"_L1].toInt(), 0);
+    }
+    QVERIFY(shop.read(u"0.02"_s));
+    QCOMPARE(shop.map()["count"_L1].toInt(), 1);
+}
+
+// trace: R-CAM-037.C22, DLG-CAM-06.E6, DLG-CAM-06.E8, DLG-CAM-06.S6
+// tests: R-CAM-037/TC-13, R-CAM-037/TC-15
+void ViewportBoardMillingTest::heightsThatDoNotFitTheZeroAreConfirmedTogether() {
+    const Boarding shop;
+    QVERIFY(shop.make({u"top"_s, u"outline"_s}));
+    QVERIFY(shop.measure());
+    const auto &dialog = *shop.heights();
+    QVERIFY2(shop.words(dialog, u"heightZero"_s).contains(u"lower than the zero is a minus number"_s), qPrintable(shop.words(dialog, u"heightZero"_s)));
+    Boarding::part<QComboBox>(dialog, u"heightUnits"_s).setCurrentIndex(1); // inches by mistake
+    for (int point = 1; point <= 4; ++point)
+        QVERIFY(shop.read(u"-0.05"_s));
+    const auto &confirm = Boarding::part<QPushButton>(dialog, u"heightConfirm"_s);
+    // First the unit, with an answer of its own, then that the heights are far from the zero.
+    const auto unit = shop.words(dialog, u"heightMessage"_s);
+    QVERIFY2(unit.contains(u"All 4 heights were entered in inches, but the machine works in mm."_s) && unit.contains(u"-0.05 in is -1.27 mm"_s), qPrintable(unit));
+    QVERIFY(confirm.isVisible());
+    QCOMPARE(confirm.text(), u"They were read in inches"_s);
+    QVERIFY(shop.words(dialog, u"heightCount"_s).contains(u"until the heights are measured again or confirmed"_s));
+    QVERIFY(shop.words(dialog, u"heightGuide"_s).contains(u"a question about all of them"_s));
+    QVERIFY(Boarding::press(dialog, u"heightConfirm"_s));
+    QVERIFY(shop.settled());
+    const auto said = shop.words(dialog, u"heightMessage"_s);
+    QVERIFY2(said.contains(u"-1.27 mm, entered as -0.05 in"_s) && said.contains(u"zero of the job"_s), qPrintable(said));
+    QVERIFY(confirm.isVisible());
+    QCOMPARE(confirm.text(), u"These heights are right"_s);
+    QVERIFY(shop.words(dialog, u"heightGuide"_s).contains(u"a question about all of them"_s));
+    QVERIFY(Boarding::press(dialog, u"heightConfirm"_s));
+    QVERIFY(shop.settled());
+    QVERIFY(!confirm.isVisible());
+    QVERIFY(shop.words(dialog, u"heightMessage"_s).isEmpty());
+
+    // The unit of one is put right, and the others are asked about again.
+    Boarding::part<QComboBox>(dialog, u"heightUnits"_s).setCurrentIndex(0);
+    Boarding::part<QTableWidget>(dialog, u"heightTable"_s).item(3, 3)->setText(u"-0.05"_s);
+    QVERIFY(shop.settled());
+    QVERIFY(confirm.isVisible());
+    QCOMPARE(confirm.text(), u"They were read in inches"_s);
+    QVERIFY2(shop.words(dialog, u"heightMessage"_s).contains(u"3 of 4 heights were entered in inches"_s), qPrintable(shop.words(dialog, u"heightMessage"_s)));
+}
+
+// trace: R-CAM-037.C21, R-CAM-037.C22, R-CAM-037.C27, DLG-CAM-06.E6, DLG-CAM-06.E8, DLG-CAM-06.E9, DLG-CAM-06.S6, SCR-CAM-05.E6, R-CAM-028.C2
+// tests: R-CAM-037/TC-8, R-CAM-037/TC-9
+void ViewportBoardMillingTest::aHeightThatStandsOutIsConfirmedOrMeasuredAgain() {
+    const Boarding shop;
+    QVERIFY(shop.make({u"top"_s, u"outline"_s}));
+    const auto steps = [&shop] { return SetupSheet::steps(shop.cam(), 0, {}).join(u'\n'); };
+    QVERIFY2(!steps().contains(u"measur"_s), qPrintable(steps()));
+    QVERIFY(shop.measure());
+    const auto &dialog = *shop.heights();
+    Boarding::part<QSpinBox>(dialog, u"heightColumns"_s).setValue(3);
+    QVERIFY(shop.settled());
+    Boarding::part<QSpinBox>(dialog, u"heightRows"_s).setValue(3);
+    QVERIFY(shop.settled());
+
+    // Where Z is set and which side lies up, where the heights are typed and loaded.
+    const auto before = shop.words(dialog, u"heightBefore"_s), zero = shop.words(dialog, u"heightZero"_s), side = shop.words(dialog, u"heightSide"_s);
+    QVERIFY2(before.contains(u"spindle off"_s), qPrintable(before));
+    QVERIFY2(zero.contains(u"front-left corner"_s) && zero.contains(u"after every bit change"_s), qPrintable(zero));
+    QVERIFY2(side.startsWith(u"Setup "_s + shop.cam().setups[0].name) && side.contains(u"up when the job begins"_s), qPrintable(side));
+    QVERIFY2(steps().contains(u"at the spot where it was set for measuring"_s) && steps().contains(u"front-left corner"_s), qPrintable(steps()));
+
+    auto &confirm = Boarding::part<QPushButton>(dialog, u"heightConfirm"_s);
+    auto &units = Boarding::part<QComboBox>(dialog, u"heightUnits"_s);
+    units.setCurrentIndex(0);
+    for (int point = 1; point <= 9; ++point) {
+        units.setCurrentIndex(point == 5 ? 1 : 0); // inches were chosen for one that was read in mm
+        QVERIFY(shop.read(point == 5 ? u"-0.05"_s : u"0.01"_s));
+    }
+    QCOMPARE(confirm.text(), u"They were read in inches"_s);
+    QVERIFY(Boarding::press(dialog, u"heightConfirm"_s));
+    QVERIFY(shop.settled());
+    const auto said = shop.words(dialog, u"heightMessage"_s);
+    QVERIFY2(said.contains(u"Point 5 is "_s) && said.contains(u"Measure it again, or confirm it if it is right."_s), qPrintable(said));
+    QVERIFY(confirm.isVisible());
+    QCOMPARE(confirm.text(), u"Point 5 is right"_s);
+    QVERIFY2(shop.words(dialog, u"heightCount"_s).contains(u"no G-code for this setup until point 5"_s), qPrintable(shop.words(dialog, u"heightCount"_s)));
+    QVERIFY(!shop.words(dialog, u"heightGuide"_s).contains(u"All points are measured"_s));
+    QVERIFY2(shop.words(shop.isolation(), u"heightMapWords"_s).contains(u"Point 5 is "_s), qPrintable(shop.words(shop.isolation(), u"heightMapWords"_s)));
+
+    QVERIFY(Boarding::press(dialog, u"heightConfirm"_s));
+    QVERIFY(shop.settled());
+    QVERIFY(!confirm.isVisible());
+    QVERIFY(shop.words(dialog, u"heightMessage"_s).isEmpty());
+    QVERIFY(shop.words(dialog, u"heightGuide"_s).contains(u"All points are measured"_s));
+    shop.project.undo();
+    QVERIFY(shop.settled());
+    QVERIFY(confirm.isVisible());
+
+    // Measured again, it needs nobody to confirm it.
+    units.setCurrentIndex(0);
+    Boarding::part<QTableWidget>(dialog, u"heightTable"_s).item(4, 3)->setText(u"-0.05"_s);
+    QVERIFY(shop.settled());
+    QVERIFY(!confirm.isVisible());
+    QVERIFY(shop.words(dialog, u"heightMessage"_s).isEmpty());
 }
 
 QTEST_MAIN(ViewportBoardMillingTest)

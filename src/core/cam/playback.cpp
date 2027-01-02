@@ -40,7 +40,7 @@ double Playback::cut(Stock &stock, const Step &step, double part) const {
     auto &side = stock.side(with.lying.side());
     const double cell = side.grid().cell, radius = with.bit.radius() / cell;
     double looked = 0;
-    for (const auto &stroke : strokes_of(with.lying, step.from, step.from_z, step.move, part)) {
+    for (const auto &stroke : strokes_in_stock(with.lying, step, part)) {
         // Pointed and round ends go down in many small steps, and each of them looks at all cells under the bit.
         const double steps = with.bit.flat() ? 1 : std::max(1.0, std::abs(stroke.to_z - stroke.from_z) / STEP_DOWN);
         looked += 2 * radius * cutting::apart(stroke.from, stroke.to) / cell + 4 * radius * radius * steps;

@@ -142,6 +142,8 @@ json::Value operation_json(const Operation &operation, const Toolpath &path, con
         warnings.push_back(text(one));
     for (const auto &one : path.blocks)
         warnings.push_back(text(one + "."));
+    if (!path.unlevelled.empty())
+        warnings.push_back(text(path.unlevelled));
     json::Object result{{"id", text(operation.id)},
                         {"state", text(word_of(path.progress))},
                         {"problem", text(path.problem)},

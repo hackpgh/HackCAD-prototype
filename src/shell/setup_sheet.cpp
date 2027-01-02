@@ -368,7 +368,11 @@ QStringList SetupSheet::steps(const CamJob &job, qsizetype setup, const Run &run
         if (shown.turn["kind"_L1].toString() != "stays"_L1 && !sentence.isEmpty())
             steps.prepend(sentence);
     }
-    const auto height = heightOf(shown);
+    // trace: R-CAM-037.C21
+    const bool hasHeights = !shown.heightZero.isEmpty();
+    if (hasHeights)
+        steps << tr("The isolation follows measured heights. %1").arg(shown.heightZero);
+    const auto height = hasHeights ? heightOf(shown) + u' ' + tr("at the spot where it was set for measuring") : heightOf(shown);
     const auto &report = run.report;
     auto next = shown.operations.begin();
     bool isFirst = true;

@@ -2,7 +2,9 @@
 #include "core/cam/board_commands.h"
 #include "core/cam/cam.h"
 #include "core/cam/choice.h"
+#include "core/cam/gcode_header.h"
 #include "core/cam/grip.h"
+#include "core/cam/height_spot.h"
 #include "core/cam/job_key.h"
 #include "core/cam/machine.h"
 #include "core/cam/material.h"
@@ -88,7 +90,7 @@ json::Value grip_json(const Grip &grip, const Frame &frame) {
     return {json::Object{{"state", text(name_of(grip.state))}, {"text", text(grip.text)}, {"reasons", {std::move(reasons)}}, {"key", text(grip.key)}, {"confirmed", {grip.confirmed}}, {"holds", {std::move(holds)}}}};
 }
 
-json::Value setup_json(const Model &model, const Job &job, std::size_t place, const Placed &placed, const Remaining *left, const Material &material, const Stop &stop) {
+json::Value setup_json(const Model &model, const Job &job, std::size_t place, const Placed &placed, const Remaining *left, const Material &material, const Machine *machine, const Stop &stop) {
     const auto &setup = job.setups[place];
     json::Array pins, operations, notes;
     for (const auto &pin : setup.pins)
@@ -111,6 +113,8 @@ json::Value setup_json(const Model &model, const Job &job, std::size_t place, co
     for (auto &note : left ? notes_of(model, job, *placed.blank, setup, stop) : std::vector<std::string>{})
         notes.push_back(text(std::move(note)));
     result.emplace("notes", json::Value{std::move(notes)});
+    if (setup.height_map.on)
+        result.emplace("heightZero", text(same_spot_text(job, setup.name, machine && measures_bits(*machine), model.units) + " " + spot_gone_text()));
     result.emplace("turn", turn_json(model, job, place_of(job, setup.id), placed, stop));
     return {std::move(result)};
 }
@@ -181,7 +185,7 @@ json::Value job_json(const Model &model, const eval::Plan &plan, const Job &job,
     for (const auto &tool : job.tools)
         tools.push_back(tool_json(tool));
     for (std::size_t i = 0; i < job.setups.size(); ++i)
-        setups.push_back(setup_json(model, job, i, placed, left.empty() ? nullptr : &left[i], material, stop));
+        setups.push_back(setup_json(model, job, i, placed, left.empty() ? nullptr : &left[i], material, machine, stop));
     json::Object result{
         {"id", text(job.id)},
         {"name", text(job.name)},

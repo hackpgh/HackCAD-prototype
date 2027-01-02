@@ -103,6 +103,8 @@ struct Toolpath {
     bool stopped = false;
     std::vector<std::string> blocks = {};        ///< Why no file may be written although there is a path (R-CAM-035 C8); each without a full stop.
     std::optional<Isolated> isolated = {};       ///< Of an isolation.
+    std::shared_ptr<const Surface> level = {};   ///< The measured surface that an isolation follows; nothing when it is cut flat (R-CAM-037).
+    std::string unlevelled = {};                 ///< Why it is cut flat although the height map is on: no file may be written then.
 };
 
 /** What every operation of a job shares. */

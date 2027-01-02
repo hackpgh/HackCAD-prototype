@@ -8,6 +8,7 @@
 #include "core/cabinets/cabinets.h"
 #include "core/cam/board_commands.h"
 #include "core/cam/cam.h"
+#include "core/cam/height_commands.h"
 #include "core/drawing/views.h"
 #include "core/electronics/module.h"
 #include "core/exchange/import_commands.h"
@@ -103,6 +104,7 @@ const std::vector<Module> &modules() {
         {"plans", plans::commands(), plans::views(), plans::apart_views()},
         {"cam", cam::commands(), cam::views(), cam::apart_views()},
         {"board_milling", cam::board_commands(), cam::board_views(), cam::board_apart_views()},
+        {"height_map", cam::height_commands(), cam::height_views(), cam::height_apart_views()},
         {"exchange", exchange::commands(), exchange::views(), {}},
         {"drawing", drawing::commands(), drawing::views(), drawing::apart_views()},
         {"electronics", electronics::commands(), electronics::views(), electronics::apart_views()},
