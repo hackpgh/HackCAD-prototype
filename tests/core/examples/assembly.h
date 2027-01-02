@@ -38,6 +38,9 @@ inline Set assembly() {
     list.push_back({"add_drive", R"({"mate":"mate-2"})"});
     list.push_back({"edit_drive", R"({"drive":"drive-1","speed":-30})"});
     list.push_back({"drive_joint", R"({"mate":"mate-2","value":90})"});
+    list.push_back({"add_study", R"({"kind":"turn","mate":"mate-2"})"});
+    list.push_back({"edit_study", R"({"study":"study-1","plots":[{"mate":"mate-1","freedom":"travel"}]})"});
+    list.push_back({"delete_studies", R"({"studies":["study-1"]})"});
     list.push_back({"delete_drives", R"({"drives":["drive-1"]})"});
     list.push_back({"delete_links", R"({"links":["link-1"]})"});
     list.push_back({"delete_mates", R"({"mates":["mate-1","mate-2"]})"});

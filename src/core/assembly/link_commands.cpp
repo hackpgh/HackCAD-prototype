@@ -115,18 +115,6 @@ Tried edit_link(const Model &before, const json::Value &args) {
     return result;
 }
 
-/** Takes entries out of a list of links or drives by the IDs in `args.<field>`; the first that is not there otherwise. */
-template <typename T> std::optional<std::string> take_out(std::vector<std::shared_ptr<const T>> &all, const json::Value &args, const char *field) {
-    for (const auto &id : *args.member(field)->as<json::Array>())
-        if (std::erase_if(all, [&](const auto &one) { return one->id == *id.as<std::string>(); }) == 0)
-            return *id.as<std::string>();
-    return std::nullopt;
-}
-std::string counted(const json::Value &args, const char *field, const std::string &one, const char *many) {
-    const auto count = args.member(field)->as<json::Array>()->size();
-    return count == 1 ? one : std::to_string(count) + many;
-}
-
 core::command_support::Outcome delete_links(const Model &before, const json::Value &args) {
     Applied result{before, {}};
     if (const auto wrong = take_out(result.model.links, args, "links"))
@@ -229,18 +217,7 @@ std::variant<Driven, Clash> drive_joint(const Model &before, const json::Value &
     put(driven.model, there, solved);
     if (std::abs(driven.value - value) <= REACHED)
         return driven;
-    const auto freedom_name = solver::freedoms(mate->type)[*freedom];
-    driven.stopped = words(before, *mate) + " stopped at " + value_words(before, freedom_name, driven.value);
-    const auto *stop = solved.stop && solved.arrived ? &*solved.stop : nullptr;
-    if (!stop) {
-        driven.stopped += ": the parts cannot move further that way.";
-        return driven;
-    }
-    const auto held_by = find_mate(before, there.mates[stop->way.link]);
-    const auto &range = there.assembly.links[stop->way.link].ranges[stop->way.freedom];
-    const auto end = value_words(before, solver::freedoms(held_by->type)[stop->way.freedom], stop->highest ? range.highest : range.lowest);
-    driven.stopped += held_by == mate ? ", its " + std::string(stop->highest ? "highest" : "lowest") + " value."
-                                      : ", because " + words(before, *held_by) + " is at its limit of " + end + ".";
+    driven.stopped = stopped_words(before, there, {*link, *freedom}, solved);
     return driven;
 }
 

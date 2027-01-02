@@ -179,6 +179,9 @@
         { "$ref": "#/$defs/command:add_drive" },
         { "$ref": "#/$defs/command:edit_drive" },
         { "$ref": "#/$defs/command:delete_drives" },
+        { "$ref": "#/$defs/command:add_study" },
+        { "$ref": "#/$defs/command:edit_study" },
+        { "$ref": "#/$defs/command:delete_studies" },
         { "$ref": "#/$defs/command:drive_joint" },
         { "$ref": "#/$defs/command:repeat_mate" },
         { "$ref": "#/$defs/command:add_automatic_mates" },
@@ -4233,6 +4236,59 @@
         }
       }
     },
+    "command:add_study": {
+      "description": "Adds a motion study (R-MOT-008, R-MOT-010): what is asked of the movement, never its result. `turn` is one turn of the motor on `mate`, or of the first motor; `travel` brings every joint to its limits; `press` presses each switch through the cap over it; `custom` takes `rows`.",
+      "properties": {
+        "type": { "const": "add_study" },
+        "args": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "$ref": "#/$defs/study_kind" },
+            "mate": { "$ref": "#/$defs/id" },
+            "name": { "type": "string" },
+            "plots": { "$ref": "#/$defs/study_plots" },
+            "collisions": { "type": "boolean" },
+            "references": { "type": "boolean" },
+            "rows": { "$ref": "#/$defs/study_rows" }
+          }
+        }
+      }
+    },
+    "command:edit_study": {
+      "description": "Changes a motion study: its name, which curves it shows, what it checks, or the values of a custom one.",
+      "properties": {
+        "type": { "const": "edit_study" },
+        "args": {
+          "type": "object",
+          "required": ["study"],
+          "additionalProperties": false,
+          "properties": {
+            "study": { "$ref": "#/$defs/id" },
+            "name": { "type": "string" },
+            "plots": { "$ref": "#/$defs/study_plots" },
+            "collisions": { "type": "boolean" },
+            "references": { "type": "boolean" },
+            "rows": { "$ref": "#/$defs/study_rows" }
+          }
+        }
+      }
+    },
+    "command:delete_studies": {
+      "description": "Takes motion studies away; the parts stay where they are.",
+      "properties": {
+        "type": { "const": "delete_studies" },
+        "args": {
+          "type": "object",
+          "required": ["studies"],
+          "additionalProperties": false,
+          "properties": {
+            "studies": { "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
     "command:drive_joint": {
       "description": "Brings a joint to a value, with all that is linked to it (R-MOT-002 C4). It stops where a limit or the parts stop it, and a notice says at which value.",
       "properties": {
@@ -7375,6 +7431,52 @@
         "typed": { "type": "boolean" }
       }
     },
+    "study_kind": { "description": "What a motion study moves: one turn of a motor, all joints to their limits, all switches, or values over time.", "enum": ["turn", "travel", "press", "custom"] },
+    "joint_way": {
+      "description": "A free movement of a joint, as its type names it: `travel`, `turn`, `x`, `y`, `tilt_x`, `tilt_y`.",
+      "type": "object",
+      "required": ["mate", "freedom"],
+      "additionalProperties": false,
+      "properties": { "mate": { "$ref": "#/$defs/id" }, "freedom": { "type": "string" } }
+    },
+    "study_plots": { "description": "The curves that a study shows; none for the one that HackCAD picks.", "type": "array", "items": { "$ref": "#/$defs/joint_way" } },
+    "study_rows": {
+      "description": "The joints that a custom study moves: each goes evenly from one value to the next, in seconds and in mm or degrees.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["mate", "freedom", "keys"],
+        "additionalProperties": false,
+        "properties": {
+          "mate": { "$ref": "#/$defs/id" },
+          "freedom": { "type": "string" },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["time", "value"],
+              "additionalProperties": false,
+              "properties": { "time": { "type": "number", "minimum": 0, "maximum": 600 }, "value": { "type": "number", "minimum": -1000000, "maximum": 1000000 } }
+            }
+          }
+        }
+      }
+    },
+    "motion_study": {
+      "description": "A motion study (M-MOT-1): what was asked, without a result. `mate` is the joint with the motor of a study `turn`. Fields that are not listed are kept.",
+      "type": "object",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "kind": { "$ref": "#/$defs/study_kind" },
+        "mate": { "$ref": "#/$defs/id" },
+        "plots": { "$ref": "#/$defs/study_plots" },
+        "collisions": { "type": "boolean" },
+        "references": { "type": "boolean" },
+        "rows": { "$ref": "#/$defs/study_rows" }
+      }
+    },
     "sub_assembly": {
       "description": "A sub-assembly (R-ASM-002): the instances that have it as `parent` belong to it. Fields that are not listed are kept.",
       "type": "object",
@@ -7737,7 +7839,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly", "mate", "placing", "link", "drive"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly", "mate", "placing", "link", "drive", "study"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -7817,6 +7919,7 @@
         "placings": { "description": "The constraints that position parts (R-ASM-011). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/placing" } },
         "links": { "description": "The links between joints (M-MOT-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/motion_link" } },
         "drives": { "description": "The motors on joints (M-MOT-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/motor_drive" } },
+        "studies": { "description": "The motion studies (M-MOT-1), without their results. Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/motion_study" } },
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
         "jobs": { "description": "The machining jobs, in the order they were made (M-CAM-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/cam_job" } },
         "netlist": { "description": "The netlist of an electronics project (A-ELEC-1 K1). Missing until the first layout or part makes it.", "$ref": "#/$defs/netlist" },
@@ -9444,6 +9547,38 @@
     "query:interference_key": {
       "description": "The arguments of the view `interference_key` of hc_query(): none.",
       "$ref": "#/$defs/no_arguments"
+    },
+    "query:studies": {
+      "description": "The arguments of the view `studies` of hc_query(): none.",
+      "$ref": "#/$defs/no_arguments"
+    },
+    "query:study_key": {
+      "description": "The arguments of the view `study_key` of hc_query(): the motion study.",
+      "type": "object",
+      "required": ["study"],
+      "additionalProperties": false,
+      "properties": { "study": { "$ref": "#/$defs/id" } }
+    },
+    "query:motion_study": {
+      "description": "The arguments of the view `motion_study` of hc_query(): the motion study that is run.",
+      "type": "object",
+      "required": ["study"],
+      "additionalProperties": false,
+      "properties": { "study": { "$ref": "#/$defs/id" } }
+    },
+    "query:button_presses": {
+      "description": "The arguments of the view `button_presses` of hc_query(): the motion study, of the kind `press`.",
+      "type": "object",
+      "required": ["study"],
+      "additionalProperties": false,
+      "properties": { "study": { "$ref": "#/$defs/id" } }
+    },
+    "query:motion_collisions": {
+      "description": "The arguments of the view `motion_collisions` of hc_query(): the motion study, and whether it goes on after the first collision to list them all (R-MOT-009 C7).",
+      "type": "object",
+      "required": ["study"],
+      "additionalProperties": false,
+      "properties": { "study": { "$ref": "#/$defs/id" }, "complete": { "type": "boolean" } }
     },
     "query:build_order": {
       "description": "The arguments of the view `build_order` of hc_query(): the parts as they stand in Model, or the instances of the `assembly`, where a sub-assembly is one step unless its path is in `open` (R-ASM-008 C7). While nothing is placed both are the same.",
@@ -15551,6 +15686,328 @@
         "key": { "type": "string" }
       }
     },
+    "view:studies": {
+      "description": "What hc_query() gives for `studies` (R-MOT-008 C4): the motion studies as they are stored, each with the name that people read and the `key` of `study_key`; the free movements of all joints, for curves and custom studies, with the `unit` a value is shown in and how much of it is one of that (`per`); and the joints with a motor. None has a result: `motion_study` gives that.",
+      "type": "object",
+      "required": ["studies", "ways", "motors"],
+      "additionalProperties": false,
+      "properties": {
+        "studies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "name", "collisions", "references", "key"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "kind": { "$ref": "#/$defs/study_kind" },
+              "name": { "type": "string" },
+              "mate": { "$ref": "#/$defs/id" },
+              "plots": { "$ref": "#/$defs/study_plots" },
+              "collisions": { "type": "boolean" },
+              "references": { "type": "boolean" },
+              "rows": { "$ref": "#/$defs/study_rows" },
+              "key": { "type": "string" }
+            }
+          }
+        },
+        "ways": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["mate", "freedom", "name", "value", "unit", "per"],
+            "additionalProperties": false,
+            "properties": {
+              "mate": { "$ref": "#/$defs/id" },
+              "freedom": { "type": "string" },
+              "name": { "type": "string" },
+              "value": { "type": "number" },
+              "lowest": { "type": "number" },
+              "highest": { "type": "number" },
+              "unit": { "type": "string" },
+              "per": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        },
+        "motors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["mate", "name"],
+            "additionalProperties": false,
+            "properties": {
+              "mate": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "view:study_key": {
+      "description": "What hc_query() gives for `study_key` (R-MOT-008 C5): a text that is another one when a part, a joint, a motor or the study is, so a result of `motion_study`, `motion_collisions` or `button_presses` with another `key` is out of date; empty when the study is gone. It asks for no shape.",
+      "type": "object",
+      "required": ["key"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "type": "string" }
+      }
+    },
+    "view:motion_study": {
+      "description": "What hc_query() gives for `motion_study` (R-MOT-008, R-MOT-010): why nothing could be moved (`problem`, else empty); the time of every frame in seconds; the instances that `moved` and in each of the `frames` the twelve numbers of the place of each of them, one after another; the value of every free movement in each frame, and which of them are shown as `plots`; the movements one after another (`legs`, by their first and last frame), between which the parts are set back; where one ended early (`halts`), with the joint and its value in words; what was left out (`notes`); and the values of the parameters that it ran with. Long studies give some of their moments only. Lengths are in mm, angles in degrees.",
+      "type": "object",
+      "required": ["problem", "key", "times", "moved", "frames", "tracks", "plots", "legs", "halts", "notes", "parameters"],
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "key": { "type": "string" },
+        "times": { "type": "array", "items": { "type": "number" } },
+        "moved": { "type": "array", "items": { "type": "string" } },
+        "frames": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["mate", "freedom", "name", "driven", "range", "lowest", "highest", "lowestWords", "highestWords", "unit", "per", "values"],
+            "additionalProperties": false,
+            "properties": {
+              "mate": { "$ref": "#/$defs/id" },
+              "freedom": { "type": "string" },
+              "name": { "type": "string" },
+              "driven": { "type": "boolean" },
+              "range": { "type": "string" },
+              "lowest": { "type": "number" },
+              "highest": { "type": "number" },
+              "lowestWords": { "type": "string" },
+              "highestWords": { "type": "string" },
+              "unit": { "type": "string" },
+              "per": { "type": "number", "exclusiveMinimum": 0 },
+              "values": { "type": "array", "items": { "type": "number" } }
+            }
+          }
+        },
+        "plots": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "legs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "first", "last"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "first": { "type": "integer", "minimum": 0 },
+              "last": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "halts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["mate", "freedom", "frame", "time", "value", "words"],
+            "additionalProperties": false,
+            "properties": {
+              "mate": { "$ref": "#/$defs/id" },
+              "freedom": { "type": "string" },
+              "frame": { "type": "integer", "minimum": 0 },
+              "time": { "type": "number" },
+              "value": { "type": "number" },
+              "words": { "type": "string" }
+            }
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "value": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "view:motion_collisions": {
+      "description": "What hc_query() gives for `motion_collisions` (R-MOT-009): what can be said of the whole movement (`clear` only when all of it was looked at; `partly` when nothing was hit but something was `unchecked`), with a `headline` in words; the `contacts` in the order of time, without `complete` only the first, each with what the two share, the values of the joints, where the parts `stand` then and when they hit each other `again`; the parts that overlap `already` before anything moves and are not followed; the parts that come close (`clearances`), the closest first; and the time up to which it looked. A check that is stopped gives nothing: say that it was not checked.",
+      "type": "object",
+      "required": ["verdict", "headline", "contacts", "already", "clearances", "unchecked", "notes", "bodies", "pairs", "until", "key"],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": { "enum": ["clear", "partly", "collides", "unchecked"] },
+        "headline": { "type": "string" },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["first", "second", "firstName", "secondName", "volume", "at", "low", "high", "triangles", "time", "values", "stand", "again", "words"],
+            "additionalProperties": false,
+            "properties": {
+              "first": { "$ref": "#/$defs/placed_body" },
+              "second": { "$ref": "#/$defs/placed_body" },
+              "firstName": { "type": "string" },
+              "secondName": { "type": "string" },
+              "volume": { "type": "number", "minimum": 0 },
+              "at": { "$ref": "#/$defs/vector" },
+              "low": { "$ref": "#/$defs/vector" },
+              "high": { "$ref": "#/$defs/vector" },
+              "triangles": { "type": "array", "items": { "type": "number" } },
+              "time": { "type": "number" },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["mate", "freedom", "name", "value", "words"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "mate": { "$ref": "#/$defs/id" },
+                    "freedom": { "type": "string" },
+                    "name": { "type": "string" },
+                    "value": { "type": "number" },
+                    "words": { "type": "string" }
+                  }
+                }
+              },
+              "stand": { "$ref": "#/$defs/stand" },
+              "again": { "type": "array", "items": { "type": "number" } },
+              "words": { "type": "string" }
+            }
+          }
+        },
+        "already": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["first", "second", "firstName", "secondName", "volume", "at", "low", "high", "triangles"],
+            "additionalProperties": false,
+            "properties": {
+              "first": { "$ref": "#/$defs/placed_body" },
+              "second": { "$ref": "#/$defs/placed_body" },
+              "firstName": { "type": "string" },
+              "secondName": { "type": "string" },
+              "volume": { "type": "number", "minimum": 0 },
+              "at": { "$ref": "#/$defs/vector" },
+              "low": { "$ref": "#/$defs/vector" },
+              "high": { "$ref": "#/$defs/vector" },
+              "triangles": { "type": "array", "items": { "type": "number" } },
+              "why": { "type": "string" }
+            }
+          }
+        },
+        "clearances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["first", "second", "firstName", "secondName", "mm", "size", "atEnd", "time", "values", "stand", "words"],
+            "additionalProperties": false,
+            "properties": {
+              "first": { "$ref": "#/$defs/placed_body" },
+              "second": { "$ref": "#/$defs/placed_body" },
+              "firstName": { "type": "string" },
+              "secondName": { "type": "string" },
+              "mm": { "type": "number", "minimum": 0 },
+              "size": { "$ref": "#/$defs/length_texts" },
+              "atEnd": { "type": "boolean" },
+              "time": { "type": "number" },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["mate", "freedom", "name", "value", "words"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "mate": { "$ref": "#/$defs/id" },
+                    "freedom": { "type": "string" },
+                    "name": { "type": "string" },
+                    "value": { "type": "number" },
+                    "words": { "type": "string" }
+                  }
+                }
+              },
+              "stand": { "$ref": "#/$defs/stand" },
+              "words": { "type": "string" }
+            }
+          }
+        },
+        "unchecked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "bodies": { "type": "integer", "minimum": 0 },
+        "pairs": { "type": "integer", "minimum": 0 },
+        "until": { "type": "number" },
+        "key": { "type": "string" }
+      }
+    },
+    "view:button_presses": {
+      "description": "What hc_query() gives for `button_presses` (R-MOT-010 C6): for every switch the cap over it and how pressing it by the travel of the button ends, in words; `on` is what the cap binds on, `way` how far it goes in mm, `missing` how much it is short. `good` when all reach.",
+      "type": "object",
+      "required": ["headline", "good", "switches", "unchecked", "key"],
+      "additionalProperties": false,
+      "properties": {
+        "headline": { "type": "string" },
+        "good": { "type": "boolean" },
+        "switches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "cap", "capName", "on", "onName", "end", "travel", "way", "missing", "outcome", "words"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "cap": { "type": "string" },
+              "capName": { "type": "string" },
+              "on": { "type": "string" },
+              "onName": { "type": "string" },
+              "end": { "enum": ["reaches", "short", "binds", "held", "unchecked"] },
+              "travel": { "type": "number" },
+              "way": { "type": "number" },
+              "missing": { "type": "number" },
+              "outcome": { "type": "string" },
+              "words": { "type": "string" }
+            }
+          }
+        },
+        "unchecked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "key": { "type": "string" }
+      }
+    },
+    "stand": {
+      "description": "Where placed parts stand, each in its sub-assembly.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["instance", "at"],
+        "additionalProperties": false,
+        "properties": { "instance": { "$ref": "#/$defs/id" }, "at": { "type": "array", "items": { "type": "number" } } }
+      }
+    },
     "view:interference_key": {
       "description": "What hc_query() gives for `interference_key` (R-ASM-009 C7): a text that is another one when a part, a joint value or a fit is, so a result of `interference` with another `key` is out of date.",
       "type": "object",
@@ -17609,7 +18066,7 @@
       }
     },
     "sample_offer": {
-      "description": "What hc_sample_offer() gives: whether the project has print plates, a pin map (its netlist and layouts) and a motion study, which a project can't have yet, and the files its linked parts came from, whose shapes a sample always copies.",
+      "description": "What hc_sample_offer() gives: whether the project has print plates, a pin map (its netlist and layouts) and a motion study, and the files its linked parts came from, whose shapes a sample always copies.",
       "type": "object",
       "required": ["plates", "pinMap", "motionStudy", "linked"],
       "additionalProperties": false,

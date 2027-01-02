@@ -31,7 +31,8 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
       m_joint(new QAction(tr("Joint"), this)), m_position(new QAction(tr("Position"), this)),
       m_links(new QAction(tr("Links"), this)), m_gears(new QAction(tr("Make gears"), this)),
       m_group(new QAction(tr("New sub-assembly"), this)), m_open(new QAction(tr("Open"), this)), m_dissolve(new QAction(tr("Dissolve"), this)),
-      m_explode(new QAction(tr("Explode"), this)), m_interference(new QAction(tr("Interference"), this)), m_bill(new QAction(tr("Print BOM"), this)),
+      m_motion(new QAction(tr("Motion"), this)), m_explode(new QAction(tr("Explode"), this)), m_interference(new QAction(tr("Interference"), this)),
+      m_bill(new QAction(tr("Print BOM"), this)),
       m_export(new QAction(tr("Export assembly"), this)), m_strip(new ToolStrip) {
     nameScreenPart(*this, QLatin1StringView("SCR-ASM-01.E1"), tr("Assembly toolbar"));
     setProperty("takesToolbarPlace", true); // as high as the toolbar it stands for
@@ -47,6 +48,7 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     name(*m_open, u"assembly-open"_s, tr("Opens the chosen sub-assembly where it stands, to change what is in it. Esc closes it."));
     name(*m_dissolve, u"assembly-dissolve"_s, tr("Takes the chosen sub-assembly apart. Its parts stay where they are."));
     name(*m_explode, u"assembly-explode"_s, tr("Pulls the parts apart in the order in which they go together. The assembly itself stays as it is."));
+    name(*m_motion, u"assembly-motion"_s, tr("Moves the joints to test them: full travel, one turn of a motor, and whether parts run into each other."));
     name(*m_interference, u"assembly-interference"_s, tr("Finds parts that share volume, so that they would not fit together."));
     name(*m_bill, u"assembly-bom"_s, tr("Shows the bill of materials: what to print, cut, machine and buy, and how many of each."));
     name(*m_export, u"assembly-export"_s, tr("Saves everything that is placed as one STEP file, for other CAD programs."));
@@ -58,7 +60,7 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     name(*m_gears, u"assembly-gears"_s, tr("Makes two gears that fit each other, for a ratio such as 3 : 1, with the joints that they turn on."));
     m_strip->setTools({{.title = {}, .actions = {m_insert, m_joint, m_position, m_links, m_gears}},
                        {.title = {}, .actions = {m_group, m_open, m_dissolve}},
-                       {.title = {}, .actions = {m_explode, m_interference, m_bill}},
+                       {.title = {}, .actions = {m_motion, m_explode, m_interference, m_bill}},
                        {.title = {}, .actions = {m_export}}},
                       nullptr);
     for (auto *button : m_strip->findChildren<QToolButton *>())
@@ -75,6 +77,7 @@ AssemblyBar::AssemblyBar(AssemblyWork &work, QWidget *parent)
     connect(m_open, &QAction::triggered, &work, [&work] { work.openGroup(work.chosen().value(0)); });
     connect(m_dissolve, &QAction::triggered, &work, &AssemblyWork::dissolve);
     connect(m_explode, &QAction::triggered, this, &AssemblyBar::explodeWanted);
+    connect(m_motion, &QAction::triggered, this, &AssemblyBar::motionWanted);
     connect(m_interference, &QAction::triggered, this, &AssemblyBar::interferenceWanted);
     connect(m_bill, &QAction::triggered, this, &AssemblyBar::billWanted);
     connect(m_export, &QAction::triggered, this, &AssemblyBar::exportWanted);
@@ -120,7 +123,7 @@ void AssemblyBar::showTools() {
     m_open->setEnabled(m_work.choseGroup());
     m_dissolve->setEnabled(m_work.choseGroup());
     const bool isPlaced = !m_work.list().places.isEmpty();
-    for (auto *action : {m_gears, m_explode, m_bill, m_export})
+    for (auto *action : {m_gears, m_motion, m_explode, m_bill, m_export})
         action->setEnabled(isPlaced);
 }
 
@@ -147,13 +150,13 @@ QList<SearchEntry> AssemblyBar::searchEntries(bool isShown) const {
     for (const auto *action : tools()) {
         SearchEntry entry;
         entry.id = action->objectName();
-        entry.name = isShown || action == m_export || action == m_group || action == m_explode || action == m_interference || action == m_bill ? action->text() : tr("%1 in the assembly").arg(action->text());
+        entry.name = isShown || action == m_export || action == m_group || action == m_motion || action == m_explode || action == m_interference || action == m_bill ? action->text() : tr("%1 in the assembly").arg(action->text());
         entry.line = action->toolTip().section(u'\n', 1);
         entry.isHere = isShown;
         if (!isShown)
             entry.reason = tr("Go to Assembly first");
         else if (!action->isEnabled())
-            entry.reason = action == m_export || action == m_explode || action == m_bill || action == m_gears || action == m_position ? tr("Place a part first") : action == m_joint ? tr("Place two parts first") : action == m_links ? tr("Join two parts first, so that one turns or slides") : tr("Choose a sub-assembly first");
+            entry.reason = action == m_export || action == m_motion || action == m_explode || action == m_bill || action == m_gears || action == m_position ? tr("Place a part first") : action == m_joint ? tr("Place two parts first") : action == m_links ? tr("Join two parts first, so that one turns or slides") : tr("Choose a sub-assembly first");
         else
             entry.place = tr("Assembly");
         entries << entry;

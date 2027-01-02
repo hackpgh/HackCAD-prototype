@@ -5,7 +5,8 @@
  *
  * In a file it is the member `electronic`: `prefix` (such as `R`), `pins` (`number`, `name`, `role`), `ratings` as the netlist
  * keeps them, `pads`, `outline` (the corners of the body seen from above, drawn on the silkscreen), `marks` (lines that show which
- * way round it goes), `holes` (drilled without copper: `at` and `size`), `height` above the board, `ports` (`name`, `at`,
+ * way round it goes), `holes` (drilled without copper: `at` and `size`), `height` above the board, `travel`, how far
+ * the button of a switch goes down before it switches, when its top is over the middle of the frame (R-MOT-010 C6), `ports` (`name`, `at`,
  * `direction` outward, `width`, `height`, `up` for the height of its middle above the seat of the part when it is known, and `card` true
  * for a socket whose card is taken out by hand), `edge` true for a connector whose first port belongs on the edge of a board, and `warm`
  * true for a part that gets warm; `leads` with the `shortest` and `longest` way between the holes of a part whose two leads are bent
@@ -141,6 +142,7 @@ struct Electronic {
     std::vector<kernel::Point2> outline;
     std::vector<std::vector<kernel::Point2>> marks;
     std::optional<double> height; ///< Nothing when nobody stated it (R-ELEC-011 C4).
+    std::optional<double> travel; ///< Of a button, along z from `height` down; nothing when nobody stated it, or for a part without one.
     std::vector<Port> ports;
     bool at_edge = false; ///< A connector: near the edge of a board it turns outward and sits on it (R-ELEC-008 C6).
     bool warm = false;

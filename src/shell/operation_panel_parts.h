@@ -4,6 +4,8 @@
  */
 #pragma once
 
+#include "translations.h"
+
 #include <QLatin1StringView>
 #include <QList>
 #include <QString>
@@ -19,6 +21,7 @@ class QFormLayout;
 class QLabel;
 class QJsonValue;
 class QListWidget;
+class QMenu;
 class QObject;
 class QPushButton;
 class QSize;
@@ -45,6 +48,14 @@ QComboBox *addChoice(QFormLayout &form, const QString &name, const QString &word
 
 /** The name of a group of fields, in bold. */
 QLabel *headingOf(const QString &text);
+
+/** A label with several lines that is hidden while it is empty; showIn() fills it. */
+QLabel *hiddenNote(const QString &name, WordsFrom words = WordsFrom::data);
+/** Shows a text in such a label, or hides it for an empty one. */
+void showIn(QLabel &label, const QString &text);
+
+/** Makes a button with this text that opens a menu, with an arrow behind the text that leaves it room. */
+void opensMenu(QToolButton &button, const QString &text, QMenu &menu);
 
 /** Takes the mark from all buttons of a group, which an exclusive one does not allow. */
 void clearChoice(QButtonGroup &group);

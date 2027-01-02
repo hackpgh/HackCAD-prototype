@@ -32,7 +32,7 @@ void keep(std::vector<std::string> &texts, const Document &document, const std::
 
 // R-APP-002 TC-1: 500 changes, and some more so that the changes of every module that wait for a step get one. When a new command finds none,
 // make this larger.
-constexpr std::size_t STEPS = 660;
+constexpr std::size_t STEPS = 663;
 TEST(document, five_hundred_mixed_changes_there_and_back) {
     walks::Walker walker(walks::all(), 1);
     Document document;

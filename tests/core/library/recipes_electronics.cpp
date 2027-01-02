@@ -245,14 +245,15 @@ File button() {
     drawing.block_at(0, 0, 6.2, 6.2, 4.9);
     drawing.disc("3.5 mm", mm(0.85), join(4.9));
     return file(facts("tactile-button", "Push button, 6 mm, 2 pins", "controls",
-                      "E-Switch TL1150 data sheet: body, button and holes of 1.2 mm" + OUR_COPPER, {"button", "tactile", "tact switch", "switch", "control"},
+                      "E-Switch TL1150 data sheet: body, button, its travel of 0.35 mm +-0.2 mm and holes of 1.2 mm" + OUR_COPPER, {"button", "tactile", "tact switch", "switch", "control"},
                       {{"prefix", text("S")}, {"symbol", text("button")},
                        {"word", text("BTN")},
                        {"pins", Value{Array{pin("1", "", "", needs("in", "PIN")), pin("2", "", "", needs("in", "PIN"))}}},
                        {"pads", Value{Array{ring("1", {-2.45, 0}, 1.2, 2.2), ring("2", {2.45, 0}, 1.2, 2.2)}}},
                        {"outline", rectangle(6.2, 6.2)},
                        {"marks", Value{Array{circle(3.5)}}},
-                       {"height", Value{5.75}}}),
+                       {"height", Value{5.75}},
+                       {"travel", Value{0.35}}}),
                 drawing);
 }
 

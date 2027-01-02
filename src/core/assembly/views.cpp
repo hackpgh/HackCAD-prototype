@@ -13,6 +13,7 @@
 #include "core/assembly/interface_commands.h"
 #include "core/assembly/interface_views.h"
 #include "core/assembly/interference.h"
+#include "core/assembly/interference_json.h"
 #include "core/assembly/lift_commands.h"
 #include "core/assembly/lift_views.h"
 #include "core/assembly/link_commands.h"
@@ -27,12 +28,12 @@
 #include "core/assembly/placed_parts.h"
 #include "core/assembly/rail_end.h"
 #include "core/assembly/scene.h"
+#include "core/assembly/study_commands.h"
+#include "core/assembly/study_views.h"
 #include "core/assembly/test_fit.h"
-#include "core/eval/model_steps.h"
 #include "core/session.h"
 #include "core/stock/library.h"
 
-#include <cmath>
 #include <cstddef>
 #include <functional>
 #include <optional>
@@ -44,8 +45,6 @@ namespace assembly {
 namespace {
 
 using core::Model;
-
-json::Value numbers(const Vec3 &at) { return eval::model_steps::numbers({at.x, at.y, at.z}); }
 
 std::string name_in(const Scene &scene, const std::string &id) {
     const auto *item = scene.item(id);
@@ -67,11 +66,11 @@ json::Value test_fit(const Model &model, const json::Value & /*args*/, const std
                          {"secondName", {name_in(*scene, one.second)}},
                          {"mm", {one.size}},
                          {"size", stock::shown_length(one.size, model.units)},
-                         {"at", numbers(add({}, add(one.block.from, one.block.to), 0.5))},
-                         {"block", {json::Object{{"from", numbers(one.block.from)},
-                                                 {"to", numbers(one.block.to)},
-                                                 {"u", numbers(one.block.u)},
-                                                 {"v", numbers(one.block.v)},
+                         {"at", point_json(add({}, add(one.block.from, one.block.to), 0.5))},
+                         {"block", {json::Object{{"from", point_json(one.block.from)},
+                                                 {"to", point_json(one.block.to)},
+                                                 {"u", point_json(one.block.u)},
+                                                 {"v", point_json(one.block.v)},
                                                  {"wide", {one.block.wide}},
                                                  {"high", {one.block.high}}}}},
                          {"fix", {!one.joint.empty() && one.reason.empty()}}};
@@ -115,9 +114,9 @@ json::Value build_order(const Model &model, const json::Value &args, const std::
     for (const auto &one : *steps) {
         json::Object its{{"body", {one.body}},
                          {"name", {name_in(*scene, one.body)}},
-                         {"way", numbers(one.way)},
-                         {"own", numbers(one.own)},
-                         {"offset", numbers(one.offset)}};
+                         {"way", point_json(one.way)},
+                         {"own", point_json(one.own)},
+                         {"offset", point_json(one.offset)}};
         if (!one.onto.empty()) {
             its.emplace("onto", json::Value{name_in(*scene, one.onto)});
             its.emplace("joint", json::Value{one.joint});
@@ -137,31 +136,6 @@ json::Value build_order(const Model &model, const json::Value &args, const std::
     return {json::Object{{"changed", {has_order(model, scene->plan, of_assembly)}}, {"steps", {std::move(list)}}}};
 }
 
-json::Object pair_json(const Pair &pair) {
-    return {{"first", {pair.first}}, {"second", {pair.second}}, {"firstName", {pair.first_name}}, {"secondName", {pair.second_name}}};
-}
-
-json::Value overlaps_json(const std::vector<Overlap> &all) {
-    json::Array list;
-    for (const auto &one : all) {
-        auto its = pair_json(one);
-        its.emplace("volume", json::Value{one.volume});
-        its.emplace("at", numbers(middle(one.box)));
-        its.emplace("low", numbers(one.box.low));
-        its.emplace("high", numbers(one.box.high));
-        json::Array corners;
-        for (const auto &triangle : one.triangles)
-            for (const auto &corner : triangle)
-                for (const double number : {corner.x, corner.y, corner.z})
-                    corners.push_back({std::round(number * 1e4) / 1e4});
-        its.emplace("triangles", json::Value{std::move(corners)});
-        if (!one.why.empty())
-            its.emplace("why", json::Value{one.why});
-        list.push_back({std::move(its)});
-    }
-    return {std::move(list)};
-}
-
 json::Value interference_view(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
     Checking what;
     if (const auto *positions = args.member("positions"))
@@ -171,25 +145,19 @@ json::Value interference_view(const Model &model, const json::Value &args, const
     const auto found = interference(model, what, stop);
     if (!found)
         return {};
-    json::Array unchecked;
-    for (const auto &one : found->unchecked)
-        unchecked.push_back({json::Object{{"id", {one.id}}, {"name", {one.name}}, {"reason", {one.reason}}}});
-    json::Array stand;
-    for (const auto &[instance, at] : found->stand)
-        stand.push_back({json::Object{{"instance", {instance}}, {"at", assembly::numbers(at)}}});
     json::Object all{{"placed", {found->placed}},
                      {"checked", {static_cast<double>(found->checked)}},
                      {"overlaps", overlaps_json(found->overlaps)},
                      {"meant", overlaps_json(found->meant)},
-                     {"unchecked", {std::move(unchecked)}},
+                     {"unchecked", unchecked_json(found->unchecked)},
                      {"notReached", texts(found->not_reached)},
-                     {"stand", {std::move(stand)}},
+                     {"stand", stand_json(found->stand)},
                      {"key", {found->key}}};
     if (found->nearest) {
         auto its = pair_json(*found->nearest);
         its.emplace("mm", json::Value{found->nearest->distance});
         its.emplace("size", stock::shown_length(found->nearest->distance, model.units));
-        its.emplace("at", numbers(found->nearest->at));
+        its.emplace("at", point_json(found->nearest->at));
         all.emplace("nearest", json::Value{std::move(its)});
     }
     return {std::move(all)};
@@ -217,6 +185,8 @@ std::vector<core::Command> commands() {
     all.insert(all.end(), of_weights.begin(), of_weights.end());
     const auto of_lifts = lift_commands();
     all.insert(all.end(), of_lifts.begin(), of_lifts.end());
+    const auto of_studies = study_commands();
+    all.insert(all.end(), of_studies.begin(), of_studies.end());
     all.push_back({"snap_motor", &snap_motor, &core::always_needs_bodies});
     const auto of_offers = offer_commands();
     all.insert(all.end(), of_offers.begin(), of_offers.end());
@@ -238,6 +208,8 @@ std::vector<core::NamedView> views() {
     all.insert(all.end(), of_belts.begin(), of_belts.end());
     const auto of_lifts = lift_views();
     all.insert(all.end(), of_lifts.begin(), of_lifts.end());
+    const auto of_studies = study_views();
+    all.insert(all.end(), of_studies.begin(), of_studies.end());
     all.push_back({"snap_plan", [](const core::Session &session, const json::Value &args) { return snap_plan(*session.document().snapshot(), args, [] { return false; }); }, true});
     all.push_back({"snap_ends", [](const core::Session &session, const json::Value &args) { return snap_ends(*session.document().snapshot(), args); }, true});
     const auto of_offers = offer_views();
@@ -261,6 +233,8 @@ std::vector<core::ApartView> apart_views() {
     all.insert(all.end(), of_belts.begin(), of_belts.end());
     const auto of_lifts = lift_apart_views();
     all.insert(all.end(), of_lifts.begin(), of_lifts.end());
+    const auto of_studies = study_apart_views();
+    all.insert(all.end(), of_studies.begin(), of_studies.end());
     all.push_back({"snap_plan", &snap_plan});
     const auto of_offers = offer_apart_views();
     all.insert(all.end(), of_offers.begin(), of_offers.end());

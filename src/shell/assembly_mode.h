@@ -36,6 +36,7 @@ class MateMode;
 class MateOffers;
 class MateRows;
 class ModelTree;
+class MotionMode;
 class PlacementMarks;
 class PositionMode;
 class SnapMode;
@@ -70,6 +71,8 @@ public:
     LiftChecks &checks() const { return *m_checks; }
     /** The panel of a lift mechanism. */
     LiftMode &lifts() const { return *m_lifts; }
+    /** The panel that moves the joints and looks for collisions. */
+    MotionMode &motion() const { return *m_motion; }
     /** What the view draws of how firmly the parts are placed. */
     PlacementMarks &marks() const { return *m_marks; }
     /** The joints offered for a dropped library part. */
@@ -116,6 +119,7 @@ private:
     void joinBelts();
     void joinPosition();
     void joinLifts(const MateRows &joints);
+    void joinMotion();
     void closeOthers(const QObject *kept);
     void showCovered();
     void save(const Made &made);
@@ -136,6 +140,7 @@ private:
     PositionMode *m_position;
     LiftChecks *m_checks;
     LiftMode *m_lifts;
+    MotionMode *m_motion;
     MateOffers *m_offers;
     MakeItMove *m_makeItMove;
     QPointer<AssemblyBar> m_bar;

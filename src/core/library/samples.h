@@ -38,10 +38,11 @@ struct Sample {
 struct SampleOffer {
     bool plates = false;  ///< Print plates.
     bool pin_map = false; ///< The netlist and the layouts of the circuit.
+    bool motion_study = false; ///< A motion study.
     std::vector<std::string> linked; ///< The files that parts were imported from; their shapes are in the project.
 };
 
-/** What a project has to offer. A motion study is not part of a project yet. */
+/** What a project has to offer. */
 SampleOffer offer_of(const core::Model &model);
 
 /** How a project is published as a sample. */

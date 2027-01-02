@@ -2081,7 +2081,7 @@
   },
   "SCR-ASM-01": {
     "E1": {
-      "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly", "Joint", "Position", "Links", "Explode", "Interference", "Print BOM"]
+      "words": ["Insert", "New sub-assembly", "Open", "Dissolve", "Export assembly", "Joint", "Position", "Links", "Motion", "Explode", "Interference", "Print BOM"]
     },
     "E2": {
       "except": {
@@ -2177,6 +2177,17 @@
         "Keep 12 · removes: …": "the button names the constraint that would go; assembly_position_test asksWhenTwoDistancesDisagree"
       }
     }
+  },
+  "SCR-MOTION-01": {
+    "E1": {},
+    "E2": {},
+    "E3": { "except": { "swings 43°": "the line adds the joint and its lowest and highest value; assembly_motion_test turnsTheMotorAndScrubs reads it" } },
+    "E4": {},
+    "E5": {},
+    "E6": { "except": { "Camera is 12 mm from Idler end plate at 500 mm": "an example; in motion/collisions_test a carriage comes as close at the end of its travel" } },
+    "E7": { "state": "custom" },
+    "E8": { "state": "old" },
+    "E9": {}
   },
   "SCR-MOTION-02": {
     "E1": {},

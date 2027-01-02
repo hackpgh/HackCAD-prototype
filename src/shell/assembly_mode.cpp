@@ -24,6 +24,7 @@
 #include "mate_offers.h"
 #include "mate_rows.h"
 #include "model_tree.h"
+#include "motion_mode.h"
 #include "placement_marks.h"
 #include "position_mode.h"
 #include "project.h"
@@ -60,6 +61,7 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
       m_links(new LinkMode(host, *m_work, this)), m_gears(new GearMode(host, *m_work, this)), m_belts(new BeltMode(host, *m_work, this)),
       m_snap(new SnapMode(host, *m_work, this)), m_marks(new PlacementMarks(*m_work, host.viewport, this)), m_position(new PositionMode(host, *m_work, this)),
       m_checks(new LiftChecks(host.project, *m_work, host.library, this)), m_lifts(new LiftMode(host, *m_work, *m_checks, this)),
+      m_motion(new MotionMode(host, *m_work, *m_keeping, this)),
       m_offers(new MateOffers(host, *m_work, *m_keeping, this)), m_makeItMove(new MakeItMove(host, *m_work, *m_mates, this)), m_bar(new AssemblyBar(*m_work)), m_tabs(&host.tree),
       m_tree(new AssemblyTree(*m_work)), m_properties(new AssemblyProperties(host.project, *m_work)),
       m_askFile([](QWidget &over, const QString &suggested) {
@@ -102,6 +104,7 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
     auto *joints = new MateRows(host.project, *m_work, *m_checks);
     m_tree->addBelow(*joints);
     joinLifts(*joints);
+    joinMotion();
     connect(joints, &MateRows::editWanted, m_mates, &MateMode::edit);
     connect(joints, &MateRows::linkWanted, m_links, &LinkMode::edit);
     connect(joints, &MateRows::driveWanted, m_links, &LinkMode::drive);
@@ -111,7 +114,8 @@ AssemblyMode::AssemblyMode(const ModeHost &host)
     }
     if (auto *placing = host.modes.find<LibraryPlacing>())
         placing->setDropped([this](const QJsonObject &part, const print_meshes::Placement &place, const QPointF &at) {
-            m_explode->close(); // the offered joints need the clicks
+            m_explode->close();
+            m_motion->close(); // the offered joints need the clicks
             if (!m_snap->drop(part, place, at))
                 m_offers->drop(part, place, at);
         });
@@ -201,7 +205,7 @@ void AssemblyMode::joinBelts() {
 /** The panel that positions parts, and the marks of those that are not placed yet. */
 void AssemblyMode::joinPosition() {
     connect(m_bar, &AssemblyBar::positionWanted, m_position, &PositionMode::open);
-    connect(m_explode, &ExplodeMode::openChanged, m_marks, [this] { m_marks->setLeftOut(m_explode->isInUse()); });
+    connect(m_explode, &ExplodeMode::openChanged, m_marks, [this] { m_marks->setLeftOut(m_explode->isInUse() || m_motion->isInUse()); });
 }
 
 /** The panel of a lift mechanism, and what opens it. */
@@ -209,11 +213,25 @@ void AssemblyMode::joinLifts(const MateRows &joints) {
     connect(&joints, &MateRows::liftWanted, m_lifts, &LiftMode::open);
     connect(m_lifts, &LiftMode::wanted, this, [this](const QString &instance) {
         const bool isBusy = m_mates->isInUse() || m_links->isInUse() || m_gears->isInUse() || m_belts->isInUse() || m_snap->isInUse() || m_position->isInUse() ||
-                            m_explode->isInUse() || m_offers->wantsEscape();
+                            m_explode->isInUse() || m_motion->isInUse() || m_offers->wantsEscape();
         if (isOpen() && !isBusy) // the list of joints and the menu lead there otherwise
             m_lifts->open(instance);
     });
     connect(m_offers, &MateOffers::ended, m_lifts, &LiftMode::offer, Qt::QueuedConnection); // another panel may be opening
+}
+
+/** The panel that moves the joints and looks for collisions. */
+void AssemblyMode::joinMotion() {
+    connect(m_bar, &AssemblyBar::motionWanted, m_motion, [this] { m_motion->isInUse() ? m_motion->close() : m_motion->open(); });
+    connect(m_motion, &MotionMode::openChanged, m_mates, [this] {
+        if (m_motion->isInUse()) {
+            closeOthers(m_motion);
+            m_offers->leave();
+        }
+        showCovered();
+        m_marks->setLeftOut(m_explode->isInUse() || m_motion->isInUse());
+    });
+    connect(m_motion, &MotionMode::jointWanted, m_mates, &MateMode::openForChosen);
 }
 
 /** One panel at a time. */
@@ -230,13 +248,14 @@ void AssemblyMode::closeOthers(const QObject *kept) {
     close(m_position);
     close(m_lifts);
     close(m_explode);
+    close(m_motion);
     if (kept)
         m_host.openProperties(true); // one that had opened them has closed them again
 }
 
 void AssemblyMode::showCovered() {
     if (m_properties)
-        m_properties->setCovered(m_links->isInUse() || m_gears->isInUse() || m_belts->isInUse() || m_snap->isInUse() || m_position->isInUse() || m_lifts->isInUse());
+        m_properties->setCovered(m_links->isInUse() || m_gears->isInUse() || m_belts->isInUse() || m_snap->isInUse() || m_position->isInUse() || m_lifts->isInUse() || m_motion->isInUse());
 }
 
 void AssemblyMode::show(bool isShown) {

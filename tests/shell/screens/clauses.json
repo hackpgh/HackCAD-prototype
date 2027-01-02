@@ -589,7 +589,7 @@
   "SCR-ASM-01": {
     "title": "Assembly workspace",
     "clauses": {
-      "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Position, Links, Explode, Interference, Print BOM; later also Motion",
+      "E1": "Assembly toolbar | fixed | Insert, New sub-assembly, Open, Dissolve, Export assembly, Joint, Position, Links, Motion, Explode, Interference, Print BOM",
       "E2": "Assembly tree | instances | Parts and sub-assemblies with process chip and quantity; folded groups show \"Gantry · 24 parts\"",
       "E3": "Joints list | joints and links | Under the tree while there are joints, \"Joints of the assembly\": type mark, the two part names and limits; \"added automatically\" on joints made for touching parts, \"not needed\" on one that others make up for, \"cannot be held\" on one that does not fit any longer; links stand under them with their kind and ratio, \"incomplete\" on one that has lost a joint; double-click changes one, Delete takes it away. Above them a warning for each lift mechanism whose result is not green, with its name, the result and the range, \"Too light · range 14 to 22 lb\"; a click opens DLG-MOTION-06",
       "E4": "Folded group | sub-assembly | Drawn as a simplified shape while another part is being edited",
@@ -1146,6 +1146,21 @@
       "E4": "Diffuser | Opening edge (named by the click, with a cross to clear it), Thickness, Inset, Material (\"Translucent white\" or a name typed in) | makes a new translucent body, named Diffuser, in the opening; until an edge is clicked the hint bar says \"Click an edge round the opening to fill\".",
       "E5": "Why line | one sentence under each value suggested by the printer profile | \"0.4 mm: print-in-place gap for this printer\".",
       "E6": "Test fit | button beside Clearance, in one Clearance row shared by Snap fit and Spring | opens the Fit tool (SCR-MODEL-09) on the first body."
+    },
+    "not_in_mockup": []
+  },
+  "SCR-MOTION-01": {
+    "title": "Motion panel",
+    "clauses": {
+      "E1": "Quick tests | joints | Test full travel, One turn of motor, Press buttons and Custom; a click adds the study to the project and runs it at once",
+      "E2": "Play and speed | study | Play, Pause, and 0.25× to 4×",
+      "E3": "Plot | joint values | Up to six joints, picked in the menu Plot, each with its lowest, highest and range, such as \"swings 43°\"; the curves carry the names of their joints at the end, and the one from before a change is dashed; in a window too low for curves the ranges stay",
+      "E4": "Scrubber | study time | Under the plot and on the same scale; dragging it moves the model",
+      "E5": "Collision check | member | On by default, with Include reference parts",
+      "E6": "Results | checks | Collisions with parts and time, then tight clearances such as \"Camera is 12 mm from Idler end plate at 500 mm\", what overlaps before anything moves, what was not checked and why; for Press buttons a line for each switch",
+      "E7": "Custom | member | Of a study made with Custom: a table with the values of each joint over time, where times and joints can be added",
+      "E8": "Run again | study | Appears when a parameter, a joint or a part has changed since the run",
+      "E9": "Studies | project | The studies that are kept with the project, to choose one; a cross deletes the chosen one"
     },
     "not_in_mockup": []
   },

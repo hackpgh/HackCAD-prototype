@@ -115,7 +115,7 @@ SamplePublishDialog::SamplePublishDialog(Project &project, ProjectFiles &files, 
     whereRow->addRow(tr("Gallery"), m_gallery);
     layout->addWidget(where);
 
-    // E3: only what the project has. A motion study is not part of a project yet.
+    // E3: only what the project has. Motion studies always go along: they are only what was asked.
     const auto offer = QJsonDocument::fromJson(project.sampleOffer().value_or(QByteArray())).object();
     auto *includes = new QWidget;
     nameScreenPart(*includes, QLatin1StringView("DLG-LIB-02.E3"), tr("Include"));

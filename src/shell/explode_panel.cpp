@@ -24,25 +24,8 @@
 #include <utility>
 
 using namespace Qt::StringLiterals;
-
-namespace {
-
-/** A label with several lines that is hidden while it is empty. */
-QLabel *note(const QString &name, WordsFrom words = WordsFrom::data) {
-    auto *label = new QLabel;
-    label->setObjectName(name);
-    label->setWordWrap(true);
-    showsWordsFrom(*label, words);
-    label->hide();
-    return label;
-}
-
-void showIn(QLabel &label, const QString &text) {
-    label.setText(text);
-    label.setVisible(!text.isEmpty());
-}
-
-} // namespace
+using operation_panel::hiddenNote;
+using operation_panel::showIn;
 
 OverlapCard::OverlapCard(const FitPlace &place, Kind kind, QWidget *parent) : QPushButton(parent), m_place(place), m_kind(kind) {
     const bool isGap = kind == Kind::gap;
@@ -121,9 +104,9 @@ void OverlapCard::paintEvent(QPaintEvent *) {
 }
 
 ExplodePanel::ExplodePanel(QWidget *parent)
-    : QWidget(parent), m_controls(new ExplodeControls(ExplodeControls::Place::assembly)), m_problem(note(u"explodeProblem"_s, WordsFrom::core)),
-      m_note(note(u"checksModel"_s)), m_positions(new QComboBox), m_references(new QCheckBox(tr("Include reference parts"))),
-      m_state(note(u"interferenceState"_s)), m_check(new QPushButton), m_unchecked(note(u"interferenceNotes"_s, WordsFrom::core)) {
+    : QWidget(parent), m_controls(new ExplodeControls(ExplodeControls::Place::assembly)), m_problem(hiddenNote(u"explodeProblem"_s, WordsFrom::core)),
+      m_note(hiddenNote(u"checksModel"_s)), m_positions(new QComboBox), m_references(new QCheckBox(tr("Include reference parts"))),
+      m_state(hiddenNote(u"interferenceState"_s)), m_check(new QPushButton), m_unchecked(hiddenNote(u"interferenceNotes"_s, WordsFrom::core)) {
     auto *layout = operation_panel::panelLayout(*this);
     auto *fields = new QWidget;
     auto *column = new QVBoxLayout(fields);

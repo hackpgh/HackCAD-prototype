@@ -123,6 +123,7 @@ SampleOffer offer_of(const core::Model &model) {
     SampleOffer offer;
     offer.plates = model.print && model.print->contains("packing");
     offer.pin_map = model.netlist || !model.layouts.empty();
+    offer.motion_study = !model.studies.empty();
     for (const auto &part : model.parts)
         for (const auto &feature : part->features)
             if (const auto found = feature->params.find("file"); feature->type == "import" && found != feature->params.end())
@@ -285,7 +286,7 @@ json::Value to_json(const SampleOffer &offer) {
     json::Array linked;
     for (const auto &name : offer.linked)
         linked.push_back(json::Value{name});
-    return {json::Object{{"plates", {offer.plates}}, {"pinMap", {offer.pin_map}}, {"motionStudy", {false}}, {"linked", {std::move(linked)}}}};
+    return {json::Object{{"plates", {offer.plates}}, {"pinMap", {offer.pin_map}}, {"motionStudy", {offer.motion_study}}, {"linked", {std::move(linked)}}}};
 }
 
 } // namespace library

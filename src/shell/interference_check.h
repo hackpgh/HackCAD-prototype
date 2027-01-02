@@ -31,6 +31,10 @@ struct Interferences {
 
 /** Reads the answer of the view `interference`. */
 Interferences interferences(const QJsonObject &answer);
+/** The two parts of a pair in an answer of the core, and where they are. */
+FitPlace pairOf(const QJsonValue &one);
+/** Reads a list of overlaps; the size of each is its volume. */
+QList<FitPlace> overlapsOf(const QJsonValue &all);
 /** "Wing overlaps Body left by 3.2 cubic millimetres" (SCR-ASM-02 A1). */
 QString spokenOverlap(const FitPlace &place);
 

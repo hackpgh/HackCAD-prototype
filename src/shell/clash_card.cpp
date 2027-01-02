@@ -1,6 +1,7 @@
 #include "clash_card.h"
 
 #include "cards.h"
+#include "empty_menu.h"
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "sketch_glyphs.h"
@@ -117,7 +118,7 @@ void ClashCard::askWays(const ClashQuestion &question) {
 
 void ClashCard::showWays() {
     m_others->setVisible(m_question.ways.size() > 1);
-    m_menu->clear();
+    emptyMenu(*m_menu);
     for (qsizetype i = 1; i < m_question.ways.size(); ++i)
         m_menu->addAction(capital(m_question.ways[i].removes).replace(u'&', QStringLiteral("&&")))->setData(int(i));
     const auto looking = m_question.looking ? tr("Looking for other ways…") : tr("No other rule can go instead");

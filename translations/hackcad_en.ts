@@ -628,6 +628,10 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Motion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Print BOM</source>
         <translation type="unfinished"></translation>
     </message>
@@ -670,6 +674,10 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Pulls the parts apart in the order in which they go together. The assembly itself stays as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves the joints to test them: full travel, one turn of a motor, and whether parts run into each other.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -15529,6 +15537,358 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
     </message>
     <message>
         <source>; </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MotionCard</name>
+    <message>
+        <source>Run again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plot of the motion study</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scrubber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag to move the model to any moment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Something was changed since this run: it shows the model as it was</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Which joints are plotted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: lowest %2 · highest %3, &lt;b&gt;%4&lt;/b&gt;</source>
+        <comment>%1 is a joint, %4 is such as &apos;swings 43°&apos;</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 before</source>
+        <comment>a joint</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Curves over time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plot: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plot: %1 joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MotionGraph</name>
+    <message>
+        <source>%1 %2</source>
+        <comment>a joint and its value</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MotionMode</name>
+    <message>
+        <source>Working out the motion… · Esc stops it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the scrubber to move the model to any moment · Space plays and pauses · Esc closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a quick test, or drag a part to see what moves with it · Esc closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MotionPanel</name>
+    <message>
+        <source>Joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>▶ Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Collision check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Include reference parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motion studies of this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The tests that were run are kept with the project, and can be run again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete this motion study</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joins two placed parts, so that one turns about the other or slides on it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quick tests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Test full travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves each joint from its lowest to its highest value and back, one after another and then all together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One turn of motor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turns a motor round once, with everything that it moves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Presses each button cap down by the travel of its switch, and says whether it reaches the switch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves joints by a table of times and values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1× is as fast as in reality</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1×</source>
+        <comment>a speed</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What is checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looks for parts that run into each other while they move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bought parts and models that only show what is around count too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all collisions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Goes on after the first contact and looks for every pair of parts that touch; this can take a while</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ends it; what was not looked at is then not checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing can move yet. Add a joint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop the check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows this moment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Out of date: something was changed since. This is what was true before.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>and %1 more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These overlap before anything moves, and were not followed:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2 · %3</source>
+        <comment>two parts and what they share</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tight clearances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Goes through the motion in steps, one each second, as reduced motion is on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plays the motion from here</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MotionRun</name>
+    <message>
+        <source>%1 s</source>
+        <comment>a number of seconds</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MotionScrubber</name>
+    <message>
+        <source>%1 s</source>
+        <comment>seconds</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MotionStudies</name>
+    <message>
+        <source>Not checked: the collision check is off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for collisions… Not checked yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked: the check was stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked: the check did not come to an end.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The motion could not be worked out. Nothing was moved and nothing was checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>before the change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>before: %1</source>
+        <comment>the values that parameters had</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked: whether the buttons reach their switches could not be worked out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MotionTable</name>
+    <message>
+        <source>Add a time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Values of the joints over time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What each joint stands at, at each time. Between two times it moves evenly. An empty time takes the row away.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds a row one second later, with the values of the last one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lets the study move another joint too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A joint that is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time (s)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a number.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

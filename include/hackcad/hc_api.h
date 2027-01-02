@@ -241,6 +241,12 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `interference`: which bodies share volume, which of those are meant to, and how close the others come. It takes seconds with
  *   hundreds of parts: read it with hc_query_apart().
  * - `interference_key`: a text that changes when a result of `interference` is out of date. It asks for no shape.
+ * - `studies`: the motion studies as they are stored, the movements that can be plotted and the joints with a motor.
+ * - `study_key`: a text that changes when a result of a motion study is out of date. It asks for no shape.
+ * - `motion_study`: runs a motion study: where the parts stand in each frame, the curves, and where a movement ended; the document stays. Read it with
+ *   hc_query_apart().
+ * - `motion_collisions`: what hits what during a motion study, and what comes close. It takes seconds to minutes: read it with hc_query_apart().
+ * - `button_presses`: whether the caps of a case reach their switches. It measures shapes: read it with hc_query_apart().
  * - `modules`: the boards that are placed as parts, with their holes, their size and their ports.
  * - `design_check`: the room around the modules and whether a hole lies in front of each of their ports. It cuts shapes: read it apart.
  * - `mounting_plate_preview`, `reference_board_preview`: the plate or the board before it is made, or why it cannot be. Can be read apart.

@@ -2,6 +2,7 @@
 
 #include "core/assembly/instances.h"
 #include "core/assembly/motion_links.h"
+#include "core/assembly/motion_study.h"
 #include "core/assembly/placing_rules.h"
 #include "core/assembly/shelf_parts.h"
 #include "core/command_support.h"
@@ -445,6 +446,7 @@ std::string words(const Model &model, const Mate &mate) { return said(mate.type)
 void settle(const Model &before, Model &after) {
     settle_links(before, after);
     settle_placings(before, after);
+    settle_studies(before, after);
     if (after.mates.empty() && after.placings.empty())
         return;
     if (before.instances == after.instances && before.mates == after.mates && before.links == after.links && before.placings == after.placings)
@@ -455,6 +457,21 @@ void settle(const Model &before, Model &after) {
 
 std::string value_words(const Model &model, std::string_view freedom, double value) {
     return solver::is_turn(freedom) ? stock::decimals(value) + "\xC2\xB0" : stock::length_text(value, model.units);
+}
+
+std::string stopped_words(const Model &model, const Held &held, const solver::Way &way, const solver::Solved &solved) {
+    const auto mate = find_mate(model, held.mates[way.link]);
+    const auto at = value_words(model, solver::freedoms(mate->type)[way.freedom], solved.values[way.link][way.freedom]);
+    const auto said = words(model, *mate) + " stopped at " + at;
+    const auto *stop = solved.stop && solved.arrived ? &*solved.stop : nullptr;
+    if (!stop)
+        return said + ": the parts cannot move further that way.";
+    const auto held_by = find_mate(model, held.mates[stop->way.link]);
+    if (held_by == mate)
+        return said + ", its " + (stop->highest ? "highest" : "lowest") + " value.";
+    const auto &range = held.assembly.links[stop->way.link].ranges[stop->way.freedom];
+    const auto end = value_words(model, solver::freedoms(held_by->type)[stop->way.freedom], stop->highest ? range.highest : range.lowest);
+    return said + ", because " + words(model, *held_by) + " is at its limit of " + end + ".";
 }
 
 std::vector<std::string> notices(const Model &before, const Model &after) {
@@ -537,6 +554,7 @@ void mates_dissolved(Model &model, const Model &before, const Instance &group, c
     const auto renamed = outwards(model, model.mates, group, now, elsewhere);
     outwards(model, model.placings, group, now, elsewhere);
     copy_links(model, renamed, became);
+    rename_in_studies(model, renamed);
 }
 
 void mates_regrouped(Model &model, const Model &before, const std::vector<std::string> &ids, const std::string &from, const std::string &into) {

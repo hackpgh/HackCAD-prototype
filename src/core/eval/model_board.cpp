@@ -35,17 +35,6 @@ using kernel::Failure;
 using model_steps::reference;
 using model_steps::value;
 
-/** A kernel::Motion from the frame of a part on a board to its place there. */
-kernel::Motion place_of(const Step &step) {
-    // One on the bottom hangs below the board: half a turn about y mirrors its footprint as the bottom side shows it.
-    const kernel::Axis upright{{0, 0, 0}, {0, 0, 1}}, across{{0, 0, 0}, {0, 1, 0}};
-    auto at = kernel::turned(upright, value(step, "rotation"));
-    if (reference(step, "side") == "bottom")
-        at = kernel::then(kernel::turned(across, 180), at);
-    at.shift = {value(step, "x"), value(step, "y"), value(step, "z")};
-    return at;
-}
-
 /** A part of a board from KiCad: its 3D model, or a block when none was found (R-ELEC-020 C3). */
 void read_linked(Step &step, const core::electronics::Linked &link, const std::string &id, const core::Model &model) {
     const auto part = std::ranges::find(link.parts, id, &core::electronics::LinkedPart::id);
@@ -129,6 +118,16 @@ void take_place(Step &step, const core::Feature &feature) {
 }
 
 } // namespace
+
+kernel::Motion place_of(const Step &step) {
+    // One on the bottom hangs below the board: half a turn about y mirrors its footprint as the bottom side shows it.
+    const kernel::Axis upright{{0, 0, 0}, {0, 0, 1}}, across{{0, 0, 0}, {0, 1, 0}};
+    auto at = kernel::turned(upright, value(step, "rotation"));
+    if (reference(step, "side") == "bottom")
+        at = kernel::then(kernel::turned(across, 180), at);
+    at.shift = {value(step, "x"), value(step, "y"), value(step, "z")};
+    return at;
+}
 
 void read_board(Step &step, const core::Feature &feature, const core::Model &model, const Plan & /*plan*/, std::string_view /*part*/) {
     const auto *layout = layout_of(step, feature, model);

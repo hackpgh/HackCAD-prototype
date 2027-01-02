@@ -97,6 +97,9 @@ void settle(const core::Model &before, core::Model &after);
 /** A value of a free movement with its unit, such as `500 mm` or `90°`. */
 std::string value_words(const core::Model &model, std::string_view freedom, double value);
 
+/** Where a driven movement ended before the value that was asked for, and what stops it there: a limit, or parts that cannot go on. */
+std::string stopped_words(const core::Model &model, const Held &held, const solver::Way &way, const solver::Solved &solved);
+
 /** What a command did beside what was asked: parts that new limits moved (R-ASM-005 C5), as sentences. */
 std::vector<std::string> notices(const core::Model &before, const core::Model &after);
 

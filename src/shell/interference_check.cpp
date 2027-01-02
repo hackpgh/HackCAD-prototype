@@ -21,6 +21,8 @@ QString volumeNumber(double volume) {
     return QString::number(volume, 'f', decimals);
 }
 
+} // namespace
+
 FitPlace pairOf(const QJsonValue &one) {
     FitPlace place;
     place.first = one["first"_L1].toString();
@@ -48,8 +50,6 @@ QList<FitPlace> overlapsOf(const QJsonValue &all) {
     }
     return places;
 }
-
-} // namespace
 
 Interferences interferences(const QJsonObject &answer) {
     Interferences found;

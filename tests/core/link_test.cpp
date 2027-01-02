@@ -1,6 +1,7 @@
 // Links between joints and motors in a project (R-MOT-001, R-MOT-002). Every number they are held against is worked out by hand.
 
 #include "document_work.h"
+#include "four_bars.h"
 #include "link_work.h"
 #include "timing.h"
 
@@ -14,21 +15,18 @@
 
 namespace {
 
+using link_work::FourBars;
 using link_work::in_quotes;
 using link_work::Machine;
 using link_work::number;
 using link_work::number_of;
+using link_work::PI;
+using link_work::stating;
 using link_work::text_of;
 using mate_work::shifted;
 using mate_work::turned;
 
 constexpr double CLOSE = 0.001; // mm and degrees, R-MOT-001 C2
-constexpr double PI = 3.14159265358979323846;
-
-/** The command that gives a part a value of its own. */
-std::string stating(const std::string &name, const std::string &value, const std::string &part) {
-    return commands::make("add_parameter", R"({"name":)" + in_quotes(name) + R"(,"formula":)" + in_quotes(value) + R"(,"part":)" + in_quotes(part) + "}");
-}
 
 // R-MOT-001 TC-1: one turn of every driver, and the driven one back again.
 TEST(Links, MoveBothWaysAtTheRatioOfTheirParts) {
@@ -203,37 +201,6 @@ TEST(Links, CountTurnsWithoutAnEnd) {
     bench.bring(pinion, -90);
     EXPECT_NEAR(bench.value(table), 90 * 7.0 / 31, 360e-6);
 }
-
-// Four bars of these lengths on revolute joints, as in mate_test.cpp.
-struct FourBars : Machine {
-    std::string crank, swing;
-    double degrees = 0; ///< Where the crank stands when its joint is at 0.
-    FourBars(double length, double coupler, double rocker, double ground, double start = 0) {
-        const auto bar = [&](const std::string &name, double size, double x, double y, double turn) { return place(box(name, size, 2, 2), turned(turn, x, y, 100)); };
-        const double x = length * std::cos(start * PI / 180), y = length * std::sin(start * PI / 180), apart = std::hypot(ground - x, y);
-        const double along = (coupler * coupler - rocker * rocker + apart * apart) / (2 * apart), up = std::sqrt(coupler * coupler - along * along);
-        const double toward = std::atan2(-y, ground - x), meet = toward + std::atan2(up, along);
-        const double end_x = x + coupler * std::cos(meet), end_y = y + coupler * std::sin(meet);
-        const auto base = bar("Ground", ground, 0, 0, 0), first = bar("Crank", length, 0, 0, start), second = bar("Coupler", coupler, x, y, meet * 180 / PI),
-                   third = bar("Rocker", rocker, ground, 0, std::atan2(end_y, end_x - ground) * 180 / PI);
-        const auto inner = [&](const std::string &one) { return edge(one, "line-1", "line-4"); };
-        const auto outer = [&](const std::string &one) { return edge(one, "line-1", "line-2"); };
-        crank = join("revolute", inner(base), inner(first));
-        join("revolute", outer(first), inner(second));
-        swing = join("revolute", outer(base), inner(third));
-        join("revolute", outer(third), outer(second));
-        ends_ = {third, second};
-        lengths_ = {rocker, coupler};
-    }
-    double open() const {
-        const auto a = kernel::applied(at(ends_[0]), {lengths_[0], 0, 0}), b = kernel::applied(at(ends_[1]), {lengths_[1], 0, 0});
-        return std::hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-    }
-
-  private:
-    std::vector<std::string> ends_;
-    std::vector<double> lengths_;
-};
 
 // R-MOT-002 TC-1: the motor of 60 rpm on the crank; its speed is that of the part.
 TEST(Motors, TakeTheSpeedOfTheirPart) {

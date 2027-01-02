@@ -4,6 +4,7 @@
 #include "core/assembly/mate.h"
 #include "core/assembly/placing.h"
 #include "core/assembly/motion_link.h"
+#include "core/assembly/motion_study.h"
 #include "core/cam/job.h"
 #include "core/electronics/linked.h"
 #include "core/exchange/import_commands.h"
@@ -236,6 +237,13 @@ std::optional<Refusal> read_assembly(const json::Value &document, Model &model, 
                 return Refusal{"`id` of a motor drive is used twice or does not fit `lastNumbers`: " + one.id};
             model.drives.push_back(std::make_shared<const assembly::MotorDrive>(std::move(one)));
         }
+    if (const auto *studies = document.member("studies"))
+        for (const auto &value : *studies->as<json::Array>()) {
+            auto one = assembly::motion_study_of(value);
+            if (!was_given(one.id, "study", model) || !seen.insert(one.id).second)
+                return Refusal{"`id` of a motion study is used twice or does not fit `lastNumbers`: " + one.id};
+            model.studies.push_back(std::make_shared<const assembly::MotionStudy>(std::move(one)));
+        }
     return assembly::wrong_in(model);
 }
 
@@ -332,6 +340,7 @@ Changes compare(const Model &before, const Model &after) {
     compare_list(before.placings, after.placings, "placing", result);
     compare_list(before.links, after.links, "link", result);
     compare_list(before.drives, after.drives, "drive", result);
+    compare_list(before.studies, after.studies, "study", result);
     return result;
 }
 
@@ -435,6 +444,8 @@ json::Value to_json(const Model &model) {
         known.emplace("links", written(model.links));
     if (!model.drives.empty())
         known.emplace("drives", written(model.drives));
+    if (!model.studies.empty())
+        known.emplace("studies", written(model.studies));
     if (!model.sheets.empty()) {
         json::Array sheets;
         for (const auto &sheet : model.sheets)
@@ -510,6 +521,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         "placings",
         "links",
         "drives",
+        "studies",
     });
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));

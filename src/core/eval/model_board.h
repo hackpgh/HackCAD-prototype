@@ -7,6 +7,7 @@
 
 #include "core/eval/plan.h"
 #include "core/eval/steps.h"
+#include "core/kernel/motion.h"
 
 #include <string_view>
 
@@ -19,6 +20,8 @@ void read_board(Step &step, const core::Feature &feature, const core::Model &mod
 /** A component: the body of its library part, or its outline as high as it is typed, or 1 mm when nobody knows how high it is. */
 kernel::Result<Solid> component(const Inputs &inputs);
 void read_component(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
+/** From the frame of the library part of a component to where the component stands in the part that has the board. */
+kernel::Motion place_of(const Step &step);
 /** A body of its own, called as its step is. */
 void place_component(Plan &plan, Step step, std::string_view part);
 

@@ -18,6 +18,7 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QListWidget>
+#include <QMenu>
 #include <QPalette>
 #include <QPushButton>
 #include <QResizeEvent>
@@ -131,6 +132,30 @@ QLabel *headingOf(const QString &text) {
     font.setBold(true);
     heading->setFont(font);
     return heading;
+}
+
+QLabel *hiddenNote(const QString &name, WordsFrom words) {
+    auto *label = new QLabel;
+    label->setObjectName(name);
+    label->setWordWrap(true);
+    showsWordsFrom(*label, words);
+    label->hide();
+    return label;
+}
+
+void showIn(QLabel &label, const QString &text) {
+    label.setText(text);
+    label.setVisible(!text.isEmpty());
+}
+
+void opensMenu(QToolButton &button, const QString &text, QMenu &menu) {
+    button.setText(text + u" ▾"_s);
+    button.setAccessibleName(text);
+    button.setToolButtonStyle(Qt::ToolButtonTextOnly);
+    button.setPopupMode(QToolButton::InstantPopup);
+    button.setFocusPolicy(Qt::StrongFocus);
+    button.setMenu(&menu);
+    whenScaled(button, [&button] { button.setStyleSheet(u"QToolButton::menu-indicator { image: none; }"_s); });
 }
 
 void mayBeNarrow(QComboBox &list) {

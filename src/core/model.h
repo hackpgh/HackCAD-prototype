@@ -29,6 +29,7 @@ struct Mate;
 struct Placing;
 struct MotionLink;
 struct MotorDrive;
+struct MotionStudy;
 }
 
 namespace core {
@@ -162,13 +163,14 @@ struct Model {
     std::vector<std::shared_ptr<const assembly::Mate>> mates = {}; ///< The joints of the assembly, in the order they were made (M-ASM-2); core/assembly/mate.h.
     std::vector<std::shared_ptr<const assembly::MotionLink>> links = {};  ///< Joints that go together (R-MOT-001); core/assembly/motion_link.h.
     std::vector<std::shared_ptr<const assembly::MotorDrive>> drives = {}; ///< The motors that drive joints (R-MOT-002).
+    std::vector<std::shared_ptr<const assembly::MotionStudy>> studies = {}; ///< What was asked of the motion, without results (R-MOT-008 C4); core/assembly/motion_study.h.
     std::vector<std::shared_ptr<const assembly::Placing>> placings = {}; ///< What holds placed parts beside joints (R-ASM-011); core/assembly/placing.h
 };
 
 /** A part, a feature, a parameter, a sheet, a job, the netlist, a layout, an instance, a sub-assembly, a joint of the assembly or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
  * `laidStock`, `variants`, `buildOrder`, `cutList`, `planSet` and `faceMarks`, as events name them. */
 struct Entity {
-    std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `job`, `netlist`, `layout`, `instance`, `assembly`, `mate`, `placing`, `link`, `drive` or `setting`.
+    std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `job`, `netlist`, `layout`, `instance`, `assembly`, `mate`, `placing`, `link`, `drive`, `study` or `setting`.
     std::string id;
 
     /** Same kind and same ID. */

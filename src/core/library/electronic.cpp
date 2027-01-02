@@ -27,7 +27,7 @@ using fields::unknown_entry;
 using kernel::Point2;
 using Known = std::set<std::string, std::less<>>;
 
-const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol", "board", "rules", "bare", "picture"};
+const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "travel", "ports", "edge", "warm", "leads", "offboard", "word", "symbol", "board", "rules", "bare", "picture"};
 const Known LEADS = {"shortest", "longest"};
 const Known PIN = {"number", "name", "role", "can", "called", "note", "reserved", "needs", "signal", "power"};
 const Known WIRE_END = {"pin", "at"};
@@ -209,6 +209,11 @@ std::optional<Refusal> read_shape(const json::Value &value, Electronic &part) {
         part.height = length(value, "height");
         if (!part.height)
             return Refusal{"The \"height\" of an electronic part is a number in mm larger than 0, or it is left out."};
+    }
+    if (value.member("travel")) {
+        part.travel = length(value, "travel");
+        if (!part.travel || !part.height)
+            return Refusal{"The \"travel\" of an electronic part is a number in mm larger than 0, and it needs the \"height\" of the button."};
     }
     return std::nullopt;
 }

@@ -15,8 +15,8 @@ class QAction;
 class QMenu;
 class ToolStrip;
 
-/** The tools of the assembly that are built: Insert, with the parts and sub-assemblies of the project, Joint, Links, Make gears, New sub-assembly, Open, Dissolve and
- *  Export assembly. */
+/** The tools of the assembly that are built: Insert, with the parts and sub-assemblies of the project, Joint, Links, Make gears, Motion, Explode, Interference, Bill of materials, New
+ *  sub-assembly, Open, Dissolve and Export assembly. */
 class AssemblyBar : public QWidget {
     Q_OBJECT
 public:
@@ -36,6 +36,8 @@ signals:
     void jointWanted();
     /** Position was chosen. */
     void positionWanted();
+    /** Motion was chosen. */
+    void motionWanted();
     /** Explode was chosen. */
     void explodeWanted();
     /** Interference was chosen. */
@@ -55,10 +57,10 @@ private:
     void showTools();
     void listSources();
     void listLinks();
-    QList<QAction *> tools() const { return {m_insert, m_joint, m_position, m_links, m_gears, m_group, m_open, m_dissolve, m_explode, m_interference, m_bill, m_export}; }
+    QList<QAction *> tools() const { return {m_insert, m_joint, m_position, m_links, m_gears, m_group, m_open, m_dissolve, m_motion, m_explode, m_interference, m_bill, m_export}; }
 
     AssemblyWork &m_work;
     QMenu *m_sources, *m_kinds;
-    QAction *m_insert, *m_joint, *m_position, *m_links, *m_gears, *m_group, *m_open, *m_dissolve, *m_explode, *m_interference, *m_bill, *m_export;
+    QAction *m_insert, *m_joint, *m_position, *m_links, *m_gears, *m_group, *m_open, *m_dissolve, *m_motion, *m_explode, *m_interference, *m_bill, *m_export;
     ToolStrip *m_strip;
 };
