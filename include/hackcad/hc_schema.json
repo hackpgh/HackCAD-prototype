@@ -216,6 +216,8 @@
         { "$ref": "#/$defs/command:edit_artwork" },
         { "$ref": "#/$defs/command:add_inlay" },
         { "$ref": "#/$defs/command:edit_inlay" },
+        { "$ref": "#/$defs/command:add_carved_relief" },
+        { "$ref": "#/$defs/command:edit_carved_relief" },
         { "$ref": "#/$defs/command:add_turning" },
         { "$ref": "#/$defs/command:edit_turning" },
         { "$ref": "#/$defs/command:set_slot" },
@@ -3641,6 +3643,68 @@
             "gap": { "description": "Another number in place of that of the fit.", "$ref": "#/$defs/length_or_formula" },
             "bit": { "description": "The diameter of the smallest bit; the largest of 1/4, 1/8 and 1/16 in that reaches every part when missing.", "$ref": "#/$defs/length_or_formula" },
             "clear": { "description": "Settings that are taken away before the others are set.", "type": "array", "items": { "enum": ["width", "gap", "bit"] } },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_carved_relief": {
+      "description": "Makes a body whose top follows a depth picture (R-CAM-031). Its ID is carved_relief-1, carved_relief-2 and so on, and so is that of its body. Refused when a size is not above 0 or the stock is too thin.",
+      "properties": {
+        "type": { "const": "add_carved_relief" },
+        "args": {
+          "type": "object",
+          "required": ["depths", "width", "depth"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "description": "The part it goes into; that of the face when it has one, else the first one.", "$ref": "#/$defs/id" },
+            "depths": { "description": "The depth picture as hc_get_depths() (`kept`) or the view `depths_of_model` gave it. The project keeps it and never reads the file again.", "$ref": "#/$defs/name" },
+            "width": { "description": "Along x, from the middle of the first pixel to that of the last one.", "$ref": "#/$defs/length_or_formula" },
+            "height": { "description": "Along y; as the proportions of the picture give it when missing.", "$ref": "#/$defs/length_or_formula" },
+            "depth": { "description": "From white to black, whichever shades the picture has.", "$ref": "#/$defs/length_or_formula" },
+            "base": { "description": "How thick the body is below the lowest point; 3 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "high": { "description": "Which end of the shades is high; white when missing.", "enum": ["white", "black"] },
+            "smoothing": { "description": "How far around each place heights are averaged, at most a quarter of the shorter side; 0 or missing for not at all.", "$ref": "#/$defs/zero_or_length" },
+            "fade": { "description": "How far from its edges the relief goes over to the level around it, at most half of the shorter side; 0 or missing for not at all.", "$ref": "#/$defs/zero_or_length" },
+            "stock": { "description": "How thick the stock is: depth and base have to fit into it. Not checked when missing.", "$ref": "#/$defs/length_or_formula" },
+            "raised": { "description": "It stands on its face or plane, with its base below; it goes down from there when false or missing.", "type": "boolean" },
+            "face": { "description": "A flat or singly curved face it lies on, which moves it when it moves; the XY plane when missing. The body of the face is not changed.", "$ref": "#/$defs/face_name" },
+            "at": { "description": "The place on a face that is not flat, in the project.", "$ref": "#/$defs/coordinates" },
+            "x": { "description": "From the middle of the face or from zero, in mm to the right; not on a round face.", "type": "number" },
+            "y": { "description": "Likewise, upwards or to the back.", "type": "number" },
+            "angle": { "description": "In degrees, counter-clockwise.", "type": "number" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_carved_relief": {
+      "description": "Changes the settings of a relief that are given and keeps the others. Without `height` its height follows the picture again.",
+      "properties": {
+        "type": { "const": "edit_carved_relief" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "depths": { "description": "The depth picture as hc_get_depths() (`kept`) or the view `depths_of_model` gave it. The project keeps it and never reads the file again.", "$ref": "#/$defs/name" },
+            "width": { "description": "Along x, from the middle of the first pixel to that of the last one.", "$ref": "#/$defs/length_or_formula" },
+            "height": { "description": "Along y; as the proportions of the picture give it when missing.", "$ref": "#/$defs/length_or_formula" },
+            "depth": { "description": "From white to black, whichever shades the picture has.", "$ref": "#/$defs/length_or_formula" },
+            "base": { "description": "How thick the body is below the lowest point; 3 mm when missing.", "$ref": "#/$defs/length_or_formula" },
+            "high": { "description": "Which end of the shades is high; white when missing.", "enum": ["white", "black"] },
+            "smoothing": { "description": "How far around each place heights are averaged, at most a quarter of the shorter side; 0 or missing for not at all.", "$ref": "#/$defs/zero_or_length" },
+            "fade": { "description": "How far from its edges the relief goes over to the level around it, at most half of the shorter side; 0 or missing for not at all.", "$ref": "#/$defs/zero_or_length" },
+            "stock": { "description": "How thick the stock is: depth and base have to fit into it. Not checked when missing.", "$ref": "#/$defs/length_or_formula" },
+            "raised": { "description": "It stands on its face or plane, with its base below; it goes down from there when false or missing.", "type": "boolean" },
+            "face": { "description": "A flat or singly curved face it lies on, which moves it when it moves; the XY plane when missing. The body of the face is not changed.", "$ref": "#/$defs/face_name" },
+            "at": { "description": "The place on a face that is not flat, in the project.", "$ref": "#/$defs/coordinates" },
+            "x": { "description": "From the middle of the face or from zero, in mm to the right; not on a round face.", "type": "number" },
+            "y": { "description": "Likewise, upwards or to the back.", "type": "number" },
+            "angle": { "description": "In degrees, counter-clockwise.", "type": "number" },
+            "clear": { "description": "Settings that are taken away before the others are set.", "type": "array", "items": { "enum": ["height", "smoothing", "fade", "stock", "face", "at"] } },
             "create": { "$ref": "#/$defs/create" }
           }
         }
@@ -7708,6 +7772,7 @@
         "check": { "description": "Of a step that can be built but is worth a look: what to look at, as a hole that breaks through the other side.", "type": "string" },
         "artwork": { "description": "Of a text, a drawing or a scale that can be built: where it lies.", "$ref": "#/$defs/artwork_marks" },
         "inlay": { "description": "Of an inlay that can be built: what a panel shows of it.", "$ref": "#/$defs/inlay_marks" },
+        "carving": { "description": "Of a relief that can be built: what a panel tells of it.", "$ref": "#/$defs/carving_marks" },
         "reason": { "type": "string" },
         "advice": { "type": "string" },
         "element": { "description": "Of a step that failed at one face or edge of the body before it: its number in the mesh, from 1, as the thinnest place of a wall or a face that cannot lean.", "type": "integer", "minimum": 1 },
@@ -7727,6 +7792,20 @@
         "yAxis": { "$ref": "#/$defs/coordinates" },
         "low": { "type": "array", "items": { "type": "number" } },
         "high": { "type": "array", "items": { "type": "number" } }
+      }
+    },
+    "carving_marks": {
+      "description": "Of a relief from a depth picture (R-CAM-031): its size in mm, how many `levels` its file can have and the `step` between two of them, the most that its surface is `off` the smoothed picture, and the share of the picture where that is more than 0.05 mm.",
+      "type": "object",
+      "required": ["width", "height", "step", "levels", "off", "shareOff"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "step": { "type": "number" },
+        "levels": { "type": "integer", "minimum": 2 },
+        "off": { "type": "number", "minimum": 0 },
+        "shareOff": { "type": "number", "minimum": 0, "maximum": 1 }
       }
     },
     "inlay_marks": {
@@ -9320,6 +9399,45 @@
       "required": ["job"],
       "additionalProperties": false,
       "properties": { "job": { "type": "string" }, "bits": { "type": "array", "items": { "$ref": "#/$defs/bit" } } }
+    },
+    "query:depths_of_model": {
+      "description": "The arguments of the view `depths_of_model` of hc_query(): a body, the side it is seen from (from above when missing) and how far apart the samples are in mm (0.1 when missing).",
+      "type": "object",
+      "required": ["body"],
+      "additionalProperties": false,
+      "properties": {
+        "body": { "$ref": "#/$defs/id" },
+        "direction": { "$ref": "#/$defs/direction" },
+        "spacing": { "type": "number", "minimum": 0.001, "maximum": 1000 }
+      }
+    },
+    "view:depths_of_model": {
+      "description": "The depth picture of a body as it is now (R-CAM-032), or the `problem` that it has. `depths` is for the command `add_carved_relief`; with `range` as its depth the relief is at true scale. `coarser`: the samples are further apart than was asked for, because that would have been too many. `hidden` is the share of the surface under an overhang, from 0 to 1, which is not carved.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "depths": { "type": "string" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "range": { "type": "number" },
+        "spacing": { "type": "number" },
+        "coarser": { "type": "boolean" },
+        "hidden": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "query:depths_of_relief": {
+      "description": "The arguments of the view `depths_of_relief` of hc_query(): a relief.",
+      "type": "object",
+      "required": ["feature"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" } }
+    },
+    "view:depths_of_relief": {
+      "description": "The depth picture that a relief keeps, for hc_open_depths(), and what is told about it. Or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "problem": { "type": "string" }, "depths": { "type": "string" }, "report": { "$ref": "#/$defs/depth_report" } }
     },
     "query:height_map": {
       "description": "The arguments of the view `height_map` of hc_query(): a setup, and the machines that somebody has.",
@@ -14855,6 +14973,21 @@
         }
       }
     },
+    "depth_report": {
+      "description": "What a depth picture has (R-CAM-031): its proportions, in pixels or in mm, the samples that are kept of it, how many `levels` its file can have, and whether it was `coloured` or had parts that were see-through.",
+      "type": "object",
+      "required": ["across", "down", "columns", "rows", "levels", "coloured", "seeThrough"],
+      "additionalProperties": false,
+      "properties": {
+        "across": { "type": "number", "exclusiveMinimum": 0 },
+        "down": { "type": "number", "exclusiveMinimum": 0 },
+        "columns": { "type": "integer", "minimum": 2 },
+        "rows": { "type": "integer", "minimum": 2 },
+        "levels": { "type": "integer", "minimum": 2 },
+        "coloured": { "type": "boolean" },
+        "seeThrough": { "type": "boolean" }
+      }
+    },
     "drawing_report": {
       "description": "What a drawing file has (R-FEAT-027 C2, C4): its size in mm, whether the file says its units, how many texts were left out, what else is `unread`, such as `HATCH (2)`, its outlines as drawn and with small gaps closed, and points of its `lines` for a picture.",
       "type": "object",
@@ -18209,6 +18342,7 @@
       }
     },
     "length_or_formula": { "description": "Millimetres, or a formula such as `wall * 2` that gives a length.", "type": ["number", "string"], "exclusiveMinimum": 0.001, "maximum": 1000000, "minLength": 1 },
+    "zero_or_length": { "description": "As `length_or_formula`, or 0 for nothing.", "type": ["number", "string"], "minimum": 0, "maximum": 1000000, "minLength": 1 },
     "formula": { "description": "A number, a number with a unit, or a formula with names of parameters, as it was typed.", "type": "string", "minLength": 1 },
     "kind": { "description": "What a value is.", "enum": ["length", "angle", "number", "yes_no"] },
     "typed": { "description": "The unit that plain numbers of a formula count in: that of the project when it was typed.", "enum": ["mm", "in"] },

@@ -133,6 +133,8 @@ constexpr Shape TOOLS[] = {
     {"tool-inlay", "M4 21 14 13h38L42 21zM4 21h38v13H4zM42 21 52 13v13L42 34z", 0xe5d8bf, LINE},
     {"tool-inlay", "M28 14.5l3 2 6 .5-6 .8-3 2.2-3-2.2-6-.8 6-.5z", 0x8f7f60, LINE},
     {"tool-inlay", "M28 2l3 2 6 .5-6 .8L28 7.5l-3-2.2-6-.8 6-.5z", 0x9cc3ee, LINE},
+    {"tool-carved_relief", "M4 34V26c6 0 7-4 11-8s6-6 11-6 7 5 9 8 4 2 7 2v12z", 0xe5d8bf, LINE},
+    {"tool-carved_relief", "M15 22c4-1 6-4 11-4s5 3 8 5M12 28c6-1 8-3 14-3s7 2 11 3", NONE, 0x8f7f60},
     {"tool-board", "R6 8 44 24 4", 0xbfe3cb, LINE},
     {"tool-board", "O12 14 2", 0xffffff, LINE},
     {"tool-board", "O44 26 2", 0xffffff, LINE},

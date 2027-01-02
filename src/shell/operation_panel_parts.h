@@ -106,6 +106,9 @@ void showProblem(QLabel &problem, const QWidget &panel, QFormLayout &form, const
 /** Whether an event is Enter or Return pressed in a field, but not in a list that is open. */
 bool isEnter(QObject *watched, QEvent *event);
 
+/** The name of a file in a sentence: a long one has no space to break at and would make the panel wider, so its middle is left out. */
+QString shortFileName(const QString &file);
+
 /** The texts of a list in an answer of the core. */
 QStringList textsIn(const QJsonValue &list);
 

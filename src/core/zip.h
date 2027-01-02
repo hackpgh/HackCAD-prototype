@@ -10,6 +10,7 @@
 #include "core/refusal.h"
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -32,7 +33,7 @@ struct Entry {
 };
 
 /** The checksum that zip files use. */
-std::uint32_t crc32(std::string_view bytes);
+std::uint32_t crc32(std::string_view bytes, std::uint32_t before = 0);
 
 /**
  * The entries of an archive, in its order, still packed. Refuses bytes that are no zip file, archives that are damaged,
@@ -42,6 +43,13 @@ std::variant<std::vector<Entry>, core::Refusal> read(std::string_view bytes);
 
 /** What an entry contains. Never makes more than `limit` bytes, whatever the entry claims. */
 std::variant<std::string, core::Refusal> unpack(const Entry &entry, std::size_t limit);
+
+/**
+ * Unpacks deflate (RFC 1951) in pieces, which `take` gets in order and answers with whether to go on, so that memory stays small.
+ * In a file of very many blocks it gets an empty piece now and then, so that a file without content can be stopped too.
+ * False when the bytes are damaged, end too early, hold more than `size` bytes or were stopped; the pieces before that were given.
+ */
+bool inflate(std::string_view packed, std::uint64_t size, const std::function<bool(std::string_view)> &take);
 
 /** An entry with this content, not compressed. */
 Entry pack(std::string name, std::string content);

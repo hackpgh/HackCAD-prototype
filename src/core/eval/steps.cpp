@@ -6,6 +6,7 @@
 
 #include "core/eval/plan.h"
 #include "core/eval/model_artwork.h"
+#include "core/eval/model_carving.h"
 #include "core/eval/model_cabinets.h"
 #include "core/eval/model_edge_profiles.h"
 #include "core/eval/model_cutouts.h"
@@ -161,6 +162,13 @@ const Registry &registry() {
           .sizes = {"width", "depth", "gap", "bit"},
           .place = &model_inlay::place_inlay,
           .read = &model_inlay::read_inlay,
+          .either_way = {}}},
+        {"carved_relief",
+         {.version = 1,
+          .evaluate = &model_carving::carved_relief,
+          .sizes = {"width", "height", "depth", "base", "smoothing", "fade", "stock"},
+          .place = &own_body,
+          .read = &model_carving::read_carved_relief,
           .either_way = {}}},
         {"hole",
          {.version = 2, // 2: tap drills, clearances and heads of the standards (R-MACH-004, R-MACH-005)

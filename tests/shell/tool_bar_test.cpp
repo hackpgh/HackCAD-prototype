@@ -181,7 +181,7 @@ void ToolBarTest::toolsFollowTheSelection() {
     // A body, as the step that was just made leaves it chosen: what drills, raises and rounds it is offered, and starts (#424).
     app.window.selection().set({render::Item{.body = "extrude-1", .kind = render::Kind::body, .number = 0}});
     for (const auto &[id, name] : {std::pair{u"extrude"_s, u"Extrude"_s}, {u"hole"_s, u"Hole"_s}, {u"edges"_s, u"Fillet and chamfer"_s},
-                                   {u"turning"_s, QString()}, {u"edge_profile"_s, QString()}, {u"inlay"_s, QString()}}) {
+                                   {u"turning"_s, QString()}, {u"edge_profile"_s, QString()}, {u"inlay"_s, QString()}, {u"carved_relief"_s, QString()}}) {
         QVERIFY2(name.isEmpty() || all().contains(name), qPrintable(id));
         QVERIFY2(tools.whyNot(id).isEmpty(), qPrintable(id + u": "_s + tools.whyNot(id)));
         QVERIFY2(tools.action(id)->isEnabled(), qPrintable(id));
@@ -271,7 +271,7 @@ void ToolBarTest::unbuiltToolsSaySo() {
             QVERIFY2(action, qPrintable(tool));
             QCOMPARE(app.window.tools().isBuilt(tool), QStringList({u"sketch"_s, u"parameters"_s, u"extrude"_s, u"revolve"_s, u"sweep"_s, u"loft"_s, u"measure"_s, u"hole"_s, u"edges"_s, u"chamfer"_s,
                                                                   u"pattern"_s, u"mirror"_s, u"combine"_s, u"shell"_s, u"draft"_s, u"split"_s, u"fits"_s, u"print_features"_s, u"edge_profile"_s, u"text"_s,
-                                                                  u"board"_s, u"place_part"_s, u"mounting_plate"_s, u"reference_board"_s, u"enclosure"_s, u"cutout"_s, u"route"_s, u"place_from_case"_s, u"design_check"_s, u"wiring"_s, u"pin_map"_s, u"job_setup"_s, u"gear_pair"_s}).contains(tool));
+                                                                  u"board"_s, u"place_part"_s, u"mounting_plate"_s, u"reference_board"_s, u"enclosure"_s, u"cutout"_s, u"route"_s, u"place_from_case"_s, u"design_check"_s, u"wiring"_s, u"pin_map"_s, u"job_setup"_s, u"gear_pair"_s, u"carved_relief"_s}).contains(tool));
             if (app.window.tools().isBuilt(tool))
                 continue;
             QVERIFY(!action->isEnabled());

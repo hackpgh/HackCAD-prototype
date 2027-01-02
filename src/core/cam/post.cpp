@@ -3,6 +3,7 @@
 #include "core/cam/gcode_reader.h"
 #include "core/cam/gcode_writer.h"
 #include "core/cam/height_spot.h"
+#include "core/cam/made.h"
 #include "core/cam/milled_board.h"
 #include "core/stock/library.h"
 
@@ -95,6 +96,8 @@ class Writing {
 
     std::vector<std::string> notes(const Proof &proof) const {
         std::vector<std::string> result = not_checked();
+        if (auto uncut = uncut_reliefs(model_, job_.body); !uncut.empty())
+            result.push_back(std::move(uncut));
         const bool changes = std::ranges::any_of(parts_, [&](const FilePart &part) { return bits_in(course_, part).size() > 1; });
         // Grbl moves nothing by hand while a file is held: https://github.com/gnea/grbl/blob/master/grbl/system.c (checked 2026-12-31).
         if (changes && !measures_bits(course_.machine))

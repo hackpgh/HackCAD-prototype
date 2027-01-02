@@ -1,14 +1,13 @@
 #include "photo_file.h"
 
 #include "photo_system.h"
+#include "picture_bytes.h"
 
 #include <QBuffer>
 #include <QColorSpace>
 #include <QCoreApplication>
-#include <QDeadlineTimer>
 #include <QFile>
 #include <QFileInfo>
-#include <QIODevice>
 #include <QImageReader>
 #include <QImageWriter>
 #include <QPainter>
@@ -16,59 +15,16 @@
 
 #include <algorithm>
 #include <atomic>
-#include <chrono>
-#include <cstring>
 
 using namespace Qt::StringLiterals;
+using namespace picture_bytes;
 
 namespace {
 
 constexpr int JPEG_QUALITY = 88;
-constexpr qint64 PIECE = 1'000'000;
-constexpr std::chrono::seconds LONGEST_WAIT{30}; ///< A usual photo takes less than one.
 
 QString words(const char *text) { return QCoreApplication::translate("PhotoFile", text); }
 QString damaged() { return words(QT_TRANSLATE_NOOP("PhotoFile", "The photo is damaged or not complete.")); }
-
-/**
- * Gives a reader its bytes in small pieces until somebody cancels or it takes too long, as a small file can be made to keep a reader busy
- * for very long. It also tells whether the reader wanted more than there is: Qt draws a cut off JPEG with a grey rest and calls it good.
- */
-class Pieces : public QIODevice {
-public:
-    Pieces(const QByteArray &bytes, const std::atomic<bool> &isCancelled) : m_bytes(bytes), m_isCancelled(isCancelled), m_until(LONGEST_WAIT) {
-        open(QIODevice::ReadOnly | QIODevice::Unbuffered);
-    }
-    bool isSequential() const override { return false; }
-    qint64 size() const override { return m_bytes.size(); }
-    bool seek(qint64 to) override {
-        m_at = to;
-        return QIODevice::seek(to);
-    }
-    bool isStopped() const { return m_isStopped; }
-    bool isShort() const { return m_isShort; }
-    void startAgain() { m_isShort = false; }
-
-protected:
-    qint64 readData(char *to, qint64 most) override {
-        m_isStopped = m_isStopped || m_isCancelled.load() || m_until.hasExpired();
-        if (m_isStopped)
-            return -1;
-        const qint64 given = std::clamp<qint64>(m_bytes.size() - m_at, 0, most);
-        m_isShort = m_isShort || (given == 0 && most > 0);
-        std::memcpy(to, m_bytes.constData() + m_at, size_t(given));
-        m_at += given;
-        return given;
-    }
-    qint64 writeData(const char * /*from*/, qint64 /*most*/) override { return -1; }
-
-private:
-    const QByteArray &m_bytes;
-    const std::atomic<bool> &m_isCancelled;
-    QDeadlineTimer m_until;
-    qint64 m_at = 0;
-    bool m_isStopped = false, m_isShort = false;
-};
 
 /** The kind of picture by its first bytes, as a name can say anything; empty for one that is not opened. */
 QByteArray kindOf(const QByteArray &bytes) {
@@ -89,7 +45,7 @@ QString nameOf(const QByteArray &kind) { return QString::fromLatin1(kind).toUppe
 bool opens(const QByteArray &kind) { return QImageReader::supportedImageFormats().contains(kind) || photo_system::reads(kind); }
 
 QImage readWithQt(const QByteArray &bytes, const QByteArray &kind, const std::atomic<bool> &isCancelled, QString &problem) {
-    Pieces pieces(bytes, isCancelled);
+    PictureBytes pieces(bytes, isCancelled);
     QImageReader reader(&pieces, kind);
     reader.setAutoDetectImageFormat(false);
     reader.setAutoTransform(true); // upright, as the camera marked it
@@ -113,35 +69,6 @@ QImage readWithQt(const QByteArray &bytes, const QByteArray &kind, const std::at
     else if (image.isNull() || pieces.isShort())
         problem = damaged();
     return problem.isEmpty() ? image : QImage();
-}
-
-/** A number of `size` bytes, the highest first; 0 behind the end. */
-quint64 numberAt(const QByteArray &bytes, qint64 at, int size) {
-    quint64 number = 0;
-    for (int i = 0; i < size && at + size <= bytes.size(); ++i)
-        number = number << 8 | uchar(bytes[at + i]);
-    return number;
-}
-
-/** Whether a JPEG has its end mark: the lists are skipped by their length, as one can hold a small JPEG, and the points are searched for marks. */
-bool isWholeJpeg(const QByteArray &bytes) {
-    bool isInPoints = false;
-    for (qint64 at = 2; at + 1 < bytes.size();) {
-        const int mark = uchar(bytes[at + 1]);
-        if (uchar(bytes[at]) != 0xFF || mark == 0xFF) { // a point, or filling before a mark
-            at = isInPoints ? bytes.indexOf('\xFF', at + 1) : at + 1;
-            if (at < 0)
-                return false;
-        } else if (mark == 0xD9) {
-            return true;
-        } else if (mark == 0 || (mark >= 0xD0 && mark <= 0xD7)) { // within the points
-            at += 2;
-        } else {
-            isInPoints = isInPoints || mark == 0xDA;
-            at += 2 + std::max<qint64>(2, qint64(numberAt(bytes, at + 2, 2)));
-        }
-    }
-    return false;
 }
 
 /** Whether the lists and the points of a HEIC picture are there in full; what some phones write behind them does not matter. */
@@ -212,14 +139,7 @@ photo_file::Photo photo_file::read(const QString &path, const std::atomic<bool> 
         return refused(words(QT_TRANSLATE_NOOP("PhotoFile", "HackCAD may not read this file.")));
     if (file.size() > LARGEST_FILE)
         return refused(words(QT_TRANSLATE_NOOP("PhotoFile", "The file is too large: HackCAD opens photos of up to %1 MB.")).arg(LARGEST_FILE / 1'000'000));
-    QByteArray bytes;
-    while (!file.atEnd() && bytes.size() < LARGEST_FILE && !isCancelled.load()) { // a drive in the network can be slow
-        const auto piece = file.read(PIECE);
-        if (piece.isEmpty())
-            break;
-        bytes += piece;
-    }
-    return decoded(bytes, isCancelled);
+    return decoded(contentOf(file, LARGEST_FILE, isCancelled), isCancelled);
 }
 
 photo_file::Photo photo_file::decoded(const QByteArray &bytes, const std::atomic<bool> &isCancelled) {

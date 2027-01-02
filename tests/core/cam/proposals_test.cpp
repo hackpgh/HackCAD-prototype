@@ -1,6 +1,8 @@
 // The operations that come from the shapes of a part, and their order (R-CAM-009).
 #include "table_job.h"
 
+#include "core/carving/depths.h"
+
 #include <chrono>
 
 using namespace cam_work;
@@ -85,4 +87,25 @@ TEST(operations, they_follow_the_model_and_keep_their_bit_when_the_shape_is_gone
     EXPECT_EQ(table.job().setups[0].operations[0].tool, "feeder");
     EXPECT_DOUBLE_EQ(*table.job().setups[0].operations[0].settings.at("feed").as<double>(), 1200);
     EXPECT_EQ(word(list(shown, "operations").at(1), "state"), "ready");
+}
+
+// trace: R-CAM-031.TC-6, C13
+TEST(operations, a_relief_that_no_operation_cuts_is_named) {
+    Mill mill;
+    core::carving::Depths slope{.columns = 4, .rows = 4, .samples = {}, .across = 4, .down = 4};
+    for (std::size_t i = 0; i < 16; ++i)
+        slope.samples.push_back(static_cast<std::uint16_t>(i % 4 * 20'000));
+    mill.board("Top", {0, 0, 0}, {20, 14, 0.75});
+    mill.good("add_carved_relief", {{"depths", text(core::carving::kept_text(slope))}, {"width", num(60)}, {"depth", num(5)}, {"base", num(10)}});
+    ASSERT_EQ(mill.add_job("carved_relief-1", shapeoko(), from_model()), "");
+    for (const auto &one : mill.job().setups[0].operations)
+        EXPECT_EQ(one.type, "contour") << "only the outline";
+    const std::string said = "Relief 1 stays uncut: HackCAD has no cuts for reliefs yet.";
+    const auto notes = cam_work::list(cam_work::list(mill.shown({shapeoko()}), "setups").at(0), "notes");
+    ASSERT_EQ(notes.size(), 1U);
+    EXPECT_EQ(*notes[0].as<std::string>(), said);
+
+    Mill plain;
+    ASSERT_EQ(plain.add_job(plain.board("Top", {0, 0, 0}, {20, 14, 0.75}), shapeoko(), from_model()), "");
+    EXPECT_TRUE(cam_work::list(cam_work::list(plain.shown({shapeoko()}), "setups").at(0), "notes").empty());
 }

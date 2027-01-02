@@ -22,6 +22,10 @@ QString FileSaving::askSystemForDrawing(QWidget &over, const QString &suggested)
     return QFileDialog::getSaveFileName(&over, tr("Save the drawing"), suggested, suggested.endsWith(QLatin1StringView(".svg")) ? tr("SVG drawings (*.svg)") : tr("DXF drawings (*.dxf)"));
 }
 
+QString FileSaving::askSystemForPicture(QWidget &over, const QString &suggested) {
+    return QFileDialog::getSaveFileName(&over, tr("Save the depth picture"), suggested, tr("PNG pictures (*.png)"));
+}
+
 FileSaving::Result FileSaving::save(QWidget &over, const Project &project, Settings &settings, const AskFile &ask, const QString &part,
                                   const std::function<QByteArray()> &bytes, const QString &ending) {
     const auto last = settings.lastExport(project.path()).value_or(Settings::Export{});

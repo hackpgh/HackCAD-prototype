@@ -72,6 +72,20 @@
     },
     "not_in_mockup": []
   },
+  "DLG-CAM-05": {
+    "title": "Relief",
+    "clauses": {
+      "E1": "Source | file or body | \"Choose image\" (PNG, JPEG or TIFF, also dropped on the view) or \"From a model\" with \"Body\" and \"Seen from\"; then a small picture of the heights, its name, size and \"8-bit\" or \"16-bit\", and \"Save depth picture…\", a PNG with 16 bits",
+      "E2": "Width and height | image shape | \"Keep the shape of the picture\" is ticked, and the height follows from the width; without it both are typed",
+      "E3": "Maximum depth and base | member | Depth of the deepest point, and the thickness left below it; \"Stock thickness\" may be left empty, and then it is not checked",
+      "E4": "High is | member | \"White\" or \"Black\"",
+      "E5": "Smoothing and edge fade | member | Sliders with values in mm",
+      "E6": "Preview | the relief | The relief where it will be, updated while values change",
+      "E7": "Create relief | - | Adds the body, and says that HackCAD cannot mill it yet",
+      "E8": "Place | the face that was clicked, or none | \"At the origin\", \"On the picked face\" or \"Around the picked face\", with a cross that leaves the face; \"Direction\" is \"Up\" or \"Down\""
+    },
+    "not_in_mockup": []
+  },
   "DLG-CAM-06": {
     "title": "Height map",
     "clauses": {

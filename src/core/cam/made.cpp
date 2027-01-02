@@ -1,9 +1,11 @@
 #include "core/cam/made.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace core::cam {
 namespace {
@@ -42,6 +44,22 @@ Made maker(const Steps &steps, const attach::Body &body, std::uint32_t face) {
         if (auto made = made_by(steps, path); made.step)
             return made;
     return {};
+}
+
+// trace: R-CAM-031.C9
+std::string uncut_reliefs(const Model &model, const std::string &id) {
+    const auto body = attach::bodies_of(model)(id);
+    if (!body)
+        return {};
+    const auto steps = steps_of(model);
+    std::vector<std::string> names;
+    for (std::uint32_t face = 1; face <= body->index.faces().size(); ++face)
+        if (const auto made = maker(steps, *body, face); made.step && made.step->type == "carved_relief" && made.role == "carving" && std::ranges::find(names, made.step->name) == names.end())
+            names.push_back(made.step->name);
+    std::string all;
+    for (const auto &name : names)
+        all += (all.empty() ? "" : ", ") + name;
+    return all.empty() ? all : all + (names.size() == 1 ? " stays" : " stay") + " uncut: HackCAD has no cuts for reliefs yet.";
 }
 
 std::string setting(const Feature &step, const char *name) {

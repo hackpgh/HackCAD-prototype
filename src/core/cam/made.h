@@ -25,6 +25,9 @@ struct Made {
 };
 Made maker(const Steps &steps, const attach::Body &body, std::uint32_t face);
 
+/** That the reliefs of a body made from depth pictures (R-CAM-031) are left uncut, with their names; empty when the body shows none. */
+std::string uncut_reliefs(const Model &model, const std::string &body);
+
 /** A word among the parameters of a step; empty when it has none. */
 std::string setting(const Feature &step, const char *name);
 

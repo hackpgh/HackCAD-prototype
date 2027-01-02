@@ -109,7 +109,7 @@ void ViewportHoleCutTest::theToolbarSaysTheSameAsThePanel() {
     QVERIFY(shop.ready());
     QCOMPARE(shop.cut().type(), u"bore"_s);
     QCOMPARE(shop.words(shop.cut(), u"cutLine"_s), cutKind(u"bore"_s)->line);
-    QVERIFY(!shop.bar().reason(u"cam-relief"_s).isEmpty());
+    QVERIFY(shop.bar().reason(u"cam-relief"_s).isEmpty()); // it makes a body, so it needs no job
 }
 
 // trace: R-CAM-013.C1, SCR-CAM-02.I1

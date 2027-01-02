@@ -117,12 +117,21 @@ protected:
      * while the tool is off or the body is not in the scene.
      */
     const render::Body *drawGhostOn(render::View &view, const ViewColours &colours, const QString &body) const;
+    /** Draws the face that a step lies on, when there is one, as the only thing selected, and the ghost; false, with nothing drawn, while the tool is off. */
+    bool drawOnFace(render::View &view, const ViewColours &colours, const std::optional<render::Item> &face) const;
     /** Whether the step lacks something: `missing` is not empty. Then `why`, when it is not null, says what. For command(). */
     static bool lacks(const QString &missing, QString *why);
     /** The ghost of the step. */
     const PreviewGhost &ghost() const { return *m_preview; }
     /** The name of a face as the commands take it, `{feature, path}`; nothing, with `why`, when it has no name, or is not flat and `flat`. */
     std::optional<QJsonObject> faceName(const render::Item &face, QString *why, bool flat = true) const;
+    /** The face that a step lies on: its name, and on one that is not flat the place that was clicked. */
+    struct Under {
+        QJsonObject name;
+        std::optional<render::Vec3> at;
+    };
+    /** The face that was clicked at this place, for a step that lies on it; nothing, with the reason in the panel, when it has no name. */
+    std::optional<Under> faceUnder(const render::Item &face, const render::Vec3 &at);
     /** The step was added and built, just before the tool ends: what a tool still has to send about it. */
     virtual void added(const QString &step) { static_cast<void>(step); }
     /** Says that this tool opens steps of the type again, with editStep(), from the timeline or a face (StepEdit). */

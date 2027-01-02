@@ -52,6 +52,9 @@ typedef struct hc_mesh {
     const float *line_positions; /**< x, y, z of each point of the lines. */
 } hc_mesh;
 
+/** Told how much is read, from 0 to 1. Not 0 stops the reading. */
+typedef int (*hc_import_progress)(void *user, double done);
+
 /** The printer profiles: the built-in ones, those of a space and the member's own. Nothing in it changes. */
 typedef struct hc_printers hc_printers;
 

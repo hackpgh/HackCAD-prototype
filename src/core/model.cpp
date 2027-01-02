@@ -103,7 +103,7 @@ std::optional<Refusal> read_parameter(const json::Value &value, Model &model, st
 
 /** The shapes that a feature needs, by their hashes: what was imported and deleted is not saved again. */
 std::set<std::string> shapes_used(const Model &model) {
-    static const std::set<std::string, std::less<>> KEEPS_A_SHAPE{"import", "artwork", "inlay", "milled_board"};
+    static const std::set<std::string, std::less<>> KEEPS_A_SHAPE{"import", "artwork", "inlay", "milled_board", "carved_relief"};
     std::set<std::string> used;
     for (const auto &part : model.parts)
         for (const auto &feature : part->features)

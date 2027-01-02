@@ -37,13 +37,6 @@ bool is_on(const json::Object &params, const char *name) {
     return on && *on;
 }
 
-/** Keeps outlines with the project and gives the name they are found by (R-FEAT-027 C6, R-FEAT-028 C4). */
-json::Value kept(Model &model, std::string outlines) {
-    auto hash = eval::text_of(eval::sha256(outlines));
-    model.geometry.insert_or_assign(hash, std::make_shared<const std::string>(std::move(outlines)));
-    return {std::move(hash)};
-}
-
 /** What the timeline calls the step (SCR-MODEL-14 A1), after its ID. */
 std::string title(const json::Object &params, const std::string &id) {
     const auto source = text_of(params, "source"), number = id.substr(id.rfind('-') + 1);
@@ -109,7 +102,7 @@ std::variant<json::Object, Refusal> settled(Model &model, const json::Value &arg
         ready.insert_or_assign("words", json::Value{text.words});
         ready.insert_or_assign("font", json::Value{text.font});
         ready.insert_or_assign("missing", texts_json(text.missing));
-        ready.insert_or_assign("data", kept(model, json::write(shapes_json(text.shapes))));
+        ready.insert_or_assign("data", keep_text(model, json::write(shapes_json(text.shapes))));
     }
     if (source == "drawing") {
         if (auto why = keep_drawing(model, args, ready))
@@ -181,6 +174,12 @@ Outcome edit_artwork(const Model &before, const json::Value &args) {
 
 } // namespace
 
+json::Value keep_text(Model &model, std::string content) {
+    auto hash = eval::text_of(eval::sha256(content));
+    model.geometry.insert_or_assign(hash, std::make_shared<const std::string>(std::move(content)));
+    return {std::move(hash)};
+}
+
 std::variant<Applied, Refusal> without(const Model &before, const std::string &feature, const std::vector<std::string> &settings) {
     return with_feature(before, feature, [&](Applied &, auto &features, std::size_t i) {
         Feature less = *features[i];
@@ -208,7 +207,7 @@ std::optional<Refusal> keep_drawing(Model &model, const json::Value &args, json:
     const auto drawing = drawing_from(*given->as<std::string>());
     if (!drawing)
         return Refusal{"`drawing` is not a drawing that hc_get_drawing() gave."};
-    ready.insert_or_assign("data", kept(model, kept_text(*drawing)));
+    ready.insert_or_assign("data", keep_text(model, kept_text(*drawing)));
     return std::nullopt;
 }
 

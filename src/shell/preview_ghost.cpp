@@ -73,7 +73,10 @@ void PreviewGhost::take(quint64 number) {
     if (m_failed && m_reason.isEmpty())
         m_reason = tr("This step cannot be built.");
     m_check = m_failed ? QString() : preview->result[QLatin1String("check")].toString();
-    m_marks = preview->result[preview->result.contains(QLatin1String("artwork")) ? QLatin1String("artwork") : QLatin1String("inlay")].toObject();
+    m_marks = {};
+    for (const auto name : {QLatin1String("artwork"), QLatin1String("inlay"), QLatin1String("carving")})
+        if (preview->result.contains(name))
+            m_marks = preview->result[name].toObject();
     m_element = m_failed ? std::uint32_t(preview->result[QLatin1String("element")].toInteger()) : 0;
     if (!m_failed) {
         m_removes = preview->result[QLatin1String("removes")].toBool();

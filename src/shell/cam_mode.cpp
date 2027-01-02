@@ -115,6 +115,10 @@ CamMode::CamMode(const ModeHost &host)
     connect(m_setups, &SetupWork::wanted, this, &CamMode::acceptSetup);
     connect(m_setups, &SetupWork::cancelled, this, &CamMode::close);
     connect(m_bar, &CamBar::boardWanted, this, &CamMode::importBoard);
+    connect(m_bar, &CamBar::reliefWanted, this, [this] {
+        m_host.showModel();
+        m_host.tools.start(u"carved_relief"_s);
+    });
     connect(m_boards, &BoardWork::wanted, this, &CamMode::acceptBoard);
     connect(m_boards, &BoardWork::cancelled, this, &CamMode::close);
     connect(m_boards, &BoardWork::libraryWanted, this, [this] { openLibrary([](ToolLibraryDialog &) {}); });

@@ -135,18 +135,13 @@ void ArtworkMode::useSketch(const QString &sketch) {
 }
 
 void ArtworkMode::pickFace(const render::Item &face, const render::Vec3 &at) {
-    QString why;
-    const bool flat = flatNormal(m_viewport.scene(), face).has_value();
-    const auto name = faceName(face, &why, false);
-    if (!name) {
-        refuse(why);
+    const auto under = faceUnder(face, at);
+    if (!under)
         return;
-    }
-    refuse({});
-    m_face = *name;
+    m_face = under->name;
     m_shown = face;
-    m_at = flat ? std::nullopt : std::optional(at);
-    m_panel->setOnFlat(flat);
+    m_at = under->at;
+    m_panel->setOnFlat(!m_at);
 }
 
 /** A click on a round edge while a scale is made: its centre is zero (SCR-MODEL-14 E6). */
@@ -211,13 +206,7 @@ void ArtworkMode::show() {
 void ArtworkMode::allow() { m_panel->setAcceptable(command(nullptr) && !ghost().blocks()); }
 
 void ArtworkMode::draw(render::View &view, const ViewColours &colours) {
-    if (!isOn())
-        return;
-    view.selected.clear();
-    if (m_shown)
-        view.selected.push_back(*m_shown);
-    drawGhost(view, colours);
-    if (!m_panel->drawing().showsEnds() || m_panel->source() != "drawing"_L1)
+    if (!drawOnFace(view, colours, m_shown) || !m_panel->drawing().showsEnds() || m_panel->source() != "drawing"_L1)
         return;
     render::Drawing ends(render::Plane{}); // R-FEAT-027 C4
     for (const auto &outline : ghost().marks()["open"_L1].toArray())

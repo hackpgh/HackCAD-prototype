@@ -171,6 +171,15 @@ std::optional<QJsonObject> ModelOperationMode::faceName(const render::Item &face
     return answer[QLatin1String("face")].toObject();
 }
 
+std::optional<ModelOperationMode::Under> ModelOperationMode::faceUnder(const render::Item &face, const render::Vec3 &at) {
+    QString why;
+    const auto name = faceName(face, &why, false);
+    refuse(why);
+    if (!name)
+        return {};
+    return Under{*name, flatNormal(m_viewport.scene(), face) ? std::nullopt : std::optional(at)};
+}
+
 bool ModelOperationMode::openOver(bool picked) {
     // In a narrow window the fields are behind the rail: they come over the view once something is picked.
     if (!picked || !m_openProperties(true))
@@ -298,6 +307,16 @@ const render::Body *ModelOperationMode::drawGhostOn(render::View &view, const Vi
         return nullptr;
     drawGhost(view, colours);
     return m_viewport.scene().find(body.toStdString());
+}
+
+bool ModelOperationMode::drawOnFace(render::View &view, const ViewColours &colours, const std::optional<render::Item> &face) const {
+    if (!m_on)
+        return false;
+    view.selected.clear();
+    if (face)
+        view.selected.push_back(*face);
+    drawGhost(view, colours);
+    return true;
 }
 
 bool ModelOperationMode::lacks(const QString &missing, QString *why) {

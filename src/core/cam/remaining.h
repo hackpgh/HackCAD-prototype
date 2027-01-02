@@ -54,7 +54,7 @@ Remaining remaining(const Model &model, const Job &job, const Box &whole, const 
 /** What has to be cut before a setup, and how thick the blank is then or that it has to be measured; empty when nothing before it makes the blank thinner. */
 std::string cut_first(const Remaining &left, Units units);
 
-/** What a member has to know before a setup: `cut_first()`, a zero that was cut away, and tabs that do not hold any more. */
+/** What a member has to know before a setup: `cut_first()`, a zero that was cut away, reliefs that stay uncut, and tabs that do not hold any more. */
 std::vector<std::string> notes_of(const Model &model, const Job &job, const Box &whole, const Setup &setup, const Stop &stop = &never_stop);
 
 /** The body of a job as it lies in one of its setups, in what is left of the blank there; nothing while it cannot be built or the blank does not hold it. */

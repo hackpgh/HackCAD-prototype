@@ -52,6 +52,7 @@
 #include "rebuild_mode.h"
 #include "reference_board_mode.h"
 #include "reference_status.h"
+#include "relief_mode.h"
 #include "repair_mode.h"
 #include "section_mode.h"
 #include "see_through.h"
@@ -142,6 +143,7 @@ void buildModes(const ModeHost &host) {
     new TurningMode(host);
     new ArtworkMode(host); // after ImportMode, whose filter of the view would take the drawings that are dropped
     new InlayMode(host);
+    new ReliefMode(host);
     new CutListMode(host);
     auto *cam = new CamMode(host);
     auto *boards = new BoardMode(host); // after StepEdit, which opens the step of a board

@@ -11,6 +11,7 @@
 #include <BRepGProp_Face.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRep_Tool.hxx>
+#include <Geom_BSplineSurface.hxx>
 #include <Geom_Surface.hxx>
 #include <IMeshTools_MeshAlgoType.hxx>
 #include <IMeshTools_Parameters.hxx>
@@ -36,6 +37,8 @@
 
 namespace kernel {
 namespace {
+
+using Faces = NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>;
 
 /** A point of the kernel. */
 Vec3 vec(const gp_XYZ &p) { return {p.X(), p.Y(), p.Z()}; }
@@ -83,6 +86,26 @@ void add_face(Mesh &mesh, const TopoDS_Face &face, const Poly_Triangulation &net
             mesh.points[first + i].normal = vec(normals[i].Normalized());
 }
 
+/** The edges between the patches of one smooth surface, as carved.cpp marks them: nobody wants to see them or to pick one. */
+std::vector<bool> seams_of(const Faces &edges, const Faces &faces) {
+    std::vector<int> first(static_cast<std::size_t>(edges.Extent()) + 1);
+    std::vector<bool> seams(first.size());
+    for (int f = 1; f <= faces.Extent(); ++f) {
+        const auto &face = TopoDS::Face(faces(f));
+        TopLoc_Location location;
+        if (opencascade::handle<Geom_BSplineSurface>::DownCast(BRep_Tool::Surface(face, location)).IsNull())
+            continue;
+        for (TopExp_Explorer it(face, TopAbs_EDGE); it.More(); it.Next()) {
+            const auto number = static_cast<std::size_t>(edges.FindIndex(it.Current()));
+            if (!first[number])
+                first[number] = f;
+            else if (first[number] != f)
+                seams[number] = BRep_Tool::Continuity(TopoDS::Edge(it.Current()), TopoDS::Face(faces(first[number])), face) == GeomAbs_C2;
+        }
+    }
+    return seams;
+}
+
 } // namespace
 
 TopoDS_Shape MeshedCopy::face(const TopoDS_Shape &original) const {
@@ -111,8 +134,8 @@ MeshedCopy meshed_copy(const TopoDS_Shape &original, double chord, double angle,
 Result<Mesh> mesh_from(const TopoDS_Shape &original, const MeshedCopy &copy) {
     Mesh mesh;
     const auto edges = parts(original, TopAbs_EDGE);
-    std::vector<bool> drawn(static_cast<std::size_t>(edges.Extent()) + 1);
     const auto faces = parts(original, TopAbs_FACE);
+    auto drawn = seams_of(edges, faces);
     for (int f = 1; f <= faces.Extent(); ++f) {
         const TopoDS_Face face = TopoDS::Face(copy.face(faces(f)));
         TopLoc_Location location;
@@ -148,8 +171,6 @@ Result<Mesh> tessellate(const Shape &shape, double chord, double angle) {
 }
 
 namespace {
-
-using Faces = NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>;
 
 /** The surfaces that the faces of a shape lie in, each with the places it is put at: a prism puts the surface of its base at its top. */
 using Surfaces = std::map<const Geom_Surface *, std::vector<TopLoc_Location>>;

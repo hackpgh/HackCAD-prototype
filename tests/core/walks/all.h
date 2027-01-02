@@ -7,6 +7,7 @@
 #include "board_milling.h"
 #include "cabinets.h"
 #include "cam.h"
+#include "carving.h"
 #include "drawing.h"
 #include "edge_profiles.h"
 #include "electronics.h"
@@ -72,6 +73,7 @@ inline std::vector<Walk> all() {
         marks(),
         artwork(),
         inlay(),
+        carving(),
         plans(),
         cam(),
         board_milling(),

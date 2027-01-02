@@ -1,6 +1,7 @@
 // Archives, our own and those of other programs (R-APP-004 C5, C6).
 #include "core/zip.h"
 
+#include <algorithm>
 #include <random>
 
 #include <gtest/gtest.h>
@@ -72,6 +73,52 @@ TEST(zip, unpacks_every_kind_of_deflate) {
         EXPECT_EQ(std::get<std::string>(zip::unpack(other[i], 99999)), ours[i].data);
         EXPECT_NE(reason(zip::unpack(other[i], 10)), "") << "over the limit";
     }
+}
+
+// What a large picture needs: nothing of it is held but the last bytes that a copy can reach.
+TEST(zip, unpacks_in_pieces) {
+    const auto index = entries(bytes_of(HACKCAD_SAMPLES "/rezipped.hackcad"))[0];
+    const auto whole = std::get<std::string>(zip::unpack(index, 99999));
+    std::string got;
+    const auto take = [&got](std::string_view piece) {
+        got += piece;
+        return true;
+    };
+    EXPECT_TRUE(zip::inflate(index.data, whole.size(), take));
+    EXPECT_EQ(got, whole);
+    EXPECT_FALSE(zip::inflate(index.data, whole.size() - 1, take)) << "more than it says";
+    EXPECT_FALSE(zip::inflate(index.data, whole.size() + 1, take)) << "less than it says";
+    EXPECT_FALSE(zip::inflate(std::string_view(index.data).substr(0, index.data.size() / 2), whole.size(), take)) << "cut off";
+
+    // Forty blocks of 60,000 bytes that are stored as they are, each with its length and the opposite of it.
+    std::string packed, expected;
+    for (int block = 0; block < 40; ++block) {
+        const std::string content(60'000, static_cast<char>('a' + block % 26));
+        packed += std::string(1, block == 39 ? '\1' : '\0') + "\x60\xEA\x9F\x15" + content;
+        expected += content;
+    }
+    got.clear();
+    std::size_t pieces = 0, largest = 0;
+    EXPECT_TRUE(zip::inflate(packed, expected.size(), [&](std::string_view piece) {
+        ++pieces;
+        largest = std::max(largest, piece.size());
+        return take(piece);
+    }));
+    EXPECT_TRUE(got == expected);
+    EXPECT_GT(pieces, 5u);
+    EXPECT_LT(largest, 400'000u);
+    EXPECT_EQ(zip::crc32(got.substr(1000), zip::crc32(got.substr(0, 1000))), zip::crc32(got)) << "the checksum goes on from piece to piece";
+
+    pieces = 0;
+    EXPECT_FALSE(zip::inflate(packed, expected.size(), [&pieces](std::string_view) { return ++pieces < 2; })) << "stopped";
+    EXPECT_EQ(pieces, 2u);
+
+    std::string hollow; // blocks that hold nothing
+    for (int block = 0; block < 10'000; ++block)
+        hollow += std::string("\0\0\0\xFF\xFF", 5);
+    pieces = 0;
+    EXPECT_FALSE(zip::inflate(hollow, 9, [&pieces](std::string_view) { return ++pieces < 3; })) << "stopped";
+    EXPECT_EQ(pieces, 3u);
 }
 
 TEST(zip, refuses_archives_that_are_not_right) {

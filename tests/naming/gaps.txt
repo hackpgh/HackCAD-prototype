@@ -40,6 +40,12 @@ cabinet: merge
 cabinet: draw again
 cabinet: reorder
 cabinet: suppress
+carved_relief: resize
+carved_relief: divide
+carved_relief: merge
+carved_relief: draw again
+carved_relief: reorder
+carved_relief: suppress
 chamfer: draw again
 combine: resize
 combine: divide

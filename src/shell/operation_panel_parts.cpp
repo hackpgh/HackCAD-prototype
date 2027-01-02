@@ -269,6 +269,11 @@ bool isEnter(QObject *watched, QEvent *event) {
     return (key == Qt::Key_Return || key == Qt::Key_Enter) && !(box && box->view()->isVisible());
 }
 
+QString shortFileName(const QString &file) {
+    constexpr qsizetype MOST = 28, END = 12; // characters; the end has the extension
+    return file.size() <= MOST ? file : file.first(MOST - END - 1) + u'…' + file.last(END);
+}
+
 QStringList textsIn(const QJsonValue &list) {
     QStringList all;
     for (const auto &one : list.toArray())

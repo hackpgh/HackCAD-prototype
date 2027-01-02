@@ -242,6 +242,16 @@ picture or too large, and reads the rest at a limited size. Nothing was added to
   libjpeg-turbo, a library that is not on this list. The app says so and asks for a PNG. Adding libjpeg-turbo, or using
   the Windows Imaging Component on Windows, is undecided.
 
+### Depth pictures for reliefs (R-CAM-031)
+
+Reliefs need all 16 bits of a picture, and the same values on every computer. Nothing was added to the manifest:
+
+- **PNG and TIFF:** readers of our own in `src/core/carving/` (`png_read.cpp`, `tiff_read.cpp`), on the Deflate code of `src/core/zip.cpp`.
+  Qt converts some 16-bit pictures to other forms, and its TIFF reader (libtiff) is not in our packages. TIFF is read plain, or packed with
+  LZW or Deflate; the other kinds are refused by name.
+- **JPEG:** the pixels come from the same places as for photos (above), without a conversion of colours. The packages for Windows and Linux
+  refuse it and ask for a PNG.
+
 ## libsecret
 
 - **Purpose:** Reaches the Secret Service on Linux. Speaking its D-Bus protocol ourselves would mean sessions,

@@ -2,6 +2,7 @@
 #include "steps.h"
 
 #include "core/artwork/outlines.h"
+#include "core/carving/depths.h"
 #include "core/electronics/board_form.h"
 #include "core/electronics/cutouts.h"
 #include "core/electronics/enclosure.h"
@@ -448,6 +449,17 @@ TEST(names, every_step_names_every_face) {
         // A triangle engraved into the top of the plate, and as the pocket of an inlay (#80); the insert is in inlay_test.
         {"artwork", {plate(), drawn("artwork", {{"depth", 1}})}},
         {"inlay", {plate(), drawn("inlay", {{"depth", 3}, {"gap", 0.127}, {"bit", 3.175}})}},
+        // A ramp carved down from the origin, a body of its own (#98).
+        {"carved_relief", {[] {
+             core::carving::Depths ramp{.columns = 5, .rows = 4, .samples = {}, .across = 5, .down = 4};
+             for (std::size_t i = 0; i < 20; ++i)
+                 ramp.samples.push_back(static_cast<std::uint16_t>(i % 5 * 16'000));
+             auto carved = steps::picking("carved_relief", 1, {});
+             carved.data = std::make_shared<const std::string>(core::carving::kept_text(ramp));
+             carved.references = {{"data", eval::text_of(eval::sha256(*carved.data))}, {"high", "white"}};
+             carved.values = {{"width", 40}, {"depth", 5}, {"base", 2}};
+             return carved;
+         }()}},
         // A block that came from a file (#53); that its names stay is in import_test.
         {"import", {[] {
              eval::Cache cache;

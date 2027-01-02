@@ -15,8 +15,9 @@
 #include <utility>
 
 DrawingDrop::DrawingDrop(Viewport &viewport, std::function<bool()> isWanted, std::function<void(const QString &path, const QPointF &at)> drop,
-                         QObject *parent)
-    : QObject(parent), m_viewport(viewport), m_isWanted(std::move(isWanted)), m_drop(std::move(drop)) {
+                         QObject *parent, std::function<QStringList(const QMimeData &data)> files)
+    : QObject(parent), m_viewport(viewport), m_isWanted(std::move(isWanted)), m_drop(std::move(drop)),
+      m_files(files ? std::move(files) : &DrawingFile::filesIn) {
     m_viewport.setAcceptDrops(true);
     m_viewport.installEventFilter(this);
 }
@@ -28,7 +29,7 @@ bool DrawingDrop::eventFilter(QObject *watched, QEvent *event) {
     auto &drop = *static_cast<QDropEvent *>(event); // the base of all three
     if (!SketchShelf::sketchIn(*drop.mimeData()).isEmpty() || !LibraryDrag::insertionIn(*drop.mimeData()).part.isEmpty())
         return false;
-    const auto files = DrawingFile::filesIn(*drop.mimeData());
+    const auto files = m_files(*drop.mimeData());
     if (files.size() != 1 || !(drop.possibleActions() & Qt::CopyAction))
         return false;
     drop.setDropAction(Qt::CopyAction); // or the file manager would take the file away
@@ -38,7 +39,10 @@ bool DrawingDrop::eventFilter(QObject *watched, QEvent *event) {
     return true;
 }
 
+QString askForFile(const Project &project, const Settings &settings, Viewport &viewport, const QString &title, const QString &filter) {
+    return QFileDialog::getOpenFileName(viewport.window(), title, ProjectFiles::folderOf(project, settings), filter);
+}
+
 QString askForDrawing(const Project &project, const Settings &settings, Viewport &viewport) {
-    return QFileDialog::getOpenFileName(viewport.window(), DrawingDrop::tr("Choose a drawing"), ProjectFiles::folderOf(project, settings),
-                                        DrawingFile::filter());
+    return askForFile(project, settings, viewport, DrawingDrop::tr("Choose a drawing"), DrawingFile::filter());
 }

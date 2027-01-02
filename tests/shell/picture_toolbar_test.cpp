@@ -350,7 +350,7 @@ void PictureToolbarTest::aLowWindowHasNoPictures() {
 // tooltip and for the screen reader, and the window keeps fitting 1280 px (#38: Linux's wider letters).
 void PictureToolbarTest::aCrowdedRowHasTheToggleSmall() {
     App app;
-    app.window.resize(2200, 1000); // 17 tools with their cards (the common ones and 3D print's, #243) need more than 1800 px for the toggle's words
+    app.window.resize(2400, 1000); // 18 tools with their cards (the common ones, 3D print's, and Relief, #98) need more than 2200 px for the toggle's words
     settleLayout();
     auto *toggle = app.find<PictureToggle>(u"SCR-SHELL-05.E5"_s);
     QVERIFY(toggle && toggle->isVisible());

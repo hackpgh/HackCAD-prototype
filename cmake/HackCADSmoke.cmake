@@ -16,7 +16,7 @@ endif()
 # is the size of the core with Open CASCADE (R-APP-908 C5). -g0: the debug information is nine tenths of the file.
 if(EMSCRIPTEN)
     set(exports "")
-    foreach(header IN ITEMS hc_api.h hc_library.h) # hc_api.h and the header it includes
+    foreach(header IN ITEMS hc_api.h hc_depths.h hc_library.h) # hc_api.h and the headers it includes
         file(STRINGS "${PROJECT_SOURCE_DIR}/include/hackcad/${header}" declarations REGEX "^[a-z].*[ *]hc_[a-z_]+\\(")
         foreach(declaration IN LISTS declarations)
             string(REGEX MATCH "hc_[a-z_]+\\(" name "${declaration}")

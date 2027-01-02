@@ -17,6 +17,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "hc_depths.h"
 #include "hc_library.h"
 
 #ifdef __cplusplus
@@ -707,9 +708,6 @@ void hc_free_post(hc_post *taken);
 
 /** What was read from a STEP, STL, OBJ or 3MF file (R-XCH-006, R-XCH-008), before it is brought into a project. */
 typedef struct hc_import hc_import;
-
-/** Told how much is read, from 0 to 1. Not 0 stops the reading. */
-typedef int (*hc_import_progress)(void *user, double done);
 
 /**
  * Reads a file; on the calling thread, without a context, changing nothing. The ending of its name says what it is.

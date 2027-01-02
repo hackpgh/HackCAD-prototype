@@ -18,7 +18,7 @@ using Qt::StringLiterals::operator""_s;
 
 CamBar::CamBar(QWidget *parent)
     : QWidget(parent), m_job(new QAction(tr("Job setup"), this)), m_setup(new QAction(tr("Add setup"), this)),
-      m_board(new QAction(tr("Import copper layers"), this)), m_strip(new ToolStrip) {
+      m_board(new QAction(tr("Import copper layers"), this)), m_relief(new QAction(tr("Relief"), this)), m_strip(new ToolStrip) {
     nameScreenPart(*this, QLatin1StringView("SCR-CAM-01.E1"), tr("CAM toolbar"));
     setProperty("takesToolbarPlace", true); // as high as the toolbar it stands for
     m_job->setObjectName(u"cam-job"_s);
@@ -49,10 +49,10 @@ CamBar::CamBar(QWidget *parent)
         });
         m_cuts << action;
     }
-    auto *relief = later(tr("Relief"), u"cam-relief"_s);
-    m_cuts << relief;
+    m_relief->setObjectName(u"cam-relief"_s); // it makes a body, so it needs no job
+    m_relief->setToolTip(tr("%1\n%2").arg(m_relief->text(), tr("Carve a grayscale picture, or the surface of a model. It makes a body; there are no cuts for it yet.")));
+    connect(m_relief, &QAction::triggered, this, &CamBar::reliefWanted);
     m_ends = {later(tr("Simulate"), u"cam-simulate"_s), later(tr("Post G-code"), u"cam-post"_s), later(tr("Setup sheet"), u"cam-setup-sheet"_s)};
-    m_later = {relief};
     connect(m_ends.first(), &QAction::triggered, this, [this] {
         if (m_hasJob)
             emit simulateWanted();
@@ -81,14 +81,9 @@ CamBar::CamBar(QWidget *parent)
 }
 
 QString CamBar::reason(const QString &action) const {
-    if (action == m_job->objectName() || action == m_board->objectName())
+    if (action == m_job->objectName() || action == m_board->objectName() || action == m_relief->objectName())
         return {};
-    if (!m_hasJob)
-        return tr("create a job first");
-    for (const auto *one : m_later)
-        if (one->objectName() == action)
-            return tr("%1 comes in a later version").arg(one->text());
-    return {};
+    return m_hasJob ? QString() : tr("create a job first");
 }
 
 // trace: R-CAM-001.C8, R-CAM-016.C2
@@ -107,6 +102,6 @@ void CamBar::showJob(bool hasJob) {
         m_ends[1]->setToolTip(tr("%1\n%2").arg(m_ends[1]->text(), tr("Make the files for the machine, or see what is still to do before.")));
         m_ends.last()->setToolTip(tr("%1\n%2").arg(m_ends.last()->text(), tr("Show how the blank lies, how it is turned over and where the pins are.")));
     }
-    const auto marked = hasJob ? m_later : QList<QAction *>{m_setup} + m_cuts + m_ends;
-    m_strip->setTools({{.title = {}, .actions = {m_job, m_setup, m_board}}, {.title = {}, .actions = m_cuts}, {.title = {}, .actions = m_ends}}, m_job, marked);
+    const auto marked = hasJob ? QList<QAction *>() : QList<QAction *>{m_setup} + m_cuts + m_ends;
+    m_strip->setTools({{.title = {}, .actions = {m_job, m_setup, m_board}}, {.title = {}, .actions = m_cuts + QList<QAction *>{m_relief}}, {.title = {}, .actions = m_ends}}, m_job, marked);
 }

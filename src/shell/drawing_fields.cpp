@@ -23,16 +23,6 @@
 using namespace Qt::StringLiterals;
 using namespace operation_panel;
 
-namespace {
-
-/** The name of a file in a sentence: a long one has no space to break at and would make the panel wider, so its middle is left out. */
-QString nameInWords(const QString &file) {
-    constexpr qsizetype MOST = 28, END = 12; // characters; the end has the extension
-    return file.size() <= MOST ? file : file.first(MOST - END - 1) + u'…' + file.last(END);
-}
-
-} // namespace
-
 DrawingFields::DrawingFields(Project &project, QObject *parent)
     : QObject(parent), m_project(project), m_choose(new QToolButton), m_clear(crossOf(tr("Take the drawing away"))), m_show(new QToolButton),
       m_report(new WrappedLabel), m_close(new QCheckBox(tr("Close gaps under 0.01 mm"))), m_width(new ValueField(project, u"length"_s)),
@@ -139,7 +129,7 @@ void DrawingFields::take(const DrawingRead &read) {
         m_show->setChecked(open && read.report["asDrawn"_L1]["closed"_L1].toInt() == 0); // else there is nothing to see of it
     } else {
         m_reading.clear();
-        m_problem = tr("%1: %2").arg(nameInWords(read.name), read.problem); // SCR-MODEL-14.S2
+        m_problem = tr("%1: %2").arg(shortFileName(read.name), read.problem); // SCR-MODEL-14.S2
         showReport();
     }
     emit edited();
@@ -171,7 +161,7 @@ void DrawingFields::showReport() {
     m_choose->setAccessibleName(m_file.isEmpty() ? tr("Choose a drawing file") : tr("Drawing file: %1").arg(m_file));
     QStringList words;
     if (!m_reading.isEmpty()) {
-        words << tr("Reading %1…").arg(nameInWords(m_reading));
+        words << tr("Reading %1…").arg(shortFileName(m_reading));
     } else if (hasDrawing()) {
         const auto ends = m_read[m_close->isChecked() ? "gapsClosed"_L1 : "asDrawn"_L1];
         const int closed = ends["closed"_L1].toInt(), open = int(ends["open"_L1].toArray().size());

@@ -11,6 +11,7 @@
 #include <QPointF>
 #include <QRectF>
 #include <QTransform>
+#include <QtEndian>
 
 #include <algorithm>
 #include <cstdlib>
@@ -125,6 +126,19 @@ inline QList<int> segmentsOf(const QByteArray &jpeg) {
         at += 2 + uchar(jpeg[at + 2]) * 256 + uchar(jpeg[at + 3]);
     }
     return {-1};
+}
+
+/** The same JPEG with another size in its head. */
+inline QByteArray withSize(QByteArray jpeg, quint16 width, quint16 height) {
+    for (qsizetype at = 2; at + 9 < jpeg.size();) {
+        if (uchar(jpeg[at + 1]) == 0xC0) {
+            qToBigEndian(height, jpeg.data() + at + 5);
+            qToBigEndian(width, jpeg.data() + at + 7);
+            break;
+        }
+        at += 2 + uchar(jpeg[at + 2]) * 256 + uchar(jpeg[at + 3]);
+    }
+    return jpeg;
 }
 
 } // namespace photos

@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -54,6 +55,8 @@ bool leaves(const std::string &name) {
 class Codes {
   public:
     static constexpr int LONGEST = 15;
+    /** Codes up to this length are looked up at once. */
+    static constexpr int QUICK = 9;
 
     /** From the length of the code of each symbol, 0 for symbols without one. */
     explicit Codes(const std::vector<int> &lengths) : symbols_(lengths.size()) {
@@ -70,10 +73,20 @@ class Codes {
         for (std::size_t symbol = 0; symbol < lengths.size(); ++symbol)
             if (lengths[symbol])
                 symbols_[next[static_cast<std::size_t>(lengths[symbol])]++] = static_cast<int>(symbol);
+        fill_quick();
     }
 
     /** Whether the lengths asked for more codes than there are. */
     bool too_many() const { return space_ < 0; }
+
+    /** A symbol and how many bits its code has. */
+    struct Found {
+        std::int16_t symbol = 0;
+        std::int16_t length = 0; ///< 0 for codes that are longer than QUICK, and for no code.
+    };
+
+    /** The symbol whose code the next bits begin with, the first bit lowest. */
+    Found quick(std::uint64_t bits) const { return quick_[bits & ((1U << QUICK) - 1)]; }
 
     /** Reads one symbol with a function that gives the next bit, or -1 at the end; -1 for no symbol. */
     template <typename Bit> int read(Bit bit) const {
@@ -93,6 +106,21 @@ class Codes {
     }
 
   private:
+    /** Puts the short codes into the table, each with all bits that can follow it. */
+    void fill_quick() {
+        std::uint32_t code = 0;
+        std::size_t index = 0;
+        for (int length = 1; length <= QUICK; ++length, code <<= 1)
+            for (int i = 0; i < count_[static_cast<std::size_t>(length)]; ++i, ++code, ++index) {
+                std::uint32_t turned = 0;
+                for (int bit = 0; bit < length; ++bit)
+                    turned |= (code >> bit & 1U) << (length - 1 - bit);
+                for (std::uint32_t at = turned; at < quick_.size(); at += 1U << length)
+                    quick_[at] = {static_cast<std::int16_t>(symbols_[index]), static_cast<std::int16_t>(length)};
+            }
+    }
+
+    std::array<Found, 1U << QUICK> quick_{};
     std::array<int, LONGEST + 1> count_{};
     std::vector<int> symbols_;
     int space_ = 1;
@@ -101,12 +129,22 @@ class Codes {
 /** Unpacks deflate (RFC 1951). Every function returns false at the first thing that is wrong. */
 class Inflater {
   public:
-    /** Unpacks into `out` until it has `size` bytes; more than that is a fault. */
-    Inflater(std::string_view in, std::string &out, std::size_t size) : in_(in), out_(out), size_(size) {}
+    /** How far back a copy can reach. */
+    static constexpr std::size_t WINDOW = 32'768;
+
+    /**
+     * Unpacks into `out` until there were `size` bytes; more than that is a fault. With `take`, which says whether to go on, `out` is
+     * handed over in pieces and stays small.
+     */
+    Inflater(std::string_view in, std::string &out, std::uint64_t size, const std::function<bool(std::string_view)> *take = nullptr)
+        : in_(in), out_(out), size_(size), take_(take) {}
 
     /** All blocks. */
     bool run() {
+        int blocks = 0;
         for (bool last = false; !last;) {
+            if (take_ && ++blocks % 1024 == 0 && !(*take_)({})) // blocks can be empty, and then nothing else asks
+                return false;
             const int flag = bits(1), type = bits(2);
             if (flag < 0 || type < 0 || type == 3)
                 return false;
@@ -114,41 +152,73 @@ class Inflater {
             if (!(type == 0 ? stored() : type == 1 ? compressed(fixed_lengths(), std::vector<int>(30, 5)) : dynamic()))
                 return false;
         }
-        return out_.size() == size_;
+        return given_ + out_.size() - kept_ == size_ && (!take_ || hand_over(0));
     }
 
   private:
+    /** Loads what is there, so that at least 57 bits are ready unless the end is near. */
+    void fill() {
+        for (; held_ <= 56 && at_ < in_.size(); held_ += 8)
+            hold_ |= std::uint64_t{static_cast<unsigned char>(in_[at_++])} << held_;
+    }
+
     /** The next bits as a number, at most 15; -1 at the end. */
     int bits(int count) {
-        int result = 0;
-        for (int i = 0; i < count; ++i) {
-            if (at_ / 8 >= in_.size())
-                return -1;
-            result |= (static_cast<unsigned char>(in_[at_ / 8]) >> (at_ % 8) & 1) << i;
-            ++at_;
-        }
+        if (held_ < count)
+            fill();
+        if (held_ < count)
+            return -1;
+        const auto result = static_cast<int>(hold_ & ((std::uint64_t{1} << count) - 1));
+        hold_ >>= count;
+        held_ -= count;
         return result;
     }
 
     /** The next symbol. */
     int symbol(const Codes &codes) {
+        if (held_ < Codes::LONGEST)
+            fill();
+        if (const auto found = codes.quick(hold_); found.length && found.length <= held_) {
+            hold_ >>= found.length;
+            held_ -= found.length;
+            return found.symbol;
+        }
         return codes.read([this] { return bits(1); });
     }
 
+    /** How many bytes may still come. */
+    std::uint64_t room() const { return size_ - given_ - (out_.size() - kept_); }
+
+    /** Hands over what was not handed over yet and keeps the last bytes for copies. */
+    bool hand_over(std::size_t keep) {
+        const auto fresh = std::string_view(out_).substr(kept_);
+        given_ += fresh.size();
+        if (!fresh.empty() && !(*take_)(fresh))
+            return false;
+        out_.erase(0, out_.size() - std::min(keep, out_.size()));
+        kept_ = out_.size();
+        return true;
+    }
+
+    /** Hands over when there is a good piece. */
+    bool pass_on() { return !take_ || out_.size() < 8 * WINDOW || hand_over(WINDOW); }
+
     /** A block that is not compressed. */
     bool stored() {
-        auto from = (at_ + 7) / 8;
+        auto from = at_ - static_cast<std::size_t>(held_ / 8); // what is left of a byte is skipped
         if (in_.size() < 4 || from > in_.size() - 4)
             return false;
         const std::size_t length = half(in_, from);
         if ((length ^ half(in_, from + 2)) != 0xFFFF)
             return false;
         from += 4;
-        if (length > in_.size() - from || length > size_ - out_.size())
+        if (length > in_.size() - from || length > room())
             return false;
         out_.append(in_.substr(from, length));
-        at_ = (from + length) * 8;
-        return true;
+        at_ = from + length;
+        hold_ = 0;
+        held_ = 0;
+        return pass_on();
     }
 
     /** The code lengths for text that every reader knows. */
@@ -164,7 +234,7 @@ class Inflater {
         static constexpr std::array<std::size_t, 19> ORDER{16, 17, 18, 0, 8,  7, 9,  6, 10, 5,
                                                            11, 4,  12, 3, 13, 2, 14, 1, 15};
         const int texts = bits(5) + 257, distances = bits(5) + 1, count = bits(4) + 4;
-        if (at_ / 8 >= in_.size() || texts > 286 || distances > 30)
+        if (texts < 257 || distances < 1 || count < 4 || texts > 286 || distances > 30)
             return false;
         std::vector<int> lengths(19, 0);
         for (int i = 0; i < count; ++i)
@@ -214,9 +284,11 @@ class Inflater {
             if (next < 0 || next > 285)
                 return false;
             if (next < 256) {
-                if (out_.size() == size_)
+                if (!room())
                     return false;
                 out_ += static_cast<char>(static_cast<unsigned char>(next));
+                if (!pass_on())
+                    return false;
                 continue;
             }
             const auto l = static_cast<std::size_t>(next - 257);
@@ -229,17 +301,24 @@ class Inflater {
                 return false;
             const auto length = static_cast<std::size_t>(LENGTH[l] + more_length);
             const auto distance = static_cast<std::size_t>(DISTANCE[static_cast<std::size_t>(d)] + more_distance);
-            if (distance > out_.size() || length > size_ - out_.size())
+            if (distance > out_.size() || length > room())
                 return false;
             for (std::size_t i = 0; i < length; ++i) // one by one: the copy may reach into itself
                 out_ += out_[out_.size() - distance];
+            if (!pass_on())
+                return false;
         }
     }
 
     std::string_view in_;
     std::string &out_;
-    std::size_t size_;
-    std::size_t at_ = 0; ///< In bits.
+    std::uint64_t size_;
+    const std::function<bool(std::string_view)> *take_;
+    std::uint64_t given_ = 0; ///< How many bytes were handed over.
+    std::size_t kept_ = 0;    ///< How many of those `out_` still has.
+    std::size_t at_ = 0;      ///< The next byte to load.
+    std::uint64_t hold_ = 0;  ///< Bits that are loaded and not read, the next one lowest.
+    int held_ = 0;            ///< How many.
 };
 
 /** The refusal of an archive that contradicts itself. */
@@ -247,7 +326,7 @@ core::Refusal damaged() { return {"the zip file is damaged"}; }
 
 } // namespace
 
-std::uint32_t crc32(std::string_view bytes) {
+std::uint32_t crc32(std::string_view bytes, std::uint32_t before) {
     static const auto table = [] {
         std::array<std::uint32_t, 256> result{};
         for (std::uint32_t i = 0; i < 256; ++i) {
@@ -257,7 +336,7 @@ std::uint32_t crc32(std::string_view bytes) {
         }
         return result;
     }();
-    std::uint32_t result = 0xFFFFFFFF;
+    std::uint32_t result = ~before;
     for (const char c : bytes)
         result = table[(result ^ static_cast<unsigned char>(c)) & 0xFF] ^ result >> 8;
     return ~result;
@@ -339,6 +418,11 @@ std::variant<std::string, core::Refusal> unpack(const Entry &entry, std::size_t 
     if (result.size() != entry.size || crc32(result) != entry.crc)
         return core::Refusal{entry.name + " is damaged"};
     return result;
+}
+
+bool inflate(std::string_view packed, std::uint64_t size, const std::function<bool(std::string_view)> &take) {
+    std::string out;
+    return Inflater(packed, out, size, &take).run();
 }
 
 Entry pack(std::string name, std::string content) {

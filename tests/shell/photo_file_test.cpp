@@ -47,19 +47,6 @@ QByteArray pngOf(quint32 width, quint32 height, char depth, qint64 rows) {
     return "\x89PNG\r\n\x1A\n" + chunk("IHDR", four(width) + four(height) + depth + QByteArray("\x02\0\0\0", 4)) + chunk("IDAT", qCompress(raw).sliced(4)) + chunk("IEND", {});
 }
 
-/** The same JPEG with another size in its head. */
-QByteArray withSize(QByteArray jpeg, quint16 width, quint16 height) {
-    for (qsizetype at = 2; at + 9 < jpeg.size();) {
-        if (uchar(jpeg[at + 1]) == 0xC0) {
-            qToBigEndian(height, jpeg.data() + at + 5);
-            qToBigEndian(width, jpeg.data() + at + 7);
-            break;
-        }
-        at += 2 + uchar(jpeg[at + 2]) * 256 + uchar(jpeg[at + 3]);
-    }
-    return jpeg;
-}
-
 } // namespace
 
 class PhotoFileTest : public QObject {
@@ -167,7 +154,7 @@ void PhotoFileTest::hugePicturesAreRefusedFromTheirHead() {
     QElapsedTimer clock;
     clock.start();
     const auto tooLarge = u"The photo is too large: HackCAD opens photos of up to 64 megapixels."_s;
-    QCOMPARE(decoded(withSize(photos::encoded(photos::board(), "jpeg"), 65000, 65000)).problem, tooLarge);
+    QCOMPARE(decoded(photos::withSize(photos::encoded(photos::board(), "jpeg"), 65000, 65000)).problem, tooLarge);
     const auto bomb = pngOf(30000, 30000, 8, 1000);
     QVERIFY2(bomb.size() < 1'000'000, qPrintable(QString::number(bomb.size())));
     QCOMPARE(decoded(bomb).problem, tooLarge);

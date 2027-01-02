@@ -3,6 +3,7 @@
 #include "core/cam/blank_left.h"
 #include "core/cam/depth.h"
 #include "core/cam/hole_place.h"
+#include "core/cam/made.h"
 #include "core/cam/material.h"
 #include "core/cam/toolpath.h"
 #include "core/cam/work_parts.h"
@@ -399,9 +400,13 @@ std::string cut_first(const Remaining &left, Units units) {
 // trace: R-CAM-040.C7, R-CAM-040.C8, R-CAM-040.C9
 std::vector<std::string> notes_of(const Model &model, const Job &job, const Box &whole, const Setup &setup, const Stop &stop) {
     const auto own = std::ranges::find(job.setups, setup.id, &Setup::id);
-    if (own == job.setups.begin() || own == job.setups.end())
+    if (own == job.setups.end())
         return {};
     std::vector<std::string> notes;
+    if (auto uncut = uncut_reliefs(model, job.body); !uncut.empty())
+        notes.push_back(std::move(uncut));
+    if (own == job.setups.begin())
+        return notes;
     Walk walk(model, job, whole, stop);
     for (auto one = job.setups.begin(); one != own; ++one)
         walk.cut(*one);

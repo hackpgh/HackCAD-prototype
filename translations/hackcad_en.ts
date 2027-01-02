@@ -4415,6 +4415,10 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Carve a grayscale picture, or the surface of a model. It makes a body; there are no cuts for it yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Simulate</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4428,10 +4432,6 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>create a job first</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 comes in a later version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6870,6 +6870,45 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>DepthPictureFile</name>
+    <message>
+        <source>The picture is damaged. Save it again as a PNG picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture has the colours of a printing press. Save it as a PNG picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture needs too much memory as a JPEG file. Save it as a PNG picture, or make it smaller.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture takes too long to open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD may not read this file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is larger than %1 MB. Make it smaller in a picture editor.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is incomplete: the file ends too early.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no picture with this name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.tif *.tiff)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DimensionTool</name>
     <message>
         <source>Click the edge to measure instead, in the %1 · Esc keeps the dimension as it is</source>
@@ -9159,6 +9198,14 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>DXF drawings (*.dxf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the depth picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PNG pictures (*.png)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -17792,6 +17839,10 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
         <source>There is not enough memory to open the photo.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The picture has the colours of a printing press. Save it as a PNG picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PictureOffer</name>
@@ -20865,6 +20916,396 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>Undo brings it back</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReliefMode</name>
+    <message>
+        <source>Relief</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>a part, one of its bodies</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>depth picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added. HackCAD cannot mill it yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a grayscale picture, drop one here, or use a model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a face to put it there · Enter adds the relief · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReliefPanel</name>
+    <message>
+        <source>less than %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the shape of the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>True scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put it at the origin instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>relief width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the first to the last column of the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The height follows from the width. Without this the picture can be stretched.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>relief height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the first to the last row of the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>relief depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the highest to the lowest place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width, height and depth as the model has them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Base</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>relief base</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much is left under the lowest place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>stock thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth and base have to fit into it. Empty: not checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>White is high</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Black is high</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>High is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smoothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rounds steps and noise away over this distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge fade</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Levels the relief out over this distance from its edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up: it stands on the face. Down: its highest place is level with the face, for a pocket of the same size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create relief</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The width has to be more than 0.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The height has to be more than 0.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The depth has to be more than 0.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The base has to be more than 0.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leaves nothing below the carving: depth and base are %1 together, and the stock is %2 thick.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The smoothing can be %1 at most: a quarter of the shorter side.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The edge fade can be %1 at most: half of the shorter side.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is still being read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a grayscale picture, or use a model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At the origin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the picked face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Around the picked face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This picture has %1 levels, so steps of %2 may show. Smoothing hides them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Less than 0.1 % of the surface lies under an overhang and is not carved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 % of the surface lies under an overhang and is not carved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body is large, so its height is read every %1 only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The relief stays as it is when the model changes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fine details are rounded: up to %1 off the picture, more than %2 on %3 % of the area.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD has no cuts for reliefs yet: a milling job leaves it uncut. It can be printed or exported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReliefSource</name>
+    <message>
+        <source>Take the picture away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save depth picture…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A PNG, JPEG or TIFF picture: the brighter a place is, the higher it stands. You can also drop one on the view.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From a model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How high a body of this project is, seen from one side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The depth picture, bright is high</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saves the heights as a PNG picture with 16 bits, for another relief or another program</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body whose surface becomes the relief</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seen from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The side that is carved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Below</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD could not read the heights of this body.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, seen from one side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture in the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 pixels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a height every %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>16-bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>8-bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 levels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The colours were turned into grey.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>See-through places count as black.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a grayscale picture, or use a model</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -27777,6 +28218,18 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Choose a picture, or use a model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how wide and how deep it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose whether white or black is high</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Click two parts that meet</source>
         <translation type="unfinished"></translation>
     </message>
@@ -28371,6 +28824,18 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>inlay, marquetry, insert, compass rose, pocket, SVG, DXF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Carve a grayscale picture, or the surface of a model, as a body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture or model, carved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>relief, depth map, heightmap, 3D carving, picture, photo, image, lithophane, bas-relief, grayscale</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

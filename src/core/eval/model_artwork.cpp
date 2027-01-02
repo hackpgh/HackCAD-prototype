@@ -3,6 +3,7 @@
 #include "core/artwork/drawing.h"
 #include "core/artwork/stroke.h"
 #include "core/attach/attachment.h"
+#include "core/eval/face_place.h"
 #include "core/eval/key.h"
 #include "core/eval/model_steps.h"
 #include "core/features/hole.h"
@@ -48,20 +49,6 @@ constexpr double BESIDE = 5;
 
 bool is(const Step &step, const char *name) { return reference(step, name) == "yes"; }
 
-Vec3 across(const Vec3 &a, const Vec3 &b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
-Vec3 unit(const Vec3 &v) { return times(v, 1 / std::sqrt(dot(v, v))); }
-
-/**
- * The plane as a reader sees it (R-FEAT-029 C5): on a level face from the front, so that the tops of letters point to the back, and
- * on any other with the top of the project up.
- */
-Plane read_plane(const Vec3 &origin, const Vec3 &normal) {
-    if (std::abs(normal.z) > 0.999)
-        return {origin, unit(across({0, 1, 0}, normal)), normal};
-    const auto up = minus({0, 0, 1}, times(normal, normal.z));
-    return {origin, unit(across(up, normal)), normal};
-}
-
 Point2 on(const Plane &plane, const Vec3 &point) {
     const auto from = minus(point, plane.origin);
     return {dot(from, plane.x_axis), dot(from, across(plane.normal, plane.x_axis))};
@@ -98,33 +85,6 @@ kernel::Result<Laid> of_sketch(const Inputs &inputs, const std::optional<kernel:
     const Plane plane{origin, unit(minus(drawn->x_axis, times(normal, dot(drawn->x_axis, normal)))), normal};
     const double side = dot(across(normal, plane.x_axis), y_axis) < 0 ? -1 : 1; // drawn from behind
     return Laid{plane, art::moved(shapes, {1, 0, 0, side, -middle.x, -side * middle.y}), flat.has_value(), {}};
-}
-
-/** Where artwork goes on the face: the middle, and how much of the face there is around it. */
-struct Room {
-    Plane plane;
-    std::optional<kernel::Extent> extent; ///< Of a flat face, from the plane's origin.
-};
-
-kernel::Result<Room> room_of(const Inputs &inputs, const std::optional<kernel::FlatFace> &flat) {
-    const auto &faces = inputs.picks.front().numbers;
-    if (!flat) {
-        const auto place = json::parse(reference(inputs.step, "at"));
-        const auto at = place ? core::attach::vector_from(&*place) : std::nullopt;
-        if (!at)
-            return Failure{Error::bad_input, "On a face that is not flat, say where: click the place on it."};
-        const auto touching = kernel::tangent_plane(inputs.body->shape, faces.front(), *at);
-        if (!touching)
-            return touching.failure();
-        return Room{read_plane(touching->origin, touching->normal), std::nullopt};
-    }
-    auto plane = read_plane(flat->plane.origin, flat->plane.normal);
-    const auto whole = kernel::extent_of(inputs.body->shape, faces, plane);
-    if (!whole)
-        return whole.failure();
-    const Point2 middle{(whole->low.x + whole->high.x) / 2, (whole->low.y + whole->high.y) / 2};
-    plane.origin = features::on_frame(plane, middle.x, middle.y);
-    return Room{plane, kernel::Extent{{whole->low.x - middle.x, whole->low.y - middle.y}, {whole->high.x - middle.x, whole->high.y - middle.y}}};
 }
 
 /** The rules of a scale on the face, before they are turned and moved; zero is at 0,0. */
@@ -279,7 +239,7 @@ kernel::Result<Laid> laid(const Inputs &inputs) {
     const auto &step = inputs.step;
     if (reference(step, "source") == "sketch")
         return of_sketch(inputs, flat);
-    const auto room = room_of(inputs, flat);
+    const auto room = room_of(*inputs.body, inputs.picks.front().numbers, flat, reference(step, "at"));
     if (!room)
         return room.failure();
     std::optional<Point2> opening;

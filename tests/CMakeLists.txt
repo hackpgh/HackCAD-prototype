@@ -12,7 +12,7 @@ target_include_directories(first_use_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(first_use_child PRIVATE hackcad_core hackcad_warnings TKTopAlgo)
 
 add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp core/document_log_test.cpp core/document_walk_test.cpp
-    core/document_work.h core/bore_and_pin.h core/examples/assembly.h core/examples/belts.h core/examples/tolerance.h core/examples/marks.h core/examples/turning.h core/examples/artwork.h core/examples/inlay.h core/walks/assembly.h core/walks/belts.h core/walks/tolerance.h core/walks/marks.h core/walks/turning.h core/walks/artwork.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
+    core/document_work.h core/bore_and_pin.h core/examples/assembly.h core/examples/belts.h core/examples/tolerance.h core/examples/marks.h core/examples/turning.h core/examples/artwork.h core/examples/carving.h core/examples/inlay.h core/walks/assembly.h core/walks/belts.h core/walks/tolerance.h core/walks/marks.h core/walks/turning.h core/walks/artwork.h core/walks/carving.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp core/messages_test.cpp
     core/hc_contract.c core/instances_test.cpp core/link_test.cpp core/four_bars.h core/link_work.h core/interference_test.cpp core/mate_solver_test.cpp core/mate_test.cpp core/placing_random_test.cpp core/placing_test.cpp core/rule_solver_test.cpp core/placed_order_test.cpp core/face_marks_test.cpp core/finish_symbols_test.cpp core/first_use_test.cpp core/geometric_tolerance_test.cpp core/marked_plate.h core/marked_plate_commands.h core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/rename_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/screw_hole_test.cpp core/hole_work.h core/fillet_test.cpp core/shell_test.cpp core/split_test.cpp core/flex_test.cpp core/diffuser_test.cpp
     core/lip_test.cpp core/edge_profile_test.cpp core/fit_test.cpp core/condition_test.cpp core/draft_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/hidden_lines_test.cpp core/drawing_test.cpp core/dimension_test.cpp core/dimension_import_test.cpp core/section_test.cpp core/hole_table_test.cpp core/drawing_work.h core/drawing_parts.h core/sheet_work.h core/netlist_test.cpp core/circuit_export_test.cpp core/night_light.h core/history_test.cpp core/step_export_test.cpp core/step_file_test.cpp core/step_text.h core/mesh_file_test.cpp core/mesh_text.h core/step_shapes_test.cpp core/face_steps_test.cpp core/coach_test.cpp core/tutorials_test.cpp core/board_test.cpp core/board_template_test.cpp core/jumper_test.cpp core/promote_test.cpp core/jumper_work.h core/route_assist_test.cpp core/route_time_test.cpp core/route_work.h core/board_work.h core/proto_test.cpp core/proto_work.h core/wires_test.cpp core/schematic_test.cpp core/view_differences_test.cpp core/routed.h
@@ -44,6 +44,13 @@ target_compile_definitions(artwork_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURC
 target_include_directories(artwork_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
 target_link_libraries(artwork_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(artwork_tests)
+
+# Reliefs from depth pictures, and depth pictures of models (R-CAM-031, R-CAM-032).
+add_executable(carving_tests core/carving/depths_api_test.cpp core/carving/from_model_test.cpp core/carving/picture_test.cpp core/carving/pictures.h core/carving/relief_work.h core/carving/relief_step_test.cpp core/carving/surface_test.cpp)
+target_compile_definitions(carving_tests PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"")
+target_include_directories(carving_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
+target_link_libraries(carving_tests PRIVATE hackcad_core hackcad_warnings TKTopAlgo)
+hackcad_add_core_tests(carving_tests)
 
 # The cut list, the lumber order and the sheet layout (R-WOOD-016 to R-WOOD-018).
 add_executable(cut_list_tests core/cut_list/cut_list_test.cpp core/cut_list/lumber_order_test.cpp core/cut_list/sheet_layout_test.cpp core/cut_list/cut_list_work.h)
@@ -283,6 +290,9 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(photo_file_test shell/photos.h shell/photo_file_test.cpp)
     target_link_libraries(photo_file_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(photo_file_test)
+    add_executable(depth_picture_file_test shell/photos.h shell/relief_pictures.h shell/depth_picture_file_test.cpp)
+    target_link_libraries(depth_picture_file_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(depth_picture_file_test)
     add_executable(photo_plain_test shell/photos.h shell/photo_plain_test.cpp)
     target_link_libraries(photo_plain_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(photo_plain_test)
@@ -760,6 +770,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_inlay_test)
     add_test(NAME shell.viewport_inlay_test_at_200_percent COMMAND viewport_inlay_test)
     hackcad_set_shell_environment(shell.viewport_inlay_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_relief_test shell/app_window.h shell/decoration_table.h shell/graphics.h shell/joinery_table.h shell/photos.h shell/relief_pictures.h shell/viewport_fixture.h shell/waiting.h shell/viewport_relief_test.cpp)
+    target_compile_definitions(viewport_relief_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"" "HACKCAD_TEST_FONTS=\"${CMAKE_CURRENT_SOURCE_DIR}/data/fonts\"")
+    target_link_libraries(viewport_relief_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_relief_test)
+    add_test(NAME shell.viewport_relief_test_at_200_percent COMMAND viewport_relief_test)
+    hackcad_set_shell_environment(shell.viewport_relief_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_artwork_test shell/app_window.h shell/decoration_table.h shell/graphics.h shell/joinery_table.h shell/viewport_fixture.h shell/waiting.h shell/viewport_artwork_test.cpp)
     target_compile_definitions(viewport_artwork_test PRIVATE "HACKCAD_DATA=\"${PROJECT_SOURCE_DIR}/data\"" "HACKCAD_TEST_FONTS=\"${CMAKE_CURRENT_SOURCE_DIR}/data/fonts\"")
     target_link_libraries(viewport_artwork_test PRIVATE hackcad_shell hackcad_warnings)

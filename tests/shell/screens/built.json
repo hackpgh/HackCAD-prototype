@@ -1823,6 +1823,36 @@
       "state": "bits"
     }
   },
+  "DLG-CAM-05": {
+    "E1": {
+      "except": {
+        "Body": "a row of its own; viewport_relief_test checks it",
+        "Seen from": "a row of its own; viewport_relief_test checks it",
+        "8-bit": "beside the small picture; viewport_relief_test checks it",
+        "16-bit": "beside the small picture; viewport_relief_test checks it",
+        "Save depth picture…": "a row of its own; viewport_relief_test presses it"
+      }
+    },
+    "E2": {},
+    "E3": {
+      "except": {
+        "Stock thickness": "the label before the field; viewport_relief_test types into it"
+      }
+    },
+    "E4": {},
+    "E5": {},
+    "E6": {},
+    "E7": {},
+    "E8": {
+      "except": {
+        "At the origin": "without a face; viewport_relief_test checks it",
+        "Around the picked face": "on a round face; viewport_relief_test checks it",
+        "Direction": "a row of its own; viewport_relief_test checks it",
+        "Up": "a row of its own; viewport_relief_test checks it",
+        "Down": "a row of its own; viewport_relief_test checks it"
+      }
+    }
+  },
   "SCR-CAM-05": {
     "E1": {
       "state": "linked",

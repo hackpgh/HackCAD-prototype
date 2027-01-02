@@ -32,6 +32,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -217,18 +218,46 @@ kernel::Result<kernel::Measures> kernel::bounding_box(const Shape &shape) {
     });
 }
 
+namespace {
+
+/** Spans of a surface from which on the exact way to find a volume takes too long: 45 s for a relief of 400 x 400 poles. */
+constexpr int MANY_SPANS = 100;
+
+bool has_many_spans(const TopoDS_Face &face) {
+    TopLoc_Location place;
+    const auto surface = occ::down_cast<Geom_BSplineSurface>(BRep_Tool::Surface(face, place));
+    return !surface.IsNull() && (surface->NbUKnots() - 1) * (surface->NbVKnots() - 1) > MANY_SPANS;
+}
+
+/**
+ * The volume of a shape. Of the kernel's ways to find it, VolumePropertiesGK() is exact enough where round faces cut each other:
+ * plain VolumeProperties() was off by 16 parts in a million there, this by less than one. A shape with a surface of many spans,
+ * as a relief has, is measured in the plain way, which goes span by span: that is far quicker, and those few parts do not matter there.
+ */
+std::optional<double> volume_of(const TopoDS_Shape &shape) {
+    GProp_GProps volume;
+    for (TopExp_Explorer it(shape, TopAbs_FACE); it.More(); it.Next())
+        if (has_many_spans(TopoDS::Face(it.Current()))) {
+            BRepGProp::VolumeProperties(shape, volume);
+            return volume.Mass();
+        }
+    if (BRepGProp::VolumePropertiesGK(shape, volume, 1e-8) < 0)
+        return std::nullopt;
+    return volume.Mass();
+}
+
+} // namespace
+
 kernel::Result<kernel::Measures> kernel::volume_and_box(const Shape &shape) {
     return guarded([&]() -> Result<Measures> {
         const auto box = bounding_box(shape);
         if (!box)
             return box;
         auto result = *box;
-        GProp_GProps volume;
-        // Of the kernel's ways to find a volume, this one is exact enough where round faces cut each other: plain
-        // VolumeProperties() was off by 16 parts in a million there, this by less than one.
-        if (BRepGProp::VolumePropertiesGK(shape.content().shape, volume, 1e-8) < 0)
+        const auto volume = volume_of(shape.content().shape);
+        if (!volume)
             return Failure{Error::kernel_failure, "The geometry kernel could not measure the shape."};
-        result.volume = volume.Mass();
+        result.volume = *volume;
         return result;
     });
 }
