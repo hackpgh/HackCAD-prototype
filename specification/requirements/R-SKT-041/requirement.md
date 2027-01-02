@@ -2,8 +2,8 @@
 id: R-SKT-041
 title: Reference overlays line up but never join in
 status: active
-version: 0.21.1
-rev: 2
+version: pending
+rev: 3
 page: REQ.SKT
 slot: reqs
 order: 41
@@ -11,7 +11,7 @@ source: [F-SKT-10.C4, F-SKT-10.C5, F-SKT-10.AC4, F-SKT-10.AC5, F-SKT-10.AC6]
 constrained_by: [A-DOC-1, A-EVAL-1, A-KERN-1, A-REND-1, A-SOLV-1, A-UI-1, A-XCH-1]
 requires: [R-SKT-040, R-SKT-026]
 design: [SCR-SKETCH-01, SCR-SKETCH-02.E9, SCR-SKETCH-02.S7, SCR-SKETCH-02.I5, SCR-SKETCH-02.I6, UXR-SKETCH-001.C1, UXR-SKETCH-001.C2]
-hash: efad4f944872
+hash: 49968c0640e8
 pins: [specification@0.21.4]
 refs: [A-DOC-1, A-EVAL-1, A-KERN-1, A-REND-1, A-SOLV-1, A-UI-1, A-XCH-1, R-LIB-019]
 ---

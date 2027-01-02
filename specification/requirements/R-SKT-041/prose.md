@@ -6,7 +6,7 @@ Copy into sketch turns it, or just the selected lines, into ordinary lines. It c
 
 **As built.** The open sketch keeps a copy of the reference's geometry under IDs of its own, and every rebuild brings that copy in line with the source before the sketch is solved. That is why rules on it survive, and why a reference whose source is deleted keeps its lines: it is marked "source lost" and follows again if the source comes back.
 
-- The reference turns and mirrors about the centre of its own outline. A move is a shift from where the source lies, so a moved reference still follows its source.
+- The reference turns and mirrors about the centre of its own outline. A move is a shift from where the source lies, so a moved reference still follows its source. It is brought in line too when the face under either of the two sketches moves.
 - Where the two sketches are not parallel, a circle is seen as an ellipse, an arc as a spline through 17 points, and what is seen edge-on as a line.
 - Move is done with the pointer. There are no number fields for it; a dimension from the reference to a shape places the shape, not the reference.
 - Copy into sketch turns the lines into ordinary ones in place. They keep their IDs and rules and are locked where they are, until the lock is removed.
@@ -23,3 +23,4 @@ Copy into sketch turns it, or just the selected lines, into ordinary lines. It c
 - TC-5 (GoogleTest): No loops.
 - TC-6 (GoogleTest): The source is deleted.
 - TC-7 (Qt Test): The list of references.
+- TC-8 (GoogleTest): A plane moves below a reference.

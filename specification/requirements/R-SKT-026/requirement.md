@@ -3,7 +3,7 @@ id: R-SKT-026
 title: Project edges and faces into a sketch, linked
 status: active
 version: pending
-rev: 2
+rev: 3
 page: REQ.SKT
 slot: reqs
 order: 26
@@ -11,7 +11,7 @@ source: [F-SKT-6.C1, F-SKT-6.C2, F-SKT-6.AC1, F-SKT-6.AC2, F-SKT-6.AC4]
 constrained_by: [A-DOC-1, A-EVAL-1, A-KERN-1, A-NAME-1, A-SOLV-1]
 requires: [R-SKT-002, R-SKT-005]
 design: [SCR-SKETCH-01.E9]
-hash: 892cd199df80
+hash: b3a1c5f38f0a
 pins: [specification@0.21.4]
 refs: [A-DOC-1, A-EVAL-1, A-KERN-1, A-NAME-1, A-SOLV-1]
 ---

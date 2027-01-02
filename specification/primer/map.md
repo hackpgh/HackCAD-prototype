@@ -346,7 +346,7 @@ R-SKT-002 | requirements | active | 0.8.0 r1 | REQ.SKT | The solver reports what
 R-SKT-003 | requirements | active | 0.2.0 r0 | REQ.SKT | Dragging moves geometry only where its rules allow
 R-SKT-004 | requirements | active | 0.17.1 r4 | REQ.SKT | A 200-entity sketch solves within one frame
 R-SKT-005 | requirements | active | 0.8.11 r1 | REQ.SKT | A sketch attaches to a plane or to any flat face
-R-SKT-006 | requirements | active | 0.19.7 r3 | REQ.SKT | A sketch follows its face and survives losing it
+R-SKT-006 | requirements | active | pending r4 | REQ.SKT | A sketch follows its face and survives losing it
 R-SKT-007 | requirements | active | 0.2.0 r0 | REQ.SKT | Unsuitable faces lead to an offer, not a refusal
 R-SKT-008 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw lines, arcs, circles and rectangles
 R-SKT-009 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw slots, polygons and ellipses
@@ -366,7 +366,7 @@ R-SKT-022 | requirements | active | 0.2.0 r0 | REQ.SKT | Lock position in one st
 R-SKT-023 | requirements | active | 0.14.7 r7 | REQ.SKT | A clash is explained before anything changes
 R-SKT-024 | requirements | active | 0.12.6 r5 | REQ.SKT | Three ways out of a clash
 R-SKT-025 | requirements | active | 0.10.15 r2 | REQ.SKT | Rules that are already implied are dropped
-R-SKT-026 | requirements | active | pending r2 | REQ.SKT | Project edges and faces into a sketch, linked
+R-SKT-026 | requirements | active | pending r3 | REQ.SKT | Project edges and faces into a sketch, linked
 R-SKT-027 | requirements | active | 0.10.9 r1 | REQ.SKT | Projected geometry outlives its source
 R-SKT-028 | requirements | active | 0.10.15 r1 | REQ.SKT | One Dimension tool picks the kind from the clicks
 R-SKT-029 | requirements | active | 0.2.0 r0 | REQ.SKT | All four angles are shown before one is placed
@@ -381,7 +381,7 @@ R-SKT-037 | requirements | active | 0.17.2 r2 | REQ.SKT | Pick a part's named fe
 R-SKT-038 | requirements | active | 0.20.12 r3 | REQ.SKT | The Sketches panel lists every sketch
 R-SKT-039 | requirements | active | 0.20.12 r1 | REQ.SKT | Use a sketch again as an independent copy
 R-SKT-040 | requirements | active | 0.21.0 r1 | REQ.SKT | Add to this sketch, or show as reference: always asked
-R-SKT-041 | requirements | active | 0.21.1 r2 | REQ.SKT | Reference overlays line up but never join in
+R-SKT-041 | requirements | active | pending r3 | REQ.SKT | Reference overlays line up but never join in
 R-SKT-042 | requirements | active | 0.21.4 r1 | REQ.SKT | Text in a sketch becomes outlines
 R-SKT-043 | requirements | active | pending r1 | REQ.SKT | Linked sketches follow their source
 R-SKT-044 | requirements | active | pending r2 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident

@@ -108,7 +108,7 @@ On the three origin planes the sketch is seen from the same side as in the view 
 
 **Requires:** R-SKT-005
 
-**Requirement.** Whenever the model rebuilds, the sketch's plane is worked out again from its face, and the drawing moves with it. Inside the sketch nothing changes: every shape keeps its place relative to the sketch's origin. The face is taken as it was when the sketch was drawn: a later feature that joins material to that face or cuts into it does not move the sketch, nor what was built from it.
+**Requirement.** Whenever the model rebuilds, the sketch's plane is worked out again from its face, and the drawing moves with it. Inside the sketch nothing changes: every shape keeps its place relative to the sketch's origin. The face is taken as it was when the sketch was drawn: a later feature that joins material to that face or cuts into it does not move the sketch, nor what was built from it. It makes no difference which earlier step moves the face: the one the face belongs to, the sketch that one was made from, a cut between them, or a step of another part.
 
 If the face no longer exists, the sketch is kept exactly as it was, in its last position, and marked as having lost its face. A feature after the sketch that fails does not count: the face is still there before it, so the sketch stays on it and is not marked. A banner says so and offers Pick a new face. Choosing one attaches the same drawing there, and one undo takes it back.
 If the same face comes back, by an undo or because a formula gives the body a size again, the sketch lies on it again without being asked. It is never put on another face in its place: only the member chooses a new one.
@@ -124,6 +124,7 @@ If the same face comes back, by an undo or because a formula gives the body a si
 - TC-5 (GoogleTest): Another face is never taken.
 - TC-6 (GoogleTest): A later feature on the face.
 - TC-7 (GoogleTest): A later feature fails.
+- TC-8 (GoogleTest): An earlier step moves the face.
 
 ---
 
@@ -592,7 +593,7 @@ A size that the others already fix is kept as a reference in grey brackets, beca
 
 **Requirement.** Project copies edges into the sketch from any body in the project: a single edge, or all the edges of a face. They arrive at their true position, seen square to the sketch. Lines stay lines and circles stay circles; a tilted circle becomes an ellipse. Any other curve, such as a part of a tilted circle, becomes a spline through 17 points, which is close and not exact. An edge that is seen from its end becomes a point.
 
-Each copied edge stays linked to its source. When the source part changes, the copy changes before the sketch is solved, and everything measured from it follows. Projected lines cannot be dragged and never count as free. They can close a region, so a projected hole becomes a hole. Of a face, edges that lie above each other come once. Projecting the same edge twice does nothing, and an edge that was built from this very sketch is refused with that reason.
+Each copied edge stays linked to its source. When the source part changes, the copy changes before the sketch is solved, and everything measured from it follows. The copy also changes when the source stays and the face that the sketch lies on moves. Projected lines cannot be dragged and never count as free. They can close a region, so a projected hole becomes a hole. Of a face, edges that lie above each other come once. Projecting the same edge twice does nothing, and an edge that was built from this very sketch is refused with that reason.
 
 A cut made from the sketch often takes away the very edge the sketch holds on to. The link is not lost by that: the edge is looked for in the body as it was before the sketch (C10).
 
@@ -608,6 +609,7 @@ A cut made from the sketch often takes away the very edge the sketch holds on to
 - TC-6 (GoogleTest): A tilted circle.
 - TC-7 (GoogleTest): An upright side, a pipe and a post.
 - TC-8 (GoogleTest): The sketch cuts its own edge away.
+- TC-9 (GoogleTest): The plane moves, the source does not.
 
 ---
 
@@ -942,7 +944,7 @@ Copy into sketch turns it, or just the selected lines, into ordinary lines. It c
 
 **As built.** The open sketch keeps a copy of the reference's geometry under IDs of its own, and every rebuild brings that copy in line with the source before the sketch is solved. That is why rules on it survive, and why a reference whose source is deleted keeps its lines: it is marked "source lost" and follows again if the source comes back.
 
-- The reference turns and mirrors about the centre of its own outline. A move is a shift from where the source lies, so a moved reference still follows its source.
+- The reference turns and mirrors about the centre of its own outline. A move is a shift from where the source lies, so a moved reference still follows its source. It is brought in line too when the face under either of the two sketches moves.
 - Where the two sketches are not parallel, a circle is seen as an ellipse, an arc as a spline through 17 points, and what is seen edge-on as a line.
 - Move is done with the pointer. There are no number fields for it; a dimension from the reference to a shape places the shape, not the reference.
 - Copy into sketch turns the lines into ordinary ones in place. They keep their IDs and rules and are locked where they are, until the lock is removed.
@@ -959,6 +961,7 @@ Copy into sketch turns it, or just the selected lines, into ordinary lines. It c
 - TC-5 (GoogleTest): No loops.
 - TC-6 (GoogleTest): The source is deleted.
 - TC-7 (Qt Test): The list of references.
+- TC-8 (GoogleTest): A plane moves below a reference.
 
 ---
 

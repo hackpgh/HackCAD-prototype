@@ -120,6 +120,12 @@ stateDiagram-v2
   the sketch nor what was built from it (#276), and a later step that fails leaves it on its face and not `face lost`: `settle()` and `mark_lost()` look on the same model (#277).
   Before, the place was found on the body at the end of the history: a join moved the drawn sketch by the shift of the face's centroid (4.6 mm in the report of #276), and a failed
   later step left the body without a shape, so the sketch was drawn on the Top plane at the origin and could be marked lost.
+- **Any earlier step counts, not only the one in the name.** A face named after `extrude-1` also moves when only `sketch-1` or a cut after the extrude changes. `settled()` therefore asks
+  `Changes::reach()` whether the body, up to the sketch, may have changed, as [projected edges](projected-edges.md#following-the-source) do. Until #428 it looked at the named step
+  alone: what was kept about the face went out of date, and when the body could not be made the sketch went to the origin.
+- **Places and projected lines depend on each other.** A sketch may lie on a body whose outline is projected from another body. `settle()` gives the sketches their places, brings projected
+  edges and references in line, and repeats both until nothing changes, at most once more than there are parts.
+- **Changed behind the rollback bar:** the model before the command has no such face to remember. The last place then comes from what the attachment keeps about the face.
 - **The face moves or changes its size:** the sketch moves with it. Its numbers are relative to its origin and do not change. Because the origin is the centroid, a face that
   grows on one side moves the sketch by half of that.
 - **The face disappears**, because its feature, part or datum plane was deleted or a formula leaves no body: the sketch keeps all its geometry and stays where it was. `lastPlane` in its
@@ -318,6 +324,7 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 | Test | What it checks |
 |---|---|
 | `attachment.*` in `tests/core/attach_test.cpp` | Origin, normal and axes; other parts; names; following, losing and finding a face; saving; refusals (R-SKT-005, R-SKT-006) |
+| `attach_earlier.*` in `tests/core/attach_earlier_test.cpp` | R-SKT-006 TC-8, R-SKT-026 TC-9 and R-SKT-041 TC-8: a face moved or taken away by a step before the one it is named after, also behind the rollback bar, across parts and through projected edges (#428) |
 | `sketch_offers.*`, `sketch_views.*` | Narrow, turned away and curved faces, the order of the offers (R-SKT-007) |
 | `tests/render/drawing_test.cpp` | Lines, arcs and the grid on a plane, and the part of an endless line in the view |
 | `viewport_bodies_test` | R-SKT-048 TC-1 to TC-5: the bodies switch, its place, look and tooltips by pointer and Tab, the view without bodies, the model rebuilt behind it, Project and From part, and the choice of two members; TC-1 and TC-2 a second time at 200 % as `shell.viewport_bodies_test_at_200_percent`. Needs a graphics device, no display |

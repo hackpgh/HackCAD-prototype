@@ -2,8 +2,8 @@
 id: R-SKT-006
 title: A sketch follows its face and survives losing it
 status: active
-version: 0.19.7
-rev: 3
+version: pending
+rev: 4
 page: REQ.SKT
 slot: reqs
 order: 6
@@ -11,7 +11,7 @@ source: [F-SKT-1.C3, F-SKT-1.C4, F-SKT-1.AC2, F-SKT-1.AC4]
 constrained_by: [A-DOC-1, A-EVAL-1, A-UI-1]
 requires: [R-SKT-005]
 design: [SCR-SKETCH-01.S7]
-hash: 43b73717201e
+hash: 22b21a49ba34
 pins: [specification@0.21.4]
 refs: [A-DOC-1, A-EVAL-1, A-UI-1]
 ---

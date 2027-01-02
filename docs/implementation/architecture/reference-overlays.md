@@ -56,7 +56,7 @@ shapes as it names any other, so snapping, dimensions and the solver need no cas
 edges are. The document keeps for each overlay the source's ID (and its name once it is lost), the shift, the turns, the mirroring, whether it is
 hidden or lost, and which shapes were copied out of it.
 
-After every command `follow_all()` compares each overlay with its source. When the source changed, the shapes get their new places by
+After every command `follow_all()` compares each overlay with its source. When the source changed, or the face under one of the two sketches may have moved (`Changes`, #428), the shapes get their new places by
 ID, and `follow()` lets the drawn shapes go along in steps shorter than the smallest distance, so that what was 5 mm outside an edge
 stays outside. When the rules cannot hold there, the drawn shapes stay and the clash is shown as for any other rule.
 

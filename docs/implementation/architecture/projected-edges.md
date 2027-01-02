@@ -124,7 +124,7 @@ Refusals, in the hint bar or from the command:
 
 ## Following the source
 
-`Document` calls `follow_sources()` after every command, once the sketches have their planes. It looks only at sketches whose source body may have changed, by the step itself or one before it, or whose plane may have moved. Undo and redo restore the document as it was, with no new calculation.
+`Document` calls `follow_sources()` after every command, once the sketches have their planes. It looks only at sketches whose source body may have changed, by the step itself or one before it, or whose plane may have moved, also by a step before the one its face is named after (#428). `settle()` repeats this with the [places of the sketches](sketches.md#when-the-face-moves-or-disappears) until nothing changes. Undo and redo restore the document as it was, with no new calculation.
 
 ```mermaid
 stateDiagram-v2
