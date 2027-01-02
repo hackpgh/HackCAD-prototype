@@ -80,6 +80,14 @@ const LinkList::Link *LinkList::link(const QString &id) const {
     return found == links.end() ? nullptr : &*found;
 }
 
+QString LinkList::addedSince(const QList<Link> &before) const {
+    QString added;
+    for (const auto &one : links)
+        if (std::ranges::none_of(before, [&](const auto &old) { return old.id == one.id; }))
+            added = one.id;
+    return added;
+}
+
 const LinkList::Link *LinkList::gearsOn(const QString &mate) const {
     const auto found = std::ranges::find_if(links, [&](const Link &link) { return link.gears && (link.gears->pinionJoint == mate || link.gears->gearJoint == mate); });
     return found == links.end() ? nullptr : &*found;

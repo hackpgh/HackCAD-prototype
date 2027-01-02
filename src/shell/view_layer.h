@@ -124,6 +124,22 @@ private:
     bool m_shown = true;
 };
 
+/** What a layer that takes a press and follows it declares of ViewLayer: it draws, hears the pointer, and takes press, moves and release. */
+#define VIEW_LAYER_DRAG_OVERRIDES                                                                                                             \
+    void draw(render::View &view, const ViewColours &colours) override;                                                                       \
+    void hover(const std::optional<QPointF> &at) override;                                                                                    \
+    bool press(const QMouseEvent &event, bool twice) override;                                                                                \
+    bool move(const QMouseEvent &event) override;                                                                                             \
+    bool release(const QMouseEvent &event) override;
+
+/** What a layer that takes presses and keys declares of ViewLayer: it draws, hears the pointer, and takes press, release and keys. */
+#define VIEW_LAYER_KEY_OVERRIDES                                                                                                              \
+    void draw(render::View &view, const ViewColours &colours) override;                                                                       \
+    void hover(const std::optional<QPointF> &at) override;                                                                                    \
+    bool press(const QMouseEvent &event, bool twice) override;                                                                                \
+    bool release(const QMouseEvent &event) override;                                                                                          \
+    bool key(QKeyEvent &event) override;
+
 /** The layers of one view. A layer may be added or deleted at any time, also by what another one does just then. */
 class ViewLayers {
 public:

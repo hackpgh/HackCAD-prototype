@@ -72,6 +72,8 @@ struct LinkList {
 
     /** A link by its ID; null when it is gone. */
     const Link *link(const QString &id) const;
+    /** The ID of the link that is here and was not among those of `before`, the last such one; empty when there is none. */
+    QString addedSince(const QList<Link> &before) const;
     /** The pair whose gear turns on a joint; null for none. */
     const Link *gearsOn(const QString &mate) const;
     /** The pair that a step made a gear of; null for none. */

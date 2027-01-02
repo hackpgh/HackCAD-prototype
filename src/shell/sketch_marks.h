@@ -96,11 +96,7 @@ public:
     /** The mark of a rule at a place, as the view is now (not only as it was drawn last); null when there is none. */
     const Mark *find(const QPointF &at);
 
-    void draw(render::View &view, const ViewColours &colours) override;
-    void hover(const std::optional<QPointF> &at) override;
-    bool press(const QMouseEvent &event, bool twice) override;
-    bool release(const QMouseEvent &event) override;
-    bool key(QKeyEvent &event) override;
+    VIEW_LAYER_KEY_OVERRIDES
 
 signals:
     /** A mark was clicked, by the rule; with Shift it is chosen besides the others. */

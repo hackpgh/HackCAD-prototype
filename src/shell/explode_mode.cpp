@@ -4,6 +4,7 @@
 #include "assembly_work.h"
 #include "explode_panel.h"
 #include "exploded_view.h"
+#include "give_back_view.h"
 #include "project.h"
 
 #include <QBoxLayout>
@@ -108,11 +109,7 @@ void ExplodeMode::close() {
     m_exploded->together();
     standAsChecked(false);
     m_panel->hide();
-    if (m_before)
-        m_view.goTo(*std::exchange(m_before, std::nullopt));
-    if (std::exchange(m_opened, false))
-        m_openProperties(false);
-    m_view.update();
+    giveBackView(m_view, m_before, m_opened, m_openProperties);
     announce();
     emit openChanged();
 }

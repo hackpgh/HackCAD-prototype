@@ -6,6 +6,7 @@
 
 #include "stock_facts.h"
 #include "stock_library.h"
+#include "widget_forwards.h"
 
 #include <QString>
 #include <QWidget>
@@ -15,12 +16,6 @@
 
 class LengthField;
 class Project;
-class QComboBox;
-class QFormLayout;
-class QLabel;
-class QLineEdit;
-class QPushButton;
-class QRadioButton;
 class ValueField;
 
 /**

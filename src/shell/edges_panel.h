@@ -7,6 +7,7 @@
 #include "panel_status.h"
 
 #include "project.h"
+#include "widget_forwards.h"
 
 #include <QChar>
 #include <QColor>
@@ -23,15 +24,6 @@
 #include <vector>
 
 class QAbstractButton;
-class QButtonGroup;
-class QCheckBox;
-class QComboBox;
-class QDoubleSpinBox;
-class QFormLayout;
-class QLabel;
-class QPushButton;
-class QToolButton;
-class QVBoxLayout;
 class ValueField;
 
 /** The badge of a group, its letter in white on a rounded box of its colour (E9, A1), `size` at 100 %, for a view with this `ratio`. */

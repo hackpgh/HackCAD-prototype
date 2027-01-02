@@ -55,11 +55,7 @@ public:
     void projectStarted() override { endTool(); }
     void workspaceLeft() override { endTool(); }
 
-    void draw(render::View &view, const ViewColours &colours) override;
-    void hover(const std::optional<QPointF> &at) override;
-    bool press(const QMouseEvent &event, bool twice) override;
-    bool release(const QMouseEvent &event) override;
-    bool key(QKeyEvent &event) override;
+    VIEW_LAYER_KEY_OVERRIDES
 
 private:
     /** What was clicked: as the view numbers it, where, and the name the core gave it, which follows it through a rebuild. */

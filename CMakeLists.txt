@@ -118,7 +118,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/name_list.cpp src/shell/name_list.h src/shell/popups.cpp src/shell/popups.h src/shell/uses_popup.cpp src/shell/uses_popup.h
         src/shell/new_parameter_dialog.cpp src/shell/new_parameter_dialog.h src/shell/value_dialog.cpp src/shell/value_dialog.h
         src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h src/shell/dimension_lines.cpp src/shell/dimension_lines.h
-        src/shell/latest_job.h src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
+        src/shell/latest_job.h src/shell/give_back_view.h src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
         src/shell/parameters_tree.cpp src/shell/parameters_tree.h src/shell/parameters_editor.cpp src/shell/parameters_editor.h
         src/shell/choice_button.cpp src/shell/choice_button.h src/shell/compact_button.cpp src/shell/compact_button.h src/shell/extrude_arrow.cpp src/shell/extrude_arrow.h src/shell/extrude_mode.cpp src/shell/extrude_mode.h
         src/shell/extrude_panel.cpp src/shell/extrude_panel.h src/shell/operation_panel_parts.cpp src/shell/operation_panel_parts.h src/shell/condition_row.cpp src/shell/condition_row.h src/shell/tool_panel.h src/shell/mate_keeping.cpp src/shell/mate_keeping.h src/shell/mate_mode.cpp src/shell/mate_mode.h src/shell/mate_notice.cpp

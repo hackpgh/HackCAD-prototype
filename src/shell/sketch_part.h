@@ -56,12 +56,7 @@ public:
     void useStatus() override;
     std::optional<QString> name() const override;
     std::optional<QString> properties() const override;
-    QWidget *bar() const override;
-    bool isOpen() const override;
-    bool wantsEscape() const override;
-    void escape() override;
-    QList<SearchEntry> searchEntries() const override;
-    bool useEntry(const QString &id) override;
+    WORKSPACE_MODE_BAR_OVERRIDES
     void projectStarted() override;
     void workspaceLeft() override;
 

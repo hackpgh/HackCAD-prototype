@@ -50,12 +50,8 @@ public:
     std::optional<QString> name() const override;
     void escape() override;
 
-    void draw(render::View &view, const ViewColours &colours) override;
-    void hover(const std::optional<QPointF> &at) override;
+    VIEW_LAYER_DRAG_OVERRIDES
     bool click(const QPointF &at) override;
-    bool press(const QMouseEvent &event, bool twice) override;
-    bool move(const QMouseEvent &event) override;
-    bool release(const QMouseEvent &event) override;
 
 private:
     enum Offset { Out, Beside };

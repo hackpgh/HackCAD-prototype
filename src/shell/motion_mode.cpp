@@ -2,6 +2,7 @@
 
 #include "assembly_scene.h"
 #include "assembly_work.h"
+#include "give_back_view.h"
 #include "motion_panel.h"
 #include "motion_player.h"
 #include "motion_studies.h"
@@ -100,11 +101,7 @@ void MotionMode::close() {
     m_panel->hide();
     if (m_card)
         m_card->hide();
-    if (m_before)
-        m_view.goTo(*std::exchange(m_before, std::nullopt));
-    if (std::exchange(m_opened, false))
-        m_openProperties(false);
-    m_view.update();
+    giveBackView(m_view, m_before, m_opened, m_openProperties);
     announce();
     emit openChanged();
 }

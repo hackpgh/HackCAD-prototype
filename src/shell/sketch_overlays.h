@@ -41,13 +41,7 @@ public:
 
     bool has(const QString &tool) const override { return tool == QUESTION || tool == MOVE; }
     QString active() const override;
-    void use(const QString &, const SketchSelected &) override {} // only from the panel, a drop or a menu
-    void switchOff() override { end(); }
-    bool escape() override;
-    bool enter() override;
-    bool hasBegun() const override { return false; }
-    QString hint() const override;
-    void setSketch(const std::optional<SketchState> &sketch) override;
+    SKETCH_STATE_TOOL_OVERRIDES // use() does nothing: it begins only from the panel, a drop or a menu
 
     /** Opens the question about a sketch at a point of the view; false, with the reason said, when there is none to ask. */
     bool ask(const QString &sketch, const QPoint &at);
@@ -82,11 +76,7 @@ public:
     /** Removes a reference. */
     void remove(const QString &overlay);
 
-    void draw(render::View &view, const ViewColours &colours) override;
-    void hover(const std::optional<QPointF> &at) override;
-    bool press(const QMouseEvent &event, bool twice) override;
-    bool release(const QMouseEvent &event) override;
-    bool key(QKeyEvent &event) override;
+    VIEW_LAYER_KEY_OVERRIDES
 
 signals:
     /** A library part was dropped on the open sketch, whose shape can be asked about. */

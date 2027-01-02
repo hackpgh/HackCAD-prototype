@@ -73,3 +73,16 @@ signals:
     /** Something that the hint bar should say for a while. */
     void said(const QString &note);
 };
+
+/**
+ * What a family that has no buttons on the sketch bar, and is on as a state, declares of SketchTool beside has() and active(): use()
+ * does nothing, switchOff() is its private end(), and nothing is ever begun.
+ */
+#define SKETCH_STATE_TOOL_OVERRIDES                                                                                                           \
+    void use(const QString &, const SketchSelected &) override {}                                                                             \
+    void switchOff() override { end(); }                                                                                                      \
+    bool escape() override;                                                                                                                   \
+    bool enter() override;                                                                                                                    \
+    bool hasBegun() const override { return false; }                                                                                          \
+    QString hint() const override;                                                                                                            \
+    void setSketch(const std::optional<SketchState> &sketch) override;

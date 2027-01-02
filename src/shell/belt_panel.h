@@ -6,6 +6,7 @@
 
 #include "assembly_tool.h"
 #include "assembly_links.h"
+#include "widget_forwards.h"
 
 #include <QJsonObject>
 #include <QString>
@@ -15,10 +16,6 @@
 
 class LengthField;
 class Project;
-class QComboBox;
-class QFormLayout;
-class QLabel;
-class QPushButton;
 class SentenceButton;
 class WrappedLabel;
 

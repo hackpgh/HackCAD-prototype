@@ -286,9 +286,8 @@ bool LinkMode::accept() {
         m_panel->refuse(m_project.problem());
         return false;
     }
-    for (const auto &link : m_work.links().links)
-        if (std::ranges::none_of(before, [&](const auto &one) { return one.id == link.id; }))
-            m_link = link.id;
+    if (const auto added = m_work.links().addedSince(before); !added.isEmpty())
+        m_link = added;
     m_shows = Shows::link;
     m_new = {};
     follow();

@@ -156,9 +156,7 @@ bool BeltMode::accept() {
         return false;
     auto link = m_link;
     if (link.isEmpty())
-        for (const auto &one : m_work.links().links)
-            if (std::ranges::none_of(before, [&](const auto &old) { return old.id == one.id; }))
-                link = one.id;
+        link = m_work.links().addedSince(before);
     close();
     emit made(link);
     return true;

@@ -132,6 +132,15 @@ private:
     bool m_isLast = false; ///< Joined with joinLast().
 };
 
+/** What a mode that has a bar of its own and is open or closed declares of WorkspaceMode: the bar, Esc and what it adds to the search. */
+#define WORKSPACE_MODE_BAR_OVERRIDES                                                                                                          \
+    QWidget *bar() const override;                                                                                                            \
+    bool isOpen() const override;                                                                                                             \
+    bool wantsEscape() const override;                                                                                                        \
+    void escape() override;                                                                                                                   \
+    QList<SearchEntry> searchEntries() const override;                                                                                        \
+    bool useEntry(const QString &) override;
+
 /** A mode that works in a panel of its own: while that is open its hint is for everybody, and Esc is for it. */
 class PanelMode : public WorkspaceMode {
 public:

@@ -6,6 +6,7 @@
 
 #include "assembly_tool.h"
 #include "placement_list.h"
+#include "widget_forwards.h"
 
 #include <QHash>
 #include <QList>
@@ -13,12 +14,6 @@
 #include <QStringList>
 
 class PositionRows;
-class QButtonGroup;
-class QFormLayout;
-class QLabel;
-class QPushButton;
-class QToolButton;
-class QVBoxLayout;
 class ValueField;
 class WrappedLabel;
 

@@ -49,11 +49,7 @@ public:
     /** Where one of the places is that the zero snaps to: -1, 0 or 1 along X and Y of the machine, and top or bottom. */
     std::optional<QPointF> placeAt(int x, int y, bool isTop) const;
 
-    void draw(render::View &view, const ViewColours &colours) override;
-    void hover(const std::optional<QPointF> &at) override;
-    bool press(const QMouseEvent &event, bool twice) override;
-    bool move(const QMouseEvent &event) override;
-    bool release(const QMouseEvent &event) override;
+    VIEW_LAYER_DRAG_OVERRIDES
     bool click(const QPointF &at) override;
 
 signals:
