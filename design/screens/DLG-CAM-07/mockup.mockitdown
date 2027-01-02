@@ -17,6 +17,7 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", hint: "The size 
     HStack(spacing: 6) { Text("Files of the board").bold(); Callout(1) }
     FormLayout {
       FormRow("Top copper:") { HStack(spacing: 4) { PushButton("top.svg"); Text("×") } }
+      FormRow("Lines of the top:") { ComboBox("Traces") }
       FormRow("Bottom copper:") { PushButton("Choose a file…") }
       FormRow("Holes:") { HStack(spacing: 4) { PushButton("holes.dxf"); Text("×") } }
       FormRow("Size of the holes:") { ComboBox("Inside the line") }

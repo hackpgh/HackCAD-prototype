@@ -9,7 +9,7 @@ DLG-CAM-03 | screens | active | pending r6 | - | Post G-code
 DLG-CAM-04 | screens | active | pending r10 | - | Machine setup
 DLG-CAM-05 | screens | active | pending r2 | - | Relief
 DLG-CAM-06 | screens | active | pending r5 | - | Height map
-DLG-CAM-07 | screens | active | pending r3 | - | Import copper layers
+DLG-CAM-07 | screens | active | pending r4 | - | Import copper layers
 DLG-DRAW-01 | screens | active | 0.16.11 r2 | - | New sheet
 DLG-ELEC-01 | screens | active | pending r9 | - | Add board
 DLG-ELEC-02 | screens | active | pending r2 | - | Promote

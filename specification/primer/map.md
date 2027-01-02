@@ -148,7 +148,7 @@ R-CAM-031 | requirements | active | pending r2 | REQ.CAM | Grayscale image to re
 R-CAM-032 | requirements | active | pending r2 | REQ.CAM | Depth map from a model or mesh
 R-CAM-033 | requirements | active | 0.2.0 r0 | REQ.CAM | Relief roughing and finishing
 R-CAM-034 | requirements | active | 0.2.0 r0 | REQ.CAM | Lost detail and relief calculation time
-R-CAM-035 | requirements | active | pending r4 | REQ.CAM | Isolation cuts around copper
+R-CAM-035 | requirements | active | pending r5 | REQ.CAM | Isolation cuts around copper
 R-CAM-036 | requirements | active | pending r6 | REQ.CAM | Board sequence: drilling, flip and outline
 R-CAM-037 | requirements | active | pending r6 | REQ.CAM | Height map for shallow cuts
 R-CAM-038 | requirements | active | pending r3 | REQ.CAM | Mill this board
