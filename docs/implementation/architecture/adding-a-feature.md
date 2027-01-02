@@ -115,7 +115,9 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 
 1. The A- and R- items, and the screens, are in the documents first; the issue names them.
 2. Core: its function and its one entry in `registry()` with its sizes and place, commands and views, one module line, schema, examples and walks.
-3. Shell: its tool line and picture, a `WorkspaceMode` that calls `tools.build(...)` and builds its bar, hint and card, listed in `buildModes()`; a field for a
+3. Shell: its tool line and picture, a `WorkspaceMode` that calls `tools.build(...)` and builds its bar, hint and card, listed in `buildModes()`; an entry in
+   `tool_guide.cpp` with its steps and short hints, or `guided_mode_test` fails, and `hasPicked()` (`hasOwnPick()` in a `ModelOperationMode`) for the picks they
+   name ([Guided mode](hints-and-coach.md#guided-mode)); a field for a
    number is a `ValueField` ([Window and projects](window.md#a-field-for-a-value)).
 4. Tests of each part, and a mockup check if the feature has a screen ([Screens and mockups](screens.md)): a part of a screen that is now built goes in
    `tests/shell/screens/built.json`, and after its E clauses change as built, `python3 tools/screen_clauses.py` copies them, or `screen_clauses` fails.
@@ -171,3 +173,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | 18 | 2026-12-18 | Refactor (#235): a command of a step takes its helpers from `command_support.h` |
 | 19 | 2026-12-18 | As built (#42), from Hole: a step of its own in `eval/model_holes.cpp`, a check shown in amber, `add_step()` and `edit_step()` of `shape_commands.h` for the commands of a step with formulas |
 | 20 | 2026-12-30 | Refactor (#407): the picture tables are in files of their own by area; the lists in `walks/all.h` and `examples/all.h` have one entry per line |
+| 21 | 2027-01-01 | As built (#140): a tool has an entry in `tool_guide.cpp` |

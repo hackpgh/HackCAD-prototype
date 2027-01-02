@@ -3,7 +3,7 @@ import "hackcad/shell"
 import "hackcad/help"
 @Screen(title: "bookshelf — HackCAD", id: "SCR-HELP-02", device: .wide)
 
-AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1 part selected", hint: "Click the shelf") tools: {
+AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1 part selected", hint: "Choose the joint") tools: {
   ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery", checked: true); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
 } left: {
   Label("Model tree")
@@ -27,9 +27,9 @@ AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1
 } right: {
   Label("Properties")
   VBoxLayout(spacing: 10) {
-    HStack(spacing: 8) { Text("Step 3 of 6 · Pick the shelf ▾").id("E2").ref("F-TYPE-4.AC2"); Callout(2); Spacer() }
+    HStack(spacing: 8) { Text("Step 2 of 3 · Choose the joint").id("E2").ref("F-TYPE-4.AC2"); Callout(2); Spacer() }
     HStack(alignment: .top, spacing: 8) {
-      StepCard(title: "Dado joint", done: ["1 Pick the joint", "2 Pick the side panel"], now: "3 Pick the shelf", next: ["4 Set the depth", "5 Set the fit", "6 Apply to all"]).id("E1").ref("F-TYPE-4.AC1")
+      StepCard(title: "Joinery", done: ["1 Click two parts that meet"], now: "2 Choose the joint", next: ["3 Type the sizes"]).id("E1").ref("F-TYPE-4.AC1")
       Callout(1)
     }
     FormLayout {

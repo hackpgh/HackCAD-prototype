@@ -4,7 +4,7 @@ title: Three, six, gone
 verifies: [C1, C2, C5]
 ---
 
-GoogleTest.
+Qt Test, shell, with edges selected, so that Fillet waits for nothing.
 
 **Given** a new member.
 **When** Fillet is committed seven times, the second of them undone at once and done again; the hint is requested at each start; then Extrude's hint is requested; and then hints are reset.

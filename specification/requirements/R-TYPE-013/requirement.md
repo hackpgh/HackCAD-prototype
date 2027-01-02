@@ -2,8 +2,8 @@
 id: R-TYPE-013
 title: Step cards
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 2
 page: REQ.TYPE
 slot: reqs
 order: 13
@@ -11,8 +11,9 @@ source: [F-TYPE-4.C2, F-TYPE-4.C4, F-APP-4.C3, SRC-16#p10, SRC-16#p11]
 constrained_by: [A-HELP-1, A-UI-1]
 design: [SCR-HELP-02, UC-HELP-01]
 requires: [R-TYPE-009, R-APP-016]
-hash: f98293a992b0
+hash: 5a95b778ce63
 pins: [specification@0.21.4]
+refs: [A-HELP-1, A-UI-1]
 ---
 
 C1: A-HELP-1 MUST hold, for every tool with more than one step, an ordered step list in which each step has a text and a condition on the tool's state.

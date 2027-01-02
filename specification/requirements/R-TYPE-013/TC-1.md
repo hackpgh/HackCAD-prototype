@@ -4,7 +4,7 @@ title: Every multi-step tool has a card
 verifies: [C1]
 ---
 
-GoogleTest over the register.
+Qt Test over the tool register of the running window, so that a tool added later without an entry fails it. Tools that are done in one click, or only read, are listed there by name with the reason.
 
 **Given** all registered tools.
 **When** those that need more than one input are listed.

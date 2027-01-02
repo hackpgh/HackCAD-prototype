@@ -448,7 +448,11 @@ HStack(alignment: .top, spacing: 16) {
 
 **Kind:** — · **Use cases:** [UC-HELP-01](#uc-help-01) · **Status:** draft
 
-**Purpose.** One sentence on what to do next. It also carries small choices that belong to the active tool, so no dialog is needed. Questions and failures are information, not instruction, so they stay after the hints have faded.
+**Purpose.**
+
+One sentence on what to do next. It also carries small choices that belong to the active tool, so no dialog is needed. Questions and failures are information, not instruction, so they stay after the hints have faded.
+
+**As built (#140).** A hint is what the member learns to do without, so it gets shorter and then goes as the tool is used. Counts belong to the member and are kept for each tool; Help ▸ "Reset hints" starts them again. The hint of the eccentric spacer and the note on belt tension are counted in the same way, by how often such a kit was inserted or such an idler made. The picture of the spacer shows more offset than a real spacer has, so that it can be seen.
 
 **Mockup.**
 
@@ -504,10 +508,10 @@ ZStack(alignment: .topLeading) {
 **States.**
 
 - state no tool, nothing selected: → the first action for this workspace, such as "Press S, then click a plane or a face to start a sketch" in an empty project, and "Click to select · Drag turns the view · Option + drag moves it · Shift + drag for a box" otherwise
-- state learned: the tool was used three times → a short form, such as "Click an edge" (R-TYPE-014; not built yet)
-- state known: guided mode is off → no hint, except where the mode needs one; E2 still shows (counting uses is R-TYPE-014, not built yet)
+- state learned: the tool was used three to five times → a short form without the shortcut: the text of the first open step of its card, such as "Click the edges to round", and "Press Enter to finish" when all are done; used six times or more → no hint, except that the short form stays while the tool waits for a click without which it cannot go on; hints of a workspace and of drawing in a sketch do not fade
+- state known: guided mode is off → no hint, except where the mode needs one, which is then the full one however often the tool was used
 - state slow preview: → "Large model: the preview updates when you let go" (not built yet)
-- state illustrated hint: the tool has an animation or a note, such as an eccentric spacer → a small picture plays beside the sentence (not built yet)
+- state illustrated hint: the tool has an animation or a note, such as an eccentric spacer → a small picture plays twice left of the sentence and stays at its end, and a click plays it again; it shows with the V-wheel kit that has an eccentric spacer, just inserted or selected while no tool is on; the note on belt tension has no picture
 
 **Elements.**
 
@@ -516,7 +520,7 @@ ZStack(alignment: .topLeading) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Hint sentence with its shortcut, such as "Click a flat face or a plane to sketch on · Esc ends it · S" | the active tool, its state and the selection | one sentence of at most 90 characters in the hint row of SCR-SHELL-02, at the bottom of the viewport above the timeline; while a tool is active its shortcut follows " · " at the end |
-| Choice buttons inside the bar | the active tool | up to three small buttons right of the sentence, such as "Yes · No · Always" for "Select the matching one too?"; the tool hears which one is clicked; no tool offers choices yet |
+| Choice buttons inside the bar | the active tool | up to three small buttons right of the sentence, such as "Yes · No · Always" for "Select the matching one too?"; the tool hears which one is clicked; the note on belt tension has "Twang test", which opens the help topic; no tool asks a question here yet |
 | Coach line | the last failure | not built: the coach opens as the card DLG-MODEL-01 (SCR-HELP-03), and the status bar says "1 step to check" |
 | Reason of a recommendation | the value that HackCAD recommends | one line under the value in the properties panel, such as "fits the M3 screw"; it goes when the member types a value of their own |
 
@@ -532,7 +536,11 @@ ZStack(alignment: .topLeading) {
 
 **Kind:** — · **Use cases:** [UC-HELP-01](#uc-help-01) · **Status:** draft
 
-**Purpose.** For tools with more than one step, such as joinery, splitting for the bed and CAM operations. The card observes the member's work; it never blocks them.
+**Purpose.**
+
+For tools with more than one step, such as joinery, splitting for the bed and CAM operations. The card observes the member's work; it never blocks them.
+
+**As built (#140).** Each tool of the toolbar that needs more than one thing has a list; tools that are done in one click, and lists that are only read, have none. Drawing tools in a sketch, cuts of a milling job, the tools on a board page and the panels of an assembly are not tools of their own here, so they have no card yet. In a narrow window the properties open only when something is selected, and the card with them.
 
 **Mockup.**
 
@@ -542,7 +550,7 @@ import "hackcad/shell"
 import "hackcad/help"
 @Screen(title: "bookshelf — HackCAD", id: "SCR-HELP-02", device: .wide)
 
-AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1 part selected", hint: "Click the shelf") tools: {
+AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1 part selected", hint: "Choose the joint") tools: {
   ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery", checked: true); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
 } left: {
   Label("Model tree")
@@ -566,9 +574,9 @@ AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1
 } right: {
   Label("Properties")
   VBoxLayout(spacing: 10) {
-    HStack(spacing: 8) { Text("Step 3 of 6 · Pick the shelf ▾").id("E2").ref("F-TYPE-4.AC2"); Callout(2); Spacer() }
+    HStack(spacing: 8) { Text("Step 2 of 3 · Choose the joint").id("E2").ref("F-TYPE-4.AC2"); Callout(2); Spacer() }
     HStack(alignment: .top, spacing: 8) {
-      StepCard(title: "Dado joint", done: ["1 Pick the joint", "2 Pick the side panel"], now: "3 Pick the shelf", next: ["4 Set the depth", "5 Set the fit", "6 Apply to all"]).id("E1").ref("F-TYPE-4.AC1")
+      StepCard(title: "Joinery", done: ["1 Click two parts that meet"], now: "2 Choose the joint", next: ["3 Type the sizes"]).id("E1").ref("F-TYPE-4.AC1")
       Callout(1)
     }
     FormLayout {
@@ -592,6 +600,8 @@ AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1
 
 - state guided mode on, tool with several steps: → E1
 - state learned: the tool has five or more steps and was used six times → E2 only
+- state small panel: the list would take more than a quarter of the height of the panel → E2 instead, so that the fields stay in view
+- state changing a step: an existing step of the history is opened again → no card
 - state short tool: fewer than five steps and used six times → no card
 - state guided mode off: → no card; E3 still shows
 
@@ -601,8 +611,8 @@ AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Numbered steps of the active tool | the tool's step list | top of the properties panel; done steps have a check mark, the current one is bold |
-| Progress line, such as "Step 3 of 6 · Pick the shelf" | the same list | a click opens the full card |
+| Numbered steps of the active tool | the tool's step list | top of the properties panel; done steps have a check mark, the current one, which is the first that is open, is bold |
+| Progress line, such as "Step 2 of 3 · Choose the joint" | the same list | a click opens the full card under it, and another closes it; "All steps done · Press Enter to finish" when nothing is open |
 | Why line under a recommended value | the recommendation | such as "1/8 in bit: the smallest inside corner is 1/16 in" |
 
 </div>
@@ -610,7 +620,7 @@ AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1
 **Entry and exit.**
 
 - entry: starting a tool with a step list while guided mode is on
-- a step ticks when its result exists, not when a button is pressed; undoing it removes the tick
+- a step ticks when its result exists, not when a button is pressed; undoing it removes the tick. What was clicked in the view counts as soon as it is picked; a field counts once the member has set it and holds a value that can be used, so a value that was filled in and left as it was keeps its step open, which holds nothing up
 - steps may be done in any order the tool allows; the card marks the first one not done
 
 ### SCR-HELP-03 Error coach { #scr-help-03 }

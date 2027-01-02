@@ -12,7 +12,7 @@ HackCAD (working name) is a free, open-source desktop CAD app built for members 
 
 HackCAD is for novice and intermediate makerspace members across four crafts: woodworking, 3D printing, electronics and metalwork (machining). Most arrive from Tinkercad, SketchUp or Fusion. The goal is that a first-time member models a simple part for their craft within 15 minutes, after a 10-minute built-in tutorial.
 
-- **Novices** (the primary audience) get guided mode: project templates, step-by-step tools, plain-language names, safe defaults and inline hints. Guided mode is on by default and fades per tool as you succeed.
+- **Novices** (the primary audience) get guided mode: project templates, step-by-step tools, plain-language names, safe defaults and inline hints. Guided mode is on by default and fades per tool as you succeed: a tool's hint is complete for three uses, short for three more and then gone, and its list of steps goes with it. **Help ▸ Reset hints** brings them all back.
 - **Intermediate users** (also primary) turn guided mode off and keep the same tools with shortcuts, parameters and expressions.
 - **Advanced users** are supported: every tool stays reachable through Show all tools, though they are not the design target.
 

@@ -185,9 +185,11 @@ The design document takes pictures from the reference guide's renderer (UF-110).
 
 How the card shrinks with experience is R-TYPE-014.
 
+**As built (#140).** A "tool" is an entry of the tool register, which is what the toolbar and the search start. A step about a pick is done while the pick is there. A step about a field is done once the member has set the field and its value can be used; a value that HackCAD filled in and the member left alone keeps the step open, as nobody can tell whether it was looked at. Opening an existing step of the history shows no card. Where the list would take more than a quarter of the panel, its progress line stands in for it, and a click opens the list. Drawing tools in a sketch, cuts of a milling job, tools on a board page and assembly panels are not in the register and have no list.
+
 **Rationale.** A list of steps shows a newcomer how far they are, which single hints cannot (PT-2).
 
-**Verification.** A check over the tool register and a Qt Test.
+**Verification.** Two Qt Tests, one of them over the tool register.
 
 ---
 
@@ -197,9 +199,11 @@ How the card shrinks with experience is R-TYPE-014.
 
 **Requirement.** For each member and tool, HackCAD counts successful uses: a commit that is not undone straight away (definition assumed). The hint is complete for the first three uses, short for the next three, and gone after six. The step card of a tool with five or more steps becomes a single progress line after six uses; shorter cards disappear. Error messages, reasons, questions and warnings never fade. Help ▸ "Reset hints" starts the member's counts again.
 
+**As built (#140).** Commands that follow each other while a tool stays on are one use, and taking all of them back as the next action takes the use back; doing them again returns it. Changing an existing step with its tool counts as a use. A tool that never changes the document, such as Measure, has no successful use and keeps its full hint. After six uses a tool that still waits for its first click keeps the short form, as an empty hint row would leave the member with a tool that does nothing. With guided mode off nothing changes: only such a hint shows, in full. The count is kept in the member's profile, never in the project, and is read when the tool starts, so a hint does not change its form while the tool is on.
+
 **Rationale.** Guidance that does not fade gets switched off, and then it is missing for the next unfamiliar tool (SRC-16#p11).
 
-**Verification.** GoogleTest on the counting, Qt Test on one tool.
+**Verification.** Two Qt Tests on the counting, the hints and the cards.
 
 ---
 

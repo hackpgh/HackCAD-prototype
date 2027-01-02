@@ -2,8 +2,8 @@
 id: R-APP-023
 title: Hints for eccentric spacers and belt tension
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: REQ.APP
 slot: reqs
 order: 23
@@ -11,8 +11,9 @@ source: [F-APP-4.AC6, F-APP-4.C6, F-APP-4.C7, SRC-27#p11, SRC-27#p13, SRC-18#p37
 constrained_by: [A-HELP-1]
 design: [SCR-HELP-01.S5, SCR-HELP-01.A2]
 requires: [R-APP-016]
-hash: 9ad7d3babaf1
+hash: baef08954887
 pins: [specification@0.20.18]
+refs: [A-HELP-1]
 ---
 
 C1: A-HELP-1 MAY show, when a V-wheel kit with eccentric spacers is inserted or selected, an animation of the spacer turning until the wheel closes the gap to the rail.

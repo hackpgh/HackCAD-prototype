@@ -2,14 +2,15 @@
 id: A-HELP-1
 title: Hints, error coach and tutorial engine
 status: active
-version: 0.2.0
-rev: 0
+version: pending
+rev: 1
 page: ARCH.1
 slot: elements
 order: 24
 level: component
 realizes: [F-APP-4, F-TYPE-4]
-hash: 37216d88d95d
+hash: 53600f2bcf9c
+refs: [A-DOC-1, A-EVAL-1, A-PROF-1, A-SOLV-1]
 ---
 
 P1: provides: `hint(state)` — one sentence for the current tool and selection

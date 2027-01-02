@@ -362,8 +362,8 @@ All of these fixes were adopted. Status gives each one's requirement ID in the d
 | 19 | Wiring assumes members know which driver pins to use | Medium | A pin map preset for "2-axis stepper controller" on the ESP32 | UF-18 · step updated |
 | 21 | Keyframes are unfamiliar to most members | Medium | "Test full travel" one-click study: each joint to both limits, then both together | UF-19 · step updated |
 | 23 | Export config doesn't say which firmware it writes for | Medium | Choose the firmware (FluidNC, Marlin, a custom script) when exporting | UF-20 · step updated |
-| 10 | Eccentric spacers aren't explained | Low | Animated hint showing the spacer turned to close the gap | UF-21 · in the app; step unchanged |
-| 12 | Belt tension isn't modelled; how tight is "tight"? | Low | Tension note on the idler slot with a twang-test link | UF-22 · in the app; step unchanged |
+| 10 | Eccentric spacers aren't explained | Low | Animated hint showing the spacer turned to close the gap | UF-21 · built (#140); step unchanged |
+| 12 | Belt tension isn't modelled; how tight is "tight"? | Low | Tension note on the idler slot with a twang-test link | UF-22 · built (#140); step unchanged |
 
 ## Screens that worked well
 

@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (78)
+## Partly implemented (79)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -76,6 +76,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-011 | Show or hide toolbar pictures | 0.12.0 | 0.12.0 | 2026-12-21 | #307 |
 | R-TYPE-012 | One picture per tool | 0.11.1 | 0.11.1 | 2026-12-21 | #307 |
+| R-TYPE-013 | Step cards | 0.2.0 | 0.2.0 | 2027-01-01 | #140 |
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
@@ -87,11 +88,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (35)
+## Not started (32)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-023 | Hints for eccentric spacers and belt tension | — | 0.2.0 |  |  |
 | R-APP-030 | Open the last autosave of a damaged file | — | 0.21.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
@@ -122,12 +122,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-012 | Suggest lengths and Make links | — | 0.2.0 |  |  |
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
 | R-MOT-014 | Cam, bevel and worm generators | — | 0.2.0 |  |  |
-| R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
-| R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (296)
+## Implemented (298)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -148,6 +146,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-020 | Works offline and sends nothing unasked | 0.21.0 | 0.21.0 | 2026-12-25 | #138 |
 | R-APP-021 | Tutorial engine | 0.2.0 | 0.2.0 | 2026-12-30 | #139 |
 | R-APP-022 | A 10-minute tutorial for each project type | 0.2.0 | 0.2.0 | 2026-12-30 | #424 |
+| R-APP-023 | Hints for eccentric spacers and belt tension | 0.2.0 | 0.2.0 | 2027-01-01 | #140 |
 | R-APP-028 | Rename a part, a sketch or a step in place | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-029 | A Name field in Properties | 0.19.2 | 0.19.2 | 2026-12-21 | #307 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
@@ -386,6 +385,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-30 | #424 |
 | R-TYPE-010 | When the Print tab appears | 0.2.0 | 0.2.0 | 2026-12-23 | #50 |
+| R-TYPE-014 | Hints fade with success | 0.2.0 | 0.2.0 | 2027-01-01 | #140 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.17.2 | 0.17.2 | 2026-12-21 | #307 |
 | R-TYPE-017 | Common tools in every project type | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-VIEW-003 | Highlight and select | 0.21.0 | 0.21.0 | 2026-12-30 | #424 |

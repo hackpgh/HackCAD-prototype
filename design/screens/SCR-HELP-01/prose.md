@@ -1,1 +1,3 @@
 One sentence on what to do next. It also carries small choices that belong to the active tool, so no dialog is needed. Questions and failures are information, not instruction, so they stay after the hints have faded.
+
+**As built (#140).** A hint is what the member learns to do without, so it gets shorter and then goes as the tool is used. Counts belong to the member and are kept for each tool; Help ▸ "Reset hints" starts them again. The hint of the eccentric spacer and the note on belt tension are counted in the same way, by how often such a kit was inserted or such an idler made. The picture of the spacer shows more offset than a real spacer has, so that it can be seen.

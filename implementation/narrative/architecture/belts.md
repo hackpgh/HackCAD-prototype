@@ -64,7 +64,7 @@ Best guesses, which no maker's document confirms:
 
 ## Limits
 
-- **Tension is not worked out.** The length is that of a belt that lies on its pulleys without stretch.
+- **Tension is not worked out.** The length is that of a belt that lies on its pulleys without stretch. How to set it by ear is in the topic "Twang test", which a hint on the idler end opens ([Guided mode](hints-and-coach.md#guided-mode)).
 - Only GT2 belts of 6 mm. The belt goes round the outside of all wheels; an idler that presses on its back is not possible.
 - The panel takes one idler. The command `add_belt_drive` takes several.
 - The pulley of the motor has to be held by a joint that turns. The driven part has to move on a slider that goes along the belt, to 10 degrees; from 0.5 degrees the panel says so.
@@ -91,3 +91,4 @@ Best guesses, which no maker's document confirms:
 |---|---|---|
 | 2 | 2027-01-01 | Motion studies are built (#111) |
 | 1 | 2026-12-30 | First version (#110) |
+| 2 | 2027-01-01 | The topic on the twang test (#140) |

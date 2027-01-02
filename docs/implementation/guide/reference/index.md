@@ -57,4 +57,8 @@ Every number in every layer can be a parameter: a named value like `wall` or `r_
 
 Pictures are on when you start in guided mode. If they are off: click **Show tool pictures** at the right end of the toolbar. Every tool then shows a small before/after picture and a few words ("Fillet · Round an edge"). These are the same pictures used in this guide. Click **Hide tool pictures** for compact buttons; hovering a button for a moment still shows its picture.
 
+While guided mode is on, a tool with several steps lists them at the top of the right panel. Done steps get a check mark and the next one is bold. Do them in any order; nothing waits for the list. Once you have used a tool six times its list goes away, or becomes one line for a long tool; click the line to see all steps.
+
+Click an idler end, or the slot in it, to read how to set the belt, with a button for the **Twang test**: pluck the belt and listen. Insert or click the V-wheel kit with the eccentric spacer to see how turning the spacer brings the wheel to the rail.
+
 ![The compact toolbar with a hover picture, and the expanded toolbar with a picture on every tool](img/toolbar-pictures.jpg)

@@ -160,8 +160,8 @@ SCR-ELEC-06 | screens | active | pending r5 | - | Wiring list
 SCR-ELEC-07 | screens | active | pending r4 | - | Pin map
 SCR-ELEC-08 | screens | active | 0.4.0 r1 | - | Build sheet
 SCR-ELEC-09 | screens | active | pending r3 | - | Electronics design check
-SCR-HELP-01 | screens | active | 0.17.1 r3 | - | Hint bar
-SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
+SCR-HELP-01 | screens | active | pending r4 | - | Hint bar
+SCR-HELP-02 | screens | active | pending r3 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | pending r3 | - | Interactive tutorial
 SCR-LIB-01 | screens | active | pending r10 | - | Library rail

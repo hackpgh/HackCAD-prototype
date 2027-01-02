@@ -14,7 +14,7 @@ A-ELEC-1 | architecture | active | 0.21.4 r1 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
 A-EVAL-1 | architecture | active | 0.21.3 r7 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
-A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
+A-HELP-1 | architecture | active | pending r1 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | pending r4 | ARCH.1 | Kernel adapter
 A-LIB-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
@@ -78,7 +78,7 @@ R-APP-019 | requirements | active | 0.2.0 r0 | REQ.APP | Library and update pack
 R-APP-020 | requirements | active | 0.21.0 r1 | REQ.APP | Works offline and sends nothing unasked
 R-APP-021 | requirements | active | pending r1 | REQ.APP | Tutorial engine
 R-APP-022 | requirements | active | pending r1 | REQ.APP | A 10-minute tutorial for each project type
-R-APP-023 | requirements | active | 0.2.0 r0 | REQ.APP | Hints for eccentric spacers and belt tension
+R-APP-023 | requirements | active | pending r1 | REQ.APP | Hints for eccentric spacers and belt tension
 R-APP-024 | requirements | active | 0.21.0 r1 | REQ.APP | Speed on the hardware floor
 R-APP-025 | requirements | active | 0.21.0 r1 | REQ.APP | Everything from the keyboard, announced to screen readers
 R-APP-026 | requirements | active | pending r4 | REQ.APP | Scale, themes, contrast and motion
@@ -411,8 +411,8 @@ R-TYPE-009 | requirements | active | 0.2.0 r0 | REQ.TYPE | Guided mode belongs t
 R-TYPE-010 | requirements | active | 0.2.0 r0 | REQ.TYPE | When the Print tab appears
 R-TYPE-011 | requirements | active | 0.12.0 r2 | REQ.TYPE | Show or hide toolbar pictures
 R-TYPE-012 | requirements | active | 0.11.1 r1 | REQ.TYPE | One picture per tool
-R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
-R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
+R-TYPE-013 | requirements | active | pending r2 | REQ.TYPE | Step cards
+R-TYPE-014 | requirements | active | pending r1 | REQ.TYPE | Hints fade with success
 R-TYPE-015 | requirements | active | 0.17.2 r3 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-TYPE-017 | requirements | active | 0.21.4 r9 | REQ.TYPE | Common tools in every project type
