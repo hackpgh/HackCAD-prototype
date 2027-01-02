@@ -4,6 +4,7 @@
 #include "parameters.h"
 #include "step_edit.h"
 #include "value_field.h"
+#include "wrapped_label.h"
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -92,6 +93,7 @@ SplitPanel::SplitPanel(Project &project, QWidget *parent)
     combo(m_plane, tr("Split at"));
     m_planeRow = named(tr("Split at"), m_plane, rowOf(m_plane), "SCR-MODEL-10.E2");
     m_offsetRow = length(m_offset, tr("Offset"), tr("offset"), nullptr);
+    m_offsetRow->setObjectName(u"splitOffset"_s); // no clause of its own; the steps of the tool name it
     m_offset->setToolTip(tr("How far the cut is from the plane or the face"));
 
     // E3, E4: what holds the halves together, how many, and the screw.
@@ -147,6 +149,12 @@ SplitPanel::SplitPanel(Project &project, QWidget *parent)
     m_clearance->installEventFilter(this);
     connect(m_clearance, &QDoubleSpinBox::valueChanged, this, edits);
     named(tr("Clearance"), m_clearance, rowOf(m_clearance), "SCR-MODEL-10.E5");
+    auto *why = new WrappedLabel;
+    why->setObjectName(u"splitClearanceWhy"_s);
+    why->setText(tr("Why: printed halves need a small gap, or they do not go together"));
+    why->setForegroundRole(QPalette::PlaceholderText);
+    m_whyRow = rowOf(why);
+    m_form->addRow(QString(), m_whyRow);
 
     m_problem->setWordWrap(true);
     m_problem->setObjectName(u"splitProblem"_s);

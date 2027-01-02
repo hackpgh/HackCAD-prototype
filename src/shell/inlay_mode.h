@@ -40,6 +40,7 @@ public:
     const PreviewGhost &shownGhost() const { return ghost(); }
 
     MODEL_OPERATION_PUBLIC_OVERRIDES
+    MODEL_OPERATION_GUIDE_OVERRIDES
     void hover(const std::optional<QPointF> &at) override;
 
 private:

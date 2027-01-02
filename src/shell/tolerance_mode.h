@@ -60,6 +60,8 @@ public:
     void escape() override;
     void projectStarted() override { endTool(); }
     void workspaceLeft() override { endTool(); }
+    bool hintFades() const override { return m_on; }
+    std::optional<bool> hasPicked(const QString &what) const override;
 
     void draw(render::View &view, const ViewColours &colours) override;
     bool press(const QMouseEvent &event, bool twice) override;

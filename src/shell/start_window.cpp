@@ -164,6 +164,11 @@ void StartWindow::makeMenus() {
     connect(guided, &QAction::toggled, &m_settings, &Settings::setGuided);
     connect(&m_settings, &Settings::guidedChanged, guided, [this, guided] { guided->setChecked(m_settings.isGuided()); });
 
+    auto *again = help->addAction(tr("&Reset hints")); // R-TYPE-014 C5, as the button on the page Learning does
+    again->setObjectName(QStringLiteral("helpResetHints"));
+    again->setMenuRole(QAction::NoRole);
+    connect(again, &QAction::triggered, &m_settings, &Settings::resetHints);
+
     new TutorialStart(m_project, m_settings, m_files, *m_start, m_frame->modes(), *help, this);
 
     m_insert->setToolTipsVisible(true);

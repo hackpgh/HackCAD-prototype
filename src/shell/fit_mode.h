@@ -31,6 +31,7 @@ public:
     const QString &body() const { return m_body; }
 
     MODEL_OPERATION_PUBLIC_OVERRIDES
+    bool hintFades() const override;
 
 private:
     MODEL_OPERATION_STEP_OVERRIDES

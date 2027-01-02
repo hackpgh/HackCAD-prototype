@@ -168,6 +168,9 @@ std::optional<QString> FitMode::hint() const {
 
 bool FitMode::hintIsNeeded() const { return isOn() && (m_body.isEmpty() || !m_saved.isEmpty()); }
 
+/** What stands in the way is a message, which stays in full (R-TYPE-014 C4). */
+bool FitMode::hintFades() const { return isOn() && m_saved.isEmpty(); }
+
 bool FitMode::readFields() { return true; }
 
 /** add_fit_test while a part is picked. No ghost: `why` is null for the preview, and the pieces are a part of their own. */

@@ -16,6 +16,7 @@
 
 namespace {
 
+using Qt::StringLiterals::operator""_L1;
 using Qt::StringLiterals::operator""_s;
 
 /** A length as a formula takes it, without the digits a float adds. */
@@ -178,6 +179,14 @@ bool SplitMode::hintIsNeeded() const {
     if (m_panel->betweenBodies())
         return isOn() && m_lipBodies[1].isEmpty();
     return isOn() && m_body.isEmpty() && m_panel->kind() != u"lip"_s;
+}
+
+std::optional<bool> SplitMode::hasOwnPick(const QString &what) const {
+    if (what == "body"_L1)
+        return !m_body.isEmpty();
+    if (what == "plane"_L1 && m_panel->plane() == "face"_L1)
+        return !m_panel->picksFace(); // one of the three planes is there from the start, so those count when they were chosen
+    return {};
 }
 
 bool SplitMode::readFields() { return m_panel->read(); }

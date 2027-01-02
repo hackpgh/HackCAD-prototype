@@ -18,6 +18,7 @@
 
 namespace {
 
+using Qt::StringLiterals::operator""_L1;
 using Qt::StringLiterals::operator""_s;
 
 render::Vec3 point(const float (&at)[3]) { return {at[0], at[1], at[2]}; }
@@ -174,6 +175,12 @@ std::optional<QString> EdgeProfileMode::hint() const {
 }
 
 bool EdgeProfileMode::hintIsNeeded() const { return isOn() && (m_panel->sketch().isEmpty() || m_panel->edges().isEmpty()); }
+
+std::optional<bool> EdgeProfileMode::hasOwnPick(const QString &what) const {
+    if (what == "sketch"_L1)
+        return !m_panel->sketch().isEmpty();
+    return what == "edges"_L1 ? std::optional(!m_panel->edges().isEmpty()) : std::nullopt;
+}
 
 bool EdgeProfileMode::readFields() { return m_panel->read(); }
 

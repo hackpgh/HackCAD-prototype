@@ -267,6 +267,16 @@ bool chosenAnew(StartWindow *window) {
     return isSettled;
 }
 
+/**
+ * Scrolls the panel of a tool to its top. An area keeps the field with the keyboard in sight while its height changes, and the steps
+ * above it change that height (SCR-HELP-02): how far it is scrolled then tells how the window came to its size, not how it looks.
+ */
+void scrollToTop(const QWidget &window) {
+    if (const auto *card = window.findChild<QWidget *>(u"stepCard"_s))
+        for (auto *area : card->parentWidget()->findChildren<QScrollArea *>())
+            area->verticalScrollBar()->setValue(0);
+}
+
 Opened openSmall(const QString &screen, const QString &state) {
     auto opened = openScreen(screen, state);
     if (opened.window)
@@ -274,6 +284,8 @@ Opened openSmall(const QString &screen, const QString &state) {
     settleLayout(); // the panel of a tutorial goes over the view in a narrow window: its lines need more rounds to find their height
     if (!settled(qobject_cast<StartWindow *>(opened.window.get())))
         opened.window.reset();
+    if (opened.window)
+        scrollToTop(*opened.window);
     return opened;
 }
 
@@ -361,6 +373,7 @@ void AppearanceTest::everyScreen() {
         const auto fresh = openSmall(screen, state);
         QVERIFY(fresh.window);
         QVERIFY(chosenAnew(qobject_cast<StartWindow *>(&window)));
+        scrollToTop(window);
         if (isDialog)
             QCOMPARE(sizesOf(window), sizesOf(*fresh.window));
         // a line of text may move what is below it, and what stands beside shapes goes with a camera that was set at another size
@@ -370,6 +383,7 @@ void AppearanceTest::everyScreen() {
     }
     setInterfaceScale(100);
     QVERIFY(settled(qobject_cast<StartWindow *>(&window)) && chosenAnew(qobject_cast<StartWindow *>(&window)));
+    scrollToTop(window);
     const auto others = differences(placesIn(window), atFirst, scaled(24));
     QVERIFY2(others.isEmpty() || !isScreen, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
 }

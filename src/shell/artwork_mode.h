@@ -35,6 +35,7 @@ public:
     void bringIn(const QString &path, const QPointF &at);
 
     MODEL_OPERATION_PUBLIC_OVERRIDES
+    MODEL_OPERATION_GUIDE_OVERRIDES
     bool press(const QMouseEvent &event, bool twice) override;
     bool move(const QMouseEvent &event) override;
     bool release(const QMouseEvent &event) override;

@@ -231,6 +231,10 @@ std::optional<QString> MachinedMode::hint() const {
     return m_marked.isEmpty() && m_picked.isEmpty() ? tr("Pick the faces that will be machined") : tr("Click a marked face again to remove its mark");
 }
 
+std::optional<bool> MachinedMode::hasPicked(const QString &what) const {
+    return m_isOn && what == "faces"_L1 ? std::optional(!m_picked.isEmpty()) : std::nullopt;
+}
+
 std::optional<ModeStatus> MachinedMode::status() const {
     const int count = lost();
     if (count == 0 || !isInView())

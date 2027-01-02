@@ -35,6 +35,7 @@ public:
     const QString &body() const { return m_body; }
 
     MODEL_OPERATION_PUBLIC_OVERRIDES
+    std::optional<bool> hasOwnPick(const QString &what) const override;
 
 private:
     MODEL_OPERATION_STEP_OVERRIDES

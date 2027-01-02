@@ -64,14 +64,20 @@ Project::Project(Recovery recovery, QObject *parent)
 Project::~Project() { hc_destroy(m_context); } // which waits for the step that is being computed, if any
 
 bool Project::execute(const QByteArray &command) {
-    return finishChange(hc_execute(m_context, command.constData(), nullptr));
+    emit executing(command);
+    const bool isDone = finishChange(hc_execute(m_context, command.constData(), nullptr));
+    emit executed(command, isDone);
+    return isDone;
 }
 
 bool Project::executeLater(const QByteArray &command) {
+    emit executing(command);
     const auto status = hc_execute_later(m_context, command.constData(), nullptr);
     m_rebuildWaits = m_rebuildWaits || status == HC_OK; // first: those who hear of the change ask for it
     m_closed = m_closed && status != HC_OK;
-    return finish(status);
+    const bool isDone = finish(status);
+    emit executed(command, isDone);
+    return isDone;
 }
 
 void Project::requestRebuild() {
@@ -212,11 +218,13 @@ void Project::tick() {
 }
 
 void Project::undo() {
-    finishChange(hc_undo(m_context, nullptr));
+    if (finishChange(hc_undo(m_context, nullptr)))
+        emit undone();
 }
 
 void Project::redo() {
-    finishChange(hc_redo(m_context, nullptr));
+    if (finishChange(hc_redo(m_context, nullptr)))
+        emit redone();
 }
 
 bool Project::isReadOnly() const {

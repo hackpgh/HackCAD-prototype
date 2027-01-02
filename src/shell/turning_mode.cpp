@@ -78,6 +78,9 @@ std::optional<QString> TurningMode::hint() const {
     return m_note.text().isEmpty() ? tr("Click a long side of a square blank to draw its turning profile · Esc ends it") : m_note.text();
 }
 
+/** Why a face cannot be taken is a message, which stays in full (R-TYPE-014 C4). */
+bool TurningMode::hintFades() const { return m_isOn && m_note.text().isEmpty(); }
+
 bool TurningMode::press(const QMouseEvent &event, bool) {
     if (!m_isOn || event.button() != Qt::LeftButton)
         return false;

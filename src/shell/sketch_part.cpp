@@ -31,6 +31,8 @@
 #include <optional>
 #include <vector>
 
+using namespace Qt::StringLiterals;
+
 SketchPart::SketchPart(const ModeHost &host)
     : m_mode(new SketchMode(host.project, host.selection, host.tools, host.viewport)), m_library(&host.library), m_project(host.project), m_tools(host.tools), m_tree(host.tree), m_timeline(host.timeline),
       m_viewport(host.viewport), m_settings(host.settings) {
@@ -238,6 +240,19 @@ std::optional<QString> SketchPart::hint() const {
     if (m_mode->sketch() || m_mode->isPicking())
         return m_mode->hint();
     return {};
+}
+
+bool SketchPart::hintFades() const { return m_mode->isPicking(); }
+
+std::optional<bool> SketchPart::hasPicked(const QString &what) const {
+    const auto &sketch = m_mode->sketch();
+    if (!sketch && !m_mode->isPicking())
+        return {};
+    if (what == "plane"_L1)
+        return sketch.has_value() && !m_mode->isPicking();
+    if (what == "shape"_L1)
+        return sketch && !sketch->regions.empty();
+    return what == "size"_L1 ? std::optional(sketch && !sketch->dimensions.isEmpty()) : std::nullopt;
 }
 
 bool SketchPart::hintIsNeeded() const { return m_mode->hintIsNeeded(); }

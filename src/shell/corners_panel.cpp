@@ -517,8 +517,8 @@ void CornersPanel::refresh() {
         m_buttons.takeLast()->deleteLater();
     while (m_buttons.size() < state.corners.size()) {
         auto *button = new CornerButton(*this, int(m_buttons.size()), m_map);
+        m_buttons << button; // before it shows: what was under the pointer may make the sketch read again, which comes back here
         button->show();
-        m_buttons << button;
     }
     const auto &refused = state.refused;
     for (int i = 0; i < m_buttons.size(); ++i) {
@@ -545,8 +545,8 @@ void CornersPanel::refresh() {
     while (m_rows.size() < state.groups.size()) {
         auto *row = new GroupRow(*this, m_rowsBox);
         m_rowsBox->layout()->addWidget(row);
+        m_rows << row; // before it shows, as above
         row->show(); // at once, not after the layout's queued call, so that the focus can go into it
-        m_rows << row;
     }
     for (int i = 0; i < m_rows.size(); ++i)
         m_rows[i]->present(state.groups[i]);

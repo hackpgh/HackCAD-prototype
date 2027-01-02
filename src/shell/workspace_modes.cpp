@@ -40,6 +40,7 @@
 #include "model_selection_mode.h"
 #include "mill_work.h"
 #include "module_check_mode.h"
+#include "motion_hints.h"
 #include "mounting_plate_mode.h"
 #include "parameters_mode.h"
 #include "pattern_mode.h"
@@ -116,6 +117,7 @@ void buildModes(const ModeHost &host) {
     new SeeThrough(host, *status);
     new StepViews(host);
     new DisplayMode(host); // after StepViews, whose "Bring into view" comes right after "Zoom to fit"
+    new MotionHints(host); // before AssemblyMode, which has a hint all the time
     new AssemblyMode(host); // after StatusBlock, where it says what is simplified
     new DrawingMode(host); // the Drawing workspace: its page over the view, its bar and the chosen view's properties
     // After ImportMode, for its cards, and after the modes that have a hint of their own for the model.

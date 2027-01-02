@@ -62,6 +62,7 @@ public:
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override;
+    MODEL_OPERATION_GUIDE_OVERRIDES
 
     void draw(render::View &view, const ViewColours &colours) override;
     void hover(const std::optional<QPointF> &at) override;

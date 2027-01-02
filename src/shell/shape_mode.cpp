@@ -23,6 +23,7 @@
 
 namespace {
 
+using Qt::StringLiterals::operator""_L1;
 using Qt::StringLiterals::operator""_s;
 
 constexpr double CURVE_REACH = 6; ///< In pixels at 100 %: how near a curve the pointer must be to pick it.
@@ -535,6 +536,19 @@ std::optional<QString> ShapeMode::hint() const {
 }
 
 bool ShapeMode::hintIsNeeded() const { return isOn() && (!missing().isEmpty() || m_wrong || !m_note.isEmpty()); }
+
+/** What stands in the way is a message, which stays in full (R-TYPE-014 C4). */
+bool ShapeMode::hintFades() const { return isOn() && m_note.isEmpty() && !m_wrong; }
+
+std::optional<bool> ShapeMode::hasOwnPick(const QString &what) const {
+    if (what == "profile"_L1)
+        return !m_regions.isEmpty();
+    if (what == "axis"_L1)
+        return !m_axis.isEmpty();
+    if (what == "path"_L1)
+        return !m_path.isEmpty();
+    return what == "next"_L1 ? std::optional(m_panel->profiles().size() > 1) : std::nullopt;
+}
 
 /** Adds the step: Enter or OK. */
 bool ShapeMode::readFields() { return m_panel->read(); }

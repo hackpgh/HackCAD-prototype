@@ -18,11 +18,11 @@
 #include <QWidget>
 
 class CommandSearch;
+class GuidedHelp;
 class LibraryRail;
 class ModelTree;
 class PanelArea;
 class QBoxLayout;
-class QKeySequence;
 class QLabel;
 class SearchField;
 class ShortLabel;
@@ -107,7 +107,6 @@ private:
     void giveToolbarPlace();
     QWidget *shownBar() const;
     void showSelection();
-    static QString withKey(const QString &hint, const QKeySequence &key);
     void showChoices(const QStringList &choices);
     void moveFocus(int by);
 
@@ -132,6 +131,7 @@ private:
     QStringList m_answerTexts; ///< What they say.
     QLabel *m_what, *m_settings;
     Timeline *m_timeline;
+    GuidedHelp *m_guide = nullptr; ///< The steps of the active tool and the form of its hint.
     mutable WorkspaceModes m_modes; ///< Asked through const accessors.
     QList<QAction *> m_keys;
     QAction *m_escape = nullptr;

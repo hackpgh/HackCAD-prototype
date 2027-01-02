@@ -64,6 +64,20 @@ public:
     /** Whether the hint is for everybody, also when the guided setting is off. Asked of all modes. */
     virtual bool hintIsNeeded() const { return false; }
     /**
+     * Whether the hint tells how the active tool is used, so that it gets shorter and goes as the member learns the tool (R-TYPE-014).
+     * False for everything else that a mode says there, such as why something cannot be done, which always stays.
+     */
+    virtual bool hintFades() const { return false; }
+    /**
+     * Whether what a step of the active tool asks to click is picked now, by its name in tool_guide.cpp; nothing when this mode has no
+     * such pick, or is not on: another tool may have a pick of the same name.
+     */
+    virtual std::optional<bool> hasPicked(const QString & /*what*/) const { return {}; }
+    /** Whether the active tool changes a step that is there already, which needs no list of steps. */
+    virtual bool isChangingStep() const { return false; }
+    /** A picture that belongs to the hint, always the same one, or null: it stands before the hint while that of this mode is shown (SCR-HELP-01.S5). */
+    virtual QWidget *besideHint() const { return nullptr; }
+    /**
      * Up to three answers that the hint bar offers as buttons beside the hint, such as "Yes", "No" and "Always" (SCR-HELP-01.E2);
      * none when empty. The first mode that has some wins. They show also when the guided setting is off.
      */

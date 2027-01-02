@@ -20,6 +20,7 @@ public:
     void startWith(const QString &board);
 
     MODEL_OPERATION_PUBLIC_OVERRIDES
+    MODEL_OPERATION_GUIDE_OVERRIDES
 
 private:
     PREVIEWED_MODE_OVERRIDES

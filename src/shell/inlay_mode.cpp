@@ -314,3 +314,10 @@ std::optional<QString> InlayMode::hint() const {
 }
 
 bool InlayMode::hintIsNeeded() const { return isOn() && !command(nullptr); }
+
+/** What stands in the way is a message, which stays in full (R-TYPE-014 C4). */
+bool InlayMode::hintFades() const { return isOn() && (command(nullptr) || (!m_panel->isFromDrawing() && m_sketch.isEmpty())); }
+
+std::optional<bool> InlayMode::hasOwnPick(const QString &what) const {
+    return what == "shape"_L1 ? std::optional(m_panel->isFromDrawing() || !m_sketch.isEmpty()) : std::nullopt;
+}

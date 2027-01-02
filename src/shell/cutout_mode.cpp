@@ -122,6 +122,15 @@ std::optional<QString> CutoutMode::hint() const {
 
 bool CutoutMode::hintIsNeeded() const { return isOn() && (m_panel->chosenBoard().isEmpty() || m_panel->shell().isEmpty()); }
 
+/** What stands in the way is a message, which stays in full (R-TYPE-014 C4). */
+bool CutoutMode::hintFades() const { return isOn() && m_panel->boards().count() > 0; }
+
+std::optional<bool> CutoutMode::hasOwnPick(const QString &what) const {
+    if (what == "board"_L1)
+        return !m_panel->chosenBoard().isEmpty();
+    return what == "shell"_L1 ? std::optional(!m_panel->shell().isEmpty()) : std::nullopt;
+}
+
 bool CutoutMode::readFields() { return m_panel->sizes().enter(); }
 
 std::optional<ModelOperationMode::Command> CutoutMode::command(QString *why) const {

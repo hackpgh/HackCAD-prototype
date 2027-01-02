@@ -10030,6 +10030,13 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
 </context>
 <context>
+    <name>GuidedHelp</name>
+    <message>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>HeightChoice</name>
     <message>
         <source>Off</source>
@@ -10338,6 +10345,49 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>The points are being worked out again. Save the file once they are shown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HelpTopic</name>
+    <message>
+        <source>A belt that is too loose lets the carriage lag behind the motor. You can hear whether it is tight enough.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1. Slide the idler along its slot until the belt has no slack, and tighten its bolts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2. Pluck the longest free piece of the belt, as you would a guitar string.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3. Listen: a belt that is tight enough sounds like a low bass string. One that only flaps is too loose.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>4. Pinch the two sides of the belt together with two fingers. It should be possible, with a little resistance.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>5. Loosen the bolts, move the idler and try again until both are right. Then move the carriage by hand from end to end: it should run smoothly.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Do not go for a high note: a belt that is too tight wears faster and pulls on the motor and its pulley.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The right note depends on the belt and on the length of its free piece, so no number fits all. Where the maker of your machine gives one, go by that.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Twang test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -15602,6 +15652,49 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
     </message>
 </context>
 <context>
+    <name>MotionHints</name>
+    <message>
+        <source>Turn the eccentric spacer until its wheel just touches the rail, then tighten its bolt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the spacer until the wheel touches the rail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Belt tension: slide the idler along its slot, then tighten its bolts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the belt tension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Twang test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hear whether a belt is tight enough</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>belt tension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pluck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>idler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>loose belt</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MotionMode</name>
     <message>
         <source>Working out the motion… · Esc stops it</source>
@@ -15798,6 +15891,17 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
     </message>
     <message>
         <source>Plays the motion from here</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MotionPicture</name>
+    <message>
+        <source>A wheel that comes closer to its rail while its spacer is turned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to play it again</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -25795,6 +25899,10 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Why: printed halves need a small gap, or they do not go together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Two bodies you click</source>
         <translation type="unfinished"></translation>
     </message>
@@ -26032,6 +26140,10 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>&amp;Reset hints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 — %2, %3</source>
         <translation type="unfinished"></translation>
     </message>
@@ -26239,6 +26351,49 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>Show the list (B)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StepCard</name>
+    <message>
+        <source>Progress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show or hide all steps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1, done: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1, next: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All steps done · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1 of %2 · %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1 done. All steps done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Step %1 done. Step %2: %3</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -26476,26 +26631,6 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>Parts may be turned across the grain on the sheet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pick the stock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Draw the outline</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Name the part</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Next</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -27420,6 +27555,417 @@ Setup %3 · %4 · %5</source>
     <name>ToolCard</name>
     <message>
         <source>Key %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ToolGuide</name>
+    <message>
+        <source>Press Enter to finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what it does to the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the closed shape to use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the hole goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a plane or a flat face to draw on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a closed shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give it a size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish the sketch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed region or a flat face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the arrow or type the distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the line to turn it around</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how far it turns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the path to follow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the first closed shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the next closed shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the kind of hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the screw or type the size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how deep it goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the standard of the screw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the screw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how closely the screw fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the edges to round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the handle or type the radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the edges to bevel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the handle or type the size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the faces to leave open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the wall thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the faces to lean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose which way the mould comes off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the body to split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place the plane that splits it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what holds the two halves together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click what to repeat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose rows or a circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how many and how far apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click what to mirror</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the plane to mirror it over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the body to keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the bodies to use on it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose join, cut or intersect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick the sketch of the profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the edges to run it along</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose whether it adds or cuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the part that goes in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what to add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where it goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the text, or choose a drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the face it goes on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how wide it is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what to engrave</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click two parts that meet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a closed shape, or drop a drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how deep the pocket is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the wood of the insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the outside size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how the panels are joined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a cabinet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how many drawers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the size of the panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the widths of the boards</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a stock in the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the part on it, then type its size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a bar in the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a round face or a size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how the size may be off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the faces to machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a point, edge or face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a second one for the distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Esc to clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag modules from the Electronics shelf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the size of the plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the standoffs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a board or a mounting plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how the lid closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look through the openings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what the openings are for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the shell the openings go into</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the size of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type where its holes are</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how high its tallest part is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a long side of a square blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the board and press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click where the part goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the part and its opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a pad, then the next one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag from pin to pin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a pin for each signal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the slider to pull the parts apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look through the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the two gears</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a name and a value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the machine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the pages to print</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -29717,10 +30263,6 @@ Click to choose how the model is drawn</source>
     </message>
     <message>
         <source>Properties panel</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 · %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

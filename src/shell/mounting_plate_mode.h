@@ -21,6 +21,7 @@ public:
     MountingPlatePanel &panel() const { return *m_panel; }
 
     MODEL_OPERATION_PUBLIC_OVERRIDES
+    MODEL_OPERATION_GUIDE_OVERRIDES
     bool key(QKeyEvent &event) override;
 
 private:

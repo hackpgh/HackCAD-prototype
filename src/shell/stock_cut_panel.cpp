@@ -43,8 +43,6 @@ StockCutPanel::StockCutPanel(const Project &project, QWidget *parent)
     auto *layout = panelLayout(*this);
     auto *fields = new QWidget;
     m_form = formOf(*fields);
-    for (int i = 0; i < 3; ++i)
-        m_form->addRow(m_steps[std::size_t(i)] = lineOf(u"cutStep%1"_s.arg(i + 1)));
     showsWordsFrom(*m_stock, WordsFrom::data);
     m_stock->setAccessibleName(tr("Stock"));
     m_form->addRow(m_stock);
@@ -112,7 +110,6 @@ void StockCutPanel::reset() {
     showStock(nullptr);
     showSides({}, {});
     showGrain({});
-    showStep(1);
     refuse({});
     setAcceptable(true);
 }
@@ -150,19 +147,6 @@ void StockCutPanel::showSaw(const Saw &saw) {
     m_sawGrain->setText(saw.keepsGrain ? tr("Parts keep their grain direction on the sheet") : tr("Parts may be turned across the grain on the sheet"));
 }
 
-void StockCutPanel::showStep(int now) {
-    const std::array words{tr("Pick the stock"), tr("Draw the outline"), tr("Name the part")};
-    for (int i = 0; i < 3; ++i) {
-        auto &label = *m_steps[std::size_t(i)];
-        const bool isNow = i + 1 == now;
-        label.setText((i + 1 < now ? u"✓ "_s : isNow ? u"▸ "_s : u"   "_s) + u"%1 "_s.arg(i + 1) + words[std::size_t(i)]);
-        auto font = label.font();
-        font.setBold(isNow);
-        label.setFont(font);
-        label.setAccessibleDescription(i + 1 < now ? tr("Done") : isNow ? tr("Next") : QString());
-    }
-}
-
 QString StockCutPanel::name() const { return m_name->text().trimmed(); }
 
 void StockCutPanel::setName(const QString &name) { m_name->setText(name); }
@@ -171,7 +155,6 @@ bool StockCutPanel::isNamed() const { return m_isNamed; }
 
 void StockCutPanel::showNaming(bool shown) {
     m_form->setRowVisible(m_name, shown);
-    m_steps[2]->setVisible(shown);
 }
 
 void StockCutPanel::enter() { (m_across->isChecked() ? m_across : m_along)->setFocus(Qt::TabFocusReason); }

@@ -196,6 +196,9 @@ std::optional<QString> JointMode::hint() const {
 
 bool JointMode::hintIsNeeded() const { return isOn() && m_picked.size() < 2; }
 
+/** What stands in the way is a message, which stays in full (R-TYPE-014 C4). */
+bool JointMode::hintFades() const { return isOn() && (m_picked.size() < 2 || m_panel->isAcceptable()); }
+
 bool JointMode::readFields() { return m_panel->read(); }
 
 std::optional<ModelOperationMode::Command> JointMode::command(QString *why) const {

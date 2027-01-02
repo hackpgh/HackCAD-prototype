@@ -42,6 +42,7 @@ public:
     const QStringList &picked() const { return m_picked; }
 
     MODEL_OPERATION_PUBLIC_OVERRIDES
+    bool hintFades() const override;
 
 private:
     PREVIEWED_MODE_OVERRIDES

@@ -290,6 +290,10 @@ std::optional<QString> ToleranceMode::hint() const {
     return m_panel->isFit() ? tr("Choose how the shaft should fit, then press Enter") : tr("Choose how far the size may be off, then press Enter");
 }
 
+std::optional<bool> ToleranceMode::hasPicked(const QString &what) const {
+    return m_on && what == "size"_L1 ? std::optional(m_size.has_value()) : std::nullopt;
+}
+
 std::optional<QString> ToleranceMode::properties() const { return m_on ? std::optional(QString()) : std::nullopt; }
 
 /** The first Esc brings the former tolerance back (I3), the next one ends the tool. */

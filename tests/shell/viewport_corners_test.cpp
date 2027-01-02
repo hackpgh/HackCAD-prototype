@@ -11,6 +11,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMouseEvent>
+#include <QScopedValueRollback>
 #include <QStringList>
 
 class ViewportCornersTest : public QObject {
@@ -24,6 +25,7 @@ private slots:
     void theKeysAndTheNames();
     void tooLargeIsRefused();
     void oneRowForEachGroup();
+    void readAgainWhileRowsAppear();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportCornersTest)
@@ -269,6 +271,33 @@ void ViewportCornersTest::oneRowForEachGroup() {
     QCOMPARE(on.cornerRows(), (QStringList{u"Corners A (top) equal · R = r_corner"_s, u"Corners B (bottom) equal · R = r_grip"_s}));
     for (const auto &row : on.mode().rules().rows())
         QVERIFY2(row.type != u"tangent"_s && row.type != u"radius"_s && row.type != u"equal"_s, qPrintable(row.type + u": "_s + row.text));
+}
+
+// A new row under the pointer makes the line that was there tell the sketch that the pointer left, which fills the panel once more in between.
+void ViewportCornersTest::readAgainWhileRowsAppear() {
+    struct Again : QObject {
+        explicit Again(SketchCorners &corners) : corners(corners) {}
+        bool eventFilter(QObject *watched, QEvent *event) override {
+            if (event->type() == QEvent::ShowToParent && !isIn && watched->parent() && watched->parent()->objectName() == u"SCR-SKETCH-03.E3"_s) {
+                const QScopedValueRollback in(isIn, true);
+                ++times;
+                emit corners.changed();
+            }
+            return false;
+        }
+        SketchCorners &corners;
+        bool isIn = false;
+        int times = 0;
+    };
+    Cornered at;
+    Again again(at.corners());
+    qApp->installEventFilter(&again);
+    at.chip(u"each"_s)->click();
+    qApp->removeEventFilter(&again);
+    QVERIFY(again.times > 0);
+    QCOMPARE(at.state().groups.size(), 4);
+    const auto *rows = at.panel().findChild<QWidget *>(u"SCR-SKETCH-03.E3"_s);
+    QCOMPARE(rows->findChildren<ValueField *>().size(), 4);
 }
 
 QTEST_MAIN(ViewportCornersTest)

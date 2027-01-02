@@ -42,6 +42,7 @@ public:
     ~StockCutMode() override;
 
     MODEL_OPERATION_PUBLIC_OVERRIDES
+    std::optional<bool> hasOwnPick(const QString &what) const override;
     bool press(const QMouseEvent &event, bool twice) override;
     bool move(const QMouseEvent &event) override;
     bool release(const QMouseEvent &event) override;

@@ -131,6 +131,13 @@ std::optional<QString> EnclosureMode::hint() const {
 
 bool EnclosureMode::hintIsNeeded() const { return isOn() && m_panel->chosenBoard().isEmpty(); }
 
+/** What stands in the way is a message, which stays in full (R-TYPE-014 C4). */
+bool EnclosureMode::hintFades() const { return isOn() && m_panel->boards().count() > 0; }
+
+std::optional<bool> EnclosureMode::hasOwnPick(const QString &what) const {
+    return what == "board"_L1 ? std::optional(!m_panel->chosenBoard().isEmpty()) : std::nullopt;
+}
+
 bool EnclosureMode::readFields() { return m_panel->sizes().enter(); }
 
 std::optional<ModelOperationMode::Command> EnclosureMode::command(QString *why) const {

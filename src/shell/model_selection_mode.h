@@ -27,6 +27,7 @@ public:
     explicit ModelSelectionMode(const ModeHost &host);
 
     std::optional<QString> hint() const override;
+    bool hintFades() const override; ///< What it says about a tool.
     std::optional<QString> name() const override;
     std::optional<QString> properties() const override;
 

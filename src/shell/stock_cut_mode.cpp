@@ -285,7 +285,6 @@ void StockCutMode::changed() {
     const auto length = cut ? text(cut->length) : QString(), width = cut ? text(cut->width) : QString();
     m_panel->showSides(length, width);
     m_panel->showGrain(grain());
-    m_panel->showStep(!stock() ? 1 : cut ? 3 : 2);
     if (!cut || !isRefused())
         m_panel->refuse({});
     follow();
@@ -457,6 +456,12 @@ std::optional<QString> StockCutMode::hint() const {
 }
 
 bool StockCutMode::hintIsNeeded() const { return isOn() && !stock(); }
+
+std::optional<bool> StockCutMode::hasOwnPick(const QString &what) const {
+    if (what == "stock"_L1)
+        return stock() != nullptr;
+    return what == "outline"_L1 ? std::optional(outline().has_value()) : std::nullopt;
+}
 
 void StockCutMode::draw(render::View &view, const ViewColours &colours) {
     if (!isOn())

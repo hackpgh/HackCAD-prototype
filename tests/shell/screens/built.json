@@ -1161,6 +1161,16 @@
     "E4": {},
     "E5": {}
   },
+  "SCR-HELP-02": {
+    "E1": {},
+    "E2": {
+      "state": "learned",
+      "except": {
+        "Step 2 of 3 · Choose the joint": "an example; guided_mode_test checks the line of a tool with six steps",
+        "All steps done · Press Enter to finish": "once nothing is open; guided_mode_test checks it"
+      }
+    }
+  },
   "SCR-HELP-03": {
     "E3": {
       "except": {

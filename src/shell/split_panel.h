@@ -96,7 +96,7 @@ private:
     QDoubleSpinBox *m_clearance;
     QLabel *m_problem;
     QLineEdit *m_lipBodies; ///< E9 between two bodies
-    QWidget *m_planeRow = nullptr, *m_offsetRow = nullptr, *m_joinRow = nullptr, *m_countRow = nullptr, *m_screwRow = nullptr,
+    QWidget *m_planeRow = nullptr, *m_offsetRow = nullptr, *m_whyRow = nullptr, *m_joinRow = nullptr, *m_countRow = nullptr, *m_screwRow = nullptr,
             *m_wallRow = nullptr, *m_heightRow = nullptr, *m_splitRow = nullptr, *m_lipOnRow = nullptr,
             *m_lipBodiesRow = nullptr;
     QFormLayout *m_form = nullptr;

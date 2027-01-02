@@ -35,6 +35,7 @@ public:
     bool click(const QPointF &at) override;
     void draw(render::View &view, const ViewColours &colours) override;
     bool hintIsNeeded() const override;
+    std::optional<bool> hasOwnPick(const QString &what) const override;
     std::optional<QString> hint() const override;
 
 private:

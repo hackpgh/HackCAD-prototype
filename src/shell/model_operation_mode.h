@@ -61,11 +61,17 @@ public:
     QMessageBox *question() const { return m_question; }
 
     std::optional<QString> properties() const override;
+    bool hintFades() const override { return isOn(); }
+    std::optional<bool> hasPicked(const QString &what) const final { return isOn() ? hasOwnPick(what) : std::nullopt; }
+    bool isChangingStep() const override { return isOn() && !m_edited.isEmpty(); }
     void projectStarted() override;
     void workspaceLeft() override;
 
 protected:
     explicit ModelOperationMode(const ModeHost &host);
+
+    /** hasPicked() while the tool is on. "picked" is all that it waits for; a tool whose picks are several steps answers for each. */
+    virtual std::optional<bool> hasOwnPick(const QString &what) const;
 
     /**
      * Puts the panel into the properties, hidden, makes the tool with this ID work and puts the mode into the view. The constructor of
@@ -209,6 +215,11 @@ private:
     bool hintIsNeeded() const override;                                                                                                       \
     void draw(render::View &view, const ViewColours &colours) override;                                                                       \
     bool click(const QPointF &at) override;
+
+/** What a tool with several picks, or with messages in place of a hint, declares for its steps. */
+#define MODEL_OPERATION_GUIDE_OVERRIDES                                                                                                       \
+    bool hintFades() const override;                                                                                                          \
+    std::optional<bool> hasOwnPick(const QString &what) const override;
 
 /** The overrides every such tool declares in its private part: what ModelOperationMode asks of a tool that adds one step. */
 #define MODEL_OPERATION_STEP_OVERRIDES                                                                                                        \

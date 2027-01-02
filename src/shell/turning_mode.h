@@ -32,6 +32,7 @@ public:
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override { return m_isOn; }
+    bool hintFades() const override;
     bool press(const QMouseEvent &event, bool twice) override;
     bool release(const QMouseEvent &event) override;
 

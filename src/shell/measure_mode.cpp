@@ -23,6 +23,8 @@
 #include <optional>
 #include <utility>
 
+using namespace Qt::StringLiterals;
+
 namespace {
 
 render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), 1}; }
@@ -286,6 +288,13 @@ std::optional<QString> MeasureMode::hint() const {
         return {};
     const bool any = std::ranges::any_of(m_picks, [](const auto &pick) { return pick.has_value(); });
     return any ? tr("Click a point, edge or face to measure · Esc clears") : tr("Click a point, edge or face to measure · Esc closes Measure");
+}
+
+std::optional<bool> MeasureMode::hasPicked(const QString &what) const {
+    if (!m_on || (what != "first"_L1 && what != "second"_L1))
+        return {};
+    const auto count = std::ranges::count_if(m_picks, [](const auto &pick) { return pick.has_value(); });
+    return count > (what == "first"_L1 ? 0 : 1);
 }
 
 std::optional<QString> MeasureMode::properties() const {

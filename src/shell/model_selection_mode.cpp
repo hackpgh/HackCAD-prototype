@@ -27,6 +27,8 @@ std::optional<QString> ModelSelectionMode::hint() const {
     return tr("Press S, then click a plane or a face to start a sketch"); // the first action of an empty project (SCR-HELP-01.S1)
 }
 
+bool ModelSelectionMode::hintFades() const { return !m_tools.active().isEmpty(); }
+
 /** The features that are selected, each once. */
 std::optional<QString> ModelSelectionMode::name() const {
     QStringList names;

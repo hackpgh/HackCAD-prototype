@@ -11,7 +11,6 @@
 #include <QList>
 #include <QString>
 
-#include <array>
 #include <utility>
 
 class Project;
@@ -38,8 +37,6 @@ public:
     void showGrain(const QString &grain);
     /** Shows what the saw cuts away and how it goes with the grain (E5). */
     void showSaw(const Saw &saw);
-    /** Marks what comes next: 1 the stock, 2 the outline, 3 the name. */
-    void showStep(int now);
     /** The name of the part, as typed. */
     QString name() const;
     void setName(const QString &name);
@@ -61,7 +58,6 @@ protected:
 
 private:
     const Project &m_project;
-    std::array<QLabel *, 3> m_steps;
     QLabel *m_stock, *m_noGrain, *m_kerf, *m_sawGrain, *m_problem;
     QRadioButton *m_along, *m_across;
     QLineEdit *m_name;

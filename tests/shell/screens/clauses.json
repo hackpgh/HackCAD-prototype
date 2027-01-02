@@ -847,6 +847,15 @@
     },
     "not_in_mockup": []
   },
+  "SCR-HELP-02": {
+    "title": "Step card",
+    "clauses": {
+      "E1": "Numbered steps of the active tool | the tool's step list | top of the properties panel; done steps have a check mark, the current one, which is the first that is open, is bold",
+      "E2": "Progress line, such as \"Step 2 of 3 · Choose the joint\" | the same list | a click opens the full card under it, and another closes it; \"All steps done · Press Enter to finish\" when nothing is open",
+      "E3": "Why line under a recommended value | the recommendation | such as \"1/8 in bit: the smallest inside corner is 1/16 in\""
+    },
+    "not_in_mockup": []
+  },
   "SCR-HELP-03": {
     "title": "Error coach",
     "clauses": {

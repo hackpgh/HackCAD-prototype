@@ -4,6 +4,7 @@
 #include "command_search.h"
 #include "cutout_mode.h"
 #include "cutout_panel.h"
+#include "guided_help.h"
 #include "interface_scale.h"
 #include "library_insert.h"
 #include "library_rail.h"
@@ -138,6 +139,8 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     m_hintRow = hintRow;
     m_propertiesFrame = properties;
     m_propertiesLayout = static_cast<QBoxLayout *>(properties->layout());
+    m_guide = new GuidedHelp(project, settings, tools, m_modes, *properties, *m_propertiesLayout, m_propertiesLayout->count() - 1,
+                             [this] { showSelection(); }, this);
     // Beside the toolbar in this very layout: one inside it would keep an old smallest width when the letters or the tools change.
     const auto addBar = [this, layout](QWidget *bar) { layout->insertWidget(layout->indexOf(m_area), bar); };
     buildModes({project, settings, selection, tools, *m_viewport, *m_tree, *m_timeline, m_modes, *this, addBar, *middle, *hintRow,
@@ -174,6 +177,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     connect(&project, &Project::changed, this, &WorkspaceFrame::showProject);
     connect(&project, &Project::opened, this, &WorkspaceFrame::start);
     connect(&settings, &Settings::guidedChanged, this, &WorkspaceFrame::showSelection);
+    connect(&settings, &Settings::hintsChanged, this, &WorkspaceFrame::showSelection);
     connect(&settings, &Settings::allToolsChanged, this, [this] {
         m_toolBar->setAll(m_choices.showsAllTools());
         m_type->showType();
@@ -491,14 +495,6 @@ void WorkspaceFrame::searchFor(const QString &text) {
 /** Lists the shelves of the type, or of the chosen tool set. */
 void WorkspaceFrame::showLibrary() { m_library->showShelves(m_toolBar->set()); }
 
-/** The hint with the key that starts the tool at its end, unless it names it already. */
-QString WorkspaceFrame::withKey(const QString &hint, const QKeySequence &key) {
-    const auto text = key.toString(QKeySequence::NativeText);
-    if (text.isEmpty() || hint.endsWith(QStringLiteral(" · ") + text))
-        return hint;
-    return tr("%1 · %2").arg(hint, text);
-}
-
 /** Puts a button for each choice after the hint (SCR-HELP-01.E2), when they are not there already. */
 void WorkspaceFrame::showChoices(const QStringList &choices) {
     m_answers->setVisible(!choices.isEmpty());
@@ -525,16 +521,20 @@ void WorkspaceFrame::showChoices(const QStringList &choices) {
 
 /** Writes what the hint bar and the properties say about the active tool or the selection, or what a mode says instead. */
 void WorkspaceFrame::showSelection() {
+    m_guide->refresh();
     const auto *tool = m_tools.action(m_tools.active());
     const auto mode = m_viewport->modes().mode();
     std::optional<QString> said, named, described; // the first mode that has a say wins; the last one always has
+    const WorkspaceMode *saying = nullptr;
     QStringList choices;
     bool needed = false, escapes = false;
     for (const auto *each : m_modes.all()) {
         needed = needed || each->hintIsNeeded();
         escapes = escapes || each->wantsEscape();
-        if (!said)
+        if (!said) {
             said = each->hint();
+            saying = said ? each : nullptr;
+        }
         if (choices.isEmpty())
             choices = each->choices();
         if (!named)
@@ -543,13 +543,14 @@ void WorkspaceFrame::showSelection() {
             described = each->properties();
     }
     m_escape->setEnabled(mode != ViewMode::Select || tool || escapes || m_area->isPanelOpen()); // otherwise the viewport takes Esc
-    auto hint = said.value_or(QString());
-    if (!m_choices.isGuided() && !needed)
-        hint.clear();
+    QString hint;
     if (mode != ViewMode::Select) // what is on and how to leave it is said to everybody
         hint = mode == ViewMode::Pan ? tr("Drag to pan · Esc to stop") : tr("Drag to orbit · Esc to stop");
-    else if (tool && !hint.isEmpty()) // the key of the tool, as with each of its hints (R-APP-016 C1)
-        hint = withKey(hint, tool->shortcut());
+    else if (said) // with the key of the tool, as with each of its hints (R-APP-016 C1)
+        hint = m_guide->hintOf(*saying, *said, needed, tool ? tool->shortcut().toString(QKeySequence::NativeText) : QString());
+    for (const auto *each : m_modes.all())
+        if (auto *picture = each->besideHint())
+            picture->setVisible(each == saying && !hint.isEmpty());
     m_hint->showText(hint);
     showChoices(choices.mid(0, 3));
 

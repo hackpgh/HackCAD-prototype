@@ -279,6 +279,10 @@ void ModelOperationMode::preview() {
         m_preview->clear();
 }
 
+std::optional<bool> ModelOperationMode::hasOwnPick(const QString &what) const {
+    return what == "picked"_L1 ? std::optional(!hintIsNeeded()) : std::nullopt;
+}
+
 void ModelOperationMode::setConditionPart(const QString &part) { m_condition->setPart(part); }
 
 bool ModelOperationMode::conditionIsMet() const { return m_condition->isMet(); }

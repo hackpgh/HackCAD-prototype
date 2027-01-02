@@ -49,6 +49,9 @@ public:
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override;
+    /** What a drawing tool of the sketch says stays; only the hint of the Sketch tool, which asks for a plane, fades. */
+    bool hintFades() const override;
+    std::optional<bool> hasPicked(const QString &what) const override;
     std::optional<ModeStatus> status() const override;
     void useStatus() override;
     std::optional<QString> name() const override;

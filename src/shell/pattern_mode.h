@@ -43,6 +43,7 @@ public:
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override;
+    std::optional<bool> hasOwnPick(const QString &what) const override;
     QList<ModeMenuItem> menuItems() const override;
 
     void draw(render::View &view, const ViewColours &colours) override;

@@ -18,6 +18,7 @@
 
 namespace {
 
+using Qt::StringLiterals::operator""_L1;
 using Qt::StringLiterals::operator""_s;
 
 /** Which part of the panel a tool has, by its ID; an idler end is started as Mirror. */
@@ -244,6 +245,12 @@ std::optional<QString> PatternMode::hint() const {
 }
 
 bool PatternMode::hintIsNeeded() const { return isOn() && !missing().isEmpty(); }
+
+std::optional<bool> PatternMode::hasOwnPick(const QString &what) const {
+    if (what == "others"_L1)
+        return !m_others.isEmpty();
+    return what == "picked"_L1 || what == "body"_L1 ? std::optional(!m_body.isEmpty()) : std::nullopt;
+}
 
 bool PatternMode::readFields() { return m_panel->read(); }
 

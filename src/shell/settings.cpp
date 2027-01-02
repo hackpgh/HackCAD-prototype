@@ -22,7 +22,7 @@
 namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
-    ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), DRY_RUNS("dryRuns"), OFFERED("picturesOffered"), TYPED("typedShapes"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
+    ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), LEARNED("learnedTools"), DRY_RUNS("dryRuns"), OFFERED("picturesOffered"), TYPED("typedShapes"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
     BODIES("sketchBodies"), GRID("groundGrid"), WIRES("looseWires"), MACHINED("machinedFaces"), STATUS_BLOCK("statusBlock"), INTO_VIEW("stepIntoView"), THEME("theme"), SCALE("interfaceScale"), UPDATES("updateCheck"),
     LANGUAGE("language"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
@@ -96,7 +96,7 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit picturesChanged();
         else if (name == TOOL_USES || name == OFFERED)
             emit toolUsesChanged();
-        else if (name == TYPED)
+        else if (name == TYPED || name == LEARNED)
             emit hintsChanged();
         else if (name == ALL_TOOLS)
             emit allToolsChanged();
@@ -231,7 +231,20 @@ void Settings::addTypedShape() {
         m_profile.set(TYPED, typedShapes() + 1);
 }
 
+int Settings::learnedUses(const QString &tool) const {
+    return std::max(0, m_profile.value(LEARNED, QJsonObject()).toObject().value(tool).toInt());
+}
+
+void Settings::addLearnedUse(const QString &tool, int by) {
+    auto uses = m_profile.value(LEARNED, QJsonObject()).toObject();
+    uses[tool] = std::max(0, learnedUses(tool) + by);
+    m_profile.set(LEARNED, uses);
+}
+
+// trace: R-TYPE-014.C5
 void Settings::resetHints() {
+    if (!m_profile.value(LEARNED, QJsonObject()).toObject().isEmpty())
+        m_profile.set(LEARNED, QJsonObject());
     if (typedShapes() != 0)
         m_profile.set(TYPED, 0);
 }

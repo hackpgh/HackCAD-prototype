@@ -316,6 +316,14 @@ signals:
     void placeWanted(const QString &id, const QString &field);
     /** The document, or what can be undone, is different. */
     void changed();
+    /** A command of the shell comes, in the format of the C interface: before anybody hears of its change. */
+    void executing(const QByteArray &command);
+    /** The command is done, or was refused; comes after changed(). Each executing() has one, the last that began first. */
+    void executed(const QByteArray &command, bool isDone);
+    /** A step was undone; comes after changed(). */
+    void undone();
+    /** A step that was undone is back; comes after changed(). */
+    void redone();
     /** What a command did beside what was asked, in words, such as a part that a new limit moved. Comes after changed(). */
     void noticed(const QStringList &notices);
     /** units() is different; comes before changed(). */

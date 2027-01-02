@@ -105,6 +105,10 @@ public:
     static constexpr int ENOUGH_TYPED = 3;
     /** Counts a shape that the member typed a size of. */
     void addTypedShape();
+    /** How often the member finished something with a tool and did not undo it at once, in every project (R-TYPE-014 C1). */
+    int learnedUses(const QString &tool) const;
+    /** Counts one use more with 1, or one less with -1. */
+    void addLearnedUse(const QString &tool, int by);
     /** Brings the hints back that went away once the member had shown they know: Reset hints, DLG-SHELL-03.E3 (R-SKT-053 C2, C3). */
     void resetHints();
     /** The groups of those tools that show only their header, by name; some may be names that no group has. */
@@ -263,7 +267,7 @@ signals:
     void picturesChanged();
     /** toolUses() or picturesOffered() is different. */
     void toolUsesChanged();
-    /** typedShapes() is different. */
+    /** typedShapes() or learnedUses() is different. */
     void hintsChanged();
     /** tutorial() is different for one of them. */
     void tutorialsChanged();

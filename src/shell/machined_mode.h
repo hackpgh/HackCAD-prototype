@@ -44,6 +44,8 @@ public:
     const QStringList &labels() const { return m_labels; }
 
     std::optional<QString> hint() const override;
+    bool hintFades() const override { return m_isOn; }
+    std::optional<bool> hasPicked(const QString &what) const override;
     std::optional<ModeStatus> status() const override;
     void useStatus() override;
     std::optional<QString> properties() const override;

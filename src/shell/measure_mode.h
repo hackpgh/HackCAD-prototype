@@ -46,6 +46,8 @@ public:
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override { return m_on; }
+    bool hintFades() const override { return m_on; }
+    std::optional<bool> hasPicked(const QString &what) const override;
     std::optional<QString> properties() const override;
     bool wantsEscape() const override { return m_on; }
     void escape() override;
