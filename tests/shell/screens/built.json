@@ -1910,7 +1910,11 @@
         "Size of the holes": "only when holes are drawn as wide rings; viewport_board_milling_test checks it",
         "Inside the line": "the same",
         "Middle of the line": "the same",
-        "Outside the line": "the same"
+        "Outside the line": "the same",
+        "Lines of the top": "only when the copper has nothing but closed lines; viewport_board_milling_test checks it",
+        "Lines of the bottom": "the same",
+        "Traces": "the same",
+        "Edges of copper": "the same"
       }
     },
     "E6": {}

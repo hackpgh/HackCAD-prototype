@@ -2256,11 +2256,31 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The file has nothing but closed lines. They can be traces that are milled free as they are drawn, or the edges of copper that the file does not fill. Compare the picture below with your board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Traces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edges of copper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines of the top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Bottom copper</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The traces, pads and copper areas of the lower side, as SVG or DXF.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines of the bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

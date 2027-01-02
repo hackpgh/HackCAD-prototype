@@ -19,6 +19,7 @@ using cutting::Point;
 
 constexpr double THIN = 0.05;     ///< A line up to this width around a hole changes no drill: a bit may differ as much from its hole (R-CAM-036 C4), in mm.
 constexpr double WIDE = 0.1;      ///< A wider one is no pen for an edge, and the member is asked, in mm.
+constexpr double WIDEST_PEN = 0.5; ///< Closed lines up to this width may be drawn around copper; a trace of a milled board is often wider, in mm.
 constexpr double SAME = 0.01;     ///< Widths that differ less are one, in mm.
 constexpr double SQUARE = 0.02;   ///< Starts in the same or the next square of this size are one: gaps up to half of it are closed, in mm.
 
@@ -96,6 +97,61 @@ std::optional<LayerNote> size_holes(std::vector<DrawnHole> &holes, const std::st
                 return note;
             }
         }
+    return note;
+}
+
+// trace: R-CAM-035.C16
+ClosedLines closed_lines(const std::vector<artwork::Ink> &inks, double scale, const std::vector<DrawnHole> &holes) {
+    ClosedLines found;
+    std::vector<kernel::Outline> lines;
+    for (const auto &ink : inks) {
+        if (ink.paper)
+            continue;
+        if (ink.filled || ink.uneven)
+            return {};
+        const double width = ink.width * scale;
+        if (width < COPPER_LINE - 1e-9)
+            continue;
+        found.least = lines.empty() ? width : std::min(found.least, width);
+        found.most = std::max(found.most, width);
+        for (const auto &line : ink.lines)
+            if (!line.empty())
+                lines.push_back(artwork::moved(line, {scale, 0, 0, scale, 0, 0}));
+    }
+    if (lines.empty())
+        return {};
+    const auto start = artwork::start_of(lines.front().front());
+    found.at = {start.x, start.y};
+    const auto all = artwork::joined(std::move(lines), artwork::SMALL_GAP);
+    if (!all.open.empty())
+        return {};
+    found.count = all.closed.size();
+    const bool only_pads = std::ranges::all_of(all.closed, [&](const kernel::Outline &line) {
+        const auto box = artwork::box_of(line);
+        const Point middle{box.middle().x, box.middle().y};
+        const double inner = std::max(box.width(), box.height()) / 2 - found.least / 2;
+        return std::ranges::any_of(holes, [&](const DrawnHole &hole) { return cutting::apart(hole.at, middle) < 0.1 && inner <= hole.size / 2 + 0.05; });
+    });
+    if (!only_pads)
+        found.ambiguity = found.most <= WIDEST_PEN + 1e-9 && found.most - found.least < SAME ? Ambiguity::ask : Ambiguity::say;
+    return found;
+}
+
+LayerNote closed_note(const std::string &layer, const std::string &name, const ClosedLines &lines, const std::string &as, Units units) {
+    const bool one = lines.count == 1;
+    const std::string wide = fine_length(lines.least, units) + (lines.most - lines.least < SAME ? "" : " to " + fine_length(lines.most, units)) + (one ? " wide, at " : " wide, the first at ") + place(lines.at, units);
+    const std::string said = (one ? "The closed line of the " + name + " is" : "The " + std::to_string(lines.count) + " closed lines of the " + name + " are") + " read as ";
+    LayerNote note{.layer = layer, .text = {}, .at = lines.at, .lines = as};
+    if (as == "edges")
+        note.text = said + "the edges of copper, up to the middle of the line: " + wide + ". If " + (one ? "it is a trace" : "they are traces") + ", choose so.";
+    else if (as != "traces" && lines.ambiguity == Ambiguity::ask) {
+        note.needs_lines = true;
+        note.lines.clear();
+        note.text = "The file of the " + name + " has nothing but closed lines, " + wide + ". They can be traces, or the edges of copper that is not filled. Choose which.";
+    } else {
+        note.lines = "traces";
+        note.text = said + (one ? "a trace" : "traces") + ", " + wide + ". If " + (one ? "it is the edge" : "they are the edges") + " of copper that is not filled, choose so.";
+    }
     return note;
 }
 

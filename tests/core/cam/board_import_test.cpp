@@ -413,3 +413,39 @@ TEST(board_import, what_the_lines_are_is_kept_with_the_board) {
     ASSERT_EQ(plain.import(files(little_board())), "");
     EXPECT_EQ(kept(plain), "");
 }
+
+// trace: R-CAM-035.TC-9, C16
+TEST(board_import, copper_of_closed_lines_alone_is_chosen_to_be_traces_or_edges) {
+    const std::string rings = R"(<g fill="none" stroke="black" stroke-width="0.15"><path d="M5 20h10v4h-10z"/><path d="M20 5h10v10h-10z"/></g>)";
+    const auto asked = bad(with("top", rings));
+    EXPECT_EQ(asked.layer, "top");
+    EXPECT_TRUE(asked.text.find("0.15 mm") != std::string::npos && asked.text.find("closed") != std::string::npos && asked.text.find("edges") != std::string::npos) << asked.text;
+    EXPECT_TRUE(asked.at);
+    const auto traces = good(meant(with("top", rings), "top", "traces"));
+    EXPECT_TRUE(copper_at(traces.board.top, 20, 20) && !copper_at(traces.board.top, 25, 20));
+    EXPECT_TRUE(says(traces, "traces")) << notes_of(traces);
+    const auto edges = good(meant(with("top", rings), "top", "edges"));
+    EXPECT_TRUE(copper_at(edges.board.top, 20.1, 20) && copper_at(edges.board.top, 25, 20));
+    EXPECT_TRUE(says(edges, "edges of copper: 2 areas")) << notes_of(edges);
+    EXPECT_FALSE(says(edges, "no width")) << notes_of(edges);
+    // The same in a DXF file, from lines that only meet, and on the other side.
+    const std::string box = "0\nLWPOLYLINE\n8\n0\n70\n1\n43\n0.15\n10\n5\n20\n5\n10\n15\n20\n5\n10\n15\n20\n12\n10\n5\n20\n12\n";
+    EXPECT_NE(bad(with_dxf("top", box)).text.find("edges"), std::string::npos);
+    EXPECT_NE(bad(with("top", R"(<g fill="none" stroke="black" stroke-width="0.15"><path d="M5 20h10"/><path d="M15 20v4h-10"/><path d="M5 24v-4"/></g>)")).text.find("edges"), std::string::npos);
+    auto args = with("bottom", rings);
+    EXPECT_EQ(bad(args).layer, "bottom");
+}
+
+// trace: R-CAM-035.TC-9, C16
+TEST(board_import, copper_that_can_only_be_traces_asks_nothing) {
+    const std::string ring = R"(<path fill="none" stroke="black" stroke-width="0.3" d="M5 20h10v4h-10z"/>)";
+    // A line that ends, a filled shape, and rings of pads whose copper reaches their hole.
+    for (const auto &more : {std::string(R"(<path stroke="black" stroke-width="0.3" d="M20 5h10"/>)"), PAD})
+        EXPECT_FALSE(says(good(with("top", ring + more)), "closed")) << notes_of(good(with("top", ring + more)));
+    EXPECT_FALSE(says(good(with("top", R"(<circle cx="10" cy="22" r="0.7" fill="none" stroke="black" stroke-width="0.4"/>)")), "closed"));
+    // Wider than a pen: traces, which is said.
+    const auto wide = good(with("top", R"(<path fill="none" stroke="black" stroke-width="1" d="M5 20h10v4h-10z"/>)"));
+    EXPECT_TRUE(says(wide, "read as a trace, 1 mm wide")) << notes_of(wide);
+    // Without a width there is nothing to choose.
+    EXPECT_TRUE(says(good(with("top", R"(<path fill="none" stroke="black" stroke-width="0.05" d="M5 20h10v4h-10z"/>)")), "no width"));
+}

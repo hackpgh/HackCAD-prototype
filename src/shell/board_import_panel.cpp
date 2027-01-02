@@ -59,7 +59,11 @@ BoardImportPanel::BoardImportPanel(Project &project, QWidget *parent)
     m_form = formOf(*fields);
     m_layers.reserve(4);
     addLayer(*m_form, u"top"_s, tr("Top copper"), tr("The traces, pads and copper areas of the upper side, as SVG or DXF."));
+    const auto tip = tr("The file has nothing but closed lines. They can be traces that are milled free as they are drawn, or the edges of copper that the file does not fill. Compare the picture below with your board.");
+    const QList<std::pair<QString, QString>> meanings{{tr("Traces"), u"traces"_s}, {tr("Edges of copper"), u"edges"_s}};
+    addLines(*m_form, tr("Lines of the top"), tip, meanings);
     addLayer(*m_form, u"bottom"_s, tr("Bottom copper"), tr("The traces, pads and copper areas of the lower side, as SVG or DXF."));
+    addLines(*m_form, tr("Lines of the bottom"), tip, meanings);
     addLayer(*m_form, u"holes"_s, tr("Holes"), tr("A circle for each hole that is drilled, as SVG or DXF."));
     addLines(*m_form, tr("Size of the holes"), tr("The file draws the holes as rings. A hole can be as wide as the inside of its ring, the middle of the line or the outside. Compare the sizes below with your parts."),
              {{tr("Inside the line"), u"inside"_s}, {tr("Middle of the line"), u"middle"_s}, {tr("Outside the line"), u"outside"_s}});
@@ -140,7 +144,7 @@ void BoardImportPanel::addLayer(QFormLayout &form, const QString &id, const QStr
     form.addRow(name, rowOf(button, clear));
 }
 
-// trace: R-CAM-036.C16, DLG-CAM-07.E1
+// trace: R-CAM-035.C16, R-CAM-036.C16, DLG-CAM-07.E1
 void BoardImportPanel::addLines(QFormLayout &form, const QString &label, const QString &tip, const QList<std::pair<QString, QString>> &choices) {
     auto &layer = m_layers.back();
     layer.lines = new QComboBox;
@@ -266,7 +270,7 @@ QJsonObject BoardImportPanel::question() const {
     return {{u"args"_s, args}};
 }
 
-// trace: R-CAM-036.C16, R-CAM-036.C17, DLG-CAM-07.E1
+// trace: R-CAM-035.C16, R-CAM-036.C16, R-CAM-036.C17, DLG-CAM-07.E1
 void BoardImportPanel::showLines(const QJsonObject &read) {
     const auto problem = read["problem"_L1].toObject();
     for (auto &layer : m_layers) {

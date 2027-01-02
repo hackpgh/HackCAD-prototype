@@ -53,7 +53,7 @@ struct Boarding : cam_shop::Shop {
             QVERIFY(cam_board::fill(space.path()));
             app.settings.setSpaceFolder(space.path());
             files = cam_board::files(drawings.path(), unit);
-            QCOMPARE(files.size(), 6);
+            QCOMPARE(files.size(), 7);
             go();
         }();
     }
@@ -126,6 +126,7 @@ private slots:
     void aFileThatCannotBeUsedSaysWhy();
     void aFileWithoutAUnitAsksForIt();
     void whatLinesStandForIsChosenAndKept();
+    void closedLinesAreTracesOrEdges();
     void bothSidesTakeTwoSetups();
     void theNarrowGapsAreInTheListAndInTheView();
     void aBitThatFitsIsOneClickAway();
@@ -261,6 +262,20 @@ void ViewportBoardMillingTest::whatLinesStandForIsChosenAndKept() {
     QCOMPARE(edges.currentData(), u"middle"_s); // a line of 0.1 mm is only said, and can be changed as well
     Boarding::part<QToolButton>(layers, u"boardClear-holes"_s).click();
     QVERIFY(shop.settled() && !edges.isVisible());
+}
+
+// trace: R-CAM-035.C16, DLG-CAM-07.E1, DLG-CAM-07.E3
+// tests: R-CAM-035/TC-9
+void ViewportBoardMillingTest::closedLinesAreTracesOrEdges() {
+    Boarding shop;
+    const auto &layers = shop.layers();
+    auto &lines = Boarding::part<QComboBox>(layers, u"boardLines-top"_s);
+    QVERIFY(shop.openImport() && shop.give({u"top"_s, u"outline"_s}) && !lines.isVisible() && shop.give(u"top"_s, u"closed"_s));
+    QVERIFY(lines.isVisible() && lines.currentIndex() == 0 && !Boarding::part<QPushButton>(layers, u"boardOk"_s).isEnabled());
+    QVERIFY(shop.words(layers, u"boardProblem"_s).contains(u"nothing but closed lines"_s));
+    lines.setCurrentIndex(lines.findData(u"edges"_s));
+    emit lines.activated(lines.currentIndex());
+    QVERIFY(shop.settled() && lines.isVisible() && shop.words(layers, u"boardFound"_s).contains(u"4 pieces of copper"_s));
 }
 
 // trace: R-CAM-036.C2, SCR-CAM-05.E2

@@ -1,7 +1,7 @@
 /**
  * @file
- * What the lines in the files of a board stand for when a file can be meant in two ways (R-CAM-036 C16): which edge of a wide ring is
- * the size of its hole. A member says it, and the board keeps it.
+ * What the lines in the files of a board stand for when a file can be meant in two ways (R-CAM-035 C16, R-CAM-036 C16): which edge of a wide
+ * ring is the size of its hole, and whether closed lines of copper are traces or the edges of copper. A member says it, and the board keeps it.
  */
 #pragma once
 
@@ -19,6 +19,13 @@
 #include <vector>
 
 namespace core::cam {
+
+/** What to do about lines that can be meant in two ways. */
+enum class Ambiguity {
+    none, ///< Read them, there is nothing to say.
+    say,  ///< Read them in the usual way, and say so.
+    ask   ///< Read nothing before the member has chosen.
+};
 
 /** How wide the lines of a file are, found by where they start. */
 class LineWidths {
@@ -48,6 +55,18 @@ struct DrawnHole {
  * @return what to say about it, or to ask when its needs_lines is set; nothing when the lines are too thin to matter
  */
 std::optional<LayerNote> size_holes(std::vector<DrawnHole> &holes, const std::string &as, Units units);
+
+/** The closed lines of a layer of copper when it has nothing else. */
+struct ClosedLines {
+    Ambiguity ambiguity = Ambiguity::none;
+    std::size_t count = 0;
+    double least = 0, most = 0; ///< Their widths in mm.
+    cutting::Point at;          ///< Where the first one starts, in mm in the file.
+};
+/** @param holes of the board, in the file: a line around one whose copper reaches the hole is a pad and no edge */
+ClosedLines closed_lines(const std::vector<artwork::Ink> &inks, double scale, const std::vector<DrawnHole> &holes);
+/** What to say about them, or to ask when its needs_lines is set. @param name of the layer in words @param as `traces`, `edges`, or anything else for no answer */
+LayerNote closed_note(const std::string &layer, const std::string &name, const ClosedLines &lines, const std::string &as, Units units);
 
 /** Adds what the newest board made from a file of the same name was told about its lines, where `layers` does not say it. */
 void recall_lines(const Model &model, BoardLayers &layers);

@@ -414,6 +414,15 @@ class Import {
         return {whole(from_below ? middle_.x - at.x : at.x - middle_.x), whole(at.y - middle_.y)};
     }
 
+    /** The holes as the file of a layer of copper has them. */
+    [[nodiscard]] std::vector<DrawnHole> holes_in(const std::string &layer) const {
+        auto holes = drawn_;
+        if (layer == "bottom" && layers_.bottom_from_below)
+            for (auto &hole : holes)
+                hole.at.x = 2 * middle_.x - hole.at.x;
+        return holes;
+    }
+
     bool copper(const std::string &layer, const LayerFile &file, Copper &out) {
         if (!fits(layer, file))
             return false;
@@ -427,6 +436,12 @@ class Import {
         if (!all_read(layer, painted.unread, *scale))
             return false;
         shapes_.clear();
+        const bool are_edges = file.lines == "edges";
+        // trace: R-CAM-035.C16
+        const auto lines_found = closed_lines(painted.inks, *scale, holes_in(layer));
+        if (lines_found.ambiguity != Ambiguity::none && !lines_told(file, closed_note(layer, name_of(layer), lines_found, file.lines, units_)))
+            return false;
+        const bool has_edges = lines_found.ambiguity != Ambiguity::none && are_edges;
         std::vector<Outline> bare;
         std::size_t white = 0, faint = 0;
         std::vector<std::string> colours;
@@ -459,13 +474,13 @@ class Import {
             if (ink.filled) {
                 if (!area(layer, lines, ink.rule, width / 2))
                     return false;
-            } else if (width >= COPPER_LINE - 1e-9)
+            } else if (width >= COPPER_LINE - 1e-9 && !has_edges)
                 for (const auto &line : lines)
                     trace(line, width / 2, ink.end, ink.round_corners);
             else
                 std::ranges::move(lines, std::back_inserter(bare));
         }
-        if (!bare.empty() && !contours(layer, std::move(bare)))
+        if (!bare.empty() && !contours(layer, std::move(bare), has_edges))
             return false;
         if (shapes_.empty())
             return no(layer, "The file of the " + name_of(layer) + " has no copper.");
@@ -649,7 +664,7 @@ class Import {
     }
 
     /** Closed lines without a width: the edges of copper, whose holes are lines inside them. */
-    bool contours(const std::string &layer, std::vector<Outline> bare) {
+    bool contours(const std::string &layer, std::vector<Outline> bare, bool chosen) {
         auto joined = artwork::joined(std::move(bare), artwork::SMALL_GAP);
         if (!joined.open.empty())
             return open(layer, joined.open, 1);
@@ -701,7 +716,7 @@ class Import {
                     shape.holes.push_back(loops[j].line);
             add_shape(shape, 0);
         }
-        say(layer, "The lines have no width, so they are read as the edges of copper: " + many(loops.size() - holes, "area", "areas") + (holes ? ", and " + many(holes, "line inside an area is", "lines inside areas are") + " read as free of copper." : "."));
+        say(layer, (chosen ? "The lines are" : "The lines have no width, so they are") + std::string(" read as the edges of copper: ") + many(loops.size() - holes, "area", "areas") + (holes ? ", and " + many(holes, "line inside an area is", "lines inside areas are") + " read as free of copper." : "."));
         return true;
     }
 

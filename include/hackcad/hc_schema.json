@@ -4497,11 +4497,11 @@
       "properties": { "waste": { "type": "number" }, "kerf": { "type": "number" }, "keepGrain": { "type": "boolean" } }
     },
     "copper_layer": {
-      "description": "One file of a board (R-CAM-035 C1): `name` with its ending, .svg or .dxf, its content as `text` with one character for each byte, and what 1 stands for in it when the file does not say so, `px` for 1/96 in. `lines` is what its lines stand for when that is not clear: for holes drawn as wide rings, whether the size is `inside` the line, at its `middle` or `outside` (R-CAM-036 C16). Without it, the newest board from a file of the same name says it.",
+      "description": "One file of a board (R-CAM-035 C1): `name` with its ending, .svg or .dxf, its content as `text` with one character for each byte, and what 1 stands for in it when the file does not say so, `px` for 1/96 in. `lines` is what its lines stand for when that is not clear: for holes drawn as wide rings, whether the size is `inside` the line, at its `middle` or `outside` (R-CAM-036 C16); for copper of closed lines alone, whether they are `traces` or the `edges` of copper (R-CAM-035 C16). Without it, the newest board from a file of the same name says it.",
       "type": "object",
       "required": ["name", "text"],
       "additionalProperties": false,
-      "properties": { "name": { "type": "string" }, "text": { "type": "string" }, "unit": { "enum": ["mm", "in", "px"] }, "lines": { "enum": ["inside", "middle", "outside"] } }
+      "properties": { "name": { "type": "string" }, "text": { "type": "string" }, "unit": { "enum": ["mm", "in", "px"] }, "lines": { "enum": ["inside", "middle", "outside", "traces", "edges"] } }
     },
     "board_job": {
       "description": "What a new job for a board is made with, as `command:add_job` has it, and the `bits` of the library that its operations choose from.",
