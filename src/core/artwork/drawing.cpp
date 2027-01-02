@@ -218,7 +218,7 @@ std::variant<Painted, Refusal> read_painted(std::string_view name, std::string_v
     return Painted{.inks = std::move(runs.inks), .has_units = runs.has_units, .texts = runs.texts, .unread = std::move(runs.unread)};
 }
 
-std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_view bytes) {
+std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_view bytes, std::vector<Ink> *inks) {
     auto read = read_runs(name, bytes);
     if (auto *refusal = std::get_if<Refusal>(&read))
         return std::move(*refusal);
@@ -286,6 +286,8 @@ std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_v
     if (drawing.filled.empty() && drawing.loops.empty() && drawing.open.empty())
         return Refusal{drawing.texts ? "This file has no outlines, only text. Turn the text into paths in the program that made it."
                                                     : "This file has no outlines: it is empty, or has only pictures."};
+    if (inks)
+        *inks = std::move(runs.inks);
     return drawing;
 }
 

@@ -63,9 +63,9 @@ class Svg {
     }
     void holes(const std::vector<Hole> &all) {
         for (const auto &one : all)
-            circle(one.at, one.size / 2, "fill=\"none\" stroke=\"black\" stroke-width=\"0.05\"");
+            circle(one.at, one.size / 2, "fill=\"none\" stroke=\"black\" stroke-width=\"" + digits(0.05 * scale_) + "\"");
     }
-    void lines(const std::vector<Line> &all) { text_ += "<path fill=\"none\" stroke=\"black\" stroke-width=\"0.05\" d=\"" + way(all, false) + "\"/>\n"; }
+    void lines(const std::vector<Line> &all) { text_ += "<path fill=\"none\" stroke=\"black\" stroke-width=\"" + digits(0.05 * scale_) + "\" d=\"" + way(all, false) + "\"/>\n"; }
     [[nodiscard]] std::string done() const { return text_ + "</svg>\n"; }
 
   private:

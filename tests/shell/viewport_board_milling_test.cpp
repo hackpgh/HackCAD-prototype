@@ -53,7 +53,7 @@ struct Boarding : cam_shop::Shop {
             QVERIFY(cam_board::fill(space.path()));
             app.settings.setSpaceFolder(space.path());
             files = cam_board::files(drawings.path(), unit);
-            QCOMPARE(files.size(), 5);
+            QCOMPARE(files.size(), 6);
             go();
         }();
     }
@@ -125,6 +125,7 @@ private slots:
     void theFilesOfABoardBecomeAJob();
     void aFileThatCannotBeUsedSaysWhy();
     void aFileWithoutAUnitAsksForIt();
+    void whatLinesStandForIsChosenAndKept();
     void bothSidesTakeTwoSetups();
     void theNarrowGapsAreInTheListAndInTheView();
     void aBitThatFitsIsOneClickAway();
@@ -220,6 +221,46 @@ void ViewportBoardMillingTest::aFileWithoutAUnitAsksForIt() {
     QVERIFY2(shop.words(layers, u"boardProblem"_s).isEmpty(), qPrintable(shop.words(layers, u"boardProblem"_s)));
     QVERIFY(shop.words(layers, u"boardFound"_s).contains(u"1.575 in × 1.181 in"_s));
     QVERIFY(Boarding::part<QPushButton>(layers, u"boardOk"_s).isEnabled());
+}
+
+// trace: R-CAM-036.C16, R-CAM-036.C17, DLG-CAM-07.E1, DLG-CAM-07.E3
+// tests: R-CAM-036/TC-6
+void ViewportBoardMillingTest::whatLinesStandForIsChosenAndKept() {
+    Boarding shop;
+    const auto &layers = shop.layers();
+    auto &edges = Boarding::part<QComboBox>(layers, u"boardLines-holes"_s);
+    const auto &ok = Boarding::part<QPushButton>(layers, u"boardOk"_s);
+    QVERIFY(shop.openImport());
+    QVERIFY(shop.give({u"top"_s, u"outline"_s}));
+    QVERIFY(!edges.isVisible());
+    QVERIFY(shop.give(u"holes"_s, u"rings"_s));
+    QVERIFY(edges.isVisible());
+    QCOMPARE(edges.currentIndex(), 0);
+    QVERIFY(shop.words(layers, u"boardProblem"_s).contains(u"Choose which"_s));
+    QVERIFY(!ok.isEnabled());
+    const auto takes = [&](const QString &edge, const QString &hole) {
+        edges.setCurrentIndex(edges.findData(edge));
+        emit edges.activated(edges.currentIndex());
+        return shop.settled() && ok.isEnabled() && edges.isVisible() && shop.words(layers, u"boardFound"_s).contains(hole);
+    };
+    QVERIFY2(takes(u"outside"_s, u"0.0512 in"_s), qPrintable(shop.words(layers, u"boardFound"_s)));
+    QVERIFY2(takes(u"inside"_s, u"0.0276 in"_s), qPrintable(shop.words(layers, u"boardFound"_s)));
+    QVERIFY(shop.press(layers, u"boardOk"_s) && shop.settled());
+
+    // The next board from this file is read the same way, also once the project was saved and opened again, and the member can still change it.
+    const auto isRemembered = [&] {
+        return shop.openImport() && shop.give({u"top"_s, u"outline"_s}) && shop.give(u"holes"_s, u"rings"_s) && ok.isEnabled() && edges.isVisible() && edges.currentData() == u"inside"_s;
+    };
+    QVERIFY(isRemembered());
+    QVERIFY(takes(u"middle"_s, u"0.0394 in"_s));
+    const auto path = shop.space.filePath(u"rings.hcad"_s);
+    QVERIFY(shop.project.save(path) && shop.project.open(path));
+    shop.go();
+    QVERIFY(isRemembered());
+    QVERIFY(shop.give(u"holes"_s, u"holes"_s));
+    QCOMPARE(edges.currentData(), u"middle"_s); // a line of 0.1 mm is only said, and can be changed as well
+    Boarding::part<QToolButton>(layers, u"boardClear-holes"_s).click();
+    QVERIFY(shop.settled() && !edges.isVisible());
 }
 
 // trace: R-CAM-036.C2, SCR-CAM-05.E2

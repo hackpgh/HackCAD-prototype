@@ -26,6 +26,7 @@ struct LayerFile {
     std::string name; ///< With its ending, which tells how to read it.
     std::string text;
     std::string unit = {}; ///< What 1 stands for when the file does not say it: `mm`, `in`, or `px` for 1/96 in.
+    std::string lines = {}; ///< What its lines stand for when that is not clear (board_lines.h), as a member chose it.
 };
 
 /** What a board is imported from. */
@@ -41,12 +42,20 @@ struct LayerNote {
     std::string text;
     std::optional<cutting::Point> at = {}; ///< Where, in mm in the file.
     bool needs_unit = false;               ///< Whether only the unit of the file is missing.
+    bool needs_lines = false;              ///< Whether a member has to choose what the lines of the file stand for.
+    std::string lines = {};                ///< What they were taken for, when that could be chosen differently.
+};
+
+/** What a member chose for the lines of a file that could be meant in two ways. */
+struct ChosenLines {
+    std::string layer, file, as;
 };
 
 /** The board, with what was left out or looks odd; or why there is none. */
 struct ImportedBoard {
     MilledBoard board;
     std::vector<LayerNote> notes;
+    std::vector<ChosenLines> chosen = {};
 };
 // trace: R-CAM-035.C1, R-CAM-035.C2
 std::variant<ImportedBoard, LayerNote> import_board(const BoardLayers &layers, Units units);

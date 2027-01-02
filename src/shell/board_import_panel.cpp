@@ -61,6 +61,8 @@ BoardImportPanel::BoardImportPanel(Project &project, QWidget *parent)
     addLayer(*m_form, u"top"_s, tr("Top copper"), tr("The traces, pads and copper areas of the upper side, as SVG or DXF."));
     addLayer(*m_form, u"bottom"_s, tr("Bottom copper"), tr("The traces, pads and copper areas of the lower side, as SVG or DXF."));
     addLayer(*m_form, u"holes"_s, tr("Holes"), tr("A circle for each hole that is drilled, as SVG or DXF."));
+    addLines(*m_form, tr("Size of the holes"), tr("The file draws the holes as rings. A hole can be as wide as the inside of its ring, the middle of the line or the outside. Compare the sizes below with your parts."),
+             {{tr("Inside the line"), u"inside"_s}, {tr("Middle of the line"), u"middle"_s}, {tr("Outside the line"), u"outside"_s}});
     addLayer(*m_form, u"outline"_s, tr("Board outline"), tr("The closed line around the board, as SVG or DXF."));
 
     m_isFromBelow->setObjectName(u"boardFromBelow"_s);
@@ -138,6 +140,24 @@ void BoardImportPanel::addLayer(QFormLayout &form, const QString &id, const QStr
     form.addRow(name, rowOf(button, clear));
 }
 
+// trace: R-CAM-036.C16, DLG-CAM-07.E1
+void BoardImportPanel::addLines(QFormLayout &form, const QString &label, const QString &tip, const QList<std::pair<QString, QString>> &choices) {
+    auto &layer = m_layers.back();
+    layer.lines = new QComboBox;
+    layer.lines->setObjectName(u"boardLines-"_s + layer.id);
+    mayBeNarrow(*layer.lines);
+    layer.lines->addItem(tr("Choose…"), QString());
+    for (const auto &[words, id] : choices)
+        layer.lines->addItem(words, id);
+    layer.lines->setToolTip(tip);
+    connect(layer.lines, &QComboBox::activated, this, [this, &layer] {
+        layer.answer = layer.lines->currentData().toString();
+        change();
+    });
+    form.addRow(label, layer.lines);
+    form.setRowVisible(layer.lines, false);
+}
+
 void BoardImportPanel::begin(const QList<CamMachine> &machines, const QString &machine) {
     const QScopedValueRollback filling(m_isFilling, true);
     for (auto &layer : m_layers)
@@ -168,7 +188,8 @@ const BoardImportPanel::Layer *BoardImportPanel::layerOf(const QString &id) cons
 void BoardImportPanel::forget(Layer &layer) {
     layer.file.clear();
     layer.text.clear();
-    layer.isWithoutUnit = false;
+    layer.answer.clear();
+    layer.isWithoutUnit = layer.isAmbiguous = false;
 }
 
 void BoardImportPanel::choose(Layer &layer) {
@@ -185,9 +206,11 @@ void BoardImportPanel::choose(Layer &layer) {
         m_unreadable = tr("%1 is larger than 10 MB. Export only this layer.").arg(name);
     else {
         m_unreadable.clear();
+        if (layer.file != name)
+            layer.answer.clear(); // it was about another file
         layer.file = name;
         layer.text = QString::fromLatin1(file.readAll()); // the core reads the bytes itself
-        layer.isWithoutUnit = false;
+        layer.isWithoutUnit = layer.isAmbiguous = false;
     }
     change();
 }
@@ -210,6 +233,8 @@ void BoardImportPanel::showLayers() {
         layer.clear->setVisible(isThere);
         isWithoutUnit = isWithoutUnit || layer.isWithoutUnit;
         hasFile = hasFile || isThere;
+        if (layer.lines)
+            m_form->setRowVisible(layer.lines, isThere && layer.isAmbiguous);
     }
     m_empty->setVisible(!hasFile);
     m_form->setRowVisible(m_units, isWithoutUnit);
@@ -234,9 +259,30 @@ QJsonObject BoardImportPanel::question() const {
         QJsonObject file{{u"name"_s, layer.file}, {u"text"_s, layer.text}};
         if (layer.isWithoutUnit && !unit.isEmpty())
             file.insert(u"unit"_s, unit);
+        if (!layer.answer.isEmpty())
+            file.insert(u"lines"_s, layer.answer);
         args.insert(layer.id, file);
     }
     return {{u"args"_s, args}};
+}
+
+// trace: R-CAM-036.C16, R-CAM-036.C17, DLG-CAM-07.E1
+void BoardImportPanel::showLines(const QJsonObject &read) {
+    const auto problem = read["problem"_L1].toObject();
+    for (auto &layer : m_layers) {
+        if (!layer.lines)
+            continue;
+        QString taken;
+        const bool isAsked = problem["needsLines"_L1].toBool() && problem["layer"_L1].toString() == layer.id;
+        for (const auto &note : read["notes"_L1].toArray())
+            if (note["layer"_L1].toString() == layer.id && note["lines"_L1].isString())
+                taken = note["lines"_L1].toString();
+        if (isAsked || !taken.isEmpty() || problem.isEmpty())
+            layer.isAmbiguous = isAsked || !taken.isEmpty(); // another problem says nothing about these lines
+        const auto shown = layer.answer.isEmpty() ? taken : layer.answer;
+        layer.lines->setCurrentIndex(std::max(0, layer.lines->findData(shown)));
+        m_form->setRowVisible(layer.lines, layer.isAmbiguous && !layer.file.isEmpty());
+    }
 }
 
 // trace: R-CAM-035.C2, DLG-CAM-07.E3
@@ -255,6 +301,7 @@ void BoardImportPanel::showRead(const QJsonObject &read) {
                 }
             }
     }
+    showLines(read);
     const bool hasFile = std::ranges::any_of(m_layers, [](const Layer &layer) { return !layer.file.isEmpty(); });
     refuse(hasFile ? problem["text"_L1].toString() : QString());
     QStringList found, notes;

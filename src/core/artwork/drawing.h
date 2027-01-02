@@ -85,8 +85,11 @@ using ReadRuns = std::variant<Runs, Refusal>;
 ReadRuns read_svg(std::string_view bytes);
 ReadRuns read_dxf(std::string_view bytes);
 
-/** Reads a drawing by the ending of its name. Refuses a file that is too large, damaged, or has no outlines, with the reason (C7). */
-std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_view bytes);
+/**
+ * Reads a drawing by the ending of its name. Refuses a file that is too large, damaged, or has no outlines, with the reason (C7).
+ * @param inks gets its elements as they are painted, for those who need the width of a line too
+ */
+std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_view bytes, std::vector<Ink> *inks = nullptr);
 
 /** The elements of a file as they are painted. Refuses what read_drawing() refuses, but for a file without any. */
 struct Painted {

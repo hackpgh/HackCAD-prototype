@@ -2,6 +2,7 @@
 
 #include "core/cam/board_job.h"
 #include "core/cam/board_layers.h"
+#include "core/cam/board_lines.h"
 #include "core/cam/board_update.h"
 #include "core/drawing/change_sheet.h"
 #include "core/eval/key.h"
@@ -30,7 +31,9 @@ std::string sentence(const LayerNote &note) {
 
 // trace: R-CAM-035.C1, R-CAM-036.C1
 Outcome import_board(const Model &before, const json::Value &args) {
-    auto imported = cam::import_board(layers_in(args), before.units);
+    auto layers = layers_in(args);
+    recall_lines(before, layers);
+    auto imported = cam::import_board(layers, before.units);
     if (const auto *note = std::get_if<LayerNote>(&imported))
         return Refusal{sentence(*note)};
     const auto &board = std::get<ImportedBoard>(imported).board;
@@ -42,6 +45,8 @@ Outcome import_board(const Model &before, const json::Value &args) {
         const auto hash = eval::text_of(eval::sha256(text));
         model.geometry.insert_or_assign(hash, std::make_shared<const std::string>(std::move(text)));
         feature.params.insert_or_assign("data", json::Value{hash});
+        if (auto lines = kept_lines(std::get<ImportedBoard>(imported)))
+            feature.params.insert_or_assign("lines", *std::move(lines));
         const auto free = stock::free_place(before);
         const auto corner = eval::model_steps::numbers_of(&free, 2);
         feature.params.insert_or_assign("at", eval::model_steps::numbers({1, 0, 0, 0, 1, 0, 0, 0, 1, corner.at(0) + board.form.shape.width / 2, corner.at(1) + board.form.shape.height / 2, 0}));
@@ -70,7 +75,7 @@ BoardLayers layers_in(const json::Value &args) {
         const auto *given = args.member(name);
         if (!given)
             return {};
-        return LayerFile{.name = drawing::text_in(*given, "name"), .text = drawing::text_in(*given, "text"), .unit = drawing::text_in(*given, "unit")};
+        return LayerFile{.name = drawing::text_in(*given, "name"), .text = drawing::text_in(*given, "text"), .unit = drawing::text_in(*given, "unit"), .lines = drawing::text_in(*given, "lines")};
     };
     layers.top = file("top");
     layers.bottom = file("bottom");

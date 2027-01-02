@@ -4497,11 +4497,11 @@
       "properties": { "waste": { "type": "number" }, "kerf": { "type": "number" }, "keepGrain": { "type": "boolean" } }
     },
     "copper_layer": {
-      "description": "One file of a board (R-CAM-035 C1): `name` with its ending, .svg or .dxf, its content as `text` with one character for each byte, and what 1 stands for in it when the file does not say so, `px` for 1/96 in.",
+      "description": "One file of a board (R-CAM-035 C1): `name` with its ending, .svg or .dxf, its content as `text` with one character for each byte, and what 1 stands for in it when the file does not say so, `px` for 1/96 in. `lines` is what its lines stand for when that is not clear: for holes drawn as wide rings, whether the size is `inside` the line, at its `middle` or `outside` (R-CAM-036 C16). Without it, the newest board from a file of the same name says it.",
       "type": "object",
       "required": ["name", "text"],
       "additionalProperties": false,
-      "properties": { "name": { "type": "string" }, "text": { "type": "string" }, "unit": { "enum": ["mm", "in", "px"] } }
+      "properties": { "name": { "type": "string" }, "text": { "type": "string" }, "unit": { "enum": ["mm", "in", "px"] }, "lines": { "enum": ["inside", "middle", "outside"] } }
     },
     "board_job": {
       "description": "What a new job for a board is made with, as `command:add_job` has it, and the `bits` of the library that its operations choose from.",
@@ -8513,7 +8513,16 @@
           "required": ["data", "at"],
           "properties": {
             "data": { "description": "The SHA-256 of its form, holes and copper, which `geometry` has.", "$ref": "#/$defs/import_hash" },
-            "at": { "$ref": "#/$defs/import_place" }
+            "at": { "$ref": "#/$defs/import_place" },
+            "lines": {
+              "description": "What a member chose for the lines of its files, by layer, where that was not clear: the name of the `file` and what the lines were read `as`, with the values of `copper_layer`.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": ["file", "as"],
+                "properties": { "file": { "type": "string" }, "as": { "type": "string" } }
+              }
+            }
           }
         }
       }
@@ -17072,7 +17081,7 @@
       }
     },
     "copper_layer_note": {
-      "description": "Something to know about a layer of a board, or why it cannot be used: `at` in mm in its file, and `needsUnit` when only the unit is missing.",
+      "description": "Something to know about a layer of a board, or why it cannot be used: `at` in mm in its file, `needsUnit` when only the unit is missing, `needsLines` when someone has to choose what the lines stand for, and `lines` what they were taken for where that could be chosen differently, with the values of `copper_layer`.",
       "type": "object",
       "required": ["layer", "text", "needsUnit"],
       "additionalProperties": false,
@@ -17080,6 +17089,8 @@
         "layer": { "enum": ["", "top", "bottom", "holes", "outline"] },
         "text": { "type": "string" },
         "needsUnit": { "type": "boolean" },
+        "needsLines": { "type": "boolean" },
+        "lines": { "type": "string" },
         "at": { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" } } }
       }
     },

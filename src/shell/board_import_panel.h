@@ -14,6 +14,7 @@
 #include <QString>
 
 #include <functional>
+#include <utility>
 #include <vector>
 
 class DrawingPicture;
@@ -51,8 +52,14 @@ private:
         QString tip;   ///< What the layer is for.
         bool isWithoutUnit = false;
         QToolButton *choose = nullptr, *clear = nullptr;
+        QComboBox *lines = nullptr; ///< What its lines stand for; none for the outline.
+        QString answer = {};        ///< What the member chose there; empty while nobody did.
+        bool isAmbiguous = false;   ///< Its lines can be meant in two ways.
     };
     void addLayer(QFormLayout &form, const QString &id, const QString &label, const QString &tip);
+    /** A list below the file of the newest layer that says what its lines stand for, hidden while that is clear. @param choices their words and IDs */
+    void addLines(QFormLayout &form, const QString &label, const QString &tip, const QList<std::pair<QString, QString>> &choices);
+    void showLines(const QJsonObject &read);
     void choose(Layer &layer);
     void change();
     void forget(Layer &layer);

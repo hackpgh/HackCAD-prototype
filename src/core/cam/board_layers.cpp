@@ -2,6 +2,7 @@
 
 #include "core/artwork/drawing.h"
 #include "core/artwork/outlines.h"
+#include "core/cam/board_lines.h"
 #include "core/cam/isolate.h"
 
 #include <algorithm>
@@ -218,10 +219,11 @@ class Import {
     }
 
     /** The closed lines of the outline or the holes; refuses open ones by their place. */
-    std::optional<artwork::Shapes> closed(const std::string &layer, const LayerFile &file) {
+    std::optional<artwork::Shapes> closed(const std::string &layer, const LayerFile &file, std::optional<LineWidths> *widths = nullptr) {
         if (!fits(layer, file))
             return {};
-        auto read = artwork::read_drawing(file.name, file.text);
+        std::vector<artwork::Ink> inks;
+        auto read = artwork::read_drawing(file.name, file.text, widths ? &inks : nullptr);
         if (const auto *refusal = std::get_if<Refusal>(&read)) {
             no(layer, "The file of the " + name_of(layer) + " cannot be read. " + refusal->reason);
             return {};
@@ -230,6 +232,8 @@ class Import {
         const auto scale = scale_of(layer, file, drawing.has_units);
         if (!scale)
             return {};
+        if (widths)
+            widths->emplace(inks, *scale);
         all_read(layer, drawing.unread, *scale);
         if (const auto left = artwork::counted(drawing, true); !left.open.empty()) {
             open(layer, left.open_lines, *scale);
@@ -330,45 +334,70 @@ class Import {
         return in ? edge : -edge;
     }
 
-    bool holes() {
-        const auto shapes = closed("holes", *layers_.holes);
-        if (!shapes)
-            return false;
-        struct Hole {
-            Point at;
-            double size;
-        };
-        std::vector<Hole> found;
-        for (const auto &shape : *shapes) {
-            std::vector<const Outline *> lines{&shape.outer};
+    /** The round holes of their file; refuses any other. */
+    bool holes_drawn(const artwork::Shapes &shapes, const LineWidths &widths) {
+        std::vector<const Outline *> lines;
+        for (const auto &shape : shapes) {
+            lines.push_back(&shape.outer);
             for (const auto &hole : shape.holes)
                 lines.push_back(&hole);
-            for (const auto *line : lines) {
-                Hole hole{as_point(artwork::box_of(*line).middle()), artwork::box_of(*line).width()};
-                if (const auto *circle = circle_of(*line))
-                    hole = {as_point(circle->centre), 2 * circle->radius};
-                else {
-                    double least = 1e300, most = 0;
-                    for (const auto &p : points_of(*line, true)) {
-                        least = std::min(least, cutting::apart(p, hole.at));
-                        most = std::max(most, cutting::apart(p, hole.at));
-                    }
-                    if (line->size() < 2 || most - least > ROUND || least < 0.75 * most)
-                        return no("holes", "The hole at " + place(hole.at, units_) + " is not round, and a drill only makes round holes. Put a slot into the file of the outline.", hole.at);
-                    hole.size = 2 * most;
+        }
+        for (const auto *line : lines) {
+            DrawnHole hole{as_point(artwork::box_of(*line).middle()), artwork::box_of(*line).width()};
+            if (const auto *circle = circle_of(*line))
+                hole = {as_point(circle->centre), 2 * circle->radius};
+            else {
+                double least = 1e300, most = 0;
+                for (const auto &p : points_of(*line, true)) {
+                    least = std::min(least, cutting::apart(p, hole.at));
+                    most = std::max(most, cutting::apart(p, hole.at));
                 }
-                hole.size = std::round(hole.size * 1000) / 1000;
-                if (hole.size < 0.1)
-                    return no("holes", "The hole at " + place(hole.at, units_) + " is only " + length(hole.size, units_) + " wide. Look at the unit of the file.", hole.at);
-                if (std::ranges::any_of(found, [&](const Hole &one) { return cutting::apart(one.at, hole.at) < 0.005 && std::abs(one.size - hole.size) < 0.005; }))
-                    continue; // drawn twice
-                for (const auto &one : found)
-                    if (cutting::apart(one.at, hole.at) < (one.size + hole.size) / 2)
-                        return no("holes", "Two holes cut into each other at " + place(hole.at, units_) + ".", hole.at);
-                if (depth_of(hole.at) < hole.size / 2)
-                    return no("holes", "The hole at " + place(hole.at, units_) + " is not inside the outline of the board. Save all layers with the same origin.", hole.at);
-                found.push_back(hole);
+                if (line->size() < 2 || most - least > ROUND || least < 0.75 * most)
+                    return no("holes", "The hole at " + place(hole.at, units_) + " is not round, and a drill only makes round holes. Put a slot into the file of the outline.", hole.at);
+                hole.size = 2 * most;
             }
+            hole.size = std::round(hole.size * 1000) / 1000;
+            const auto width = widths.of(*line);
+            if (!width)
+                return no("holes", "The line around the hole at " + place(hole.at, units_) + " is not equally wide everywhere, so nobody knows how large the hole is. Draw it with a thin line.", hole.at);
+            hole.line = *width;
+            drawn_.push_back(hole);
+        }
+        return true;
+    }
+
+    /** Reads what the lines of a layer stand for: says it and keeps what was chosen, or asks. */
+    bool lines_told(const LayerFile &file, LayerNote note) {
+        if (note.needs_lines) {
+            why_ = std::move(note);
+            return false;
+        }
+        if (note.lines == file.lines)
+            result_.chosen.push_back({note.layer, file.name, file.lines});
+        result_.notes.push_back(std::move(note));
+        return true;
+    }
+
+    bool holes() {
+        std::optional<LineWidths> widths;
+        const auto shapes = closed("holes", *layers_.holes, &widths);
+        if (!shapes || !holes_drawn(*shapes, *widths))
+            return false;
+        // trace: R-CAM-036.C16
+        if (auto note = size_holes(drawn_, layers_.holes->lines, units_); note && !lines_told(*layers_.holes, std::move(*note)))
+            return false;
+        std::vector<DrawnHole> found;
+        for (const auto &hole : drawn_) {
+            if (hole.size < 0.1)
+                return no("holes", "The hole at " + place(hole.at, units_) + " is only " + length(hole.size, units_) + " wide. Look at the unit of the file.", hole.at);
+            if (std::ranges::any_of(found, [&](const DrawnHole &one) { return cutting::apart(one.at, hole.at) < 0.005 && std::abs(one.size - hole.size) < 0.005; }))
+                continue; // drawn twice
+            for (const auto &one : found)
+                if (cutting::apart(one.at, hole.at) < (one.size + hole.size) / 2)
+                    return no("holes", "Two holes cut into each other at " + place(hole.at, units_) + ".", hole.at);
+            if (depth_of(hole.at) < hole.size / 2)
+                return no("holes", "The hole at " + place(hole.at, units_) + " is not inside the outline of the board. Save all layers with the same origin.", hole.at);
+            found.push_back(hole);
         }
         for (const auto &hole : found) {
             const auto at = seen(hole.at, false);
@@ -693,6 +722,7 @@ class Import {
     Point middle_;               ///< Of the outline, in the files.
     Points outer_;               ///< In the files.
     std::vector<Points> inner_;
+    std::vector<DrawnHole> drawn_; ///< In the files.
     Copper shapes_;              ///< Of the layer that is read, in the file.
 };
 

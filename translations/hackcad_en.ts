@@ -2272,6 +2272,26 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Size of the holes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file draws the holes as rings. A hole can be as wide as the inside of its ring, the middle of the line or the outside. Compare the sizes below with your parts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inside the line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Middle of the line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outside the line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Board outline</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2345,6 +2365,10 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Leave this layer out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

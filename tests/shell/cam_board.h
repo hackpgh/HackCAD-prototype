@@ -39,18 +39,19 @@ inline QString svg(const QString &inside, const QString &unit = u"mm"_s) {
 
 /**
  * Writes the files of the board into this folder and says where each one is. Six pads in two rows and a trace over the top; the first
- * two pads are 0.25 mm apart, which only the fine bit gets through, the next two only 0.1 mm, which none of the bits does.
+ * two pads are 0.25 mm apart, which only the fine bit gets through, the next two only 0.1 mm, which none of the bits does. Beside them `open` has an outline that is not closed, and `rings` has holes drawn with a wide line.
  */
 inline QHash<QString, QString> files(const QString &folder, const QString &unit = u"mm"_s) {
     const auto pad = [](double x, double y) { return u"<circle cx='%1' cy='%2' r='1.25' fill='#c83434'/>"_s.arg(x).arg(y); };
-    const auto hole = [](double x, double y, double size) { return u"<circle cx='%1' cy='%2' r='%3' fill='none' stroke='#000' stroke-width='0.1'/>"_s.arg(x).arg(y).arg(size / 2); };
+    const auto hole = [](double x, double y, double size, double line = 0.1) { return u"<circle cx='%1' cy='%2' r='%3' fill='none' stroke='#000' stroke-width='%4'/>"_s.arg(x).arg(y).arg(size / 2).arg(line); };
     const auto top = pad(8, 20) + pad(10.75, 20) + pad(22, 20) + pad(24.6, 20) + pad(8, 8) + pad(32, 8) + u"<path d='M8 8L32 8' fill='none' stroke='#c83434' stroke-width='0.8'/>"_s;
     const auto bottom = pad(8, 20) + pad(32, 8);
     const auto holes = hole(8, 20, 1) + hole(10.75, 20, 1) + hole(22, 20, 1) + hole(24.6, 20, 1) + hole(8, 8, 0.9) + hole(32, 8, 0.9);
+    const auto rings = hole(8, 20, 1, 0.3) + hole(32, 8, 1, 0.3);
     const auto outline = u"<path d='M0 0L40 0L40 30L0 30Z' fill='none' stroke='#000' stroke-width='0.1'/>"_s;
     const auto open = u"<path d='M0 0L40 0L40 30L0 30L0 0.5' fill='none' stroke='#000' stroke-width='0.1'/>"_s;
     QHash<QString, QString> paths;
-    for (const auto &[layer, drawn] : {std::pair{u"top"_s, top}, {u"bottom"_s, bottom}, {u"holes"_s, holes}, {u"outline"_s, outline}, {u"open"_s, open}}) {
+    for (const auto &[layer, drawn] : {std::pair{u"top"_s, top}, {u"bottom"_s, bottom}, {u"holes"_s, holes}, {u"outline"_s, outline}, {u"open"_s, open}, {u"rings"_s, rings}}) {
         QFile file(folder + u"/%1.svg"_s.arg(layer));
         if (!file.open(QIODevice::WriteOnly) || file.write(svg(drawn, unit).toLatin1()) <= 0)
             return {};

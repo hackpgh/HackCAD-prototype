@@ -218,6 +218,14 @@ json::Object with_dxf(const std::string &layer, const std::string &entities) {
     return args;
 }
 
+/** The same files with what the member says about the lines of a layer. */
+json::Object meant(json::Object args, const std::string &layer, const std::string &lines) {
+    auto one = *args.at(layer).as<json::Object>();
+    one.insert_or_assign("lines", json::Value{lines});
+    args.insert_or_assign(layer, json::Value{std::move(one)});
+    return args;
+}
+
 const std::string PAD = R"(<circle cx="10" cy="22" r="1"/>)"; // around the hole, which is at 10, 8 from below
 const std::string PAD_DXF = "0\nCIRCLE\n8\n0\n10\n10\n20\n8\n40\n1\n";
 const std::string HATCH = "0\nHATCH\n8\n0\n10\n0\n20\n0\n91\n1\n10\n20\n20\n10\n10\n24\n20\n10\n10\n24\n20\n14\n";
@@ -338,4 +346,70 @@ TEST(board_import, a_bottom_that_fits_both_ways_is_to_be_compared) {
     const auto none = good(files(board));
     EXPECT_FALSE(says(none, "both ways")) << notes_of(none);
     EXPECT_TRUE(says(none, "None of the 2 holes is at the bottom copper. Look whether all files belong to the same board.")) << notes_of(none);
+}
+
+// trace: R-CAM-036.TC-6, C16
+TEST(board_import, the_edge_of_holes_drawn_as_wide_rings_is_chosen) {
+    const std::string ring = R"(<circle cx="10" cy="22" r="0.5" fill="none" stroke="black" stroke-width="0.3"/>)";
+    const auto asked = bad(with("holes", ring));
+    EXPECT_EQ(asked.layer, "holes");
+    for (const std::string said : {"at 10 mm, -22 mm", "0.7 mm", "1 mm", "1.3 mm"})
+        EXPECT_NE(asked.text.find(said), std::string::npos) << said << " in: " << asked.text;
+    ASSERT_TRUE(asked.at);
+    EXPECT_NEAR(asked.at->x, 10, 1e-6);
+    EXPECT_NEAR(asked.at->y, -22, 1e-6); // as the file has it, y up
+    for (const auto &[edge, size] : {std::pair{"inside", 0.7}, {"middle", 1.0}, {"outside", 1.3}}) {
+        const auto read = good(meant(with("holes", ring), "holes", edge));
+        ASSERT_EQ(read.board.form.holes.size(), 1U);
+        EXPECT_NEAR(2 * read.board.form.holes[0].shape.radius, size, 1e-6) << edge;
+        EXPECT_TRUE(says(read, "holes: ")) << notes_of(read);
+    }
+    // A DXF circle as two arcs of a line with a width, and a filled circle with a line around it.
+    const std::string arcs = "0\nLWPOLYLINE\n8\n0\n70\n1\n43\n0.3\n10\n9.5\n20\n8\n42\n1\n10\n10.5\n20\n8\n42\n1\n";
+    EXPECT_NE(bad(with_dxf("holes", arcs)).text.find("1.3 mm"), std::string::npos);
+    EXPECT_NEAR(good(meant(with_dxf("holes", arcs), "holes", "inside")).board.form.holes[0].shape.radius, 0.35, 1e-4);
+    EXPECT_NE(bad(with("holes", R"(<circle cx="10" cy="22" r="0.5" stroke="black" stroke-width="0.3"/>)")).text.find("1.3 mm"), std::string::npos);
+    // A hole that the line covers is none inside of it.
+    EXPECT_NE(bad(meant(with("holes", R"(<circle cx="10" cy="22" r="0.15" fill="none" stroke="black" stroke-width="0.3"/>)"), "holes", "inside")).text.find("nothing is left inside"), std::string::npos);
+}
+
+// trace: R-CAM-036.TC-6, C16
+TEST(board_import, a_thin_line_around_a_hole_asks_nothing) {
+    const auto ring = [](const std::string &width) { return R"(<circle cx="10" cy="22" r="0.5" fill="none" stroke="black" stroke-width=")" + width + R"("/>)"; };
+    EXPECT_FALSE(says(good(with("holes", ring("0.05"))), "holes: ")) << notes_of(good(with("holes", ring("0.05"))));
+    EXPECT_FALSE(says(good(with("holes", R"(<circle cx="10" cy="22" r="0.5"/>)")), "holes: "));
+    EXPECT_FALSE(says(good(with_dxf("holes", "0\nCIRCLE\n8\n0\n10\n10\n20\n8\n40\n0.5\n")), "holes: "));
+    // From here on another drill may fit, so it is said which edge was taken.
+    const auto said = good(with("holes", ring("0.1")));
+    EXPECT_TRUE(says(said, "middle") && says(said, "at 10 mm, -22 mm")) << notes_of(said);
+    EXPECT_NEAR(said.board.form.holes[0].shape.radius, 0.5, 1e-6);
+}
+
+// trace: R-CAM-036.TC-6, C16
+TEST(board_import, what_the_lines_are_is_kept_with_the_board) {
+    const auto ring = [](const std::string &radius) { return R"(<circle cx="10" cy="22" r=")" + radius + R"(" fill="none" stroke="black" stroke-width="0.3"/>)"; };
+    const auto asks = [](const BoardMill &work, const json::Object &args) { return work.view("board_import", {json::Object{{"args", {args}}}}); };
+    BoardMill work;
+    const auto asked = asks(work, with("holes", ring("0.5")));
+    EXPECT_TRUE(asked.member("problem") && asked.member("problem")->member("needsLines")) << json::write(asked);
+    ASSERT_EQ(work.import(meant(with("holes", ring("0.5")), "holes", "inside")), "");
+    const auto kept = [](const BoardMill &in) {
+        const auto params = in.document().snapshot()->parts.at(0)->features.at(0)->params;
+        const auto lines = params.find("lines");
+        return lines == params.end() ? std::string() : json::write(lines->second);
+    };
+    EXPECT_EQ(kept(work), R"({"holes":{"as":"inside","file":"holes.svg"}})");
+    // A newer file of the same name is read the same way without a question, and another file is not.
+    const auto again = asks(work, with("holes", ring("0.6")));
+    EXPECT_FALSE(again.member("problem")) << json::write(again);
+    EXPECT_NEAR(*list(again, "holes")[0].member("diameter")->as<double>(), 0.9, 1e-6);
+    auto other = with("holes", ring("0.6"));
+    other.insert_or_assign("holes", file("others.svg", svg(ring("0.6"))));
+    EXPECT_TRUE(asks(work, other).member("problem"));
+    // What is chosen now counts more than what was chosen before.
+    EXPECT_NEAR(*list(asks(work, meant(with("holes", ring("0.6")), "holes", "outside")), "holes")[0].member("diameter")->as<double>(), 1.5, 1e-6);
+    // A board whose files left nothing open keeps nothing, as boards of older projects.
+    BoardMill plain;
+    ASSERT_EQ(plain.import(files(little_board())), "");
+    EXPECT_EQ(kept(plain), "");
 }

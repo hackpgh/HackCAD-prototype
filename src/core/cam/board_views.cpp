@@ -5,6 +5,7 @@
 #include "core/cam/board_commands.h"
 #include "core/cam/board_job.h"
 #include "core/cam/board_layers.h"
+#include "core/cam/board_lines.h"
 #include "core/cam/choice.h"
 #include "core/cam/copper.h"
 #include "core/cam/milled_board.h"
@@ -39,6 +40,10 @@ json::Value note_json(const LayerNote &note) {
     json::Object result{{"layer", text(note.layer)}, {"text", text(note.text)}, {"needsUnit", {note.needs_unit}}};
     if (note.at)
         result.emplace("at", json::Value{json::Object{{"x", {note.at->x}}, {"y", {note.at->y}}}});
+    if (note.needs_lines)
+        result.emplace("needsLines", json::Value{true});
+    if (!note.lines.empty())
+        result.emplace("lines", text(note.lines));
     return {std::move(result)};
 }
 
@@ -90,10 +95,12 @@ json::Array picture_of(const MilledBoard &board, const Copper &copper) {
 }
 
 json::Value board_import(const Model &model, const json::Value &args, const Stop & /*stop*/) {
-    const auto read = import_board(layers_in(*args.member("args")), model.units);
+    auto layers = layers_in(*args.member("args"));
+    recall_lines(model, layers);
+    const auto read = import_board(layers, model.units);
     if (const auto *problem = std::get_if<LayerNote>(&read))
         return {json::Object{{"problem", note_json(*problem)}}};
-    const auto &[board, notes] = std::get<ImportedBoard>(read);
+    const auto &[board, notes, chosen] = std::get<ImportedBoard>(read);
     json::Array said, holes;
     for (const auto &note : notes)
         said.push_back(note_json(note));

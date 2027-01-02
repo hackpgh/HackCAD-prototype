@@ -1,6 +1,6 @@
 // Board milling (SCR-CAM-05) and Import copper layers (DLG-CAM-07), in the whole window: the isolation of a board with a gap that no bit
-// gets through, a job from a board of the project that changed since (S2), the panel before a file is chosen (S1), files that are chosen, and the
-// height map of the isolation (DLG-CAM-06).
+// gets through, a job from a board of the project that changed since (S2), the panel before a file is chosen (S1), files that are
+// chosen, holes that are drawn as wide rings (E1, E3), and the height map of the isolation (DLG-CAM-06).
 #include "linked_board.h"
 #include "screen_states.h"
 
@@ -32,7 +32,7 @@ namespace {
 
 using namespace Qt::StringLiterals;
 
-const QString NO_FILES = u"no files"_s, MILLING = u"milling"_s, LINKED = u"linked"_s, FAR_OFF = u"far off"_s, PROBE = u"probe"_s, STANDS_OUT = u"stands out"_s, HEIGHTS = u"height map"_s;
+const QString NO_FILES = u"no files"_s, MILLING = u"milling"_s, LINKED = u"linked"_s, FAR_OFF = u"far off"_s, PROBE = u"probe"_s, STANDS_OUT = u"stands out"_s, HEIGHTS = u"height map"_s, RINGS = u"wide rings"_s;
 
 bool isStill(StartWindow &window) {
     auto &mode = *window.findChild<CamMode *>();
@@ -61,7 +61,7 @@ void openBoard(Opened &opened, const QString &state) {
     auto &boards = window->findChild<CamMode *>()->boards();
     if (state != NO_FILES)
         for (const auto &layer : {u"top"_s, u"holes"_s, u"outline"_s}) {
-            boards.files().setAskFile([path = files[layer]] { return path; });
+            boards.files().setAskFile([path = files[state == RINGS && layer == "holes"_L1 ? u"rings"_s : layer]] { return path; });
             boards.files().findChild<QToolButton *>(u"boardFile-"_s + layer)->click();
             if (!isStill(*window))
                 return;
@@ -149,7 +149,8 @@ const ScreenRegistration importing([] {
     ScreenSetup screen;
     screen.id = u"DLG-CAM-07"_s;
     screen.needsGraphics = true;
-    screen.states = screen.pictureStates = QStringList{NO_FILES};
+    screen.states = QStringList{NO_FILES, RINGS};
+    screen.pictureStates = {NO_FILES};
     screen.open = openBoard;
     return screen;
 }());
