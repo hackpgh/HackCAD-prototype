@@ -99,7 +99,7 @@ files, at 100 % and at 200 %. The screens are compared with their clauses by `te
 - **Numbers without a published source:** the gaps for Tight and Loose, the sizes of ticks and numbers of a scale, the start height of 0.6 mm and the 3/8 in for
   a tip are HackCAD's own. Try the fit in scrap.
 - **Text in a drawing file is left out** and counted: turn it into paths first. Clip paths, masks, patterns, markers, pictures, the gaps of dashed lines, style rules with more than one name, class or ID, unknown colours and the rest of a damaged path in SVG,
-  and hatches, meshes, dimensions and tilted entities in DXF are not read either. The panel names them: "not read as drawn: HATCH (2)". Compressed SVG and binary DXF files are refused.
+  and hatches, meshes, dimensions and tilted entities in DXF are not read either. The panel names them: "not read as drawn: HATCH (2)". What a DXF file hides, by a layer, by itself or on a paper layout, is not drawn and is named too, and so is a style sheet in another file. Compressed SVG and binary DXF files are refused.
 - **The limit for style sheets and copies is our own**, measured on one Mac: the worst file found took 1.5 s of computing time until it was refused. Rules beyond
   the first 20,000 of a file are not used, and the panel says so.
 - **A white shape over a black one** in an SVG is not a hole, and an outline that crosses itself is refused.
@@ -122,3 +122,4 @@ files, at 100 % and at 200 %. The screens are compared with their clauses by `te
 | 4 | 2026-12-31 | What is not read is named; `SOLID` and `TRACE` are filled shapes (#100) |
 | 5 | 2026-12-31 | Style rules, colours and damaged paths that are not read are named (#100) |
 | 6 | 2027-01-01 | A carved picture is another thing, with its own page (#98) |
+| 7 | 2027-01-02 | Hidden things of DXF files and style sheets in other files are named; `!important` has its priority (#445) |

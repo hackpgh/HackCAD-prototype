@@ -148,7 +148,7 @@ R-CAM-031 | requirements | active | pending r2 | REQ.CAM | Grayscale image to re
 R-CAM-032 | requirements | active | pending r2 | REQ.CAM | Depth map from a model or mesh
 R-CAM-033 | requirements | active | 0.2.0 r0 | REQ.CAM | Relief roughing and finishing
 R-CAM-034 | requirements | active | 0.2.0 r0 | REQ.CAM | Lost detail and relief calculation time
-R-CAM-035 | requirements | active | pending r5 | REQ.CAM | Isolation cuts around copper
+R-CAM-035 | requirements | active | pending r6 | REQ.CAM | Isolation cuts around copper
 R-CAM-036 | requirements | active | pending r6 | REQ.CAM | Board sequence: drilling, flip and outline
 R-CAM-037 | requirements | active | pending r6 | REQ.CAM | Height map for shallow cuts
 R-CAM-038 | requirements | active | pending r3 | REQ.CAM | Mill this board
@@ -245,7 +245,7 @@ R-FEAT-023 | requirements | active | 0.19.13 r1 | REQ.FEAT | Size a hole from th
 R-FEAT-024 | requirements | active | 0.19.13 r1 | REQ.FEAT | Cut a socket shaped like the part it holds
 R-FEAT-025 | requirements | active | 0.19.13 r1 | REQ.FEAT | Show the gap and test a fit before the long print
 R-FEAT-026 | requirements | active | 0.19.15 r1 | REQ.FEAT | Run a profile around picked edges
-R-FEAT-027 | requirements | active | pending r4 | REQ.FEAT | Put a drawing on a face at an exact size
+R-FEAT-027 | requirements | active | pending r5 | REQ.FEAT | Put a drawing on a face at an exact size
 R-FEAT-028 | requirements | active | 0.21.4 r1 | REQ.FEAT | Raise or engrave text and artwork
 R-FEAT-029 | requirements | active | 0.21.4 r1 | REQ.FEAT | Engrave scales and the router-table fence scale
 R-FEAT-030 | requirements | active | 0.21.0 r3 | REQ.FEAT | Join two bodies with snap fits

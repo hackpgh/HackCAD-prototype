@@ -108,11 +108,16 @@ Copper that is left out would be cut away, and copper that is invented would joi
 | DXF points, dimensions and leaders | Named | Named |
 | SVG clip paths, masks, filters, patterns, markers, dashed lines, pictures, copies from other files | Refused | Named |
 | DXF lines that are not equally wide along their way | Refused | – |
+| Lines of 0.1 mm or more that a scale stretches one way more than the other | Refused with their place | Refused when a hole depends on the width |
+| SVG lines that keep their width on the screen (`non-scaling-stroke`) under a scale | Refused with their place | Refused when a hole depends on the width |
+| DXF things on a layer that is off or frozen, hidden by themselves or on a paper layout | Not there, and named with the place of the first | The same |
+| A style sheet in another file (`xml-stylesheet`) | Refused | Named |
+| Texts | Left out, and counted in a note | The same |
 | SVG style rules with more than one name, class or ID, such as `g path`; damaged style sheets | Refused, with the selector | Named |
 | SVG colours that HackCAD does not know, such as `var(--gap)` | Refused | Named |
 | An SVG path that ends at a mistake | Refused | Named |
 | White over copper, however the file writes white | Refused with its place, except a drill mark inside a pad | – |
-| More than one colour in an SVG file | All are copper, and a note names the colours. A gap painted in a dark colour would fill the space between two nets: cut it out of the copper | – |
+| More than one colour in a file; in DXF the colour of the thing, its layer or its block | All are copper, and a note names the colours. A gap painted in a dark colour would fill the space between two nets: cut it out of the copper | – |
 | Shapes that can be seen through | Copper, with a note. Fully transparent ones are not there | – |
 
 Reading is shared with [drawings on a face](decoration.md). There the same list stands under the width, and nothing is refused.
@@ -204,6 +209,7 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 - **Each machine has to be marked** for circuit boards once, in its setup. None is marked at first, and a copy of a machine does not take the mark over.
 - **Rings of both kinds in one file**, some meant inside the line and some outside, cannot be told apart: one choice counts for the file. Split the file, or correct the sizes where it was drawn.
 - **Contours beside filled shapes or open lines** are read as traces when their line is 0.1 mm wide or more, without a question. Look at the picture and at the number of pieces of copper.
+- **Line weights of a DXF file** are not read: a line without a width in the file is the edge of copper. Entities of a hidden block are not listed one by one; the block is named.
 - **Nets are pieces of copper.** Files have no names of nets, so a trace that is broken by mistake is not found.
 - **A blank that is not flat** is known only when a member measures a [height map](height-map.md) of each side.
 
@@ -234,3 +240,4 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 | 7 | 2027-01-01 | The isolation can follow a height map (#101) |
 | 8 | 2027-01-02 | Holes drawn as wide rings: the member chooses the edge, and the board keeps it (#442) |
 | 9 | 2027-01-02 | Copper of closed lines alone: the member chooses traces or edges (#443) |
+| 10 | 2027-01-02 | Hidden things, stretched lines, lines as wide as the screen says, style sheets in other files, colours of DXF files and texts of holes and outline are said (#445) |
