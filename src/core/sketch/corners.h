@@ -72,16 +72,20 @@ std::optional<Misfit> misfit(const Sketch &sketch, const Corners &shape, const s
  */
 Edit build_corners(const Sketch &sketch, Corners wanted, std::optional<std::size_t> kept);
 
-/** Whether every shape of Sketch::corners has room for its corners as they are now. */
+/** Whether every shape of Sketch::corners has room for its corners as they are now, and they cut off its corners from inside. */
 bool corners_fit(const Sketch &sketch);
+
+/** Whether a group of corners is smaller than asked for, as no more fits. */
+bool corners_limited(const Sketch &sketch);
 
 /** The sketch with every corner sharp, while the shapes keep their groups: for a change that the corners would get in the way of. */
 std::variant<Sketch, std::string> flatten_corners(const Sketch &sketch);
 
 /**
  * The corners built again, each group with its size where it fits and the largest that does where it does not (R-SKT-036 C5).
- * `step` as with misfit().
+ * `was` is the sketch before flatten_corners(), or the same one: a corner gets the arc, line and construction arc that it had
+ * there, by their IDs, so that what was made from the shape finds it again (R-SKT-034 C10). `step` as with misfit().
  */
-std::variant<Sketch, std::string> refit_corners(const Sketch &sketch, const std::function<double(double)> &step);
+std::variant<Sketch, std::string> refit_corners(const Sketch &sketch, const Sketch &was, const std::function<double(double)> &step);
 
 } // namespace sketch

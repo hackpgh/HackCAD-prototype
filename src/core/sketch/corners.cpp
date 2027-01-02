@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <numbers>
 #include <optional>
 #include <set>
 #include <string>
@@ -278,11 +279,47 @@ std::optional<Misfit> misfit(const Sketch &sketch, const Corners &shape, const s
     return out;
 }
 
+bool corners_limited(const Sketch &sketch) {
+    return std::any_of(sketch.corners.begin(), sketch.corners.end(), [](const Corners &shape) {
+        return std::any_of(shape.groups.begin(), shape.groups.end(), [](const CornerGroup &group) { return group.largest.has_value(); });
+    });
+}
+
+namespace {
+
+/**
+ * Whether the corners still cut off what lies between their sides: after a large change of a size the solver can also meet the
+ * rules with an arc on the far side of its corner, or with the long way round.
+ */
+bool corners_inside(const Sketch &sketch, const Corners &shape, const Room &room) {
+    for (std::size_t i = 0; i < shape.corners.size(); ++i) {
+        const auto &corner = shape.corners[i];
+        if (corner.piece.empty())
+            continue;
+        const auto place = corner_place(sketch, corner);
+        for (const auto &[end, way] : {std::pair{&corner.in, &room.in[i]}, std::pair{&corner.out, &room.out[i]}})
+            if (dot(vec(*position(sketch, *end)) - place, *way) < -NEAR)
+                return false;
+        const auto *piece = sketch.find(corner.piece);
+        if (piece->kind != Kind::arc)
+            continue;
+        const auto &arc = piece->numbers;
+        const double turn = std::remainder(arc[4] - arc[3], 2 * std::numbers::pi); // below 0: more than half a turn
+        if (turn < 0 || dot(Vec{arc[0], arc[1]} - place, room.in[i] + room.out[i]) < 0)
+            return false;
+    }
+    return true;
+}
+
+} // namespace
+
 bool corners_fit(const Sketch &sketch) {
     for (const auto &shape : sketch.corners) {
         if (!corners_whole(sketch, shape))
             continue;
         const Room room(sketch, shape);
+        if (!corners_inside(sketch, shape, room))
+            return false;
         for (const auto &side : room.sides) {
             double taken = 0;
             for (const auto end : {side.from, side.to})

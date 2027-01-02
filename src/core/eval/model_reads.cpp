@@ -11,6 +11,7 @@
 #include "core/eval/model_shells.h"
 #include "core/naming/names.h"
 #include "core/params/conditions.h"
+#include "core/sketch/corners.h"
 #include "core/sketch/regions.h"
 #include "core/sketch/sketch.h"
 
@@ -127,8 +128,10 @@ json::Value regions_json(Step &step, const core::Feature &drawing, const json::A
         const auto region = std::find_if(found.list.begin(), found.list.end(),
                                          [&](const sketch::Region &one) { return text && one.name == *text; });
         if (region == found.list.end()) {
-            refuse(step, kernel::Error::lost_reference,
-                   "The region " + (text ? *text : std::string("?")) + " of " + drawing.name + " is not there any longer.");
+            auto reason = "The region " + (text ? *text : std::string("?")) + " of " + drawing.name + " is not there any longer.";
+            if (sketch::corners_limited(std::get<sketch::Sketch>(read)))
+                reason += " Its corners are larger than fits: make them smaller, or the sketch larger.";
+            refuse(step, kernel::Error::lost_reference, reason);
             return {};
         }
         if (!region->letters.empty()) {

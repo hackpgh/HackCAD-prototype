@@ -65,6 +65,15 @@ void free_corners(Sketch &sketch, const Corners &shape) {
     drop_repeated_joins(sketch, [](const Constraint &) { return true; });
 }
 
+/** The corner of a sketch that has a point; null when there is none. */
+const Corner *corner_at(const Sketch &sketch, const std::string &point) {
+    for (const auto &shape : sketch.corners)
+        for (const auto &corner : shape.corners)
+            if (corner.point == point)
+                return &corner;
+    return nullptr;
+}
+
 /** Puts what is known about the whole of a side that gets shorter on the points at its ends, as the fillet does. */
 void move_side_rules(Sketch &sketch, const std::string &line, const LineEnds &ends) {
     const Ref whole{line, Spot::whole};
@@ -139,7 +148,7 @@ struct Work {
     Corners wanted;
     std::map<std::string, Constraint> before; ///< The rules as they were, for the labels of the size rules.
     std::vector<std::string> touched, old;
-    std::map<std::string, Kind> reusable; ///< Pieces that may keep their IDs.
+    std::vector<std::map<Kind, std::string>> own; ///< The pieces that each corner had: it keeps their IDs (R-SKT-034 C10).
     std::map<std::string, LineEnds> lines;
     std::set<std::string> full; ///< The sides the corners take all of.
     std::vector<Built> built;
@@ -153,20 +162,18 @@ struct Work {
     void rule(const char *type, std::vector<Ref> refs, std::optional<double> value = {}) {
         made.constraints.push_back({new_rule(made), type, std::move(refs), value, {}, true});
     }
-    /** An ID for a piece of this kind: an old one when there is one, else a new one. */
-    std::string piece_id(Kind kind) {
-        for (auto found = reusable.begin(); found != reusable.end(); ++found)
-            if (found->second == kind) {
-                auto id = found->first;
-                reusable.erase(found);
-                return id;
-            }
-        return new_entity(made, kind);
+    /** An ID for a piece of this kind at a corner: the one it had, else a new one; never that of another corner. */
+    std::string piece_id(std::size_t corner, Kind kind) {
+        const auto had = own[corner].find(kind);
+        return had != own[corner].end() && !made.find(had->second) ? had->second : new_entity(made, kind);
     }
 };
 
-/** Gives each corner a point, takes the old pieces out and frees what held the old corners. */
-void take_old_pieces(Work &work, const Sketch &sketch) {
+/**
+ * Gives each corner a point, takes the old pieces out and frees what held the old corners. What a corner was made of is in
+ * the sketch, or, while the corners were sharp for a change, in `was`, the sketch before that.
+ */
+void take_old_pieces(Work &work, const Sketch &sketch, const Sketch &was) {
     auto &made = work.made;
     for (const auto &rule : sketch.constraints)
         work.before.emplace(rule.id, rule);
@@ -177,14 +184,18 @@ void take_old_pieces(Work &work, const Sketch &sketch) {
             made.entities.push_back({corner.point, Kind::point, {place.x, place.y}, true});
         }
         work.touched.push_back(corner.point);
-        for (auto *piece : {&corner.piece, &corner.help})
-            if (!piece->empty()) {
-                if (const auto *entity = sketch.find(*piece)) {
-                    work.old.push_back(*piece);
-                    work.reusable.emplace(*piece, entity->kind);
-                }
-                piece->clear();
+        auto &own = work.own.emplace_back();
+        for (auto *piece : {&corner.piece, &corner.help}) {
+            if (const auto *entity = sketch.find(*piece)) {
+                work.old.push_back(*piece);
+                own.emplace(entity->kind, *piece);
             }
+            piece->clear();
+        }
+        if (const auto *before = corner_at(was, corner.point); before && own.empty())
+            for (const auto *piece : {&before->piece, &before->help})
+                if (const auto *entity = was.find(*piece))
+                    own.emplace(entity->kind, *piece);
     }
     drop(work.out, work.old);
     free_corners(made, work.wanted);
@@ -240,14 +251,14 @@ Built build_piece(Work &work, const Room &room, std::size_t i, const Vec &a, con
     if (finish == Finish::round) {
         const double half = std::atan(room.half_tan[i]);
         const auto middle = place + unit(room.in[i] + room.out[i]) * (work.size_of(corner) / std::sin(half));
-        corner.piece = work.piece_id(Kind::arc);
+        corner.piece = work.piece_id(i, Kind::arc);
         Entity arc{corner.piece, Kind::arc, {}};
         const bool from_a = arc_between(middle, a, b, arc.numbers);
         made.entities.push_back(std::move(arc));
         now = {{corner.piece, from_a ? Spot::start : Spot::end}, {corner.piece, from_a ? Spot::end : Spot::start}, corner.piece};
     } else if (finish == Finish::chamfer) {
-        corner.piece = work.piece_id(Kind::line);
-        corner.help = new_entity(made, Kind::arc);
+        corner.piece = work.piece_id(i, Kind::line);
+        corner.help = work.piece_id(i, Kind::arc);
         made.entities.push_back({corner.piece, Kind::line, {a.x, a.y, b.x, b.y}});
         Entity help{corner.help, Kind::arc, {}, true};
         const bool from_a = arc_between(place, a, b, help.numbers);
@@ -344,24 +355,14 @@ void size_groups(Work &work) {
     }
 }
 
-/** Builds the shape again from `shape` and takes the result into `made`; the reason when it is refused. */
-std::optional<std::string> rebuild(Sketch &made, const Corners &shape, std::size_t i) {
-    auto built = build_corners(made, shape, i);
-    if (auto *refused = std::get_if<Refused>(&built))
-        return refused->why;
-    made = std::get<Edited>(std::move(built)).sketch;
-    return std::nullopt;
-}
-
-} // namespace
-
-Edit build_corners(const Sketch &sketch, Corners wanted, std::optional<std::size_t> kept) {
+/** Does what build_corners() does; `was` is the sketch as it was before its corners were made sharp for a change, else the same. */
+Edit built_from(const Sketch &sketch, Corners wanted, std::optional<std::size_t> kept, const Sketch &was) {
     if (!corners_whole(sketch, wanted) && !std::all_of(wanted.corners.begin(), wanted.corners.end(), [&](const Corner &corner) {
             return sketch.find(corner.in.entity) && sketch.find(corner.out.entity);
         }))
         return Refused{"This shape has changed; pick it again"};
     Work work{sketch, std::move(wanted)};
-    take_old_pieces(work, sketch);
+    take_old_pieces(work, sketch, was);
     rejoin_sides(work);
     const Room room(work.made, work.wanted);
     shorten_sides(work, room);
@@ -379,6 +380,21 @@ Edit build_corners(const Sketch &sketch, Corners wanted, std::optional<std::size
     return std::move(work.out);
 }
 
+/** Builds the shape again from `shape` and takes the result into `made`; the reason when it is refused. */
+std::optional<std::string> rebuild(Sketch &made, const Corners &shape, std::size_t i, const Sketch &was) {
+    auto built = built_from(made, shape, i, was);
+    if (auto *refused = std::get_if<Refused>(&built))
+        return refused->why;
+    made = std::get<Edited>(std::move(built)).sketch;
+    return std::nullopt;
+}
+
+} // namespace
+
+Edit build_corners(const Sketch &sketch, Corners wanted, std::optional<std::size_t> kept) {
+    return built_from(sketch, std::move(wanted), kept, sketch);
+}
+
 std::variant<Sketch, std::string> flatten_corners(const Sketch &sketch) {
     auto made = sketch;
     for (std::size_t i = 0; i < made.corners.size(); ++i) {
@@ -388,14 +404,14 @@ std::variant<Sketch, std::string> flatten_corners(const Sketch &sketch) {
         const auto groups = sharp.groups;
         for (auto &group : sharp.groups)
             group.finish = Finish::sharp;
-        if (const auto why = rebuild(made, sharp, i))
+        if (const auto why = rebuild(made, sharp, i, sketch))
             return *why;
         made.corners[i].groups = groups;
     }
     return made;
 }
 
-std::variant<Sketch, std::string> refit_corners(const Sketch &sketch, const std::function<double(double)> &step) {
+std::variant<Sketch, std::string> refit_corners(const Sketch &sketch, const Sketch &was, const std::function<double(double)> &step) {
     auto made = sketch;
     std::erase_if(made.corners, [&](const Corners &shape) { return !corners_whole(made, shape); });
     for (std::size_t i = 0; i < made.corners.size(); ++i) {
@@ -412,7 +428,7 @@ std::variant<Sketch, std::string> refit_corners(const Sketch &sketch, const std:
             if (const auto wrong = misfit(made, so_far, group.letter, group.finish, group.size, step))
                 group.largest = wrong->largest;
         }
-        if (const auto why = rebuild(made, shape, i))
+        if (const auto why = rebuild(made, shape, i, was))
             return *why;
     }
     return made;

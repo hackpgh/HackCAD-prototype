@@ -20,6 +20,7 @@
 #include <map>
 #include <numbers>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <variant>
@@ -58,6 +59,57 @@ bool put_in_patterns(sketch::Sketch &sketch, const std::map<std::string, double>
     if (differs)
         sketch::arrange(sketch);
     return differs;
+}
+
+/** Gives the groups of corners of a sketch their new sizes; false when nothing changed. */
+bool put_in_corners(sketch::Sketch &sketch, const std::map<std::string, double> &sizes) {
+    bool differs = false;
+    for (auto &shape : sketch.corners)
+        for (auto &group : shape.groups) {
+            const auto found = sizes.find(group.rule);
+            if (found == sizes.end() || group.finish == sketch::Finish::sharp || std::abs(found->second - group.size) < 1e-9)
+                continue;
+            group.size = found->second;
+            group.largest.reset(); // what fits is found again
+            differs = true;
+        }
+    return differs;
+}
+
+/** Gives the dimensions, corners and patterns of a sketch their new sizes, and solves nothing yet; false when nothing changed. */
+bool put_in(sketch::Sketch &sketch, const std::map<std::string, double> &sizes) {
+    std::set<std::string> limited; // groups whose corners are smaller than asked for, as no more fits: nothing new
+    bool differs = put_in_corners(sketch, sizes);
+    for (const auto &shape : sketch.corners)
+        for (const auto &group : shape.groups)
+            if (group.largest)
+                limited.insert(group.rule);
+    std::vector<sketch::Constraint> turned;
+    for (auto &rule : sketch.constraints) {
+        const auto found = sizes.find(rule.id);
+        if (found == sizes.end() || !rule.value || !rule.driving || limited.contains(rule.id))
+            continue;
+        // The size says how far, and the sign to which side, which stays.
+        const double value = std::copysign(rule.type == "angle" ? found->second * DEGREE : found->second, *rule.value);
+        if (std::abs(value - *rule.value) < 1e-9)
+            continue;
+        rule.value = value;
+        differs = true;
+        turned.push_back(rule);
+    }
+    if (put_in_patterns(sketch, sizes))
+        differs = true;
+    for (const auto &rule : turned)
+        sketch::lead(sketch, rule); // a polygon keeps its place and shape while its angle changes (R-SKT-058)
+    return differs;
+}
+
+/** A sketch with its rules met; refused when they cannot be. */
+std::variant<sketch::Sketch, Refusal> solved(const sketch::Sketch &sketch) {
+    auto result = sketch::solve(sketch);
+    if (result.status != sketch::Status::solved)
+        return Refusal{"The rules of this sketch don't allow these sizes"};
+    return std::move(result.sketch);
 }
 
 } // namespace
@@ -201,40 +253,27 @@ std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::st
             copy.params[field] = json::Value{size};
         return copy;
     }
-    auto sketch = drawing(feature);
-    if (!sketch)
+    const auto was = drawing(feature);
+    if (!was)
         return std::nullopt;
-    bool differs = false;
-    std::vector<sketch::Constraint> turned;
-    for (auto &rule : sketch->constraints) {
-        const auto found = sizes.find(rule.id);
-        if (found == sizes.end() || !rule.value || !rule.driving)
-            continue;
-        // The size says how far, and the sign to which side, which stays.
-        const double value = std::copysign(rule.type == "angle" ? found->second * DEGREE : found->second, *rule.value);
-        if (std::abs(value - *rule.value) < 1e-9)
-            continue;
-        rule.value = value;
-        differs = true;
-        turned.push_back(rule);
-    }
-    if (put_in_patterns(*sketch, sizes))
-        differs = true;
-    if (!differs)
+    auto sketch = *was;
+    if (!put_in(sketch, sizes))
         return std::nullopt;
-    for (const auto &rule : turned)
-        sketch::lead(*sketch, rule); // a polygon keeps its place and shape while its angle changes (R-SKT-058)
-    if (auto cornered = sketch_commands::resized_corners(*sketch, corner_step(display))) {
-        sketch = std::move(cornered); // the corners are built again for the new sizes (R-SKT-036 C5)
-    } else {
-        auto solved = sketch::solve(*sketch);
-        if (solved.status == sketch::Status::solved)
-            sketch = std::move(solved.sketch);
-        else
-            sketch::lay(*sketch);
-    }
-    sketch::measure(*sketch);
-    return sketch_commands::with_drawing(feature, *sketch);
+    // As a size that is typed: where corners are in the way they are made sharp first and built again (R-SKT-036 C5).
+    auto made = sketch_commands::with_corners(
+        *was,
+        [&](const sketch::Sketch &sharp) {
+            auto changed = sharp;
+            put_in(changed, sizes);
+            return solved(changed);
+        },
+        solved(sketch), corner_step(display));
+    if (auto *done = std::get_if<sketch::Sketch>(&made))
+        sketch = std::move(*done);
+    else
+        sketch::lay(sketch);
+    sketch::measure(sketch);
+    return sketch_commands::with_drawing(feature, sketch);
 }
 
 std::optional<double> size_of(const Feature &feature, const std::string &field) {

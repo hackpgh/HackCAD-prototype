@@ -293,13 +293,10 @@ Changed with_corners(const sketch::Sketch &was, const std::function<Changed(cons
     if (was.corners.empty())
         return made;
     if (auto *done = std::get_if<sketch::Sketch>(&made)) {
-        const bool wrong = std::any_of(done->corners.begin(), done->corners.end(), [](const sketch::Corners &shape) {
-            return std::any_of(shape.groups.begin(), shape.groups.end(), [](const auto &group) { return group.largest.has_value(); });
-        });
-        if (sketch::corners_fit(*done) && !wrong)
+        if (sketch::corners_fit(*done) && !sketch::corners_limited(*done))
             return made;
         if (sketch::corners_fit(*done)) {
-            auto refitted = sketch::refit_corners(*done, step);
+            auto refitted = sketch::refit_corners(*done, *done, step);
             if (auto *again = std::get_if<sketch::Sketch>(&refitted))
                 return std::move(*again);
             return made;
@@ -316,33 +313,10 @@ Changed with_corners(const sketch::Sketch &was, const std::function<Changed(cons
     auto again = change(std::get<sketch::Sketch>(flat));
     if (!std::holds_alternative<sketch::Sketch>(again))
         return failed();
-    auto refitted = sketch::refit_corners(std::get<sketch::Sketch>(again), step);
+    auto refitted = sketch::refit_corners(std::get<sketch::Sketch>(again), was, step);
     if (auto *done = std::get_if<sketch::Sketch>(&refitted))
         return std::move(*done);
     return failed();
-}
-
-std::optional<sketch::Sketch> resized_corners(const sketch::Sketch &sketch, const std::function<double(double)> &step) {
-    if (sketch.corners.empty())
-        return std::nullopt;
-    auto sized = sketch;
-    for (auto &shape : sized.corners)
-        for (auto &group : shape.groups) {
-            const auto rule = std::find_if(sized.constraints.begin(), sized.constraints.end(), [&](const auto &one) { return one.id == group.rule; });
-            if (group.finish == sketch::Finish::sharp || rule == sized.constraints.end() || !rule->value)
-                continue;
-            if (std::abs(std::abs(*rule->value) - sketch::applied(group)) > 1e-9) {
-                group.size = std::abs(*rule->value);
-                group.largest.reset();
-            }
-        }
-    auto flat = sketch::flatten_corners(sized);
-    if (!std::holds_alternative<sketch::Sketch>(flat))
-        return std::nullopt;
-    auto refitted = sketch::refit_corners(std::get<sketch::Sketch>(flat), step);
-    if (!std::holds_alternative<sketch::Sketch>(refitted))
-        return std::nullopt;
-    return std::get<sketch::Sketch>(std::move(refitted));
 }
 
 } // namespace sketch_commands

@@ -34,12 +34,6 @@ std::variant<sketch::Sketch, Refusal> with_corners(const sketch::Sketch &was,
                                                    const std::function<std::variant<sketch::Sketch, Refusal>(const sketch::Sketch &)> &change,
                                                    std::variant<sketch::Sketch, Refusal> made, const std::function<double(double)> &step);
 
-/**
- * A sketch whose dimensions have new values from their formulas: the groups of corners whose dimension changed take the new
- * size, and the corners are built again. Nothing when the sketch has no corners set or they cannot be built.
- */
-std::optional<sketch::Sketch> resized_corners(const sketch::Sketch &sketch, const std::function<double(double)> &step);
-
 } // namespace core::sketch_commands
 
 namespace core::sketch_views {
