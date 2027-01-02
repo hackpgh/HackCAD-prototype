@@ -374,7 +374,7 @@ R-SKT-030 | requirements | active | 0.2.0 r0 | REQ.SKT | Distances to a slot go 
 R-SKT-031 | requirements | active | 0.10.27 r3 | REQ.SKT | Driving and reference dimensions
 R-SKT-032 | requirements | active | 0.10.34 r1 | REQ.SKT | Dimensions are laid out like a technical drawing
 R-SKT-033 | requirements | active | 0.10.34 r1 | REQ.SKT | Guided and Standard dimension labels
-R-SKT-034 | requirements | active | 0.10.36 r1 | REQ.SKT | Corner groups: one value for many corners
+R-SKT-034 | requirements | active | pending r2 | REQ.SKT | Corner groups: one value for many corners
 R-SKT-035 | requirements | active | 0.10.36 r1 | REQ.SKT | The Corners panel and the corner badges
 R-SKT-036 | requirements | active | 0.10.36 r1 | REQ.SKT | A corner that is too large names the largest that fits
 R-SKT-037 | requirements | active | 0.17.2 r2 | REQ.SKT | Pick a part's named features to project

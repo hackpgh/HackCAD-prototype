@@ -28,7 +28,7 @@ The panel and the badges change nothing themselves. Both work on one `SketchCorn
 | `src/core/sketch/sketch.h` | `Finish` (round, chamfer, sharp); `Corner` (its point, the lines in and out, its piece, its help arc, its group); `CornerGroup` (letter, finish, size, rule, largest); `Sketch::corners`, one entry for each shape whose corners were set |
 | `src/core/sketch/corners.h` | `find_corners()`: the closed shape of a line, with at least three corners. `presets()`, `corner_names()`, `where()`, `misfit()`, `build_corners()`, `flatten_corners()`, `refit_corners()` |
 | `src/core/sketch/corner_room.h`, `corner_build.cpp` | How much of each side the corners take, and the shape built again from its corner points |
-| `src/core/sketch/corner_commands.h` | The command `set_corners`, the view `sketch_corners`, `with_corners()` and `resized_corners()`, and `corner_step()` |
+| `src/core/sketch/corner_commands.h` | The command `set_corners`, the view `sketch_corners`, `with_corners()`, and `corner_step()` |
 | `src/shell/sketch_corners.h` | `SketchCorners`: the corners that are read, the corners that are chosen, the changes, and the badges as a `ViewLayer` |
 | `src/shell/corners_panel.h` | `CornersPanel`: the map, the chips, the rows of the groups, Own value and Make equal |
 
@@ -38,6 +38,7 @@ A corner is a place where two lines meet. The round or chamfer between those lin
 
 A group is **one radius dimension** on one of its corners, plus **equal rules** from that corner to each other corner of the group (R-SKT-034 C1). The distance of a chamfer is the radius of a construction arc about its corner point, so a chamfer is measured in the same way as a round. Sharp corners have neither.
 `build_corners()` always builds a shape again from its corner points: it removes the old pieces, dimensions and rules, and draws the new ones. So a change of the groups is one undo step and leaves nothing behind.
+A corner that had a piece of the same kind before gets one with the same ID, also when the shape was made sharp for the change in between (R-SKT-034 C10, since #455). The names of the regions are made from these IDs, so a body finds its outline again. A corner never takes the ID of another corner.
 
 ## The command `set_corners`
 
@@ -54,7 +55,9 @@ Every change goes through `misfit()` first. Two corners may share all of a side 
 ## When the sketch changes
 
 - **A change of a line.** `with_sketch()` runs every change of the sketch through `with_corners()`. If the corners get in the way, the change is made to the shape with sharp corners (`flatten_corners()`), and the corners are built again with `refit_corners()`. Each group keeps its size where it fits. Where it does not fit, it takes the largest size that does, and the group keeps `largest`: its row says "Largest that fits", and its badges are red (R-SKT-036 C5).
-- **A change of a parameter.** `with_sizes()` calls `resized_corners()`. The groups whose dimension changed take the new size, and the corners are built again.
+- **A change of a parameter.** `with_sizes()` sends the new sizes through the same `with_corners()` (since #455). Where the corners fit, the sketch is solved as it is, so rules on an arc of a corner stay, such as a hole on its centre. Before #455 the shape was made sharp with the new sizes but the old lines, which removed the dimensions as no longer true.
+- **What is accepted from the solver.** `corners_fit()` looks at the room on each side, and whether each corner still cuts off the inside of the shape. After a very large change the solver can meet all rules with an arc on the far side of its corner; then the shape is made sharp and its corners are built again.
+- **A body without its region.** When corners take a whole side, the outline has one piece less, and a step made from it does not find its region. Its reason then says that the corners are larger than fits (`corners_limited()`, R-SKT-034 C11).
 
 ## In the window
 
@@ -73,12 +76,16 @@ Every change goes through `misfit()` first. Two corners may share all of a side 
 | Test | What it checks |
 |---|---|
 | `sketch_corners.*` in `tests/core/sketch_corners_test.cpp` | R-SKT-034 TC-1, TC-2, TC-3, TC-5 and C7, R-SKT-035 TC-4, R-SKT-036 TC-1 to TC-4: the handheld outline step by step, round, chamfer and sharp, an L with two presets and six corners, one undo step, too large refused with what fits, a whole side, a triangle in a project of two decimals, a later size that makes a group wrong, open outlines and circles, one row in the list of rules |
+| `sketch_corners_kept.*` in `tests/core/sketch_corners_kept_test.cpp` | R-SKT-034 TC-6 to TC-8: a body with rounded and with chamfered corners follows its parameters, with undo, redo, saving and opening; no room for the corners and room again; widths from 17 to 1000 mm in any order; a hole on the centre of a corner |
 | `viewport_corners_test`, partly also at 200 % | R-SKT-035 TC-1 to TC-5, R-SKT-036 TC-1, R-SKT-034 TC-4: groups on the map and with the badges, letters and colours, open outlines and circles, keys and names, the refusal in the panel, one row for each group. Needs a graphics device, no display |
 | `screens_test` | SCR-SKETCH-03 E1 to E5, E7 with two corners chosen, and pictures of a size that is too large and of an open outline |
 | `sketch` example and walk | `set_corners` and `sketch_corners` in `tests/core/examples/sketch.h` and `tests/core/walks/sketch.h` |
 
 ## Known limits
 
+- **Another finish makes another piece.** Round to Chamfer or Sharp gives the corner another arc or line, so a body made from the outline has to be given its region again.
+- **Rules on an arc of a corner** are lost when the corners are built again: with every change in the Corners panel, and when a change leaves too little room. They stay while a size changes and the corners fit.
+- **Projects that lost a dimension or a region** to the fault of #455 are opened as they were saved. Nothing is repaired: the dimension or the region has to be set again.
 - **The line that names the corners** is cut off for a hexagon (queued, #350).
 - **Letters.** A group of corners and a set of equal sizes ([two styles](dimensions.md#two-styles)) may both have the letter A.
 - **Colours.** The sixth colour, dark red, is close to the red of a corner that does not fit.
