@@ -1,3 +1,3 @@
-This dialog cuts an opening for every button and stick on a board, or for every port that meets the picked shell. A live section shows how the switch, the cap and the opening stack up.
+This dialog cuts an opening for every button and stick on a board, for every port that meets the picked shell, or a window for the picture of every display. A live section shows how the switch, the cap and the opening stack up.
 
-A wrong opening is found out after hours of printing, so the dialog says what it has checked and what it has not. The rows for ports (E9) take the place of the controls, the cap, the clearance and the section; they look as in the enclosure dialog (DLG-ELEC-03).
+A wrong opening is found out after hours of printing, so the dialog says what it has checked and what it has not. The rows for ports (E9) take the place of the controls, the cap, the clearance and the section; they look as in the enclosure dialog (DLG-ELEC-03). For displays only the list, the clearance and the chamfer are there, because a window has no cap. It lies around the middle of the picture, which on many displays is not the middle of the glass.

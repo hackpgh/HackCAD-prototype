@@ -880,7 +880,7 @@ VStack(alignment: .leading, spacing: 18) {
 | File picker | `.kicad_pcb`, `.step`, `.stp` | shown under the cards once the card for KiCad is picked: the line "Pick a .kicad_pcb, .step or .stp file" and Browse…; Continue and a double click on the card open the same file window; the file is read at once in the background, while the line names the file, and the board is linked when it is read; Cancel stops the reading |
 | Proto board types | "Breadboard" ("Full", "Half", "Mini"), "Perfboard", "Stripboard", "Bus-pattern board" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too |
 | Size fields | "Columns" and "Rows" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18 |
-| Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page. A board from a photo is not built yet (#124) |
+| Reference board routes | — | there is nothing to choose here: Continue opens DLG-ELEC-07, where the measurements are typed or taken from a photo (DLG-ELEC-07.E9) |
 | Add board | — | takes the place of Continue while Proto board is picked and creates the proto board; the button is disabled until a type and a valid size are chosen, and the line beside it says which is missing |
 
 </div>
@@ -1089,9 +1089,9 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 
 **Purpose.**
 
-This dialog cuts an opening for every button and stick on a board, or for every port that meets the picked shell. A live section shows how the switch, the cap and the opening stack up.
+This dialog cuts an opening for every button and stick on a board, for every port that meets the picked shell, or a window for the picture of every display. A live section shows how the switch, the cap and the opening stack up.
 
-A wrong opening is found out after hours of printing, so the dialog says what it has checked and what it has not. The rows for ports (E9) take the place of the controls, the cap, the clearance and the section; they look as in the enclosure dialog (DLG-ELEC-03).
+A wrong opening is found out after hours of printing, so the dialog says what it has checked and what it has not. The rows for ports (E9) take the place of the controls, the cap, the clearance and the section; they look as in the enclosure dialog (DLG-ELEC-03). For displays only the list, the clearance and the chamfer are there, because a window has no cap. It lies around the middle of the picture, which on many displays is not the middle of the glass.
 
 **Mockup.**
 
@@ -1123,7 +1123,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selec
     Label("Cutout").bold()
     HBoxLayout(spacing: 6) { Label("Openings for").bold(); Callout(7) }
     VBoxLayout(spacing: 5) {
-      ComboBox(items: ["From board", "Ports"], currentText: "From board")
+      ComboBox(items: ["From board", "Ports", "Displays"], currentText: "From board")
       ComboBox(items: ["Controller board"], currentText: "Controller board")
       HBoxLayout(spacing: 6) { Label("Shell"); Label("Front shell"); Spacer() }
     }
@@ -1159,6 +1159,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selec
     }
     .id("E4")
     Separator()
+    HBoxLayout(spacing: 6) { Label("For displays:"); PushButton("Measure my display").id("E11"); Callout(11); Spacer() }
     HBoxLayout(spacing: 6) { Label("Stick travel:"); Text("✓ Full travel").foregroundStyle(.green).id("E5"); Callout(5); Spacer() }
     HBoxLayout(spacing: 6) { VBoxLayout(spacing: 3) { Label("Print one opening first.") }.id("E10"); Callout(10); Spacer() }
     Spacer()
@@ -1177,8 +1178,9 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selec
 - state cap below the surface: → amber "The cap is 0.3 mm below the case. Use a taller cap or a thinner shell."
 - state openings touch: less than 0.8 mm of wall between two openings → both rows are amber with the distance
 - state height not typed: the opening is made, and the section asks for the height of the cap
-- state no board: the project has no board with controls or ports → the hint bar says what to place first, and OK is disabled
+- state no board: the project has no board with controls, ports or a display → the hint bar says what to place first, and OK is disabled
 - state not under the shell, or an opening that reaches over an edge or into another hole: the row says so in amber
+- state no display: for displays, when the picked board has none or none is there → "The library knows no display here. Measure yours: it takes seven readings." above E11
 
 **Elements.**
 
@@ -1186,23 +1188,24 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selec
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Controls of the board | the buttons, switches and sticks on the board | a list with a tick for each opening, in the order of the parts; "One cap for the whole D-pad" makes one row of the four |
-| Clearance | "Clearance: cap size +" | a value field, 0.4 mm by default, over the full width of the cap; changes the preview and the section at once |
+| Controls of the board | the buttons, switches and sticks on the board, or its displays | a list with a tick for each opening, in the order of the parts; "One cap for the whole D-pad" makes one row of the four; the row of a display says the size of its window, such as "window 108 mm × 64.8 mm" |
+| Clearance | "Clearance: cap size +" | a value field, 0.4 mm by default, over the full width of the cap; changes the preview and the section at once; for displays it reads "Clearance: picture +" and is 0 mm by default |
 | Chamfer | "Chamfer:" | a value field, 0.6 mm by default; 0 for none |
 | Stack-up section | the control picked in E1 | switch, cap and opening in section, with their sizes, and how far the cap stands above the case |
 | Stick travel | the stick's opening | "✓ Full travel" in green, or the angle at which it touches |
 | Preview | all openings on the shell | dashed |
-| Openings for | "From board" for its controls, "Ports" for its ports; the board, and the part that the openings go into | one board alone is picked already |
+| Openings for | "From board" for its controls, "Ports" for its ports, "Displays" for the pictures of its displays; the board, and the part that the openings go into | one board alone is picked already |
 | Cap | "Round", "Cross" or "Stick", and the sizes of the cap picked in E1 | the library has no caps, so the member types them; "Use this size for all round caps without one" fills the others; neck, cap thickness, pivot height and full tilt for a stick only |
 | Openings | for ports: one row per port with the size of its opening, and a row for the finger notch under a card socket | as in the enclosure dialog |
 | What is checked | a text | what was checked against the shell, and what the member has to measure or try |
+| Measure my display | a button under the list of displays, only for displays | opens DLG-ELEC-08; the display is in the project afterwards and can be picked as the board |
 
 </div>
 
 **Entry and exit.**
 
 - entry: Cutout in the toolbar, then a click on the board and on the shell
-- exit: OK adds one Cutout feature that follows the controls or ports; its step opens the same settings
+- exit: OK adds one Cutout feature that follows the controls, ports or displays; its step opens the same settings
 
 ### DLG-ELEC-05 Export config { #dlg-elec-05 }
 
@@ -1403,7 +1406,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **Kind:** — · **Use cases:** [UC-ELEC-07](#uc-elec-07) · **Status:** draft
 
-**Purpose.** This dialog describes a board that is not in the library, either by typing its measurements or by tracing a phone photo taken over a ruler.
+**Purpose.** This dialog describes a board that is not in the library, by typing its measurements. A button fills them in from a phone photo that was taken over a ruler: it opens a window of its own, because tracing needs room. The ruler gives the scale while tracing, and the true length of the board, typed at the end, gives the sizes. HackCAD finds no outlines by itself.
 
 **Mockup.**
 
@@ -1433,7 +1436,7 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 } right: {
   VBoxLayout(spacing: 8) {
     Label("Reference board").bold()
-    SegmentedControl(items: ["Type measurements", "Board from photo"], selection: "Type measurements")
+    HBoxLayout(spacing: 5) { PushButton("Board from a photo…").id("E9"); Callout(9); Spacer() }
     HBoxLayout(spacing: 6) { Label("Size").bold(); Callout(1) }
     VBoxLayout(spacing: 5) {
       HBoxLayout(spacing: 5) { Label("Length:"); LineEdit("100 mm"); Label("Width:"); LineEdit("70 mm") }
@@ -1464,24 +1467,29 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
   RollbackBar()
 }
 } states: {
-  OtherState(when: "The page Board from photo", width: 860) {
+  OtherState(when: "The window Board from a photo", width: 860) {
     HStack(alignment: .top, spacing: 16) {
-      Image("DLG-ELEC-07/photo.svg").resizable().frame(width: 470, height: 270).id("E6")
+      VStack(alignment: .leading, spacing: 8) {
+        Image("DLG-ELEC-07/photo.svg").resizable().frame(width: 470, height: 270).id("E5")
+        HBoxLayout(spacing: 6) { PushButton("Open photo…"); Label("controller.jpg"); Spacer(); PushButton("Zoom out"); PushButton("Zoom in"); PushButton("Whole photo"); Callout(5) }
+        Text("Take the photo from straight above, with a ruler beside the board.").font(.caption).foregroundStyle(.secondary)
+      }
+      .frame(width: 480)
       VBoxLayout(spacing: 9) {
-        HBoxLayout(spacing: 6) {
-          VBoxLayout(spacing: 6) {
-            Text("Take the photo from straight above, with a ruler beside the board.")
-            HBoxLayout(spacing: 6) { LineEdit("controller.jpg"); PushButton("Browse…") }
-          }
-          .id("E5")
-          Callout(5)
-        }
-        HBoxLayout(spacing: 6) { Label("Ruler line:"); LineEdit("100 mm") }
-        HBoxLayout(spacing: 6) { Label("Trace:"); HBoxLayout(spacing: 2) { PushButton("Outline", checked: true); PushButton("Hole"); PushButton("Port") }.id("E7"); Callout(7); Spacer() }
+        HBoxLayout(spacing: 6) { PushButton("Ruler line"); Callout(6); Spacer() }
+        HBoxLayout(spacing: 6) { Label("Length on the ruler"); LineEdit("100 mm") }.id("E6")
+        HBoxLayout(spacing: 6) { HBoxLayout(spacing: 2) { PushButton("Outline", checked: true); PushButton("Hole"); PushButton("Port") }.id("E7"); Callout(7); Spacer() }
         Separator()
-        Text("You traced 98.6 mm. Type the real length.")
-        HBoxLayout(spacing: 6) { Label("True size:"); LineEdit("100 mm").state(.focused).id("E8"); Callout(8) }
-        CheckBox("Keep the photo")
+        VBoxLayout(spacing: 6) {
+          Text("You traced 98.6 mm. Type the real length.")
+          HBoxLayout(spacing: 6) { Label("True size"); LineEdit("100 mm").state(.focused); Callout(8) }
+        }
+        .id("E8")
+        Text("The board is 100 mm × 70 mm. 2 holes, 1 port")
+        Separator()
+        CheckBox("Keep the photo in the project")
+        Text("It is stored without the place, the date and the camera, which are in most photos.").font(.caption).foregroundStyle(.secondary)
+        HBoxLayout(spacing: 6) { Spacer(); PushButton("Cancel"); PushButton("Use these measurements", default: true) }
       }
       .frame(maxWidth: .infinity)
     }
@@ -1492,8 +1500,9 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 **States.**
 
 - state hole off the board: → a sentence names the hole and its place, such as "Hole 1 is outside the board", and OK is disabled
-- state no scale yet: → trace tools are disabled with "Mark the ruler first." Not built yet (#124)
-- state ruler and true size disagree by more than 3%: → "The photo may be tilted. Check the ruler line." ; the typed size is used. Not built yet (#124)
+- state no scale yet: → trace tools are disabled with "Mark the ruler first."
+- state ruler and true size disagree by more than 3%: → "The photo may be tilted. Check the ruler line." ; the typed size is used
+- state photo refused: a damaged or far too large file, or one that is no photo → a sentence says why, and the photo that was open stays; the window can be used while a photo is read
 
 **Elements.**
 
@@ -1505,10 +1514,11 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 | Mounting holes | "None" to start, "4 in a rectangle" with spacing in both directions, or "At measured places" with one row per hole, and the diameter | four holes are centred on the board; they become rows of measured places, where each can be moved |
 | Ports | one row per port | added by clicking a board edge or with a button; name, edge, place along the edge, width, height and height above the board |
 | Tallest part | above and below the board | used for the space that the board needs; not drawn as a body |
-| Photo | `.jpg`, `.png`, `.heic` | a page of its own: "Take the photo from straight above, with a ruler beside the board." Not built yet (#124) |
-| Ruler line | two points on the ruler and the length between them | sets the scale. Not built yet (#124) |
-| Trace tools | outline, hole, port | drawn over the photo; each stays editable. Not built yet (#124) |
-| True size | the board's measured length | corrects the scale: "You traced 98.6 mm. Type the real length." Not built yet (#124) |
+| Photo | `.jpg`, `.png`, and `.heic` on a Mac | the large area of the window Board from a photo; while it is empty: "Take the photo from straight above, with a ruler beside the board."; below it "Open photo…", the name of the file, "Zoom out", "Zoom in" and "Whole photo"; the wheel zooms too, and dragging with another mouse button moves the photo |
+| Ruler line | two points on the ruler and the length between them | sets the scale: drag from one mark of the ruler to another, then type "Length on the ruler" |
+| Trace tools | "Outline", "Hole", "Port" | drawn over the photo; each mark can be dragged, moved with the arrow keys and removed with Delete; the outline is the four corners of the board, a hole is dragged from its middle to its rim, a port is a box around it |
+| True size | the board's measured length | corrects the scale: "You traced 98.6 mm. Type the real length."; everything traced is scaled with it |
+| Board from a photo… | a button at the top of the panel | opens the window with E5 to E8; "Use these measurements" fills in the size, the holes and the ports of the panel, where each number can still be changed, and the heights of ports are typed |
 
 </div>
 
@@ -1516,13 +1526,13 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 
 - entry: Insert part ▸ Reference board, or Add board ▸ Reference board
 - exit: OK adds the board with the mode chip Reference
-- exit: the photo is not kept in the project unless "Keep the photo" is ticked. Not built yet (#124)
+- exit: the photo is not kept in the project unless "Keep the photo in the project" is ticked. "It is stored without the place, the date and the camera, which are in most photos.", and without the name of its file
 
 ### DLG-ELEC-08 Measure my display { #dlg-elec-08 }
 
 **Kind:** — · **Use cases:** [UC-ELEC-07](#uc-elec-07) · **Status:** draft
 
-**Purpose.** This guide asks for seven calliper readings, one at a time, and saves the display as a library part whose picture area is known.
+**Purpose.** This guide asks for seven calliper readings, one at a time, and saves the display as a library part whose picture area is known. The picture is what lights up, not the dark frame around it; the hints say so, because mixing the two up moves the window.
 
 **Mockup.**
 
@@ -1549,14 +1559,14 @@ VBoxLayout(spacing: 12) {
     .frame(width: 520)
     HStack(alignment: .top, spacing: 8) {
       VStack(alignment: .leading, spacing: 8) {
-        Reading(label: "Module width", value: "121 mm")
-        Reading(label: "Module height", value: "76 mm")
-        Reading(label: "Thickness", value: "6.5 mm")
+        Reading(label: "Display width", value: "121 mm")
+        Reading(label: "Display height", value: "76 mm")
+        Reading(label: "Thickness", value: "3.1 mm")
         Reading(label: "Picture width", value: "108 mm")
         Reading(label: "Picture height", value: "64.8 mm")
-        Reading(label: "Module's left edge to the picture", value: "8.6 mm")
+        Reading(label: "Left edge to picture", value: "8.6 mm")
         Divider()
-        Text("Module's top edge to the picture").bold()
+        Text("Top edge to picture").bold()
         LineEdit("4.2 mm").state(.focused)
         Text("Rest the depth rod on the top edge and slide it to the picture.").font(.caption).foregroundStyle(.secondary)
       }
@@ -1564,12 +1574,12 @@ VBoxLayout(spacing: 12) {
       Callout(2)
     }
   }
-  HStack(spacing: 8) { Text("The picture is 2.1 mm right of centre and 1.4 mm above it.").bold().id("E3"); Callout(3); Spacer() }
+  HStack(spacing: 8) { Text("After the last measurement: The picture is 2.1 mm right of centre and 1.4 mm above it.").id("E3"); Callout(3); Spacer() }
   Separator()
   HBoxLayout(spacing: 8) {
     Label("Name:"); LineEdit("My display").frame(width: 240).id("E4"); Callout(4)
     Spacer()
-    PushButton("Cancel"); PushButton("Back"); PushButton("Save", default: true)
+    PushButton("Cancel"); PushButton("Back"); PushButton("Next", default: true); PushButton("Save").disabled()
   }
 }
 .padding(16).frame(width: 890)
@@ -1577,8 +1587,8 @@ VBoxLayout(spacing: 12) {
 
 **States.**
 
-- state picture larger than the module: → "The picture can't be wider than the module (121 mm)."
-- state picture outside the module: → "These numbers put the picture 3 mm past the right edge."
+- state picture larger than the display: → "The picture can't be wider than the display (121 mm)."
+- state picture outside the display: → "These numbers put the picture 3 mm past the right edge."
 
 **Elements.**
 
@@ -1587,17 +1597,17 @@ VBoxLayout(spacing: 12) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Picture | the display with the distance to measure marked | changes with each step |
-| Step fields | module width, module height, thickness, picture width, picture height, distance from the module's left edge to the picture, distance from its top edge to the picture | one field per step with a one-line hint on how to hold the callipers |
-| Offset | worked out from the steps | "The picture is 2.1 mm right of centre and 1.4 mm above it." |
-| Name | "My display" | saved in the member's own library |
+| Step fields | "Display width", "Display height", "Thickness", "Picture width", "Picture height", "Left edge to picture", "Top edge to picture" | one field per step with a hint on how to hold the callipers; the readings already taken stand above it with a tick and change with a click |
+| Offset | worked out from the steps; before the last one it says that it will be there then | "The picture is 2.1 mm right of centre and 1.4 mm above it." |
+| Name | "My display" | the name in the member's own library; a name that is taken is refused |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Measure my display on the Boards shelf, or in the Cutout tool when the display has no picture data
-- Enter moves to the next measurement; Back returns
-- exit: Save adds the display to the library and places it
+- entry: Measure my display on the Boards shelf, or in Cutout when it is set to Displays
+- Enter or Next moves to the next measurement; Back returns
+- exit: Save, which is there after the seventh measurement, adds the display to My library and to the open project; Cancel or Esc changes nothing
 
 ### SCR-ELEC-01 Breadboard view { #scr-elec-01 }
 

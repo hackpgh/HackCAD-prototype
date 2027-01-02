@@ -23,7 +23,7 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
 } right: {
   VBoxLayout(spacing: 8) {
     Label("Reference board").bold()
-    SegmentedControl(items: ["Type measurements", "Board from photo"], selection: "Type measurements")
+    HBoxLayout(spacing: 5) { PushButton("Board from a photo…").id("E9"); Callout(9); Spacer() }
     HBoxLayout(spacing: 6) { Label("Size").bold(); Callout(1) }
     VBoxLayout(spacing: 5) {
       HBoxLayout(spacing: 5) { Label("Length:"); LineEdit("100 mm"); Label("Width:"); LineEdit("70 mm") }
@@ -54,24 +54,29 @@ AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood
   RollbackBar()
 }
 } states: {
-  OtherState(when: "The page Board from photo", width: 860) {
+  OtherState(when: "The window Board from a photo", width: 860) {
     HStack(alignment: .top, spacing: 16) {
-      Image("DLG-ELEC-07/photo.svg").resizable().frame(width: 470, height: 270).id("E6")
+      VStack(alignment: .leading, spacing: 8) {
+        Image("DLG-ELEC-07/photo.svg").resizable().frame(width: 470, height: 270).id("E5")
+        HBoxLayout(spacing: 6) { PushButton("Open photo…"); Label("controller.jpg"); Spacer(); PushButton("Zoom out"); PushButton("Zoom in"); PushButton("Whole photo"); Callout(5) }
+        Text("Take the photo from straight above, with a ruler beside the board.").font(.caption).foregroundStyle(.secondary)
+      }
+      .frame(width: 480)
       VBoxLayout(spacing: 9) {
-        HBoxLayout(spacing: 6) {
-          VBoxLayout(spacing: 6) {
-            Text("Take the photo from straight above, with a ruler beside the board.")
-            HBoxLayout(spacing: 6) { LineEdit("controller.jpg"); PushButton("Browse…") }
-          }
-          .id("E5")
-          Callout(5)
-        }
-        HBoxLayout(spacing: 6) { Label("Ruler line:"); LineEdit("100 mm") }
-        HBoxLayout(spacing: 6) { Label("Trace:"); HBoxLayout(spacing: 2) { PushButton("Outline", checked: true); PushButton("Hole"); PushButton("Port") }.id("E7"); Callout(7); Spacer() }
+        HBoxLayout(spacing: 6) { PushButton("Ruler line"); Callout(6); Spacer() }
+        HBoxLayout(spacing: 6) { Label("Length on the ruler"); LineEdit("100 mm") }.id("E6")
+        HBoxLayout(spacing: 6) { HBoxLayout(spacing: 2) { PushButton("Outline", checked: true); PushButton("Hole"); PushButton("Port") }.id("E7"); Callout(7); Spacer() }
         Separator()
-        Text("You traced 98.6 mm. Type the real length.")
-        HBoxLayout(spacing: 6) { Label("True size:"); LineEdit("100 mm").state(.focused).id("E8"); Callout(8) }
-        CheckBox("Keep the photo")
+        VBoxLayout(spacing: 6) {
+          Text("You traced 98.6 mm. Type the real length.")
+          HBoxLayout(spacing: 6) { Label("True size"); LineEdit("100 mm").state(.focused); Callout(8) }
+        }
+        .id("E8")
+        Text("The board is 100 mm × 70 mm. 2 holes, 1 port")
+        Separator()
+        CheckBox("Keep the photo in the project")
+        Text("It is stored without the place, the date and the camera, which are in most photos.").font(.caption).foregroundStyle(.secondary)
+        HBoxLayout(spacing: 6) { Spacer(); PushButton("Cancel"); PushButton("Use these measurements", default: true) }
       }
       .frame(maxWidth: .infinity)
     }

@@ -87,7 +87,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (40)
+## Not started (38)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -105,8 +105,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-DRW-014 | Pictures of the sheets in the sheet list | — | 0.21.0 |  |  |
 | R-ELEC-019 | Auto-placement spike: evidence before auto layout | — | 0.2.0 |  |  |
 | R-ELEC-034 | Machine config export | — | 0.2.0 |  |  |
-| R-ELEC-038 | Display picture area and Measure my display | — | 0.2.0 |  |  |
-| R-ELEC-039 | Board from a photo | — | 0.2.0 |  |  |
 | R-ELEC-040 | Automatic placement | — | 0.2.0 |  |  |
 | R-ELEC-041 | Automatic single-sided routing with jumpers | — | 0.3.0 |  |  |
 | R-ELEC-042 | Layout result card and connection counts | — | 0.2.0 |  |  |
@@ -132,7 +130,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (291)
+## Implemented (293)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -249,6 +247,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-ELEC-035 | E-stop safety rule and the electronics design check | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
 | R-ELEC-036 | Battery pocket and checklist | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
 | R-ELEC-037 | Cables, cable path and cable chain | 0.2.0 | 0.2.0 | 2026-12-31 | #123 |
+| R-ELEC-038 | Display picture area and Measure my display | 0.2.0 | 0.2.0 | 2027-01-01 | #124 |
+| R-ELEC-039 | Board from a photo | 0.2.0 | 0.2.0 | 2027-01-01 | #124 |
 | R-FAB-001 | A process on every body | 0.21.3 | 0.21.3 | 2026-12-27 | #74 |
 | R-FAB-002 | Reference bodies stay out of everything that is made | 0.21.4 | 0.21.4 | 2026-12-30 | #402 |
 | R-FAB-003 | Export by process | 0.21.4 | 0.21.4 | 2026-12-30 | #418 |

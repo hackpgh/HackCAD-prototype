@@ -20,14 +20,14 @@ VBoxLayout(spacing: 12) {
     .frame(width: 520)
     HStack(alignment: .top, spacing: 8) {
       VStack(alignment: .leading, spacing: 8) {
-        Reading(label: "Module width", value: "121 mm")
-        Reading(label: "Module height", value: "76 mm")
-        Reading(label: "Thickness", value: "6.5 mm")
+        Reading(label: "Display width", value: "121 mm")
+        Reading(label: "Display height", value: "76 mm")
+        Reading(label: "Thickness", value: "3.1 mm")
         Reading(label: "Picture width", value: "108 mm")
         Reading(label: "Picture height", value: "64.8 mm")
-        Reading(label: "Module's left edge to the picture", value: "8.6 mm")
+        Reading(label: "Left edge to picture", value: "8.6 mm")
         Divider()
-        Text("Module's top edge to the picture").bold()
+        Text("Top edge to picture").bold()
         LineEdit("4.2 mm").state(.focused)
         Text("Rest the depth rod on the top edge and slide it to the picture.").font(.caption).foregroundStyle(.secondary)
       }
@@ -35,12 +35,12 @@ VBoxLayout(spacing: 12) {
       Callout(2)
     }
   }
-  HStack(spacing: 8) { Text("The picture is 2.1 mm right of centre and 1.4 mm above it.").bold().id("E3"); Callout(3); Spacer() }
+  HStack(spacing: 8) { Text("After the last measurement: The picture is 2.1 mm right of centre and 1.4 mm above it.").id("E3"); Callout(3); Spacer() }
   Separator()
   HBoxLayout(spacing: 8) {
     Label("Name:"); LineEdit("My display").frame(width: 240).id("E4"); Callout(4)
     Spacer()
-    PushButton("Cancel"); PushButton("Back"); PushButton("Save", default: true)
+    PushButton("Cancel"); PushButton("Back"); PushButton("Next", default: true); PushButton("Save").disabled()
   }
 }
 .padding(16).frame(width: 890)

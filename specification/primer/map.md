@@ -196,7 +196,7 @@ R-ELEC-025 | requirements | active | pending r2 | REQ.ELEC | Reference board typ
 R-ELEC-026 | requirements | active | pending r1 | REQ.ELEC | Enclosure from a board
 R-ELEC-027 | requirements | active | pending r1 | REQ.ELEC | Port openings, finger notch and vents
 R-ELEC-028 | requirements | active | pending r1 | REQ.ELEC | Openings for buttons and sticks, with the stack-up section
-R-ELEC-029 | requirements | active | pending r1 | REQ.ELEC | Case outline ghost and Place from case
+R-ELEC-029 | requirements | active | pending r2 | REQ.ELEC | Case outline ghost and Place from case
 R-ELEC-030 | requirements | active | pending r1 | REQ.ELEC | Handheld sample project
 R-ELEC-031 | requirements | active | pending r1 | REQ.ELEC | Wiring list with lengths
 R-ELEC-032 | requirements | active | pending r1 | REQ.ELEC | Pin map, presets and the automatic ADC
@@ -205,8 +205,8 @@ R-ELEC-034 | requirements | active | 0.2.0 r0 | REQ.ELEC | Machine config export
 R-ELEC-035 | requirements | active | pending r1 | REQ.ELEC | E-stop safety rule and the electronics design check
 R-ELEC-036 | requirements | active | pending r2 | REQ.ELEC | Battery pocket and checklist
 R-ELEC-037 | requirements | active | pending r1 | REQ.ELEC | Cables, cable path and cable chain
-R-ELEC-038 | requirements | active | 0.2.0 r0 | REQ.ELEC | Display picture area and Measure my display
-R-ELEC-039 | requirements | active | 0.2.0 r0 | REQ.ELEC | Board from a photo
+R-ELEC-038 | requirements | active | pending r1 | REQ.ELEC | Display picture area and Measure my display
+R-ELEC-039 | requirements | active | pending r2 | REQ.ELEC | Board from a photo
 R-ELEC-040 | requirements | active | 0.2.0 r0 | REQ.ELEC | Automatic placement
 R-ELEC-041 | requirements | active | 0.3.0 r1 | REQ.ELEC | Automatic single-sided routing with jumpers
 R-ELEC-042 | requirements | active | 0.2.0 r0 | REQ.ELEC | Layout result card and connection counts

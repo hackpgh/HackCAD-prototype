@@ -3,13 +3,13 @@ id: DLG-ELEC-01
 title: Add board
 status: active
 version: pending
-rev: 8
+rev: 9
 area: ELEC
 source: [SRC-19#p4, SRC-19#p5, SRC-21#p3, SRC-28#p10, SRC-16#p22, SRC-18#p37]
 serves: [F-ELEC-1 (E1 E3 I2), F-ELEC-2 (E1 E2 I2), F-ELEC-3 (E1 E4 E5 I3), F-ELEC-9 (E1 E6 I4), F-ELEC-7 (E6 I4)]
 satisfies: [F-ELEC-1.AC1, F-ELEC-1.AC5, F-ELEC-3.AC1]
 maturity: draft
-hash: ea2c693afce7
+hash: 34ce33bc0f8b
 pins: [definition@0.12.4]
 refs: [DLG-ELEC-07, SCR-ELEC-01, SCR-ELEC-02, SCR-ELEC-04]
 ---
@@ -19,7 +19,7 @@ E2: Continue | — | enabled once a card is picked; for the card of drawing it c
 E3: File picker | `.kicad_pcb`, `.step`, `.stp` | shown under the cards once the card for KiCad is picked: the line "Pick a .kicad_pcb, .step or .stp file" and Browse…; Continue and a double click on the card open the same file window; the file is read at once in the background, while the line names the file, and the board is linked when it is read; Cancel stops the reading
 E4: Proto board types | "Breadboard" ("Full", "Half", "Mini"), "Perfboard", "Stripboard", "Bus-pattern board" | shown under the cards once Proto board is picked; each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered"; the three sizes are buttons on the row of the breadboard that say how many columns and holes they have, and one click on a size picks the breadboard too
 E5: Size fields | "Columns" and "Rows" in holes | both shown for Perfboard and Stripboard, Columns alone for Bus-pattern board, which has ten rows and its rails as made; defaults 24 × 18
-E6: Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page. A board from a photo is not built yet (#124)
+E6: Reference board routes | — | there is nothing to choose here: Continue opens DLG-ELEC-07, where the measurements are typed or taken from a photo (DLG-ELEC-07.E9)
 E7: Add board | — | takes the place of Continue while Proto board is picked and creates the proto board; the button is disabled until a type and a valid size are chosen, and the line beside it says which is missing
 S1: state start: nothing picked → Continue is disabled and the line beside it reads "Pick how you want to make the board."
 S2: state size not valid: a size outside 1 to 100 holes → the field is outlined in red with "Use 1 to 100 holes."

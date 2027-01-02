@@ -1,1 +1,1 @@
-This dialog describes a board that is not in the library, either by typing its measurements or by tracing a phone photo taken over a ruler.
+This dialog describes a board that is not in the library, by typing its measurements. A button fills them in from a phone photo that was taken over a ruler: it opens a window of its own, because tracing needs room. The ruler gives the scale while tracing, and the true length of the board, typed at the end, gives the sizes. HackCAD finds no outlines by itself.

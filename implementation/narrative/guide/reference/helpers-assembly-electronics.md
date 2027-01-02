@@ -34,10 +34,10 @@ title: "Helpers: assembly and electronics"
 | Export as Arduino header | Pin map | Saves `<project>_pins.h` with one name and number for each pin in use |
 | Wire lengths | Wiring | Measures each wire along the body or straight, at its longest when a part moves, and adds 10 % spare in the parts list. Type a length to replace it |
 | E-stop rule | E-stop button, Design check | The E-stop must break motor power itself or through a relay; wiring it only to a pin of the controller is an error. The check helps to find mistakes and does not certify a machine; it names what it did not look at (UF-01) |
-| Board from photo | Board | Trace a photo taken over a ruler, then type the true size (UF-07) |
+| Board from a photo | Reference board | Trace your board on a phone photo with a ruler in it, then type its true length. The photo stays out of the project unless you tick **Keep the photo in the project**; then it is kept without the place and the camera (UF-07) |
 | Case outline | The page of a board | Shows the case around the board as a violet dashed line, or a line 10 mm outside the board while there is no case. The list beside Fit turns it off or shows a sketch of the case instead. It is never part of the board (UF-55, UF-108) |
 | Route assist | Route | **Assist** routes one net at a time and pushes traces aside that are not locked; it names what is in the way when there is no room. **Tidy routing** makes the loose traces shorter. Complex boards point to KiCad (UF-56) |
-| Measure my display | Display parts | Active-area offset from the library, or measured with calliper prompts (UF-57) |
+| Measure my display | Library, shelf Boards; Cutout set to Displays | Asks for seven readings one by one, works out how far the picture is off the middle of the glass, and saves the display to My library. Cutout then makes the window around the picture (UF-57) |
 | Cables | Wiring, Design check | **Make a cable** turns the wires between two parts into one cable. Type its thickness and smallest bend; Design check names bends that are too tight and parts in its way. For a moving part, choose Free cable or Cable chain (UF-58) |
 | Stack-up section | Button clearances | A live section through one button while you set clearances (UF-60) |
 | Battery checklist | LiPo battery, Design check | Three points to tick: protected cell, fuse fitted, no sharp edges near the pocket. Screws and sharp edges within 5 mm are named (UF-61) |

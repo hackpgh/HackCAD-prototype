@@ -189,7 +189,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 3. Click Enclosure, pick the board, and set Wall 2 mm, Fan 40 mm on the lid, Lid Snap fit.
 4. Set the body's Process to print.
 
-**Why:** the mill's own controller isn't in the library, so you describe it as a reference board: an outline, holes and ports. That's enough for the Enclosure tool to place standoffs and openings. Millimetres are fine in an inch project; HackCAD converts and keeps what you typed. If you'd rather not measure, Board from photo traces a phone photo of the board taken over a ruler.
+**Why:** the mill's own controller isn't in the library, so you describe it as a reference board: an outline, holes and ports. That's enough for the Enclosure tool to place standoffs and openings. Millimetres are fine in an inch project; HackCAD converts and keeps what you typed. If you'd rather not measure, **Board from a photo…** in the Reference board panel lets you trace a phone photo of the board with a ruler beside it.
 
 **What happens:** a printed box with standoffs, port openings, a fan grille and a snap-fit lid appears. It's mounted on the cabinet's right side with four screws from the Hardware shelf.
 
@@ -283,7 +283,7 @@ All of these fixes were adopted. Status gives each one's requirement ID in the d
 | 3 | Members may not know a STEP file exists for their mill, or trust a box | Medium | Library entries for the common machines at HackPGH (Shapeoko 3 XL, the Genmitsu) as reference bodies | UF-04 · step updated |
 | 7 | Sketching on a plane through a face (not on the face) is a new idea | Medium | When a face is too small or the wrong way round, offer Sketch on a plane through this automatically | UF-05 · step updated |
 | 9 | Footprint vs Part vs Reference insert modes aren't obvious | Medium | Show the cut hole as a ghost while dragging; mode chip on the part's tree row | UF-06 · in the app; step unchanged |
-| 12 | Measuring a board and its ports by hand is slow | Medium | Board from photo: trace a phone photo taken over a ruler, then type the true size | UF-07 · step updated |
+| 12 | Measuring a board and its ports by hand is slow | Medium | Board from a photo: trace a phone photo taken with a ruler, then type the true length | UF-07 · step updated |
 | 15 | The travel envelope must be typed from the mill's spec sheet | Low | Library machine entries include their envelope | UF-04 · step updated |
 | 17 | Kerf and grain options are unfamiliar to non-woodworkers | Low | Defaults from the space's saw profile; a one-line explanation on hover | UF-08 · in the app; step unchanged |
 | 16 | Members may not know what layer setup the laser software expects | Low | HackPGH laser profile with layer names and colours preset | UF-09 · step updated |

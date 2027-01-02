@@ -4,8 +4,8 @@ title: A case around a board
 
 # A case around a board
 
-How HackCAD makes a printed case from a board, as the code on `main` is built (#122). It implements R-ELEC-026 (the case), R-ELEC-027
-(openings for ports, finger notches, vents), R-ELEC-028 (openings for buttons and sticks), R-ELEC-029 (the outline of the case around the board, parts placed from the case) and R-ELEC-030 (the Handheld sample), on the
+How HackCAD makes a printed case from a board, as the code on `main` is built (#122, #124). It implements R-ELEC-026 (the case), R-ELEC-027
+(openings for ports, finger notches, vents), R-ELEC-028 (openings for buttons and sticks), R-ELEC-029 (the outline of the case around the board, parts placed from the case), R-ELEC-030 (the Handheld sample) and R-ELEC-038 C2 and C7 (windows for displays), on the
 dialogs DLG-ELEC-03 and DLG-ELEC-04 and the page SCR-ELEC-02. The boards themselves are on [Circuit boards](circuit-boards.md)
 and [Electronics modules and the mounting plate](electronics-modules.md).
 
@@ -21,6 +21,9 @@ and [Electronics modules and the mounting plate](electronics-modules.md).
 - **Cutout** cuts openings into a shell that the member drew. Set to From board it makes one opening for every button and stick on the board, set to Ports one
   for every port. An opening for a control has the form of its cap and is 0.4 mm wider, with a chamfer of 0.6 mm outside. The four switches of a D-pad share
   one cross. A section through the chosen control shows switch, cap and shell to scale while the sizes are typed.
+- **Windows for displays:** set to Displays, Cutout makes one window for every ticked display. It is as large as the picture and around the middle of the picture, which
+  on most displays is not the middle of the glass. The clearance makes it larger; it starts at 0. A display the library does not have can be
+  [measured](library.md#measure-my-display) from here.
 - **The case follows the board.** A longer board or a port that has moved changes the case.
 - **The outline of the case** is drawn around the board in Board view, dashed in violet and labelled REF. Before there is a case, a line 10 mm outside the board stands
   in for it. The list beside Fit turns it off or shows a sketch of the case instead. It is never copper, never exported and not seen by the design check.
@@ -42,7 +45,8 @@ A wrong case is noticed after hours of printing. The dialog says this before OK:
 - A cap needs a flange that is wider than its opening, or it falls out. HackCAD does not check that, and it does not know how far a switch moves when it is
   pressed.
 - A part placed from the case lies under the opening, seen from above. Whether its height is right is not checked.
-- A display is centred by its outline, not by its picture. Measure how far the picture is off.
+- Displays with the same name differ between makers. Compare the size of the glass and the place of the picture with the one you hold.
+- A window for a display has no ledge. HackCAD does not check whether the glass rests on the shell, nor cables and boards behind it. Print a thin frame first.
 - Print one button opening and one cap first.
 
 ## In the data
@@ -51,7 +55,7 @@ A wrong case is noticed after hours of printing. The dialog says this before OK:
 |---|---|
 | `board_enclosure`, in the part of the base | `board` (the ID of its step), `wall` 2, `clearance` (1, or 0 for a plate), `standoff` 5, `fixing` (`insert` or `screw`), `size` of the screws, `lid` (`snap` or `screws`), `fan` (0, 30 or 40), `off` and `notches` (IDs of ports), `vents` |
 | `board_enclosure_lid`, in the part of the lid | `of`, the ID of the step of the base |
-| `board_cutouts`, in the part of the shell | `body` (the shell), `board`, `from` (`controls` or `ports`), `off` and `notches` (IDs), `clearance` 0.4, `chamfer` 0.6, `caps`: per control or D-pad its `shape` (`round`, `cross`, `stick`), `size`, `arm`, `height`, and for a stick `neck`, `thick`, `pivot`, `tilt` |
+| `board_cutouts`, in the part of the shell | `body` (the shell), `board`, `from` (`controls`, `ports` or `displays`), `off` and `notches` (IDs), `clearance` 0.4 (0 for displays), `chamfer` 0.6, `caps`: per control or D-pad its `shape` (`round`, `cross`, `stick`), `size`, `arm`, `height`, and for a stick `neck`, `thick`, `pivot`, `tilt` |
 
 | `case_links` of a part on a board | per opening: `opening` (one edge of it), `drives` (true: the part follows), `round`, and `state` when it is no longer found |
 
@@ -73,6 +77,9 @@ Commands: `place_from_case`, `reverse_case_link`, `drop_case_link`, `settle_case
 - **Openings for controls** (`src/core/electronics/cutouts.h`) start from the place and height of each switch in the `Carrier`. A line through the middle of the
   switch measures the shell: its inside and outside there give the height of the cap above the case. The same answer fills the list, the section and the step.
 - **The section** is drawn by the dialog (`src/shell/cap_section.cpp`) from the last answer and the numbers in the fields, so it does not wait for the core.
+- **The picture of a display** comes from `picture` in its part file: `width`, `height`, and `right` and `up` from the middle of the outline to the middle of the picture. The
+  `Carrier` turns it with the part. Place from case uses the same middle. A part without `picture` is taken by its outline, as before, and projects with openings that were saved before
+  this open unchanged.
 - **The stick** is checked as its neck and the edge of its cap on circles around the height it turns at, against the edges of the opening.
 - **The wall between two openings** is measured without their chamfers, so it is thinner at the surface.
 - **The smallest wall** is two widths of the nozzle of the printer profile, 0.8 mm for a nozzle of 0.4 mm.
@@ -124,7 +131,7 @@ together. Traces stay where they are, and the design check lists the connections
 - The library has no caps. Every size of a cap is typed, as a plain number and not as a formula.
 - The data sheet of the analog stick in the library gives neither the height it turns at nor its full tilt. Without them the stick is not checked.
 - On a curved or sloped shell the chamfer is cut from the highest place of the opening, so it is smaller elsewhere.
-- Cutout does not cut a window for a display yet (#124).
+- A window for a display is a rectangle with sharp corners, and it has no ledge that holds the glass.
 - No case and no cap was printed, and the Handheld sample was not built.
 
 ## Tests
@@ -134,8 +141,8 @@ together. Traces stay where they are, and the design check lists the connections
 | `tests/core/library/enclosure_test.cpp` | `enclosure.*`: R-ELEC-026 and R-ELEC-027 C1 and C3 to C7 |
 | `tests/core/kicad/linked_board_test.cpp` | `a_case_knows_its_holes_and_what_is_only_estimated`: a case around a board from KiCad |
 | `tests/shell/viewport_enclosure_test.cpp` | The dialog with the mouse: TC-4 of R-ELEC-026 |
-| `tests/core/library/cutouts_test.cpp` | `cutouts.*`: R-ELEC-027 C2 and C3, R-ELEC-028 C1 to C3 and C5 to C7 |
-| `tests/shell/viewport_cutout_test.cpp` | Cutout with the mouse and keyboard: TC-3 of R-ELEC-027 and R-ELEC-028 |
+| `tests/core/library/cutouts_test.cpp` | `cutouts.*`: R-ELEC-027 C2 and C3, R-ELEC-028 C1 to C3 and C5 to C7, and TC-1 of R-ELEC-038 |
+| `tests/shell/viewport_cutout_test.cpp` | Cutout with the mouse and keyboard: TC-3 of R-ELEC-027 and R-ELEC-028, windows for displays and the way to Measure my display |
 | `tests/core/library/case_links_test.cpp` | `case_links.*`: TC-1 and TC-2 of R-ELEC-029, the outline and the stand-in |
 | `tests/shell/viewport_case_place_test.cpp` | Outline, chip and Place from case with the mouse and keys: TC-3 of R-ELEC-029 |
 | `tests/core/library/handheld_test.cpp` | `handheld.*`: TC-1 of R-ELEC-030, a larger screen and moved controls |
@@ -146,6 +153,7 @@ together. Traces stay where they are, and the design check lists the connections
 
 | Version | Date | Change |
 |---|---|---|
+| 5 | 2027-01-01 | Windows for displays, around the picture (#124) |
 | 4 | 2027-01-01 | The Handheld sample (#122) |
 | 3 | 2027-01-01 | The outline of the case in Board view, and Place from case in both directions (#122) |
 | 2 | 2027-01-01 | Cutout: openings for controls and ports in a drawn shell (#122) |

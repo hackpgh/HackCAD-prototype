@@ -592,7 +592,7 @@ While the clearance is changed, a live section through one button shows the swit
 
 **Requirement.** While parts are placed on a board, the outline of the case is shown around it as a violet dashed reference, so the member can judge where hands and edges will be. Before there is a case, an outline 10 mm outside the board stands in. It is only a guide and never becomes part of the board. What counts as the case is worked out: a case or opening that HackCAD made for this board, or a drawn part that covers a third of the board or more.
 
-Place from case positions a part from the case. The member selects the display and clicks the screen window, and the display is centred on it. A button is put concentric with its round opening. The relation is kept: when the window moves, the display moves too, and it cannot be dragged away until the member lets go of the case. A display is centred by its outline; HackCAD does not know where the picture on it is (#124). When the opening is gone, the part stays where it was and HackCAD says so.
+Place from case positions a part from the case. The member selects the display and clicks the screen window, and its picture is centred on it. A button is put concentric with its round opening. The relation is kept: when the window moves, the display moves too, and it cannot be dragged away until the member lets go of the case. A display is centred by its picture, which is often not the middle of the glass; any other part, and a display that was drawn, by its outline. When the opening is gone, the part stays where it was and HackCAD says so.
 
 Each such relation has a driving side, shown on its chip. "Case → Part" means that the opening positions the part. "Part → Case" means that the part positions the opening. The side that existed first drives. A part that is placed on an opening therefore follows it, and an opening that Cutout made for a part follows the part. A click on the arrow reverses it, for an opening that was cut from a sketch of its own; otherwise HackCAD says what to change. A choice that would make both depend on each other is refused with both names.
 
@@ -757,13 +757,17 @@ The smallest bend is a property of each cable: its diameter times a factor from 
 
 **Requires:** R-ELEC-023
 
-**Requirement.** On many displays the picture is not in the middle of the module. Every display in the library knows the size of its picture and how far its centre is from the module's centre. A window cut for a display is centred on the picture.
+**Requirement.** On many displays the picture is not in the middle of the glass. Every display in the library knows the size of its picture and how far its centre is from the display's centre. Cutout, set to Displays, cuts a window as large as the picture and centred on it, and the window follows the display.
 
-For a display that is not listed, Measure my display asks for seven calliper readings, one at a time: module width, height and thickness, picture width and height, and the distance from the module's left and top edges to the picture. HackCAD works out the offset and saves the display in the member's own library. For a 121 × 76 mm module with a 108 × 65 mm picture that starts 8.6 mm from the left and 4.1 mm from the top, the picture is 2.1 mm right of centre and 1.4 mm above it. Readings that cannot be true are refused, with the amount.
+For a display that is not listed, Measure my display asks for seven calliper readings, one at a time: the display's width, height and thickness, the picture's width and height, and the distance from the display's left and top edges to the picture. HackCAD works out the offset and saves the display in the member's own library and adds it to the project. For a 121 × 76 mm display with a 108 × 65 mm picture that starts 8.6 mm from the left and 4.1 mm from the top, the picture is 2.1 mm right of centre and 1.4 mm above it. Readings that cannot be true are refused, with the amount.
 
-**Rationale.** A window placed by the module's centre misses the picture, which was rated a high-severity problem (UF-57).
+The built-in library has three displays whose drawings give the place of the picture (all checked 2027-01-01): the [Raspberry Pi Touch Display, 7 inch](https://datasheets.raspberrypi.com/display/7-inch-display-mechanical-drawing.pdf), the bare [5 inch panel with 800 × 480 points](https://files.waveshare.com/upload/4/4a/5inch_HDMI_LCD%265inch_HDMI_LCD_B_panel_dimension.pdf) and the bare [0.96 inch OLED glass](https://cdn-shop.adafruit.com/datasheets/UG-2864HSWEG01.pdf). Driver boards, breakout boards, brackets and cables are not part of them. Others are left out because no drawing was found that says where the picture is, such as the Raspberry Pi Touch Display 2, or because every maker builds them differently, such as the small OLED boards with four pins: those are measured.
 
-**Verification.** Core tests compute offsets and the window. A shell test measures a display from start to end.
+**What is not checked.** Whether the glass rests on the shell, and whether cables and boards behind the display have room.
+
+**Rationale.** A window placed by the centre of the glass misses the picture, which was rated a high-severity problem (UF-57).
+
+**Verification.** Core tests compute offsets and the window. Shell tests measure a display from start to end and cut windows for a display with Cutout.
 
 ---
 
@@ -775,11 +779,15 @@ For a display that is not listed, Measure my display asks for seven calliper rea
 
 At the end the member types the board's true length. Everything is scaled to it: a board traced as 98.6 mm and typed as 100 mm becomes exactly 100 mm, with holes and ports in proportion. If ruler and typed length differ by more than 3%, the photo was probably tilted; a warning says so, and the typed length is used.
 
-The result is a normal reference board whose numbers can still be changed. The photo is not kept in the project unless the member wants it.
+The result is a normal reference board whose numbers can still be changed. The photo is not kept in the project unless the member wants it. A kept photo is a new, smaller picture: the place where it was taken, the date and the camera, which phones write into every photo, are left out, and so are the name and the path of the file. What can be seen on the photo stays on it.
 
-**Rationale.** Not everyone has callipers at hand, and a photo is good enough for a first case when one true length corrects it (UF-07). The 2° and 3% limits are assumed.
+Photos come from phones and from strangers, so a file that is broken, far too large or no photo at all is refused with a sentence, while the window stays usable. HEIC photos of phones are opened on a Mac, which reads them by itself; elsewhere the member saves them as JPEG.
 
-**Verification.** Core tests scale a traced board. A shell test traces a generated test picture.
+**What is not done.** HackCAD does not find outlines or holes by itself. A board has four corners; other shapes are traced as the rectangle around them. A tilted photo is not straightened, only noticed. The heights of ports cannot be seen from above and are typed.
+
+**Rationale.** Not everyone has callipers at hand, and a photo is good enough for a first case when one true length corrects it (UF-07). The 2° and 3% limits are assumed, and so are the limits for files.
+
+**Verification.** Core tests scale a traced board. Shell tests trace pictures that they draw themselves, and open broken, cut off, wrongly named and far too large files. No board was traced from a real photo.
 
 ---
 

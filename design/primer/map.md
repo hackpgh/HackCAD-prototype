@@ -11,14 +11,14 @@ DLG-CAM-05 | screens | active | 0.4.0 r1 | - | Relief
 DLG-CAM-06 | screens | active | pending r5 | - | Height map
 DLG-CAM-07 | screens | active | pending r2 | - | Import copper layers
 DLG-DRAW-01 | screens | active | 0.16.11 r2 | - | New sheet
-DLG-ELEC-01 | screens | active | pending r8 | - | Add board
+DLG-ELEC-01 | screens | active | pending r9 | - | Add board
 DLG-ELEC-02 | screens | active | pending r2 | - | Promote
 DLG-ELEC-03 | screens | active | pending r2 | - | Enclosure from board
-DLG-ELEC-04 | screens | active | pending r2 | - | Control openings
+DLG-ELEC-04 | screens | active | pending r3 | - | Control openings
 DLG-ELEC-05 | screens | active | 0.4.0 r1 | - | Export config
 DLG-ELEC-06 | screens | active | pending r2 | - | Mounting plate
-DLG-ELEC-07 | screens | active | pending r2 | - | Reference board
-DLG-ELEC-08 | screens | active | 0.4.0 r1 | - | Measure my display
+DLG-ELEC-07 | screens | active | pending r3 | - | Reference board
+DLG-ELEC-08 | screens | active | pending r2 | - | Measure my display
 DLG-EXPORT-01 | screens | active | pending r10 | - | Export sheet
 DLG-EXPORT-02 | screens | active | pending r3 | - | Cutting file options
 DLG-EXPORT-03 | screens | active | 0.17.4 r4 | - | PDF options
@@ -164,7 +164,7 @@ SCR-HELP-01 | screens | active | 0.17.1 r3 | - | Hint bar
 SCR-HELP-02 | screens | active | 0.4.0 r1 | - | Step card
 SCR-HELP-03 | screens | active | 0.16.10 r2 | - | Error coach
 SCR-HELP-04 | screens | active | pending r3 | - | Interactive tutorial
-SCR-LIB-01 | screens | active | 0.17.4 r9 | - | Library rail
+SCR-LIB-01 | screens | active | pending r10 | - | Library rail
 SCR-LIB-02 | screens | active | 0.17.1 r5 | - | Insert and join panel
 SCR-LIB-03 | screens | active | 0.17.1 r5 | - | Sample gallery on the start screen
 SCR-MACH-01 | screens | active | 0.17.4 r2 | - | Metal stock shelf

@@ -227,14 +227,14 @@ Ten steps build the case around the board: an outline, a tapered body, rounded e
 
 ![Step 13: Cut the screen window](img/retro-handheld/step-13.jpg)
 
-1. From the Boards shelf, drag 5 in HDMI display in as Reference.
-2. Click Cutout, pick the display, then the front shell.
-3. Set the bevel to 1.5 × 45°.
-4. Check the window and ledge preview.
+1. From the Boards shelf, drag **Display panel 5 in, 800 × 480** in as Reference, and put it behind the front shell with the picture towards it.
+2. Click Cutout and set it to **Displays**.
+3. Choose the display, then click the front shell.
+4. Set the chamfer to 1.5 mm, check the preview and click OK.
 
-**Why:** the window shows only the active area, a ledge behind it holds the module, and the bevel stops the edge shadowing the screen.
+**Why:** the window shows only the picture, and the chamfer stops the edge shadowing the screen.
 
-**What happens:** the window, ledge and bevel are cut; they follow the display if you move it. The library part carries the display's active-area offset, so the window lands on the picture, not on the module's centre. For a display that isn't listed, Measure my display prompts you for calliper readings.
+**What happens:** the window and its chamfer are cut; they follow the display if you move it. The library knows where the picture is on the panel, so the window lands on the picture and not on the middle of the glass. For a display that isn't listed, **Measure my display** asks for seven calliper readings. No ledge is made to hold the panel: draw one, and compare the sizes with your own panel first.
 
 ### Step 14 · Cut the control openings
 

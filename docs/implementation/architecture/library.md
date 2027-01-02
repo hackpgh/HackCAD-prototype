@@ -144,6 +144,32 @@ places of the holes, and the finished part. Two opposite holes may be measured f
 then taken off. Save writes the part to My library with the source "Measured by me" and the date, and it is offered at once in the
 [Hole tool](holes.md#the-holes-of-a-router-base-r-lib-016-c2) like a listed base.
 
+## Displays
+
+A display is a part with `picture` in its `electronic`: the size of the picture, and how far its middle is from the middle of the
+outline (R-ELEC-038 C1). Cutout makes its [window](enclosures.md) from it. All sizes were checked on 2027-01-01 and are in millimetres:
+
+| Part | Outline | Picture | Its middle | Source |
+|---|---|---|---|---|
+| OLED glass 0.96 in, 128 × 64 | 26.7 × 19.26 × 1.45 | 21.744 × 10.864 | 2.098 up | [Data sheet of the Univision UG-2864HSWEG01](https://cdn-shop.adafruit.com/datasheets/UG-2864HSWEG01.pdf) |
+| Display panel 5 in, 800 × 480 | 120.7 × 75.8 × 3.1 | 108 × 64.8 | 2.14 up | [Waveshare's drawing of the panel](https://files.waveshare.com/upload/4/4a/5inch_HDMI_LCD%265inch_HDMI_LCD_B_panel_dimension.pdf) |
+| Raspberry Pi Touch Display, 7 in | 192.96 × 110.76 × 5.96 | 154.08 × 85.92 | 1.01 up | [Raspberry Pi's mechanical drawing](https://datasheets.raspberrypi.com/display/7-inch-display-mechanical-drawing.pdf), rev. 003 |
+
+They are the glass or the bare panel. Boards, cables and brackets behind them are not drawn.
+
+**Left out**, because no drawing of the maker states where the picture is: the Raspberry Pi Touch Display 2, and the small boards with four pins that carry the
+0.96 in glass, which differ between makers.
+
+### Measure my display
+
+It is in the rail on the shelf Boards, and in Cutout when it is set to Displays (DLG-ELEC-08). `MeasureDisplayDialog` asks for seven readings,
+one at a time, and `DisplayPicture` draws the display with the next one marked. `hc_measured_display` in the core (`library/display.cpp`) works out how far the picture is
+off, and says what cannot be, such as a picture that reaches over the edge, and by how much. Save writes the part to My library with the source "Measured by me" and the date, and adds it
+to the open project.
+
+Measure from my plate and Measure my display share `NumberedMeasures` (the numbered fields and which comes next) and `MeasuredPart` (the name, the folder and
+saving).
+
 ## Search
 
 `library::Search` (`search.cpp`) folds every name, size, tag and standard once: small letters, no spaces or hyphens, `×` as `x`. A
@@ -205,6 +231,7 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | `src/core/library/part.h`, `.cpp` | `read_part()`, `load_library()`, `builtin_library()`, `find_part()`, `find_size()`, `source_of()`, the limits |
 | `src/core/library/build.h`, `.cpp` | `build()`, `footprint()`, `values_of()`, `place_of()`, `keep()`, `kept()` |
 | `src/core/library/plate.h`, `.cpp` | `plate_file()`, `measured_plate()`: the part of a router plate, and what a measured one still lacks (R-LIB-016) |
+| `src/core/library/display.h`, `.cpp` | `measured_display()`: where the picture of a measured display is, and its part (R-ELEC-038) |
 | `src/core/library/search.h`, `.cpp` | `folded()`, `Search` |
 | `src/core/library/view.h`, `.cpp` | `to_json()` (`library` in hc_schema.json, with each part's mode), `shown_size()`, `details_of()` (`library_details`: open and locked settings, the part's file) |
 | `src/core/library/package.h`, `.cpp` | `package_keys()`, `install_package()`, `recover_packages()`, `installed_version()` (R-APP-019) |
@@ -214,6 +241,8 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | `src/shell/library_rail.h`, `.cpp` | `LibraryRail`: SCR-LIB-01 E1 to E3, S1 to S3 |
 | `src/shell/library_details.h`, `.cpp` | `LibraryDetails`: SCR-LIB-01 E4 to E6, with Suggest change for a shared part, and E9 with a sketch open |
 | `src/shell/measure_plate_dialog.h`, `.cpp`, `plate_picture.h`, `.cpp` | DLG-LIB-03, Measure from my plate |
+| `src/shell/measure_display_dialog.h`, `.cpp`, `display_picture.h`, `.cpp` | DLG-ELEC-08, Measure my display |
+| `src/shell/numbered_measures.h`, `.cpp`, `measured_part.h`, `.cpp` | What both measuring dialogs share |
 | `src/core/library/publish.h`, `publish.cpp`, `publish_view.cpp`, `space_suggestions.cpp` | Templates and suggestions (R-LIB-009, R-LIB-010): [The space library](space-library.md) |
 | `src/shell/publish_dialog.h`, `.cpp`, `library_suggestions.h`, `.cpp` | DLG-LIB-01 and the suggestions of DLG-LIB-04 |
 
@@ -227,6 +256,8 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | `tests/core/library/routers_test.cpp` | Every router entry is complete, the published patterns, the rounded recess (R-LIB-016 TC-1, TC-4) |
 | `tests/core/library/plate_test.cpp` | A measured plate: edge to edge, by place, what is missing, what cannot be (R-LIB-016 TC-2, TC-3) |
 | `tests/shell/measure_plate_dialog_test.cpp`, `screens/lib_measure.cpp` | DLG-LIB-03: the order of the fields, Save and its tooltip, red holes, a name that is taken, a folder that cannot be written |
+| `tests/core/library/display_test.cpp` | The offset of a measured display, what is missing, what cannot be (R-ELEC-038 TC-2) |
+| `tests/shell/measure_display_dialog_test.cpp`, `screens/elec_measure_display.cpp` | DLG-ELEC-08: seven readings with Enter, refusals, Save into My library |
 | `tests/core/library/search_test.cpp` | Folding and every word (R-LIB-002 C2), the order (C3), 5,000 parts (TC-3) |
 | `tests/core/library/kept_test.cpp` | A project without its library folder (R-APP-004 TC-2), the version it used (R-LIB-001 TC-3), a damaged copy |
 | `tests/core/library/api_test.cpp` | The C interface |
@@ -280,3 +311,4 @@ folder `library/<name>/` with `.package.json`; the library reads its parts as `<
 | 18 | 2026-12-30 | Closed GT2 loops, a belt clamp and the pulley with 40 teeth (#110) |
 | 19 | 2026-12-30 | Modules with the measures of their boards; seven more of them (#121) |
 | 20 | 2027-01-01 | Two lift-top mechanisms as examples, and `spring` in a part file (#114) |
+| 21 | 2027-01-01 | Three displays with the place of their picture, and Measure my display (#124) |

@@ -25,7 +25,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selec
     Label("Cutout").bold()
     HBoxLayout(spacing: 6) { Label("Openings for").bold(); Callout(7) }
     VBoxLayout(spacing: 5) {
-      ComboBox(items: ["From board", "Ports"], currentText: "From board")
+      ComboBox(items: ["From board", "Ports", "Displays"], currentText: "From board")
       ComboBox(items: ["Controller board"], currentText: "Controller board")
       HBoxLayout(spacing: 6) { Label("Shell"); Label("Front shell"); Spacer() }
     }
@@ -61,6 +61,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selec
     }
     .id("E4")
     Separator()
+    HBoxLayout(spacing: 6) { Label("For displays:"); PushButton("Measure my display").id("E11"); Callout(11); Spacer() }
     HBoxLayout(spacing: 6) { Label("Stick travel:"); Text("✓ Full travel").foregroundStyle(.green).id("E5"); Callout(5); Spacer() }
     HBoxLayout(spacing: 6) { VBoxLayout(spacing: 3) { Label("Print one opening first.") }.id("E10"); Callout(10); Spacer() }
     Spacer()
