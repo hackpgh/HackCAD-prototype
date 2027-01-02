@@ -56,6 +56,9 @@ std::optional<Module> from_library(const Model &model, const Feature &feature) {
     module.thickness = board.thickness;
     module.height = facts.height.value_or(board.underside + board.thickness);
     module.warm = facts.warm;
+    module.picture = facts.picture;
+    if (facts.picture)
+        module.picture_at = facts.picture_middle();
     module.joined = member(feature.params, "joint") != nullptr;
     return module;
 }

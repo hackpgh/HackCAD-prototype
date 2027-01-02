@@ -2,6 +2,7 @@
 // maker named in the part; what a maker does not state is HackCAD's own and says so.
 #include "recipes_modules.h"
 
+#include <cmath>
 #include <string>
 #include <utility>
 #include <vector>
@@ -141,8 +142,51 @@ File light_stick() {
                        {.name = "stick", .width = 50.8, .length = 10.16, .parts = lights, .holes = {{-12.7, 3.048}, {12.7, 3.048}}, .hole = 2.2, .version = "v2"});
 }
 
+/** A display without its electronics, seen with its cable down: as large as its glass, and where the picture is on it (R-ELEC-038 C1). */
+struct Screen {
+    std::string id, name, source, word;
+    std::vector<std::string> tags;
+    double width = 0, height = 0, thickness = 0;
+    double picture_width = 0, picture_height = 0;
+    double left = 0, top = 0; ///< From the edges of the glass to the picture.
+};
+
+File display(const Screen &one) {
+    const auto exactly = [](double value) { return Value{std::round(value * 1000) / 1000}; };
+    return module_file(facts(one.id, one.name, "boards", one.source, one.tags,
+                             {{"prefix", text("DS")}, {"word", text(one.word)}, {"bare", Value{true}}, {"pins", Value{Array{}}},
+                              {"picture", Value{Object{{"width", Value{one.picture_width}}, {"height", Value{one.picture_height}},
+                                                       {"right", exactly(one.left + one.picture_width / 2 - one.width / 2)},
+                                                       {"up", exactly(one.height / 2 - one.top - one.picture_height / 2)}}}}},
+                             "; checked 2027-01-01"),
+                       {.name = "display", .width = one.width, .length = one.height, .thickness = one.thickness});
+}
+
+std::vector<File> displays() {
+    return {display({.id = "display-raspberry-pi-touch-7", .name = "Raspberry Pi Touch Display, 7 in",
+                     .source = "Raspberry Pi, mechanical drawing of the 7 inch display, rev. 003 of 2021-11-22: glass 192.96 x 110.76 mm, 5.96 mm thick without what is behind it, picture "
+                               "154.08 x 85.92 mm, each to 0.2 mm. The cables, the board and the threaded brackets behind the glass are not drawn: leave room for them",
+                     .word = "DISPLAY", .tags = {"display", "screen", "touch", "lcd", "raspberry pi", "7 inch", "800x480"},
+                     .width = 192.96, .height = 110.76, .thickness = 5.96, .picture_width = 154.08, .picture_height = 85.92, .left = 19.44, .top = 11.41}),
+            display({.id = "display-panel-5-inch-800x480", .name = "Display panel 5 in, 800 × 480",
+                     .source = "Waveshare, drawing of the panel of its 5inch HDMI LCD: 120.7 x 75.8 mm, at most 3.1 mm thick, picture 108 x 64.8 mm, 3.36 mm from the edge across from the cable, "
+                               "each to 0.2 mm. This is the panel alone, without the board that is often glued behind it. Panels with this name differ: measure yours",
+                     .word = "DISPLAY", .tags = {"display", "screen", "tft", "lcd", "panel", "5 inch", "800x480"},
+                     .width = 120.7, .height = 75.8, .thickness = 3.1, .picture_width = 108, .picture_height = 64.8, .left = 6.35, .top = 3.36}),
+            display({.id = "display-oled-0-96-glass", .name = "OLED glass 0.96 in, 128 × 64",
+                     .source = "Univision UG-2864HSWEG01, data sheet SAS1-9046-B, parts 1.2 and 1.4: glass 26.7 x 19.26 mm, 1.45 mm thick, picture 21.744 x 10.864 mm, 2.1 mm from the edge across "
+                               "from the cable. This is the glass alone: the small boards with four pins that carry it differ between makers, so measure yours",
+                     .word = "OLED", .tags = {"display", "screen", "oled", "ssd1306", "0.96 inch", "128x64"},
+                     .width = 26.7, .height = 19.26, .thickness = 1.45, .picture_width = 21.744, .picture_height = 10.864, .left = 2.478, .top = 2.1})};
+}
+
 } // namespace
 
-std::vector<File> electronic_boards() { return {esp32_c3_supermini(), a4988(), buck_converter(), l298n(), fluidnc(), external_driver(), light_stick()}; }
+std::vector<File> electronic_boards() {
+    std::vector<File> files{esp32_c3_supermini(), a4988(), buck_converter(), l298n(), fluidnc(), external_driver(), light_stick()};
+    for (auto &one : displays())
+        files.push_back(std::move(one));
+    return files;
+}
 
 } // namespace recipes

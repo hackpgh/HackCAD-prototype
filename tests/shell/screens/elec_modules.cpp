@@ -10,6 +10,7 @@
 #include "module_case.h"
 #include "module_check_mode.h"
 #include "mounting_plate_mode.h"
+#include "photo_tracer.h"
 #include "reference_board_mode.h"
 #include "safety_bench.h"
 #include "selection.h"
@@ -21,6 +22,7 @@
 #include "waiting.h"
 
 #include <QComboBox>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QLineEdit>
@@ -36,7 +38,8 @@ using Qt::StringLiterals::operator""_L1;
 
 const QString NOTHING = u"no modules"_s, SMALL = u"too small"_s, RECTANGLE = u"rectangle"_s, OUTSIDE = u"hole outside"_s, STALE = u"out of date"_s,
               STOP = u"E-stop only tells"_s, BATTERY = u"battery to confirm"_s, CABLES = u"cables that move"_s, NO_HOLES = u"no holes"_s, CASE_PORTS = u"ports"_s, WARM = u"warm parts"_s, NO_BOARD = u"no board"_s,
-              NO_SIZES = u"no cap sizes"_s, LOW = u"cap too low"_s, CLOSE = u"openings too close"_s, STICK = u"stick"_s, INTO_WALL = u"ports in a wall"_s;
+              NO_SIZES = u"no cap sizes"_s, LOW = u"cap too low"_s, CLOSE = u"openings too close"_s, STICK = u"stick"_s, INTO_WALL = u"ports in a wall"_s, DISPLAY = u"display"_s,
+              NO_PHOTO = u"no photo"_s, NO_RULER = u"photo without ruler"_s, TRACED = u"photo traced"_s, TILTED = u"photo tilted"_s;
 
 std::unique_ptr<StartWindow> electronicsWindow(Opened &opened, const QString &name) {
     opened.project->create(Project::Start{u"electronics"_s, name, {}, {}});
@@ -137,10 +140,13 @@ QJsonArray capsFor(const QJsonArray &controls, const QString &state) {
 }
 
 void openCutout(Opened &opened, const QString &state) {
-    const bool isPorts = state == INTO_WALL;
+    const bool isPorts = state == INTO_WALL, isDisplay = state == DISPLAY;
     auto window = electronicsWindow(opened, u"pocket-arcade"_s);
     auto &project = *opened.project;
-    if (!(isPorts ? control_case::plate(project, {-60, -38}, {60, -36}, -5, 25) && fillForCase(project, CASE_PORTS) : control_case::controller(project)) || !project.waitForRebuild(120000))
+    const bool isFilled = isPorts     ? control_case::plate(project, {-60, -38}, {60, -36}, -5, 25) && fillForCase(project, CASE_PORTS)
+                          : isDisplay ? control_case::plate(project, {-80, -60}, {80, 60}, 5, 2) && module_case::insert(project, u"display-panel-5-inch-800x480"_s, 0, 0)
+                                      : control_case::controller(project);
+    if (!isFilled || !project.waitForRebuild(120000))
         return;
     pick(*window, control_case::SHELL);
     window->tools().start(u"cutout"_s);
@@ -149,11 +155,15 @@ void openCutout(Opened &opened, const QString &state) {
     auto &panel = mode.panel();
     if (isPorts)
         panel.from().setCurrentIndex(1);
+    if (isDisplay) {
+        panel.boards().setCurrentIndex(0);
+        panel.from().setCurrentIndex(2);
+    }
     panel.setShell(control_case::SHELL);
     emit panel.edited();
     if (!answered(mode))
         return;
-    if (!isPorts && state != NO_SIZES) {
+    if (!isPorts && !isDisplay && state != NO_SIZES) {
         panel.load({{u"body"_s, control_case::SHELL}, {u"board"_s, panel.chosenBoard()}, {u"from"_s, u"controls"_s}, {u"caps"_s, capsFor(mode.answer()["controls"_L1].toArray(), state)}}, {});
         emit panel.edited();
         if (!answered(mode))
@@ -167,7 +177,39 @@ void openCutout(Opened &opened, const QString &state) {
     opened.window = std::move(window);
 }
 
+/** The dialog of a photo, which the button of the tool opens. */
+void openPhoto(Opened &opened, const QString &state) {
+    opened.folder = std::make_unique<QTemporaryDir>();
+    const auto path = opened.folder->filePath(u"sensor-board.jpg"_s);
+    opened.project->create(u"electronics"_s);
+    auto dialog = std::make_unique<BoardPhotoDialog>(*opened.project, [path] { return path; });
+    dialog->show();
+    settleLayout();
+    if (state != NO_PHOTO) {
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly) || file.write(photos::fromPhone(photos::board())) < 0)
+            return;
+        file.close();
+        const Tracer tracer{*dialog};
+        if (!tracer.open())
+            return;
+        if (state != NO_RULER) {
+            const auto photo = tracer.picture();
+            tracer.type(u"rulerLength"_s, u"100 mm"_s);
+            tracer.markRuler(photo);
+            tracer.traceBoard(photo);
+            tracer.type(u"trueLength"_s, state == TILTED ? u"103.53 mm"_s : u"99 mm"_s);
+            tracer.press(u"photoWhole"_s);
+        }
+    }
+    opened.window = std::move(dialog);
+}
+
 void openBoard(Opened &opened, const QString &state) {
+    if (QStringList{NO_PHOTO, NO_RULER, TRACED, TILTED}.contains(state)) {
+        openPhoto(opened, state);
+        return;
+    }
     auto window = electronicsWindow(opened, u"mill-stand"_s);
     window->tools().start(u"reference_board"_s);
     settleLayout();
@@ -235,8 +277,8 @@ ScreenSetup setup(const QString &id, const QStringList &states, void (*open)(Ope
 
 const ScreenRegistration plate(setup(u"DLG-ELEC-06"_s, {NOTHING, SMALL}, openPlate));
 const ScreenRegistration enclosure(setup(u"DLG-ELEC-03"_s, {CASE_PORTS, NO_BOARD, NO_HOLES, WARM}, openCase));
-const ScreenRegistration cutout(setup(u"DLG-ELEC-04"_s, {NO_SIZES, LOW, CLOSE, STICK, INTO_WALL}, openCutout));
-const ScreenRegistration board(setup(u"DLG-ELEC-07"_s, {RECTANGLE, OUTSIDE}, openBoard));
+const ScreenRegistration cutout(setup(u"DLG-ELEC-04"_s, {NO_SIZES, LOW, CLOSE, STICK, INTO_WALL, DISPLAY}, openCutout));
+const ScreenRegistration board(setup(u"DLG-ELEC-07"_s, {RECTANGLE, OUTSIDE, NO_PHOTO, NO_RULER, TRACED, TILTED}, openBoard));
 const ScreenRegistration check(setup(u"SCR-ELEC-09"_s, {STALE, STOP, BATTERY, CABLES}, openCheck));
 
 } // namespace

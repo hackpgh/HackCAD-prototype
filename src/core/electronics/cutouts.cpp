@@ -31,7 +31,8 @@ using kernel::Vec3;
 constexpr double NEARLY = 1e-6;
 constexpr double LEVEL = 0.05; ///< How much the outside of a level shell may differ around an opening.
 constexpr double TURN = std::numbers::pi / 180;
-constexpr std::array<const char *, 3> SHAPES = {"round", "cross", "stick"};
+constexpr std::array<const char *, 4> SHAPES = {"round", "cross", "stick", "window"};
+constexpr std::array<const char *, 3> KINDS = {"controls", "ports", "displays"};
 /** The sizes of a cap by their names in files. */
 constexpr std::array<std::pair<const char *, std::optional<double> Cap::*>, 7> SIZES = {
     {{"size", &Cap::size}, {"arm", &Cap::arm}, {"height", &Cap::height}, {"neck", &Cap::neck}, {"thick", &Cap::thick}, {"pivot", &Cap::pivot}, {"tilt", &Cap::tilt}}};
@@ -98,6 +99,18 @@ Capped together(const Model &model, const Carrier &carrier, Cap cap, const std::
     const auto left = place(pad[2]), right = place(pad[3]);
     one.turn = std::atan2(right.y - left.y, right.x - left.x) / TURN;
     return one;
+}
+
+OpeningsFor kind_from(const std::string &name) {
+    const auto found = std::ranges::find(KINDS, name);
+    return found == KINDS.end() ? OpeningsFor::controls : static_cast<OpeningsFor>(found - KINDS.begin());
+}
+
+/** The window for a display: as large as its picture, and around the middle of it (R-ELEC-038 C2). */
+Capped window_of(const Model &model, const Carrier &carrier, const CarrierBody &display) {
+    const auto &picture = *display.picture;
+    return {.cap = {.controls = {display.id}, .shape = CapShape::window, .size = picture.width, .arm = picture.height}, .id = display.id, .name = called(model, display), .at = picture.at,
+            .turn = picture.turn, .top = display.top, .face = display.top ? carrier.thickness : 0, .stands = display.height};
 }
 
 std::optional<std::string> bad(const Cap &cap) {
@@ -264,6 +277,14 @@ std::vector<const CarrierBody *> controls_of(const Model &model, const Carrier &
     return all;
 }
 
+std::vector<const CarrierBody *> displays_of(const Carrier &carrier) {
+    std::vector<const CarrierBody *> all;
+    for (const auto &body : carrier.bodies)
+        if (body.picture)
+            all.push_back(&body);
+    return all;
+}
+
 std::vector<std::string> dpad_of(const Model &model, const Carrier &carrier) {
     std::vector<std::string> four;
     for (const char *way : {"up", "down", "left", "right"}) {
@@ -286,21 +307,30 @@ std::variant<Cutouts, Refusal> cutouts_of(const Model &model, const Feature &fea
         const auto *found = eval::model_steps::text_of(feature.params, name);
         return found ? *found : std::string{};
     };
-    Cutouts all{.body = text("body"), .board = text("board"), .ports = text("from") == "ports"};
+    Cutouts all{.body = text("body"), .board = text("board"), .from = kind_from(text("from"))};
     auto read = carrier_of(model, all.board);
     if (auto *refusal = std::get_if<Refusal>(&read))
         return std::move(*refusal);
     const auto &carrier = std::get<Carrier>(read);
     all.name = carrier.name;
     all.at = carrier.at;
-    all.clearance = number(feature.params, "clearance", CAP_CLEARANCE);
+    all.clearance = number(feature.params, "clearance", all.from == OpeningsFor::displays ? 0 : CAP_CLEARANCE);
     all.chamfer = number(feature.params, "chamfer", CAP_CHAMFER);
     const auto off = names(feature.params, "off"), notches = names(feature.params, "notches");
-    if (all.ports) {
+    if (all.from == OpeningsFor::ports) {
         for (const auto &port : carrier.ports)
             all.openings.push_back({.port = port, .on = !has(off, port.id), .notch = has(notches, port.id)});
         if (all.openings.empty())
             return Refusal{"Nothing is known of ports on " + carrier.name + ". Ports come from modules, and from a reference board on which you typed them."};
+        return all;
+    }
+    if (all.from == OpeningsFor::displays) {
+        for (const auto *display : displays_of(carrier)) {
+            all.controls.push_back(window_of(model, carrier, *display));
+            all.controls.back().on = !has(off, display->id);
+        }
+        if (all.controls.empty())
+            return Refusal{"Nothing is known of the picture of a display on " + carrier.name + ". Measure the display, and put it into the project from My library."};
         return all;
     }
     const auto controls = controls_of(model, carrier);
@@ -363,7 +393,7 @@ std::string cutouts_text(const Cutouts &all) {
         ports.push_back({json::Object{{"id", {port.id}}, {"name", {port.name}},
                                       {"place", eval::model_steps::numbers({port.at.x, port.at.y, port.out.x, port.out.y, port.width, port.height, port.up.value_or(0), port.up ? 1.0 : 0.0,
                                                                             on ? 1.0 : 0.0, notch ? 1.0 : 0.0})}}});
-    return json::write({json::Object{{"ports", {all.ports}}, {"clearance", {all.clearance}}, {"chamfer", {all.chamfer}}, {"controls", {std::move(controls)}}, {"openings", {std::move(ports)}}}});
+    return json::write({json::Object{{"from", {std::string(KINDS[static_cast<std::size_t>(all.from)])}}, {"clearance", {all.clearance}}, {"chamfer", {all.chamfer}}, {"controls", {std::move(controls)}}, {"openings", {std::move(ports)}}}});
 }
 
 std::optional<Cutouts> cutouts_from(const std::string &text) {
@@ -372,8 +402,7 @@ std::optional<Cutouts> cutouts_from(const std::string &text) {
     if (!fields)
         return std::nullopt;
     Cutouts all{.clearance = number(*fields, "clearance", CAP_CLEARANCE), .chamfer = number(*fields, "chamfer", CAP_CHAMFER)};
-    const auto *ports = read->member("ports")->as<bool>();
-    all.ports = ports && *ports;
+    all.from = kind_from(*read->member("from")->as<std::string>());
     for (const auto &one : *read->member("controls")->as<json::Array>()) {
         const auto n = eval::model_steps::numbers_of(one.member("place"), 6);
         if (n.size() != 6)
@@ -398,9 +427,11 @@ std::optional<Cutouts> cutouts_from(const std::string &text) {
 
 std::vector<Flat> opening_of(const Capped &control, double clearance, double more) {
     const double across = *control.cap.size + clearance + 2 * more;
-    if (control.cap.shape != CapShape::cross)
+    if (control.cap.shape == CapShape::round || control.cap.shape == CapShape::stick)
         return {{.core = {control.at}, .radius = across / 2}};
     const double arm = *control.cap.arm + clearance + 2 * more;
+    if (control.cap.shape == CapShape::window)
+        return {{.core = box(control.at, control.turn, across, arm)}};
     return {{.core = box(control.at, control.turn, across, arm)}, {.core = box(control.at, control.turn, arm, across)}};
 }
 
@@ -480,7 +511,9 @@ std::optional<std::string> impossible(const Cutouts &all, const CutoutsFound &fo
             return "The chamfer is as deep as the case is thick at " + all.controls[i].name + ", " + mm(one.outside - one.inside) + ". Type a smaller one.";
     if (found.count())
         return std::nullopt;
-    if (!all.ports) {
+    if (all.from == OpeningsFor::displays)
+        return "This part is over none of the displays that are ticked. Pick the shell that is above them.";
+    if (all.from == OpeningsFor::controls) {
         const bool sizes = std::ranges::any_of(found.controls, [](const CapFound &one) { return one.state == CapFound::State::size; });
         return sizes ? "Type the size of a cap to get its opening." : "This part is over none of the controls that are ticked. Pick the shell that is above them.";
     }

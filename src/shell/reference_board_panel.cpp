@@ -1,5 +1,6 @@
 #include "reference_board_panel.h"
 
+#include "length_field.h"
 #include "measure_table.h"
 #include "operation_panel_parts.h"
 #include "wrapped_label.h"
@@ -8,15 +9,22 @@
 #include <QFormLayout>
 #include <QJsonArray>
 #include <QLabel>
+#include <QPushButton>
 #include <QSignalBlocker>
 
 using namespace Qt::StringLiterals;
 
 namespace {
 
+constexpr double USUAL_PORT = 3.5; ///< Height of the opening in mm, as of USB-C.
+
 QList<MeasureTable::Column> holeColumns() {
     return {{.key = u"x"_s, .title = ReferenceBoardPanel::tr("From left"), .tip = ReferenceBoardPanel::tr("From the left edge of the board to the middle of the hole")},
-            {.key = u"y"_s, .title = ReferenceBoardPanel::tr("From front"), .tip = ReferenceBoardPanel::tr("From the front edge of the board to the middle of the hole")}};
+            {.key = u"y"_s, .title = ReferenceBoardPanel::tr("From front"), .tip = ReferenceBoardPanel::tr("From the front edge of the board to the middle of the hole")},
+            {.key = u"diameter"_s,
+             .title = ReferenceBoardPanel::tr("Diameter"),
+             .tip = ReferenceBoardPanel::tr("Of this hole; leave it empty for the diameter above"),
+             .mayBeEmpty = true}};
 }
 
 QList<MeasureTable::Column> portColumns() {
@@ -38,7 +46,14 @@ QList<MeasureTable::Column> portColumns() {
 ReferenceBoardPanel::ReferenceBoardPanel(Project &project, QWidget *parent)
     : StockedPanel(project, parent, false), m_pattern(new QComboBox),
       m_holes(new MeasureTable(project, u"boardHoles"_s, tr("Places of the holes"), tr("Add hole"), tr("Remove hole"), holeColumns())),
-      m_ports(new MeasureTable(project, u"boardPorts"_s, tr("Ports"), tr("Add port"), tr("Remove port"), portColumns())) {
+      m_ports(new MeasureTable(project, u"boardPorts"_s, tr("Ports"), tr("Add port"), tr("Remove port"), portColumns())),
+      m_photo(new QPushButton(tr("Board from a photo…"))) {
+    auto &start = addGroup(tr("Photo"), "DLG-ELEC-07.E9"_L1);
+    m_photo->setObjectName(u"boardPhoto"_s);
+    m_photo->setToolTip(tr("Trace the board on a photo with a ruler in it, and have the sizes, the holes and the ports filled in"));
+    m_photo->setAutoDefault(false);
+    start.addRow(m_photo);
+    connect(m_photo, &QPushButton::clicked, this, &ReferenceBoardPanel::photoWanted);
     auto &size = addGroup(tr("Size"), "DLG-ELEC-07.E1"_L1);
     lengths().add(size, u"length"_s, tr("Length"), tr("board length"), tr("From left to right"));
     lengths().add(size, u"width"_s, tr("Width"), tr("board width"), tr("From front to back"));
@@ -69,7 +84,7 @@ ReferenceBoardPanel::ReferenceBoardPanel(Project &project, QWidget *parent)
     auto *caption = new WrappedLabel;
     caption->showText(tr("Above = height above the board"));
     ports.addRow(caption);
-    m_ports->setNewRow({{u"name"_s, tr("USB")}, {u"edge"_s, u"front"_s}, {u"distance"_s, 10}, {u"width"_s, 9}, {u"height"_s, 3.5}, {u"above"_s, 0}});
+    m_ports->setNewRow({{u"name"_s, tr("USB")}, {u"edge"_s, u"front"_s}, {u"distance"_s, 10}, {u"width"_s, 9}, {u"height"_s, USUAL_PORT}, {u"above"_s, 0}});
     auto &tallest = addGroup(tr("Tallest part"), "DLG-ELEC-07.E4"_L1);
     tallest.addRow(operation_panel::headingOf(tr("Tallest part")));
     lengths().add(tallest, u"above"_s, tr("Above"), tr("height above the board"), tr("From the top of the board to the top of its tallest part"));
@@ -119,8 +134,32 @@ void ReferenceBoardPanel::addPort(const QString &edge, double distance) {
                   {u"edge"_s, edge},
                   {u"distance"_s, distance},
                   {u"width"_s, 9},
-                  {u"height"_s, 3.5},
+                  {u"height"_s, USUAL_PORT},
                   {u"above"_s, 0}});
+}
+
+/** What was traced replaces the sizes, the holes and the ports; what a photo does not show stays as it is. */
+void ReferenceBoardPanel::fill(const QJsonObject &board) {
+    for (const auto &key : {u"length"_s, u"width"_s})
+        sizes().start(key, exactLength(m_project, board[key].toDouble()), exactLength(m_project, board[key].toDouble()));
+    const auto holes = board["holes"_L1].toArray();
+    {
+        const QSignalBlocker quiet(m_pattern);
+        m_pattern->setCurrentIndex(m_pattern->findData(int(holes.isEmpty() ? Holes::none : Holes::measured)));
+    }
+    m_holes->load(holes);
+    QJsonArray ports;
+    for (const auto &traced : board["ports"_L1].toArray()) {
+        auto port = traced.toObject();
+        port.insert(u"name"_s, tr("Port %1").arg(ports.size() + 1));
+        port.insert(u"height"_s, USUAL_PORT); // which a photo from above does not show
+        port.insert(u"above"_s, 0);
+        ports.append(port);
+    }
+    m_ports->load(ports);
+    showPattern();
+    settle();
+    emit edited();
 }
 
 QJsonObject ReferenceBoardPanel::arguments() const {

@@ -229,6 +229,19 @@ written in HackCAD and nothing is added to the manifest. Making the signature is
   `dlopen` as libsecret is: the one the package brings in `lib/` (openssl, below) or the system's. Without it the app
   says it cannot check signatures and installs no package.
 
+### Photos (R-ELEC-039)
+
+A member opens a photo of a board to trace it. `src/shell/photo_file.cpp` looks at the first bytes, refuses what is no
+picture or too large, and reads the rest at a limited size. Nothing was added to the manifest for it:
+
+- **PNG:** the reader inside Qt, on every system.
+- **JPEG:** Qt's `imageformats` plugin where the Qt beside HackCAD has one, otherwise Image I/O of macOS.
+- **HEIC:** Image I/O of macOS (`src/shell/photo_system_mac.mm`; ImageIO, CoreGraphics and CoreFoundation, part of
+  macOS; Apple's terms).
+- **Windows and Linux packages open PNG only.** The port `qtbase` is built without its feature `jpeg`, which would bring
+  libjpeg-turbo, a library that is not on this list. The app says so and asks for a PNG. Adding libjpeg-turbo, or using
+  the Windows Imaging Component on Windows, is undecided.
+
 ## libsecret
 
 - **Purpose:** Reaches the Secret Service on Linux. Speaking its D-Bus protocol ourselves would mean sessions,

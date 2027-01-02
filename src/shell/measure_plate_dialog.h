@@ -13,6 +13,7 @@
 #include <optional>
 
 class LibraryRail;
+class MeasuredPart;
 class PlatePicture;
 class Project;
 class QCheckBox;
@@ -57,14 +58,12 @@ private:
     void follow();
     void showStatus(const QJsonObject &answer, const QString &unread);
     QString nextWords(const QString &measure, int hole) const;
-    bool isTaken(const QString &id) const;
-    QString freeName() const;
     void save();
-    void saved(const QJsonObject &change, const QString &refusal);
+    void refused(const QString &reason);
     QSize wantedSize() const;
 
     Project &m_project;
-    LibraryRail &m_rail;
+    MeasuredPart *m_part;
     QHash<QString, Field> m_measures;
     QList<QLabel *> m_labels; ///< In one column.
     QList<QWidget *> m_places; ///< The rows of the holes by place.
@@ -77,5 +76,4 @@ private:
     QPushButton *m_save;
     SteadyScrollArea *m_scroll = nullptr;
     QString m_file; ///< The part file of the plate; empty while something is missing or wrong.
-    QString m_sent; ///< The one that is being saved.
 };

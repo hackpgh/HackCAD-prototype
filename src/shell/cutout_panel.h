@@ -1,6 +1,6 @@
 /**
  * @file
- * The fields of the tool Cutout in the properties (DLG-ELEC-04): openings in a shell for the controls or the ports of a board.
+ * The fields of the tool Cutout in the properties (DLG-ELEC-04): openings in a shell for the controls, the ports or the displays of a board.
  */
 #pragma once
 
@@ -19,6 +19,7 @@ class PortRows;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
+class QLabel;
 class QListWidget;
 class QPushButton;
 
@@ -38,8 +39,9 @@ public:
     /** The body that the openings go into; empty while none is picked. */
     const QString &shell() const { return m_shell; }
     void setShell(const QString &body);
-    /** Whether the openings are for the ports, else for the controls. */
     bool isForPorts() const;
+    /** Whether the openings are windows for displays (R-ELEC-038 C2). */
+    bool isForDisplays() const;
     /** What the panel says, as the command takes it; without the part. */
     QJsonObject arguments() const;
     /** Shows what the view `board_cutouts_preview` says. */
@@ -50,6 +52,8 @@ public:
     QComboBox &from() const { return *m_from; }
     QComboBox &boards() const { return *m_board; }
     QListWidget &controls() const { return *m_controls; }
+    /** Opens Measure my display; shown when the openings are for displays. */
+    QPushButton &measure() const { return *m_measure; }
     QCheckBox &cross() const { return *m_cross; }
     /** The field of a size of the cap, by its name in the command: `size`, `arm`, `height`, `neck`, `thick` or `pivot`. */
     LengthField *capField(const QString &key) const;
@@ -60,6 +64,8 @@ public:
 signals:
     /** Another control, or another port, is shown or pointed at. */
     void currentChanged();
+    /** A member wants to measure a display that the library does not know. */
+    void measureWanted();
 
 private:
     struct CapField {
@@ -72,6 +78,10 @@ private:
     void showCap();
     void showSection();
     void showKind();
+    void changeKind();
+    void suitKind();
+    bool hasNoDisplay() const;
+    void showNotes(bool isAnswer);
     void showShell();
     void tick(const QString &id, bool on);
     void setCap(const QString &key, const QJsonValue &value);
@@ -89,15 +99,16 @@ private:
     QListWidget *m_controls;
     QCheckBox *m_cross;
     QDoubleSpinBox *m_tilt;
-    QPushButton *m_all;
+    QPushButton *m_all, *m_measure;
     CapSection *m_section;
     PortRows *m_ports;
     WrappedLabel *m_into, *m_none, *m_about, *m_sizes, *m_above, *m_travel, *m_checked;
     QFormLayout *m_controlGroup = nullptr, *m_capGroup = nullptr, *m_portGroup = nullptr, *m_stackGroup = nullptr, *m_travelGroup = nullptr;
+    QLabel *m_clearanceName = nullptr;
     QList<QWidget *> m_ofControls;
     QList<CapField> m_capFields;
     QString m_shell;
-    QJsonArray m_caps, m_rows;
+    QJsonArray m_caps, m_rows, m_boards;
     QStringList m_off, m_pad;
     QJsonObject m_preview;
     bool m_isNew = true; ///< Nobody has said yet whether one cap sits on the D-pad.

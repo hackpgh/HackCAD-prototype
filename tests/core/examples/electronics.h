@@ -74,7 +74,7 @@ inline Set electronics() {
              {"insert_part", inserted("buck-converter-5v", R"("as":"part")")},
              {"add_mounting_plate", R"({"modules":["library_part-1"]})"},
              {"edit_mounting_plate", R"({"feature":"mounting_plate-1","thickness":4,"fixing":"screw"})"},
-             {"add_reference_board", R"({"length":50,"width":30,"hole":3,"across":40,"along":20,"ports":[{"name":"USB","edge":"left","distance":15,"width":9,"height":3.5,"above":0}]})"},
+             {"add_reference_board", R"({"length":50,"width":30,"hole":3,"across":40,"along":20,"photo":{"image":"/9j/AA==","trace":{"corners":[]}},"ports":[{"name":"USB","edge":"left","distance":15,"width":9,"height":3.5,"above":0}]})"},
              {"edit_reference_board", R"({"feature":"reference_board-1","length":60})"},
              {"add_board_enclosure", R"({"board":"reference_board-1","fan":0})"},
              {"edit_board_enclosure", R"({"feature":"board_enclosure-1","wall":2.5,"lid":"screws","off":["reference_board-1/USB"]})"},

@@ -109,6 +109,8 @@ signals:
     void publishWanted();
     /** "Measure from my plate" was clicked on the shelf of the router bases (SCR-LIB-01.E7). */
     void measureWanted();
+    /** "Measure my display" was clicked on the shelf of the boards (SCR-LIB-01.E7, DLG-ELEC-08.I1). */
+    void measureDisplayWanted();
     /** A project file to open: the changed copy of a suggestion that was taken over (DLG-LIB-04 E5). */
     void projectWanted(const QString &path);
 
@@ -159,7 +161,7 @@ private:
     QListWidget *m_results;
     QLabel *m_note, *m_noMatchText, *m_problems;
     QWidget *m_noMatch, *m_emptyShelf;
-    SentenceButton *m_measure;
+    SentenceButton *m_measure, *m_measureDisplay;
     LibraryDetails *m_details;
     LibrarySpace *m_space;
     StockLibrary *m_stocks;

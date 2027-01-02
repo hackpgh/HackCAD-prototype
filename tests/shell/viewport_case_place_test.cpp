@@ -11,7 +11,7 @@ namespace {
 
 using namespace Qt::StringLiterals;
 
-const QString SCREEN = u"raspberry-pi-zero-2-w"_s; // stands in for a display, which the library has none of (#124)
+const QString SCREEN = u"display-panel-5-inch-800x480"_s; // the middle of its picture is 2.14 mm above that of its outline
 
 struct CaseBench : board_bench::Bench {
     bool board() const { return make(u"add_layout"_s, {{u"type"_s, u"milled"_s}, {u"width"_s, 220}, {u"height"_s, 88}, {u"copper"_s, 1}}); }
@@ -32,12 +32,13 @@ struct CaseBench : board_bench::Bench {
                 box |= QRectF(at[0].toDouble(), at[1].toDouble(), 1e-9, 1e-9);
         return box;
     }
+    /** The middle of the picture of a display that is not turned, which is what goes behind a window (R-ELEC-038). */
     QPointF middle(const QString &id) const {
         QPolygonF points;
         const auto corners = part(id)[u"outline"].toArray();
         for (const auto &at : corners)
             points << QPointF(at[0].toDouble(), at[1].toDouble());
-        return points.boundingRect().center();
+        return points.boundingRect().center() + QPointF(0, 2.14);
     }
     QString id() const { return paper().board()[u"parts"][0][u"part"].toString(); }
     QToolButton *chip() const {

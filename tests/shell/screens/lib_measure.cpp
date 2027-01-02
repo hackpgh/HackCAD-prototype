@@ -1,5 +1,6 @@
 // Measure from my plate (DLG-LIB-03) as in the mockup, a round plate with everything measured, the bolt circle from edge to edge; with
 // the hole size still missing (S1), with holes over the edge (S2), and a rectangular plate whose holes are given by X and Y.
+#include "rail_keeper.h"
 #include "screen_states.h"
 
 #include "library_rail.h"
@@ -21,12 +22,6 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 
 const QString MISSING = u"hole size missing"_s, OUTSIDE = u"holes outside"_s, RECTANGULAR = u"rectangular, by place"_s;
-
-// Keeps the rail, which lists the names that are taken, for as long as the dialog is there.
-struct RailKeeper : QObject {
-    std::unique_ptr<LibraryRail> rail;
-    RailKeeper(std::unique_ptr<LibraryRail> kept, QObject *parent) : QObject(parent), rail(std::move(kept)) {}
-};
 
 QList<QPair<QString, QString>> measures(const QString &state) {
     if (state == RECTANGULAR)

@@ -65,7 +65,7 @@ QPushButton *laterButton(const QString &text) {
 LibraryRail::LibraryRail(Project &project, const ProjectTypes &types, const Settings &settings, QWidget *parent)
     : QWidget(parent), m_project(project), m_types(types), m_settings(settings), m_search(new QLineEdit), m_shelves(new QTreeWidget),
       m_pages(new QStackedWidget), m_results(new QListWidget), m_note(new QLabel), m_noMatchText(new QLabel), m_problems(new QLabel),
-      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_measure(new SentenceButton),
+      m_noMatch(new QWidget), m_emptyShelf(new QWidget), m_measure(new SentenceButton), m_measureDisplay(new SentenceButton),
       m_details(new LibraryDetails(project)), m_space(new LibrarySpace),
       m_stocks(new StockLibrary(settings, this)), m_stockCards(new StockCards(project)), m_metalPlace(new SteadyScrollArea), m_metalShelf(new MetalShelf(project)),
       m_metals(new SentenceButton), m_refusal(new QLabel),
@@ -223,6 +223,12 @@ QWidget *LibraryRail::makeListPage() {
     m_measure->setToolTip(tr("Your router is not on the shelf? Measure its base plate step by step"));
     connect(m_measure, &QPushButton::clicked, this, &LibraryRail::measureWanted);
     layout->addWidget(m_measure);
+    m_measureDisplay->setObjectName(QStringLiteral("measureDisplay"));
+    m_measureDisplay->setAccessibleName(tr("Measure my display"));
+    m_measureDisplay->setText(tr("Measure my display"));
+    m_measureDisplay->setToolTip(tr("Your display is not on the shelf? Measure it with a calliper, step by step"));
+    connect(m_measureDisplay, &QPushButton::clicked, this, &LibraryRail::measureDisplayWanted);
+    layout->addWidget(m_measureDisplay);
 
     // S1: nothing found, with the ways on.
     m_noMatch->setObjectName(QStringLiteral("libraryNoMatch"));
@@ -496,6 +502,7 @@ void LibraryRail::showResults() {
     m_note->setText(!m_parts ? tr("Reading the library…") : tr("Choose a shelf, or search all of them."));
     m_results->setVisible(m_parts && !found.isEmpty());
     m_measure->setVisible(m_parts && !searching && shelf == LibraryParts::ROUTER_SHELF);
+    m_measureDisplay->setVisible(m_parts && !searching && shelf == LibraryParts::BOARD_SHELF);
     m_noMatch->setVisible(m_parts && searching && isEmpty);
     m_noMatchText->setText(tr("No match for '%1'").arg(text));
     m_emptyShelf->setVisible(m_parts && !searching && !shelf.isEmpty() && isEmpty);

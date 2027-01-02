@@ -38,13 +38,15 @@ features::Region outline_of(const Capped &control, double clearance, const std::
     features::Region region;
     region.name = name;
     const double half = (*control.cap.size + clearance) / 2;
-    if (control.cap.shape != CapShape::cross) {
+    if (control.cap.shape == CapShape::round || control.cap.shape == CapShape::stick) {
         region.profile.outer = {kernel::Circle{{0, 0}, half}};
         region.pieces = {{name}};
         return region;
     }
     const double arm = (*control.cap.arm + clearance) / 2;
-    const std::array<Point2, 12> corners{{{half, -arm}, {half, arm}, {arm, arm}, {arm, half}, {-arm, half}, {-arm, arm}, {-half, arm}, {-half, -arm}, {-arm, -arm}, {-arm, -half}, {arm, -half}, {arm, -arm}}};
+    std::vector<Point2> corners{{half, arm}, {-half, arm}, {-half, -arm}, {half, -arm}}; // of a window
+    if (control.cap.shape == CapShape::cross)
+        corners = {{half, -arm}, {half, arm}, {arm, arm}, {arm, half}, {-arm, half}, {-arm, arm}, {-half, arm}, {-half, -arm}, {-arm, -arm}, {-arm, -half}, {arm, -half}, {arm, -arm}};
     std::vector<std::string> sides;
     for (std::size_t i = 0; i < corners.size(); ++i) {
         region.profile.outer.push_back(kernel::Line{corners[i], corners[(i + 1) % corners.size()]});

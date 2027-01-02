@@ -3496,6 +3496,171 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
 </context>
 <context>
+    <name>BoardPhotoDialog</name>
+    <message>
+        <source>Open photo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whole photo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use these measurements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the photo in the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board from a photo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Photo of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens a photo that you took of the board (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ruler line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag from one mark of the ruler to another, as far apart as you can</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length on the ruler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the four corners of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag from the middle of a hole to its rim</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a box around a port, such as USB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>True size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure the board itself from left to right, as it lies on the photo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The photo may be tilted. Check the ruler line.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is stored without the place, the date and the camera, which are in most photos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mark the ruler first. Drag from one of its marks to another, as far apart as you can.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how long the line is on the ruler.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the four corners of the board: %1 of 4.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mark the holes and the ports. Drag a mark to move it, and zoom in to be exact.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The board is %1 × %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n holes</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n ports</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mark the ruler first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opening the photo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a photo first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You traced %1. Type the real length.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>After the trace, type the real length of the board here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BoardRulesFields</name>
     <message>
         <source>Rules</source>
@@ -6066,7 +6231,7 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Draw a board or place a module first, no board has buttons or ports yet</source>
+        <source>Draw a board or place a module first, no board has buttons, ports or a display yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6075,6 +6240,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Untick any port you do not want an opening for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Untick any display you do not want a window for</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6108,11 +6277,11 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Openings for</source>
+        <source>Measure my display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The buttons, switches and sticks on a board, or its ports</source>
+        <source>Openings for</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6121,6 +6290,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Ports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Displays</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6141,6 +6314,10 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
     </message>
     <message>
         <source>Each ticked row is an opening. Click a row to type its cap and to see the section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For a display that the library does not know: seven readings with a calliper</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6312,6 +6489,11 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 · window %2 × %3</source>
+        <comment>a display, and two lengths</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 · opening %2</source>
         <comment>a control, and a length</comment>
         <translation type="unfinished"></translation>
@@ -6366,11 +6548,39 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Displays of the board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Each ticked row is a window as large as the picture of a display, in the place of the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clearance: picture +</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>clearance around the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The library knows no display here. Measure yours: it takes seven readings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The window is as large as the picture, and around its middle. Not checked are cables and boards behind the display, and whether the glass rests on the shell. Print a thin frame first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Click the shell in the 3D view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The library knows no buttons, switches or sticks on this board. Draw a sketch on the shell to cut an opening of your own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The buttons, switches and sticks on a board, its ports, or the pictures of its displays</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12034,6 +12244,14 @@ Travel %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Measure my display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your display is not on the shelf? Measure it with a calliper, step by step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Show all shelves</source>
         <translation type="unfinished"></translation>
     </message>
@@ -13970,6 +14188,209 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
     </message>
     <message>
         <source>Delete link</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MeasureDisplayDialog</name>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure my display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The display to scale, with the distance to measure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where the picture is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left edge to picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top edge to picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hold the display as you will look at it. Close the jaws on its left and right edges, glass or board, whichever is wider.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close the jaws on its top and bottom edges, without plugs and cables.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close the jaws on the glass and on the back of the board, beside the parts on it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch the display on. Measure only what lights up, from left to right, not the dark frame around it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure what lights up from top to bottom.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rest the depth rod on the left edge and slide it to the picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rest the depth rod on the top edge and slide it to the picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Readings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the display is called in My library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type what the calliper shows first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All %1 measurements are there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measurement %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>After the last measurement it says here how far the picture is from the middle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a name for the display.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The library already has a part with this name · Choose another one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Being saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save puts the display into My library and into this project.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take all seven measurements first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture can&apos;t be wider than the display (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture can&apos;t be higher than the display (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These numbers put the picture %1 past the right edge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These numbers put the picture %1 past the bottom edge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This can&apos;t be less than 0.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This must be more than 0.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is in the middle of the display.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is %1 above the centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is %1 below the centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is %1 right of centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is %1 left of centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is %1 right of centre and %2 above it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is %1 right of centre and %2 below it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is %1 left of centre and %2 above it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is %1 left of centre and %2 below it.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -16831,6 +17252,84 @@ To save yours replaces it; the earlier version is kept in the folder &quot;machi
     </message>
 </context>
 <context>
+    <name>PhotoCanvas</name>
+    <message>
+        <source>Take the photo from straight above, with a ruler beside the board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First end of the ruler line.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second end of the ruler line.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner %1 of 4.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole %1 of %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Port %1 of %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Space places a mark in the middle, the arrow keys move it, plus and minus change its size, Page Up and Page Down choose another, Delete removes it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PhotoFile</name>
+    <message>
+        <source>The photo is damaged or not complete.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The photo needs too much memory. Save it as a JPEG file and open that.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The photo takes too long to open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The photo is too large: HackCAD opens photos of up to %1 megapixels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture is too small to measure on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no photo with this name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD may not read this file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is too large: HackCAD opens photos of up to %1 MB.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is not a JPEG, PNG or HEIC picture, whatever its name says.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HackCAD can&apos;t open %1 photos on this computer. Save the photo as %2 on your phone or in a photo app, and open that.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is not enough memory to open the photo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PictureOffer</name>
     <message>
         <source>Offer to hide the pictures</source>
@@ -19615,6 +20114,14 @@ Setup %3 · %4 · %5</source>
 <context>
     <name>ReferenceBoardMode</name>
     <message>
+        <source>Board from a photo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Photos (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Type what you measure · Click a board edge to add a port</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19646,6 +20153,10 @@ Setup %3 · %4 · %5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Of this hole; leave it empty for the diameter above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Places of the holes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -19667,6 +20178,18 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>Remove port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Board from a photo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trace the board on a photo with a ruler in it, and have the sizes, the holes and the ports filled in</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

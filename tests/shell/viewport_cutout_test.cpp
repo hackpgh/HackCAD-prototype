@@ -3,9 +3,12 @@
 #include "control_case.h"
 #include "cutout_mode.h"
 #include "length_field.h"
+#include "library_rail.h"
+#include "measure_display_dialog.h"
 #include "module_bench.h"
 #include "port_rows.h"
 #include "selection.h"
+#include "settings.h"
 #include "step_edit.h"
 #include "wrapped_label.h"
 
@@ -16,8 +19,10 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QTemporaryDir>
 
 #include <algorithm>
+#include <cmath>
 
 namespace {
 
@@ -77,6 +82,8 @@ private slots:
     void capsBelowTheCaseAndThinWalls();
     void stickIsChecked();
     void openingsForPorts();
+    void windowsForDisplays();
+    void measuresADisplay();
     void nothingPicked();
 };
 
@@ -226,11 +233,70 @@ void ViewportCutoutTest::openingsForPorts() {
     QVERIFY(!ports[0]["notch"_L1].toBool());
 }
 
+// DLG-ELEC-04 E7, R-ELEC-038 C2: the 5 inch panel has its picture 2.14 mm above its middle, and the window is there.
+void ViewportCutoutTest::windowsForDisplays() {
+    Bench bench;
+    QVERIFY(control_case::plate(bench.project, {-80, -60}, {80, 60}, 5, 2));
+    bench.insert(u"display-panel-5-inch-800x480"_s, 0, 0);
+    bench.window.selection().set({render::Item{.body = control_case::SHELL.toStdString(), .kind = render::Kind::body, .number = 0}});
+    bench.start<CutoutMode>(u"cutout"_s);
+    auto &panel = bench.mode<CutoutMode>().panel();
+    QCOMPARE(panel.boards().count(), 1);
+    panel.boards().setCurrentIndex(0);
+    panel.from().setCurrentIndex(2);
+    QVERIFY(bench.answered<CutoutMode>());
+    QTRY_COMPARE(panel.controls().count(), 1);
+    QVERIFY2(rowsOf(panel.controls()).first().endsWith(u"window 108 mm × 64.8 mm"_s), qPrintable(rowsOf(panel.controls()).first()));
+    QVERIFY(textOf(bench, u"cutoutChecked"_s).contains(u"as large as the picture"_s));
+    const auto labels = panel.findChildren<QLabel *>();
+    QVERIFY(std::ranges::any_of(labels, [](const QLabel *label) { return label->text() == u"Clearance: picture +"_s; }));
+    auto *accept = bench.find<QPushButton>(u"cutoutOk"_s);
+    QTRY_VERIFY(accept->isEnabled());
+    accept->click();
+    QVERIFY(bench.ended());
+    const auto made = bench.read(u"board_cutouts_preview"_s, {{u"args"_s, QJsonObject{{u"feature"_s, u"board_cutouts-1"_s}}}})["controls"_L1][0];
+    QCOMPARE(made["shape"_L1].toString(), u"window"_s);
+    const auto at = made["at"_L1].toArray();
+    QVERIFY2(std::abs(at[0].toDouble()) < 1e-6 && std::abs(at[1].toDouble() - 2.14) < 1e-6, qPrintable(QString::number(at[1].toDouble())));
+}
+
+// DLG-ELEC-04 E7 and DLG-ELEC-08 I1, I3: a display that the library does not know is measured from here, goes to the Boards shelf of the
+// member and into the project.
+void ViewportCutoutTest::measuresADisplay() {
+    Bench bench;
+    const QTemporaryDir profile;
+    bench.app.settings.setProfileFolder(profile.path());
+    startOnController(bench);
+    auto &panel = bench.mode<CutoutMode>().panel();
+    auto *measure = bench.find<QPushButton>(u"DLG-ELEC-04.E11"_s);
+    QVERIFY(!measure->isVisible());
+    panel.from().setCurrentIndex(2);
+    QVERIFY(bench.answered<CutoutMode>());
+    QTRY_VERIFY2(textOf(bench, u"cutoutNone"_s).startsWith(u"The library knows no display here."_s), qPrintable(textOf(bench, u"cutoutNone"_s)));
+    QVERIFY(QTest::qWaitFor([&] { return !bench.find<LibraryRail>({})->isReading(); }, 20000));
+    measure->click();
+    auto *dialog = bench.find<MeasureDisplayDialog>({});
+    QVERIFY(dialog);
+    for (const auto &text : {u"121"_s, u"76"_s, u"8"_s, u"108"_s, u"65"_s, u"8.6"_s, u"4.1"_s}) {
+        QTest::keyClicks(dialog->focusWidget(), text);
+        QTest::keyClick(dialog->focusWidget(), Qt::Key_Return);
+    }
+    dialog->findChild<QPushButton *>(u"saveDisplay"_s)->click();
+    QTRY_COMPARE_WITH_TIMEOUT(bench.read(u"inserted_parts"_s)["parts"_L1].toArray().size(), 1, 30000);
+    QVERIFY(bench.project.waitForRebuild(120000) && bench.answered<CutoutMode>());
+    QTRY_COMPARE(panel.boards().count(), 2);
+    panel.boards().setCurrentIndex(1);
+    QVERIFY(bench.answered<CutoutMode>());
+    QTRY_COMPARE(panel.controls().count(), 1);
+    QVERIFY2(rowsOf(panel.controls()).first().contains(u"My display"_s), qPrintable(rowsOf(panel.controls()).first()));
+    bench.tools().endActive();
+}
+
 void ViewportCutoutTest::nothingPicked() {
     Bench bench;
     bench.start<CutoutMode>(u"cutout"_s);
     auto &mode = bench.mode<CutoutMode>();
-    QCOMPARE(mode.hint().value_or(QString()), u"Draw a board or place a module first, no board has buttons or ports yet"_s);
+    QCOMPARE(mode.hint().value_or(QString()), u"Draw a board or place a module first, no board has buttons, ports or a display yet"_s);
     QVERIFY(!bench.find<QPushButton>(u"cutoutOk"_s)->isEnabled());
     bench.tools().endActive();
     QVERIFY(control_case::controller(bench.project));

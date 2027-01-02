@@ -77,12 +77,13 @@ struct Cased : board_work::Drawn {
         const auto found = std::ranges::find(layout().placements, part, &core::electronics::Placement::part);
         return found->spot->at;
     }
-    // The middle of the outline of a part.
+    // The middle of the outline of a part, or of the picture of a display that is not turned (R-ELEC-038).
     kernel::Point2 middle(const std::string &part) const {
-        const auto outline = core::electronics::placed_part(model(), *std::ranges::find(layout().placements, part, &core::electronics::Placement::part))->outline;
-        const auto [left, right] = std::ranges::minmax(outline, {}, &kernel::Point2::x);
-        const auto [low, high] = std::ranges::minmax(outline, {}, &kernel::Point2::y);
-        return {(left.x + right.x) / 2, (low.y + high.y) / 2};
+        const auto placed = core::electronics::placed_part(model(), *std::ranges::find(layout().placements, part, &core::electronics::Placement::part));
+        const auto [left, right] = std::ranges::minmax(placed->outline, {}, &kernel::Point2::x);
+        const auto [low, high] = std::ranges::minmax(placed->outline, {}, &kernel::Point2::y);
+        const auto &picture = placed->library->electronic->picture;
+        return {(left.x + right.x) / 2 + (picture ? picture->right : 0), (low.y + high.y) / 2 + (picture ? picture->up : 0)};
     }
     Value link(const std::string &part) const {
         for (const auto &one : list(view("board_case"), "links"))
@@ -92,7 +93,7 @@ struct Cased : board_work::Drawn {
     }
 };
 
-const std::string SCREEN = "raspberry-pi-zero-2-w"; // stands in for a display, which the library has none of (#124)
+const std::string SCREEN = "display-panel-5-inch-800x480"; // the middle of its picture is 2.14 mm above that of its outline
 
 void expect_at(kernel::Point2 is, double x, double y) {
     EXPECT_NEAR(is.x, x, 0.001);

@@ -9,7 +9,8 @@
  * `direction` outward, `width`, `height`, `up` for the height of its middle above the seat of the part when it is known, and `card` true
  * for a socket whose card is taken out by hand), `edge` true for a connector whose first port belongs on the edge of a board, and `warm`
  * true for a part that gets warm; `leads` with the `shortest` and `longest` way between the holes of a part whose two leads are bent
- * by hand (R-ELEC-004 C4). A part that is wired to the board and not mounted on it, such as a motor, has `offboard` in place of pads and
+ * by hand (R-ELEC-004 C4). `picture` is where the picture of a display is on the part (R-ELEC-038 C1): its `width` and `height`, and how
+ * far its middle is to the `right` of and `up` from the middle of the rectangle around the outline, below 0 to the left and down. A part that is wired to the board and not mounted on it, such as a motor, has `offboard` in place of pads and
  * outline: for each `pin` the place `at`, three numbers, where its wire begins. `word` is what a program calls the part, such as `MOTOR`, and
  * `symbol` how a schematic draws it, one of `schematic::is_symbol`, such as `resistor`; a part without one is a box with named pins.
  *
@@ -64,6 +65,12 @@ struct Port {
     double width = 0, height = 0; ///< Of the opening.
     std::optional<double> up;     ///< The height of the middle of the opening in the frame of the part; nothing when it is not stated.
     bool card = false;            ///< Whether a card goes into it, which a finger has to reach (R-ELEC-027 C6).
+};
+
+/** Where the picture of a display is on it (R-ELEC-038 C1). */
+struct Picture {
+    double width = 0, height = 0;
+    double right = 0, up = 0; ///< Its middle, from the middle of the display.
 };
 
 /** A part of a module that has to stay free, such as in front of its antenna. */
@@ -145,6 +152,10 @@ struct Electronic {
     std::string symbol;            ///< In a schematic (R-ELEC-015 C2); empty for a box.
     std::optional<ModuleBoard> board; ///< Of a module; nothing for a single component.
     std::vector<std::string> rules;   ///< Of RULES; empty for most parts.
+    std::optional<Picture> picture;   ///< Of a display; nothing for any other part, and for a display of which nobody knows it.
+
+    /** The middle of the picture in the frame of the part, which has one. */
+    kernel::Point2 picture_middle() const;
 
     /** What is known of the pin with a number; null when the part has no such pin. */
     const PinFacts *facts_of(std::string_view number) const;
@@ -153,6 +164,9 @@ struct Electronic {
     /** Whether the design check has a rule for it, one of RULES. */
     bool has_rule(std::string_view rule) const { return std::ranges::find(rules, rule) != rules.end(); }
 };
+
+/** What is wrong with the place of a picture on a display of a width and height; empty when all of it is on the display. */
+std::string off_the_display(const Picture &picture, double width, double height);
 
 /** Reads the member `electronic` of a library file; refused with the fault named. */
 std::variant<Electronic, core::Refusal> read_electronic(const json::Value &value);

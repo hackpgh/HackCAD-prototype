@@ -3,6 +3,7 @@
 #include "core/electronics/schematic.h"
 #include "core/json_fields.h"
 #include "core/library/fields.h"
+#include "core/stock/library.h"
 
 #include <algorithm>
 #include <cmath>
@@ -26,7 +27,7 @@ using fields::unknown_entry;
 using kernel::Point2;
 using Known = std::set<std::string, std::less<>>;
 
-const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol", "board", "rules", "bare"};
+const Known ELECTRONIC = {"prefix", "pins", "ratings", "pads", "holes", "outline", "marks", "height", "ports", "edge", "warm", "leads", "offboard", "word", "symbol", "board", "rules", "bare", "picture"};
 const Known LEADS = {"shortest", "longest"};
 const Known PIN = {"number", "name", "role", "can", "called", "note", "reserved", "needs", "signal", "power"};
 const Known WIRE_END = {"pin", "at"};
@@ -34,6 +35,7 @@ const Known PAD = {"pin", "at", "size", "shape", "hole"};
 const Known BORE = {"at", "size"};
 const Known PORT = {"name", "at", "direction", "width", "height", "up", "card"};
 const Known BOARD = {"thickness", "underside", "version", "corners", "keepOut"};
+const Known PICTURE = {"width", "height", "right", "up"};
 const Known KEEP_OUT = {"name", "outline"};
 
 /** No part is larger, in mm; a file that says so is broken. */
@@ -247,6 +249,28 @@ std::optional<Refusal> read_board(const json::Value &value, Electronic &part) {
     return std::nullopt;
 }
 
+/** The rectangle around the outline of a part: its middle, width and height. */
+std::pair<Point2, Point2> around(const std::vector<Point2> &outline) {
+    const auto [left, right] = std::ranges::minmax(outline, {}, &Point2::x);
+    const auto [low, high] = std::ranges::minmax(outline, {}, &Point2::y);
+    return {{(left.x + right.x) / 2, (low.y + high.y) / 2}, {right.x - left.x, high.y - low.y}};
+}
+
+/** Where the picture of a display is (R-ELEC-038 C1). */
+std::optional<Refusal> read_picture(const json::Value &value, Electronic &part) {
+    const auto *told = value.member("picture");
+    if (!told)
+        return std::nullopt;
+    const auto width = length(*told, "width"), height = length(*told, "height");
+    if (unknown_entry(*told, PICTURE, "\"picture\"") || !width || !height || part.outline.empty())
+        return Refusal{"The \"picture\" of an electronic part with an outline has a \"width\" and a \"height\" larger than 0, and \"right\" and \"up\" from the middle of the part."};
+    part.picture = Picture{*width, *height, json_fields::number_of(*told, "right", 0), json_fields::number_of(*told, "up", 0)};
+    const auto size = around(part.outline).second;
+    if (!off_the_display(*part.picture, size.x, size.y).empty())
+        return Refusal{"The \"picture\" of an electronic part lies within its outline."};
+    return std::nullopt;
+}
+
 /** Which rules of the design check hold for the part (R-ELEC-035 C1, R-ELEC-036 C1). */
 std::optional<Refusal> read_rules(const json::Value &value, Electronic &part) {
     const auto list = list_of(value, "rules", false);
@@ -275,8 +299,25 @@ const PinFacts *Electronic::facts_of(std::string_view number) const {
     return at < facts.size() ? &facts[at] : nullptr;
 }
 
+Point2 Electronic::picture_middle() const {
+    const auto middle = around(outline).first;
+    return {middle.x + picture->right, middle.y + picture->up};
+}
+
 bool Electronic::is_controller() const {
     return std::ranges::any_of(facts, [](const PinFacts &one) { return !one.can.empty(); });
+}
+
+std::string off_the_display(const Picture &picture, double width, double height) {
+    constexpr double SAME = 1e-6;
+    const auto over = [&](double beyond, const char *edge) {
+        return beyond > SAME ? "These numbers put the picture " + stock::decimals(std::round(beyond * 100) / 100) + " mm past the " + edge + " edge." : std::string();
+    };
+    for (const auto &text : {over(picture.right + picture.width / 2 - width / 2, "right"), over(picture.width / 2 - picture.right - width / 2, "left"),
+                             over(picture.up + picture.height / 2 - height / 2, "top"), over(picture.height / 2 - picture.up - height / 2, "bottom")})
+        if (!text.empty())
+            return text;
+    return {};
 }
 
 std::variant<Electronic, Refusal> read_electronic(const json::Value &value) {
@@ -327,6 +368,8 @@ std::variant<Electronic, Refusal> read_electronic(const json::Value &value) {
     if (auto refusal = read_board(value, part))
         return *refusal;
     if (auto refusal = part.offboard.empty() || part.board ? read_shape(value, part) : std::nullopt)
+        return *refusal;
+    if (auto refusal = read_picture(value, part))
         return *refusal;
     if (part.at_edge && part.ports.empty())
         return Refusal{"A connector that belongs on an edge needs a port."};

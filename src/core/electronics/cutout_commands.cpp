@@ -39,7 +39,7 @@ json::Value lengths(const Model &before, const json::Value &args) { return with_
 Outcome add_board_cutouts(const Model &before, const json::Value &args) { return shape_commands::add_step(before, lengths(before, args), BOARD_CUTOUTS, "Cutout", &refused); }
 Outcome edit_board_cutouts(const Model &before, const json::Value &args) { return shape_commands::edit_step(before, lengths(before, args), BOARD_CUTOUTS, &refused); }
 
-/** The boards with controls or ports. */
+/** The boards, and how much there is on each that an opening can be for. */
 json::Array boards_of(const Model &model) {
     json::Array boards;
     for (const auto &part : model.parts)
@@ -51,7 +51,8 @@ json::Array boards_of(const Model &model) {
                 boards.push_back({json::Object{{"feature", {feature->id}},
                                                {"name", {carrier->name}},
                                                {"controls", {static_cast<double>(controls_of(model, *carrier).size())}},
-                                               {"ports", {static_cast<double>(carrier->ports.size())}}}});
+                                               {"ports", {static_cast<double>(carrier->ports.size())}},
+                                               {"displays", {static_cast<double>(displays_of(*carrier).size())}}}});
         }
     return boards;
 }

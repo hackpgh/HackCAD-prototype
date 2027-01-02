@@ -6,6 +6,7 @@
 #include "core/electronics/linked.h"
 #include "core/electronics/modules.h"
 #include "core/electronics/mounting_plate.h"
+#include "core/electronics/placed.h"
 #include "core/electronics/typed_board.h"
 #include "core/eval/model_steps.h"
 
@@ -98,8 +99,13 @@ std::variant<Carrier, Refusal> of_layout(const Model &model, const Feature &feat
         room = std::max(room, height_of(made) + (made.at.top ? thickness : 0));
     }
     for (auto &body : carrier.bodies)
-        if (const auto *part = model.netlist ? part_named(*model.netlist, body.id) : nullptr)
+        if (const auto *part = model.netlist ? part_named(*model.netlist, body.id) : nullptr) {
             body.library = part->library;
+            const auto kind = electronic_part(model, body.library);
+            if (kind && kind->electronic->picture)
+                body.picture = PictureArea{.at = on_board({.at = body.at, .top = body.top, .height = {}}, body.rotation, kind->electronic->picture_middle()), .turn = body.rotation,
+                                           .width = kind->electronic->picture->width, .height = kind->electronic->picture->height};
+        }
     return carrier;
 }
 
@@ -121,6 +127,8 @@ std::variant<Carrier, Refusal> of_module(const Module &module, Carrier carrier) 
         add_port(carrier, module.feature, {.id = {}, .name = port.name, .at = port.at, .out = port.direction, .width = port.width, .height = port.height,
                                           .up = port.up ? std::optional(*port.up - seat) : std::nullopt, .card = port.card});
     carrier.bodies.push_back({.id = module.feature, .name = module.name, .outline = module.outline, .at = {}, .warm = module.warm, .height = carrier.above});
+    if (module.picture)
+        carrier.bodies.back().picture = PictureArea{.at = module.picture_at, .turn = 0, .width = module.picture->width, .height = module.picture->height};
     carrier.at = module.at;
     carrier.at.shift = kernel::applied(module.at, {0, 0, seat});
     return carrier;
@@ -136,7 +144,14 @@ std::variant<Carrier, Refusal> of_plate(const Model &model, const Feature &featu
     const auto box = plate->box();
     carrier.plate = true;
     take_form(carrier, std::get<BoardForm>(std::move(form)), plate->thickness);
-    carrier.at.shift = {(box.low.x + box.high.x) / 2, (box.low.y + box.high.y) / 2, plate->z};
+    const Point2 middle{(box.low.x + box.high.x) / 2, (box.low.y + box.high.y) / 2};
+    for (const auto &module : plate->modules)
+        for (auto &body : carrier.bodies)
+            if (module.picture && body.id == module.feature) {
+                const auto at = kernel::applied(module.at, {module.picture_at.x, module.picture_at.y, 0});
+                body.picture = PictureArea{.at = {at.x - middle.x, at.y - middle.y}, .turn = body.rotation, .width = module.picture->width, .height = module.picture->height};
+            }
+    carrier.at.shift = {middle.x, middle.y, plate->z};
     return carrier;
 }
 

@@ -77,6 +77,7 @@ public slots:
     /** Opens Publish as template, DLG-LIB-01. */
     void publishTemplate();
     void measurePlate();
+    void measureDisplay();
 
 signals:
     /** Somebody found a setting, by the object name of its control. */

@@ -27,7 +27,7 @@ json::Value parsed(const char *text) { return json::parse(text).value(); }
 } // namespace
 
 // R-ELEC-008 TC-2 (C4, C11): every part on the shelves Boards, Components, Controls and Power, and every motor, has pads or places for its
-// wires and a dated source, and no two of its pins share a number.
+// wires and a dated source, and no two of its pins share a number. A bare display has neither: its flat cable is not drawn.
 TEST(library_electronic, every_electronic_part_has_a_footprint) {
     std::set<std::string> shelves;
     for (const auto &part : library::builtin_library().parts) {
@@ -37,7 +37,7 @@ TEST(library_electronic, every_electronic_part_has_a_footprint) {
             continue;
         SCOPED_TRACE(part.id);
         shelves.insert(part.shelf);
-        EXPECT_NE(part.electronic->pads.empty(), part.electronic->offboard.empty());
+        EXPECT_TRUE(part.electronic->picture || part.electronic->pads.empty() != part.electronic->offboard.empty());
         EXPECT_NE(part.source.find("checked"), std::string::npos) << part.source;
         std::set<std::string> numbers;
         for (const auto &pin : part.electronic->pins)

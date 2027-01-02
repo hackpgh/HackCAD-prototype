@@ -30,6 +30,12 @@ struct CarrierPort {
     bool card = false;        ///< A card goes into it.
 };
 
+/** The picture of a display (R-ELEC-038): its middle, its turn in degrees, and its size along that turn. */
+struct PictureArea {
+    kernel::Point2 at;
+    double turn = 0, width = 0, height = 0;
+};
+
 /** What stands on it, or hangs below it. */
 struct CarrierBody {
     std::string id, name;
@@ -39,6 +45,7 @@ struct CarrierBody {
     double rotation = 0;
     bool top = true, warm = false;
     std::optional<double> height; ///< Of its far end above z = 0, or below it; nothing when nobody knows it.
+    std::optional<PictureArea> picture = {}; ///< Of a display whose picture the library knows.
 };
 
 /** A board or a mounting plate to go into a case. */

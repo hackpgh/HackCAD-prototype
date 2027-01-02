@@ -2036,15 +2036,16 @@
     "E11": {}
   },
   "DLG-ELEC-04": {
-    "E1": {},
-    "E2": {},
+    "E1": { "except": { "window 108 mm × 64.8 mm": "in the state display; viewport_cutout_test reads it" } },
+    "E2": { "except": { "Clearance: picture +": "in the state display; viewport_cutout_test reads it" } },
     "E3": {},
     "E4": {},
     "E5": { "state": "stick" },
     "E7": {},
     "E8": { "except": { "Use this size for all round caps without one": "offered while a round cap has no size; viewport_cutout_test clicks it" } },
     "E9": { "state": "ports in a wall" },
-    "E10": {}
+    "E10": {},
+    "E11": { "state": "display" }
   },
   "DLG-ELEC-06": {
     "E1": {},
@@ -2056,7 +2057,18 @@
     "E1": { "except": { "100 mm": "an example that is typed; viewport_modules_test types it in an inch project" } },
     "E2": { "state": "rectangle" },
     "E3": {},
-    "E4": {}
+    "E4": {},
+    "E5": { "state": "no photo", "except": { "Take the photo from straight above, with a ruler beside the board.": "painted where the photo will be; board_photo_test reads it" } },
+    "E6": { "state": "photo traced" },
+    "E7": { "state": "photo traced" },
+    "E8": { "state": "photo traced", "except": { "You traced 98.6 mm. Type the real length.": "an example; board_photo_test compares the length with the photo it drew" } },
+    "E9": { "except": { "Use these measurements": "a button of the window Board from a photo; board_photo_test presses it" } }
+  },
+  "DLG-ELEC-08": {
+    "E1": {},
+    "E2": { "state": "all measured" },
+    "E3": { "state": "all measured" },
+    "E4": { "state": "all measured", "except": { "My display": "stands in the field; measure_display_dialog_test checks it" } }
   },
   "SCR-ELEC-09": {
     "E1": {},

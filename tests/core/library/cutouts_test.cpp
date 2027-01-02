@@ -10,6 +10,7 @@
 
 #include "core/electronics/cutouts.h"
 #include "core/electronics/modules.h"
+#include "hackcad/hc_library.h"
 #include "../board_work.h"
 #include "../drawing_parts.h"
 #include "insert_work.h"
@@ -271,4 +272,57 @@ TEST(cutouts, ports_far_from_the_shell_are_listed_with_their_distance) {
     EXPECT_EQ(text(row, "state"), "far");
     EXPECT_NEAR(number(row, "gap"), 4, NEAR);
     EXPECT_NE(text(work.preview(), "problem").find("within 3 mm"), std::string::npos);
+}
+
+// A display with the readings of V1 on z = 0, and a flat shell above it.
+struct Screened : Covered {
+    explicit Screened(const std::string &where = place(0, 0, 0)) {
+        const auto file = json::write(Value{json::Object{{"width", {121.0}}, {"height", {76.0}}, {"thickness", {8.0}}, {"pictureWidth", {108.0}}, {"pictureHeight", {65.0}},
+                                                                     {"left", {8.6}}, {"top", {4.1}}, {"name", {std::string("My display")}}, {"date", {std::string("2027-01-01")}}}});
+        const char *answer = nullptr;
+        EXPECT_EQ(hc_measured_display(file.c_str(), &answer), HC_OK);
+        EXPECT_EQ(insert(text(*json::parse(answer), "file"), where), "ok");
+        board = model().parts.back()->features.back()->id;
+        from = "displays";
+        slab(-80, -80, 160, 160, 9, 2);
+    }
+};
+
+// R-ELEC-038 TC-1: C2
+TEST(cutouts, the_window_of_a_display_is_around_its_picture) {
+    Screened work;
+    const auto row = list(work.preview(), "controls").front();
+    EXPECT_EQ(text(row, "state"), "opening");
+    EXPECT_EQ(text(row, "shape"), "window");
+    EXPECT_EQ(number(row, "size"), 108);
+    EXPECT_EQ(number(row, "arm"), 65);
+    ASSERT_EQ(work.cut(R"("chamfer":0)"), "ok");
+    EXPECT_EQ(work.report().state, eval::State::built);
+    EXPECT_NEAR(work.wide(2.1, 1.4, 10), 108, NEAR);
+    EXPECT_NEAR(work.wide(2.1, 1.4, 10, {0, 1, 0}), 65, NEAR);
+    for (const double side : {-1.0, 1.0}) {
+        EXPECT_TRUE(work.closed(2.1 + side * 54.01, 1.4));
+        EXPECT_FALSE(work.closed(2.1 + side * 53.99, 1.4));
+        EXPECT_TRUE(work.closed(2.1, 1.4 + side * 32.51));
+        EXPECT_FALSE(work.closed(2.1, 1.4 + side * 32.49));
+    }
+    ASSERT_EQ(work.change(R"("clearance":1)"), "ok");
+    EXPECT_NEAR(work.wide(2.1, 1.4, 10), 109, NEAR);
+}
+
+TEST(cutouts, the_window_follows_a_display_that_is_turned) {
+    Screened work(R"("at":[0,-1,0,1,0,0,0,0,1,5,7,0])"); // a quarter turn to the left
+    ASSERT_EQ(work.cut(R"("chamfer":0)"), "ok");
+    EXPECT_FALSE(work.closed(5 - 1.4, 7 + 2.1 + 53.9));
+    EXPECT_TRUE(work.closed(5 - 1.4, 7 + 2.1 + 54.1));
+    EXPECT_FALSE(work.closed(5 - 1.4 + 32.4, 7 + 2.1));
+    EXPECT_TRUE(work.closed(5 - 1.4 + 32.6, 7 + 2.1));
+}
+
+TEST(cutouts, a_board_without_a_known_picture_says_what_to_do) {
+    Covered work;
+    work.button(10, 10, "A");
+    work.from = "displays";
+    EXPECT_NE(text(work.preview(), "problem").find("Measure the display"), std::string::npos);
+    EXPECT_NE(work.cut(), "ok");
 }

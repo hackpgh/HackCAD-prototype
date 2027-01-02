@@ -4,8 +4,8 @@
 #include "form_rows.h"
 #include "interface_scale.h"
 #include "length_field.h"
-#include "library_parts.h"
 #include "library_rail.h"
+#include "measured_part.h"
 #include "plate_picture.h"
 #include "project.h"
 #include "screen_part.h"
@@ -17,10 +17,8 @@
 #include <hackcad/hc_library.h>
 
 #include <QCheckBox>
-#include <QDate>
 #include <QHBoxLayout>
 #include <QJsonArray>
-#include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -40,14 +38,6 @@ namespace {
 
 constexpr int MOST_HOLES = 12; ///< As the core takes them (R-LIB-016 C3).
 
-/** The answer of the core to what is known of a plate. */
-QJsonObject askCore(const QJsonObject &described) {
-    const char *answer = nullptr;
-    if (hc_measured_plate(QJsonDocument(described).toJson(QJsonDocument::Compact).constData(), &answer) != HC_OK)
-        return {{u"problem"_s, QString::fromUtf8(hc_last_error())}};
-    return QJsonDocument::fromJson(answer).object();
-}
-
 QVBoxLayout *rowsOf(QWidget &part) {
     auto *rows = new QVBoxLayout(&part);
     rows->setContentsMargins(0, 0, 0, 0);
@@ -61,7 +51,7 @@ QString placeId(const QString &along, int hole) { return along + QString::number
 } // namespace
 
 MeasurePlateDialog::MeasurePlateDialog(Project &project, LibraryRail &rail, QWidget *parent)
-    : QDialog(parent), m_project(project), m_rail(rail), m_round(new QRadioButton(tr("Round"))), m_rectangular(new QRadioButton(tr("Rectangular"))),
+    : QDialog(parent), m_project(project), m_part(new MeasuredPart(rail, hc_measured_plate, this)), m_round(new QRadioButton(tr("Round"))), m_rectangular(new QRadioButton(tr("Rectangular"))),
       m_onCircle(new QRadioButton(tr("On a bolt circle"))), m_byPlace(new QRadioButton(tr("By X and Y"))), m_count(new QSpinBox),
       m_edgeToEdge(new QCheckBox(tr("Edge to edge"))), m_workedOut(quietLabel({}, true)), m_status(new QLabel), m_refusal(new QLabel),
       m_picture(new PlatePicture), m_save(new QPushButton(tr("Save"))) {
@@ -130,9 +120,10 @@ MeasurePlateDialog::MeasurePlateDialog(Project &project, LibraryRail &rail, QWid
     connect(m_count, &QSpinBox::valueChanged, this, &MeasurePlateDialog::showFields);
     connect(m_edgeToEdge, &QCheckBox::toggled, this, &MeasurePlateDialog::follow);
     connect(&m_project, &Project::unitsChanged, this, &MeasurePlateDialog::follow);
-    connect(&m_rail, &LibraryRail::read, this, &MeasurePlateDialog::follow); // a name may be taken now
-    connect(&m_rail, &LibraryRail::spaceChanged, this, &MeasurePlateDialog::saved);
-    m_measures[u"name"_s].line->setText(freeName());
+    connect(&rail, &LibraryRail::read, this, &MeasurePlateDialog::follow); // a name may be taken now
+    connect(m_part, &MeasuredPart::saved, this, &QDialog::accept);
+    connect(m_part, &MeasuredPart::refused, this, &MeasurePlateDialog::refused);
+    m_measures[u"name"_s].line->setText(m_part->freeName(tr("My router plate")));
     showFields();
     whenScaled(*this, [this] { alignLabels(); });
     m_measures[u"diameter"_s].line->setFocus();
@@ -351,8 +342,7 @@ void MeasurePlateDialog::follow() {
                           {u"count"_s, plate.count},
                           {u"byPlace"_s, plate.byPlace},
                           {u"edgeToEdge"_s, edgeToEdge},
-                          {u"name"_s, m_measures[u"name"_s].line->text().trimmed()},
-                          {u"date"_s, QDate::currentDate().toString(Qt::ISODate)}};
+                          {u"name"_s, m_measures[u"name"_s].line->text().trimmed()}};
     const auto take = [&described, &read](const QString &measure, double *into) {
         if (const auto length = read(measure, 0)) {
             described.insert(measure, *length);
@@ -384,7 +374,7 @@ void MeasurePlateDialog::follow() {
     }
     take(u"opening"_s, &plate.opening);
 
-    const auto answer = askCore(described);
+    const auto answer = m_part->ask(described);
     plate.circle = answer[u"circle"].toDouble();
     for (const auto &hole : answer[u"holes"].toArray())
         plate.holes.append({.at = {hole[u"x"].toDouble(), hole[u"y"].toDouble()}, .outside = hole[u"outside"].toBool()});
@@ -414,7 +404,7 @@ void MeasurePlateDialog::showStatus(const QJsonObject &answer, const QString &un
         wrong = tr("This hole is outside the plate");
     if (wrong.isEmpty())
         wrong = answer[u"problem"].toString();
-    if (wrong.isEmpty() && isTaken(answer[u"id"].toString()))
+    if (wrong.isEmpty() && m_part->isTaken(answer[u"id"].toString()))
         wrong = tr("The library already has a part with this name · Choose another one");
     QString text = wrong;
     if (wrong.isEmpty() && !plate.next.isEmpty()) {
@@ -424,47 +414,23 @@ void MeasurePlateDialog::showStatus(const QJsonObject &answer, const QString &un
     m_file = text.isEmpty() ? answer[u"file"].toString() : QString();
     if (text.isEmpty())
         text = tr("Everything is measured · Save puts the plate into My library");
-    if (!m_sent.isEmpty())
+    if (m_part->isSaving())
         text = tr("Being saved");
     m_status->setText(text);
     colourWords(*m_status, wrong.isEmpty() ? palette().color(QPalette::WindowText) : wrongColour(palette()));
     m_picture->setAccessibleDescription(text);
-    m_save->setEnabled(!m_file.isEmpty() && m_sent.isEmpty());
+    m_save->setEnabled(!m_file.isEmpty() && !m_part->isSaving());
     m_save->setToolTip(text);
 }
 
-bool MeasurePlateDialog::isTaken(const QString &id) const {
-    const auto &parts = m_rail.parts();
-    return parts && !id.isEmpty() && parts->part(id);
-}
-
-/** "My router plate", or with the first number that no part has. */
-QString MeasurePlateDialog::freeName() const {
-    const auto name = tr("My router plate");
-    for (int number = 1;; ++number) {
-        const auto tried = number == 1 ? name : name + u' ' + QString::number(number);
-        const auto id = askCore({{u"shape"_s, u"round"_s}, {u"count"_s, 1}, {u"name"_s, tried}, {u"date"_s, QString()}})[u"id"].toString();
-        if (!isTaken(id))
-            return tried;
-    }
-}
-
 void MeasurePlateDialog::save() {
-    if (m_file.isEmpty() || !m_sent.isEmpty())
-        return;
-    m_sent = m_file;
     m_refusal->hide();
-    m_rail.changeSpace({{u"do"_s, u"save"_s}, {u"file"_s, m_sent}}); // beside the window
+    m_part->save(m_file);
     follow();
 }
 
-void MeasurePlateDialog::saved(const QJsonObject &change, const QString &refusal) {
-    if (m_sent.isEmpty() || change[u"file"].toString() != m_sent)
-        return;
-    m_sent.clear();
-    if (refusal.isEmpty())
-        return accept();
-    m_refusal->setText(refusal);
+void MeasurePlateDialog::refused(const QString &reason) {
+    m_refusal->setText(reason);
     m_refusal->show();
     follow();
 }

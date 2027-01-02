@@ -10,6 +10,7 @@
 
 class MeasureTable;
 class QComboBox;
+class QPushButton;
 
 /** The panel of a board that people have and measured: its size, its holes, its ports and its tallest parts. */
 class ReferenceBoardPanel : public StockedPanel {
@@ -26,6 +27,8 @@ public:
     void load(const QJsonObject &settings, const QJsonObject &formulas);
     /** Adds a port on an edge, `distance` mm from its left or front end. */
     void addPort(const QString &edge, double distance);
+    /** Shows what was traced on a photo: `board` of `traced_board_answer`. */
+    void fill(const QJsonObject &board);
     /** What the panel says, as the command takes it; empty while a field or a cell cannot be read. */
     QJsonObject arguments() const;
     /** Shows what the view `reference_board_preview` says. */
@@ -35,10 +38,15 @@ public:
     MeasureTable &holes() const { return *m_holes; }
     MeasureTable &ports() const { return *m_ports; }
 
+signals:
+    /** Somebody wants to trace the board on a photo. */
+    void photoWanted();
+
 private:
     void showPattern();
 
     QComboBox *m_pattern;
     MeasureTable *m_holes, *m_ports;
+    QPushButton *m_photo;
     QWidget *m_diameter = nullptr, *m_spacing = nullptr;
 };

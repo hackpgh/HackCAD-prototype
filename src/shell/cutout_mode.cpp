@@ -112,10 +112,12 @@ std::optional<QString> CutoutMode::hint() const {
     if (!isOn())
         return {};
     if (m_panel->chosenBoard().isEmpty())
-        return m_panel->boards().count() == 0 ? tr("Draw a board or place a module first, no board has buttons or ports yet") : tr("Click the board.");
+        return m_panel->boards().count() == 0 ? tr("Draw a board or place a module first, no board has buttons, ports or a display yet") : tr("Click the board.");
     if (m_panel->shell().isEmpty())
         return tr("Click the shell that the openings go into.");
-    return m_panel->isForPorts() ? tr("Untick any port you do not want an opening for") : tr("Untick any control you do not want an opening for");
+    return m_panel->isForPorts()      ? tr("Untick any port you do not want an opening for")
+           : m_panel->isForDisplays() ? tr("Untick any display you do not want a window for")
+                                      : tr("Untick any control you do not want an opening for");
 }
 
 bool CutoutMode::hintIsNeeded() const { return isOn() && (m_panel->chosenBoard().isEmpty() || m_panel->shell().isEmpty()); }

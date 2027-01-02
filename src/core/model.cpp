@@ -110,6 +110,10 @@ std::set<std::string> shapes_used(const Model &model) {
                 data != feature->params.end())
                 if (const auto *hash = data->second.as<std::string>())
                     used.insert(*hash);
+    for (const auto &part : model.parts) // a board that was traced on a photo that the member keeps (R-ELEC-039)
+        for (const auto &feature : part->features)
+            if (const auto photo = feature->type == "reference_board" ? feature->params.find("photo") : feature->params.end(); photo != feature->params.end())
+                used.insert(text(photo->second, "data"));
     for (const auto &layout : model.layouts)
         if (layout->board.link)
             for (const auto &part : layout->board.link->parts)

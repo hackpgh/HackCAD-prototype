@@ -9,6 +9,7 @@
 #include "core/electronics/previews.h"
 #include "core/electronics/standoffs.h"
 #include "core/electronics/typed_board.h"
+#include "core/eval/key.h"
 #include "core/eval/model_steps.h"
 #include "core/eval/plan.h"
 #include "core/features/shape_commands.h"
@@ -36,6 +37,8 @@ using command_support::Outcome;
 using command_support::text;
 using eval::model_steps::numbers;
 using eval::model_steps::numbers_of;
+
+constexpr std::size_t LARGEST_PHOTO = 24'000'000; ///< Characters of Base64: 18 MB, as much as a PNG of 2400 × 2400 pixels can need; a JPEG has about 1.
 
 /** Changes a step that the model has. */
 void change_step(Model &model, const std::string &id, const std::function<void(Feature &)> &change) {
@@ -125,8 +128,35 @@ Outcome edit_mounting_plate(const Model &before, const json::Value &args) {
     return outcome;
 }
 
+/** What a board from measurements takes as its settings: all but the photo, which is kept beside the steps (R-ELEC-039 C6). */
+json::Value board_settings(const Model &before, const json::Value &args) {
+    const auto settings = with_zeros(before, args, {"above", "below"});
+    auto kept = *settings.as<json::Object>();
+    kept.erase("photo");
+    kept.erase("withoutPhoto");
+    return {std::move(kept)};
+}
+
+/** Keeps the photo that the arguments have with the project, and its trace with the step. */
+std::optional<Refusal> keep_photo(Model &model, Feature &feature, const json::Value &args) {
+    const auto *photo = args.member("photo");
+    if (!photo)
+        return std::nullopt;
+    const auto &image = text(*photo, "image");
+    if (!image.starts_with("/9j/") && !image.starts_with("iVBORw0KGgo")) // how each JPEG and each PNG begins in Base64
+        return Refusal{"The photo is not a JPEG or PNG picture."};
+    if (image.size() > LARGEST_PHOTO)
+        return Refusal{"The photo is too large to keep in the project."};
+    const auto hash = eval::text_of(eval::sha256(image));
+    model.geometry.insert_or_assign(hash, std::make_shared<const std::string>(image));
+    feature.params.insert_or_assign("photo", json::Value{json::Object{{"data", {hash}}, {"trace", *photo->member("trace")}}});
+    return std::nullopt;
+}
+
 Outcome add_reference_board(const Model &before, const json::Value &args) {
     const auto prepare = [&](Model &model, Feature &feature) -> std::optional<Refusal> {
+        if (auto refusal = keep_photo(model, feature, args))
+            return refusal;
         const auto board = typed_board(feature.params, model.units);
         if (const auto *refusal = std::get_if<Refusal>(&board))
             return *refusal;
@@ -137,10 +167,45 @@ Outcome add_reference_board(const Model &before, const json::Value &args) {
         }
         return std::nullopt;
     };
-    return stock::add_part(before, with_zeros(before, args, {"above", "below"}), {.type = REFERENCE_BOARD, .step = "Reference board", .part = "Reference board"}, nullptr, prepare);
+    return stock::add_part(before, board_settings(before, args), {.type = REFERENCE_BOARD, .step = "Reference board", .part = "Reference board"}, nullptr, prepare);
 }
 
-Outcome edit_reference_board(const Model &before, const json::Value &args) { return stock::edit_cut(before, with_zeros(before, args, {"above", "below"}), REFERENCE_BOARD); }
+Outcome edit_reference_board(const Model &before, const json::Value &args) {
+    auto outcome = stock::edit_cut(before, board_settings(before, args), REFERENCE_BOARD);
+    auto *done = std::get_if<Applied>(&outcome);
+    if (!done)
+        return outcome;
+    const bool has_places = args.member("holes"), has_spacing = args.member("across") || args.member("along");
+    const auto *drops = args.member("withoutPhoto");
+    std::optional<Refusal> refusal;
+    change_step(done->model, text(args, "feature"), [&](Feature &feature) {
+        if (has_places) // holes are at their own places or in a rectangle, not both
+            for (const char *size : {"across", "along"}) {
+                feature.params.erase(size);
+                feature.formulas.erase(size);
+            }
+        else if (has_spacing)
+            feature.params.erase("holes");
+        if (drops && *drops->as<bool>())
+            feature.params.erase("photo");
+    });
+    Model &model = done->model;
+    change_step(model, text(args, "feature"), [&](Feature &feature) { refusal = keep_photo(model, feature, args); });
+    return refusal ? Outcome{*refusal} : outcome;
+}
+
+/** `view:reference_board_photo` in the schema: the photo that a board was traced on, when the project keeps it. */
+json::Value board_photo(const Session &session, const json::Value &args) {
+    const auto model = session.document().snapshot();
+    const auto feature = step_named(*model, text(args, "feature"));
+    const auto found = feature ? feature->params.find("photo") : json::Object::const_iterator{};
+    if (!feature || feature->type != REFERENCE_BOARD || found == feature->params.end())
+        return {json::Object{}};
+    const auto kept = model->geometry.find(text(found->second, "data"));
+    if (kept == model->geometry.end())
+        return {json::Object{}};
+    return {json::Object{{"image", {*kept->second}}, {"trace", *found->second.member("trace")}}};
+}
 
 json::Value corners_json(const Module &module) {
     json::Array corners;
@@ -237,7 +302,7 @@ std::vector<Command> module_commands() {
 }
 
 std::vector<NamedView> module_views() {
-    return {{"modules", &modules}, {"design_check", &beside<&read_design_check>, true}, {"mounting_plate_preview", &beside<&preview_plate>, true}, {"reference_board_preview", &beside<&preview_board>, true}};
+    return {{"modules", &modules}, {"design_check", &beside<&read_design_check>, true}, {"reference_board_photo", &board_photo}, {"mounting_plate_preview", &beside<&preview_plate>, true}, {"reference_board_preview", &beside<&preview_board>, true}};
 }
 
 std::vector<ApartView> module_apart_views() { return {{"design_check", &read_design_check}, {"mounting_plate_preview", &preview_plate}, {"reference_board_preview", &preview_board}}; }

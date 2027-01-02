@@ -1,17 +1,22 @@
 #include "reference_board_mode.h"
 
+#include "board_photo_dialog.h"
 #include "drawing.h"
 #include "theme.h"
 #include "interface_scale.h"
 #include "joint_ghost.h"
+#include "photo_file.h"
 #include "project.h"
+#include "project_files.h"
 #include "renderer.h"
 #include "tool_register.h"
 #include "viewport.h"
 
 #include <QBoxLayout>
 #include <QComboBox>
+#include <QFileDialog>
 #include <QJsonArray>
+#include <QPointer>
 
 #include <algorithm>
 #include <cmath>
@@ -42,15 +47,19 @@ Frame frameOf(const QJsonObject &preview) {
 } // namespace
 
 ReferenceBoardMode::ReferenceBoardMode(const ModeHost &host)
-    : PreviewedMode(host, u"reference_board_preview"_s), m_panel(new ReferenceBoardPanel(host.project, host.properties.parentWidget())) {
+    : PreviewedMode(host, u"reference_board_preview"_s), m_panel(new ReferenceBoardPanel(host.project, host.properties.parentWidget())), m_settings(host.settings),
+      m_askPhoto([this] { return askPhoto(); }) {
     setUp(u"reference_board"_s, *m_panel, host);
     opens(u"reference_board"_s, u"reference_board"_s); // R-HIST-013
     listen(*m_panel);
+    connect(m_panel, &ReferenceBoardPanel::photoWanted, this, &ReferenceBoardMode::tracePhoto);
     join(host.modes);
 }
 
 void ReferenceBoardMode::begin() {
     m_place = {};
+    m_photo = {};
+    m_hasPhoto = m_keepsPhoto = m_isTraced = false;
     forgetAnswer();
     m_panel->reset();
     m_panel->nameParts(true);
@@ -60,12 +69,16 @@ void ReferenceBoardMode::begin() {
 
 void ReferenceBoardMode::forget() {
     forgetAnswer();
+    m_photo = {}; // millions of bytes
     m_panel->nameParts(false);
 }
 
 bool ReferenceBoardMode::load(const QJsonObject &step) {
     const auto settings = step["settings"_L1].toObject();
     m_place = settings.contains("at"_L1) ? QJsonObject{{u"at"_s, settings["at"_L1]}} : QJsonObject();
+    m_photo = {};
+    m_hasPhoto = m_keepsPhoto = settings.contains("photo"_L1);
+    m_isTraced = false;
     m_panel->load(settings, step["formulas"_L1].toObject());
     show();
     return true;
@@ -78,15 +91,54 @@ void ReferenceBoardMode::show() {
     ask();
 }
 
-QJsonObject ReferenceBoardMode::wish() const {
+QString ReferenceBoardMode::askPhoto() const {
+    return QFileDialog::getOpenFileName(m_viewport.window(), tr("Board from a photo"), ProjectFiles::folderOf(m_project, m_settings), tr("Photos (%1)").arg(photo_file::endings()));
+}
+
+// trace: R-ELEC-039.C6, DLG-ELEC-07.E5, I3
+void ReferenceBoardMode::tracePhoto() {
+    if (!isOn())
+        return;
+    if (m_photo.isEmpty() && m_hasPhoto)
+        m_photo = QJsonDocument::fromJson(m_project.query(u"reference_board_photo"_s, QJsonDocument(QJsonObject{{u"feature"_s, edited()}}).toJson()).value_or(QByteArray())).object();
+    const auto step = edited();
+    const QPointer<BoardPhotoDialog> dialog(new BoardPhotoDialog(m_project, m_askPhoto, m_viewport.window()));
+    dialog->showAgain(m_photo, m_keepsPhoto);
+    const bool isUsed = dialog->exec() == QDialog::Accepted;
+    if (!dialog)
+        return;
+    dialog->deleteLater();
+    if (!isOn() || edited() != step)
+        return;
+    if (const auto photo = dialog->photo(); !photo.isEmpty())
+        m_photo = photo; // also after Cancel, as a trace is work
+    if (!isUsed)
+        return;
+    m_isTraced = true;
+    m_keepsPhoto = dialog->keepsPhoto();
+    m_panel->fill(dialog->board());
+}
+
+/** What the panel says; for a board that is there also that it has no holes or ports any more, as what is left out of a change stays. */
+QJsonObject ReferenceBoardMode::arguments() const {
     auto args = m_panel->arguments();
+    if (args.isEmpty() || edited().isEmpty())
+        return args;
+    if (!m_place.isEmpty())
+        args.insert(u"at"_s, m_place["at"_L1]);
+    if (!args.contains("ports"_L1))
+        args.insert(u"ports"_s, QJsonArray());
+    if (!args.contains("holes"_L1) && !args.contains("across"_L1))
+        args.insert(u"holes"_s, QJsonArray());
+    return args;
+}
+
+QJsonObject ReferenceBoardMode::wish() const {
+    auto args = arguments();
     if (args.isEmpty())
         return {};
-    if (!edited().isEmpty()) {
+    if (!edited().isEmpty())
         args.insert(u"feature"_s, edited());
-        if (!m_place.isEmpty())
-            args.insert(u"at"_s, m_place["at"_L1]);
-    }
     return {{u"args"_s, args}};
 }
 
@@ -180,11 +232,13 @@ bool ReferenceBoardMode::readFields() { return m_panel->sizes().enter(); }
 std::optional<ModelOperationMode::Command> ReferenceBoardMode::command(QString *why) const {
     if (!why && edited().isEmpty()) // the base asks so for a ghost of the step; this tool draws its own
         return std::nullopt;
-    auto args = m_panel->arguments();
+    auto args = arguments();
     if (lacks(args.isEmpty() ? tr("Type a number in every field and every cell") : QString(), why))
         return std::nullopt;
-    if (!edited().isEmpty() && !m_place.isEmpty())
-        args.insert(u"at"_s, m_place["at"_L1]);
+    if (m_isTraced && m_keepsPhoto)
+        args.insert(u"photo"_s, m_photo);
+    else if (m_isTraced && m_hasPhoto)
+        args.insert(u"withoutPhoto"_s, true);
     return Command{.type = u"add_reference_board"_s, .args = args};
 }
 

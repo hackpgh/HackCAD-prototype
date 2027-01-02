@@ -27,6 +27,7 @@ public:
         QString tip;
         bool isLength = true;
         bool mayBeZero = false;                  ///< Of a length.
+        bool mayBeEmpty = false;                 ///< Of a length: an empty cell leaves it out of the row.
         QList<QPair<QString, QString>> words = {}; ///< The values to choose from, each with what people call it.
     };
     /** @param name the object name of the table, with which those of the buttons begin */

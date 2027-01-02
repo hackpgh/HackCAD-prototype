@@ -1,6 +1,6 @@
 /**
  * @file
- * The tool Cutout: openings in a shell for the controls or the ports of a board (R-ELEC-027 C2, R-ELEC-028, DLG-ELEC-04).
+ * The tool Cutout: openings in a shell for the controls, the ports or the displays of a board (R-ELEC-027 C2, R-ELEC-028, R-ELEC-038 C2, DLG-ELEC-04).
  */
 #pragma once
 

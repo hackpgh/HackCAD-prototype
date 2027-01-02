@@ -224,9 +224,25 @@ hc_status hc_library_details(hc_library *library, const char *part, const char *
  * What is known of a router plate that a member measures (R-LIB-016 C3 to C6): the first measure that is missing, what is wrong,
  * its holes, and once nothing is missing its part file, which `save` of hc_change_space_library() keeps. Needs no library.
  * @param described `measured_plate` of the schema
- * @param answer receives `measured_plate_answer`; it lives until the next call of this function on the thread
+ * @param answer receives `measured_plate_answer`; it lives until the next call of this function or hc_measured_display() on the thread
  */
 hc_status hc_measured_plate(const char *described, const char **answer);
+
+/**
+ * What is known of a display that a member measures (R-ELEC-038 C3 to C6): the first reading that is missing, what cannot be, where the
+ * middle of the picture is, and once nothing is missing its part file, as for hc_measured_plate().
+ * @param described `measured_display` of the schema
+ * @param answer receives `measured_display_answer`; it lives until the next call of this function or hc_measured_plate() on the thread
+ */
+hc_status hc_measured_display(const char *described, const char **answer);
+
+/**
+ * What the trace of a board on a photo says (R-ELEC-039 C2 to C5): what is missing or cannot be, and the board in mm as the command
+ * `add_reference_board` takes it. Needs no library and no project.
+ * @param traced `traced_board` of the schema
+ * @param answer receives `traced_board_answer`; it lives until the next call of this function or one of the two above on the thread
+ */
+hc_status hc_traced_board(const char *traced, const char **answer);
 
 /**
  * Builds a part in one size and gives its triangles, on the thread of the caller, which may be any, also beside other calls for

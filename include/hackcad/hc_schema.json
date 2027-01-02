@@ -3090,7 +3090,7 @@
       }
     },
     "command:add_board_cutouts": {
-      "description": "Cuts openings for the controls (R-ELEC-028) or the ports (R-ELEC-027 C2) of a board into a body, as one step that follows the board.",
+      "description": "Cuts openings for the controls (R-ELEC-028), the ports (R-ELEC-027 C2) or the displays (R-ELEC-038 C2) of a board into a body, as one step that follows the board.",
       "properties": {
         "type": { "const": "add_board_cutouts" },
         "args": {
@@ -3103,9 +3103,9 @@
             "board": { "description": "The ID of the step of the board: one that is drawn here, a module of the library, a board typed from measurements, or a plate.", "$ref": "#/$defs/id" },
             "from": { "$ref": "#/$defs/cutouts_from" },
             "caps": { "$ref": "#/$defs/caps" },
-            "clearance": { "description": "Across an opening for a control, more than its cap; 0.4 mm when missing (R-ELEC-028 C1).", "$ref": "#/$defs/number_or_formula" },
+            "clearance": { "description": "Across an opening for a control, more than its cap; 0.4 mm when missing (R-ELEC-028 C1). A window for a display is as much larger than its picture, 0 mm when missing (R-ELEC-038 C2).", "$ref": "#/$defs/number_or_formula" },
             "chamfer": { "description": "Around the outer edge of an opening for a control; 0.6 mm when missing (R-ELEC-028 C2).", "$ref": "#/$defs/number_or_formula" },
-            "off": { "description": "The IDs of the controls or ports that get no opening.", "$ref": "#/$defs/port_ids" },
+            "off": { "description": "The IDs of the controls, ports or displays that get no opening.", "$ref": "#/$defs/port_ids" },
             "notches": { "description": "The IDs of the ports whose opening gets a notch for a finger (R-ELEC-027 C6).", "$ref": "#/$defs/port_ids" },
             "create": { "$ref": "#/$defs/create" }
           }
@@ -3126,9 +3126,9 @@
             "board": { "description": "The ID of the step of the board: one that is drawn here, a module of the library, a board typed from measurements, or a plate.", "$ref": "#/$defs/id" },
             "from": { "$ref": "#/$defs/cutouts_from" },
             "caps": { "$ref": "#/$defs/caps" },
-            "clearance": { "description": "Across an opening for a control, more than its cap; 0.4 mm when missing (R-ELEC-028 C1).", "$ref": "#/$defs/number_or_formula" },
+            "clearance": { "description": "Across an opening for a control, more than its cap; 0.4 mm when missing (R-ELEC-028 C1). A window for a display is as much larger than its picture, 0 mm when missing (R-ELEC-038 C2).", "$ref": "#/$defs/number_or_formula" },
             "chamfer": { "description": "Around the outer edge of an opening for a control; 0.6 mm when missing (R-ELEC-028 C2).", "$ref": "#/$defs/number_or_formula" },
-            "off": { "description": "The IDs of the controls or ports that get no opening.", "$ref": "#/$defs/port_ids" },
+            "off": { "description": "The IDs of the controls, ports or displays that get no opening.", "$ref": "#/$defs/port_ids" },
             "notches": { "description": "The IDs of the ports whose opening gets a notch for a finger (R-ELEC-027 C6).", "$ref": "#/$defs/port_ids" },
             "create": { "$ref": "#/$defs/create" }
           }
@@ -3155,6 +3155,7 @@
             "holes": { "$ref": "#/$defs/board_holes" },
             "ports": { "$ref": "#/$defs/board_ports" },
             "at": { "description": "Its place as `at` of a library part; beside everything that is there when missing.", "$ref": "#/$defs/import_place" },
+            "photo": { "$ref": "#/$defs/board_photo" },
             "name": { "description": "Of the part; one that is taken gets a number.", "type": "string" },
             "create": { "$ref": "#/$defs/create" }
           }
@@ -3202,6 +3203,8 @@
             "holes": { "$ref": "#/$defs/board_holes" },
             "ports": { "$ref": "#/$defs/board_ports" },
             "at": { "description": "Its place as `at` of a library part; beside everything that is there when missing.", "$ref": "#/$defs/import_place" },
+            "photo": { "$ref": "#/$defs/board_photo" },
+            "withoutPhoto": { "description": "True takes the photo out of the project that the board was traced on.", "type": "boolean" },
             "create": { "$ref": "#/$defs/create" }
           }
         }
@@ -5128,7 +5131,7 @@
     "case_fan": { "description": "The size of the fan in the lid in mm, or 0 for none.", "enum": [0, 30, 40] },
     "port_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "space_lines": { "description": "Lines through points in mm.", "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } },
-    "cutouts_from": { "description": "What of the board gets openings: its controls (R-ELEC-028) or its ports (R-ELEC-027).", "enum": ["controls", "ports"] },
+    "cutouts_from": { "description": "What of the board gets openings: its controls (R-ELEC-028), its ports (R-ELEC-027) or the pictures of its displays (R-ELEC-038).", "enum": ["controls", "ports", "displays"] },
     "caps": {
       "description": "The caps of the controls, in mm; a control without a size gets no opening.",
       "type": "array",
@@ -5150,7 +5153,7 @@
       }
     },
     "cap_row": {
-      "description": "A control of a board, or several under one cap, and its opening (R-ELEC-028): an `opening`, or none because it is `off`, the `size` of its cap is missing, or the body is not over it (`none`). Heights are in mm along its axis from the face of the board on its side.",
+      "description": "A control of a board, or several under one cap, or a display (R-ELEC-038 C2), and its opening (R-ELEC-028): an `opening`, or none because it is `off`, the `size` of its cap is missing, or the body is not over it (`none`). Heights are in mm along its axis from the face of the board on its side.",
       "type": "object",
       "required": ["id", "controls", "name", "state", "on", "shape", "at"],
       "additionalProperties": false,
@@ -5161,9 +5164,9 @@
         "state": { "enum": ["opening", "off", "size", "none"] },
         "on": { "type": "boolean" },
         "at": { "description": "Its middle in the project.", "$ref": "#/$defs/coordinates" },
-        "shape": { "enum": ["round", "cross", "stick"] },
-        "size": { "description": "Its diameter, or the length of a cross.", "type": "number", "exclusiveMinimum": 0 },
-        "arm": { "description": "How wide the arms of a cross are.", "type": "number", "exclusiveMinimum": 0 },
+        "shape": { "description": "Of the cap; `window` for a display.", "enum": ["round", "cross", "stick", "window"] },
+        "size": { "description": "Its diameter, the length of a cross, or the width of a picture.", "type": "number", "exclusiveMinimum": 0 },
+        "arm": { "description": "How wide the arms of a cross are, or how high a picture is.", "type": "number", "exclusiveMinimum": 0 },
         "height": { "description": "Of the cap above the control.", "type": "number", "minimum": 0 },
         "neck": { "description": "Of a stick: its diameter under the cap.", "type": "number", "exclusiveMinimum": 0 },
         "thick": { "description": "Of a stick: how thick the cap is.", "type": "number", "exclusiveMinimum": 0 },
@@ -5210,6 +5213,13 @@
         "additionalProperties": false,
         "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "diameter": { "description": "`hole` when missing.", "$ref": "#/$defs/length" } }
       }
+    },
+    "board_photo": {
+      "description": "A photo that a board was traced on (R-ELEC-039), to keep with the project (C6): an upright JPEG, or PNG where the app has no JPEG, without anything that the camera wrote into the file, as Base64, and what was traced on it.",
+      "type": "object",
+      "required": ["image", "trace"],
+      "additionalProperties": false,
+      "properties": { "image": { "type": "string" }, "trace": { "$ref": "#/$defs/traced_board" } }
     },
     "board_ports": {
       "description": "Ports of a board typed from measurements, in mm (R-ELEC-025 C3).",
@@ -8196,7 +8206,7 @@
       }
     },
     "feature:board_cutouts": {
-      "description": "Openings in a body for the controls or the ports of a board (R-ELEC-027 C2, R-ELEC-028).",
+      "description": "Openings in a body for the controls, the ports or the displays of a board (R-ELEC-027 C2, R-ELEC-028, R-ELEC-038 C2).",
       "properties": {
         "type": { "const": "board_cutouts" },
         "params": {
@@ -8207,9 +8217,9 @@
             "board": { "description": "The ID of the step of the board: one that is drawn here, a module of the library, a board typed from measurements, or a plate.", "$ref": "#/$defs/id" },
             "from": { "$ref": "#/$defs/cutouts_from" },
             "caps": { "$ref": "#/$defs/caps" },
-            "clearance": { "description": "Across an opening for a control, more than its cap; 0.4 mm when missing (R-ELEC-028 C1).", "$ref": "#/$defs/offset" },
+            "clearance": { "description": "Across an opening for a control, more than its cap; 0.4 mm when missing (R-ELEC-028 C1). A window for a display is as much larger than its picture, 0 mm when missing (R-ELEC-038 C2).", "$ref": "#/$defs/offset" },
             "chamfer": { "description": "Around the outer edge of an opening for a control; 0.6 mm when missing (R-ELEC-028 C2).", "$ref": "#/$defs/offset" },
-            "off": { "description": "The IDs of the controls or ports that get no opening.", "$ref": "#/$defs/port_ids" },
+            "off": { "description": "The IDs of the controls, ports or displays that get no opening.", "$ref": "#/$defs/port_ids" },
             "notches": { "description": "The IDs of the ports whose opening gets a notch for a finger (R-ELEC-027 C6).", "$ref": "#/$defs/port_ids" }
           }
         }
@@ -8253,6 +8263,15 @@
             "along": { "$ref": "#/$defs/length" },
             "holes": { "$ref": "#/$defs/board_holes" },
             "ports": { "$ref": "#/$defs/board_ports" },
+            "photo": {
+              "description": "The photo that the board was traced on, when the member keeps it (R-ELEC-039 C6).",
+              "type": "object",
+              "required": ["data", "trace"],
+              "properties": {
+                "data": { "description": "The SHA-256 of the picture as Base64, which `geometry` has.", "$ref": "#/$defs/import_hash" },
+                "trace": { "$ref": "#/$defs/traced_board" }
+              }
+            },
             "at": { "$ref": "#/$defs/import_place" }
           }
         }
@@ -9134,6 +9153,13 @@
       "required": ["args"],
       "additionalProperties": false,
       "properties": { "args": { "type": "object" } }
+    },
+    "query:reference_board_photo": {
+      "description": "The arguments of the view `reference_board_photo` of hc_query(): the step of a board from measurements.",
+      "type": "object",
+      "required": ["feature"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" } }
     },
     "query:reference_board_preview": {
       "description": "The arguments of the view `reference_board_preview` of hc_query(): `args` as add_reference_board takes them, or with a `feature` as edit_reference_board does.",
@@ -15823,13 +15849,14 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["feature", "name", "controls", "ports"],
+            "required": ["feature", "name", "controls", "ports", "displays"],
             "additionalProperties": false,
             "properties": {
               "feature": { "$ref": "#/$defs/id" },
               "name": { "type": "string" },
               "controls": { "description": "How many controls of the library are on it.", "type": "integer", "minimum": 0 },
-              "ports": { "type": "integer", "minimum": 0 }
+              "ports": { "type": "integer", "minimum": 0 },
+              "displays": { "description": "How many displays are on it whose picture the library knows.", "type": "integer", "minimum": 0 }
             }
           }
         },
@@ -15885,6 +15912,12 @@
         "base": { "description": "Lines of the base.", "$ref": "#/$defs/space_lines" },
         "lid": { "description": "Lines of the lid, lifted off the base.", "$ref": "#/$defs/space_lines" }
       }
+    },
+    "view:reference_board_photo": {
+      "description": "What hc_query() gives for `reference_board_photo` (R-ELEC-039 C6): the photo as Base64 and its trace; empty when the project keeps none.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "image": { "type": "string" }, "trace": { "$ref": "#/$defs/traced_board" } }
     },
     "view:reference_board_preview": {
       "description": "What hc_query() gives for `reference_board_preview` (DLG-ELEC-07): the board from measurements where it would stand, in mm; or only `problem`, why it cannot be made.",
@@ -17301,6 +17334,118 @@
             "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "outside": { "type": "boolean" } }
           }
         },
+        "id": { "type": "string" },
+        "file": { "type": "string" }
+      }
+    },
+    "measured_display": {
+      "description": "A display that somebody measures, for hc_measured_display() (R-ELEC-038 C3): what is read so far, in mm; what is not read yet is left out. `width`, `height` and `thickness` are those of the whole module, `pictureWidth` and `pictureHeight` those of the picture, `left` and `top` the distances from the left and the top edge of the module to the picture.",
+      "type": "object",
+      "required": ["name", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "thickness": { "type": "number" },
+        "pictureWidth": { "type": "number" },
+        "pictureHeight": { "type": "number" },
+        "left": { "type": "number" },
+        "top": { "type": "number" },
+        "name": { "type": "string" },
+        "date": { "description": "The day of the measuring, as people read it.", "type": "string" }
+      }
+    },
+    "photo_point": {
+      "description": "A place on a photo: pixels to the right and down from its upper left corner.",
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+    },
+    "traced_board": {
+      "description": "What somebody has traced on the photo of a board, for hc_traced_board() (R-ELEC-039), in pixels of the photo: a line along a ruler with the `length` that it has there, the corners of the board, its holes and its ports as boxes; `trueLength` is what the level side of the board measures. All lengths in mm. What is not there yet is left out.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ruler": {
+          "type": "object",
+          "required": ["from", "to"],
+          "additionalProperties": false,
+          "properties": { "from": { "$ref": "#/$defs/photo_point" }, "to": { "$ref": "#/$defs/photo_point" }, "length": { "type": "number", "minimum": 0 } }
+        },
+        "corners": { "type": "array", "items": { "$ref": "#/$defs/photo_point" } },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at", "diameter"],
+            "additionalProperties": false,
+            "properties": { "at": { "$ref": "#/$defs/photo_point" }, "diameter": { "type": "number", "exclusiveMinimum": 0 } }
+          }
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "additionalProperties": false,
+            "properties": { "from": { "$ref": "#/$defs/photo_point" }, "to": { "$ref": "#/$defs/photo_point" } }
+          }
+        },
+        "trueLength": { "type": "number", "minimum": 0 }
+      }
+    },
+    "traced_board_answer": {
+      "description": "What hc_traced_board() says: the first thing that is `missing`, empty when nothing is, or the `problem`; the `scale` of the ruler in mm per pixel; the `outline` with square corners on the photo; the length that was `traced`, by the ruler; and with the true length the `board` in mm, as add_reference_board takes it, and whether the two lengths are more than 3 % apart, so that the photo may be `tilted` (C5).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "missing": { "enum": ["", "ruler", "rulerLength", "corners", "trueLength"] },
+        "problem": { "type": "string" },
+        "scale": { "type": "number" },
+        "outline": { "type": "array", "items": { "$ref": "#/$defs/photo_point" } },
+        "traced": { "type": "number" },
+        "tilted": { "type": "boolean" },
+        "board": {
+          "type": "object",
+          "required": ["length", "width"],
+          "additionalProperties": false,
+          "properties": {
+            "length": { "type": "number" },
+            "width": { "type": "number" },
+            "holes": { "$ref": "#/$defs/board_holes" },
+            "ports": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["edge", "distance", "width"],
+                "additionalProperties": false,
+                "properties": { "edge": { "enum": ["front", "back", "left", "right"] }, "distance": { "type": "number" }, "width": { "$ref": "#/$defs/length" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "measured_display_answer": {
+      "description": "What hc_measured_display() says of a display: the first reading that is `missing`, empty when all are there; the `fault` of a reading that cannot be (C5), with the `field` that is to blame and an `amount` in mm, which is the size of the module for a picture that is `wider` or `higher`, and how far the picture is past the `right` or the `bottom` edge; once all seven are there, how far the middle of the picture is to the `right` of and `up` from that of the module (C4), below 0 to the left and down; the `id` of its name; and its part `file` for the member's library (C6).",
+      "type": "object",
+      "required": ["missing", "id", "file"],
+      "additionalProperties": false,
+      "properties": {
+        "missing": { "enum": ["", "width", "height", "thickness", "pictureWidth", "pictureHeight", "left", "top", "name"] },
+        "fault": {
+          "type": "object",
+          "required": ["kind", "field", "amount"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["nothing", "negative", "wider", "higher", "right", "bottom"] },
+            "field": { "type": "string" },
+            "amount": { "type": "number" }
+          }
+        },
+        "right": { "type": "number" },
+        "up": { "type": "number" },
         "id": { "type": "string" },
         "file": { "type": "string" }
       }

@@ -34,7 +34,8 @@ PROCESSORS = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x64", "amd64": "x
 NEVER_SHIPPED = re.compile(r"(^|[/\\])(lib)?(gtest|gmock)[^/\\]*$|(^|[/\\])(dxcompiler|dxil)\.dll$", re.I)
 
 # The Qt plugins each system needs, by folder; "*" takes all of a folder. The app draws its widgets itself and its 3D
-# view with Dawn, reads no image files through Qt, and asks for the system's TLS by name (src/shell/github_sink.cpp).
+# view with Dawn, opens photos with the PNG reader inside Qt or with the system (docs/dependencies.md, Photos), and
+# asks for the system's TLS by name (src/shell/github_sink.cpp).
 PLUGINS = {
     "macos-arm64": {"platforms": ["qcocoa"], "styles": ["qmacstyle"], "tls": ["qsecuretransportbackend"]},
     "linux-x64": {"platforms": ["qxcb"], "platforminputcontexts": ["*"], "tls": ["qopensslbackend"]},

@@ -1,8 +1,9 @@
 /**
  * @file
- * Openings in a part that a member drew, for what is on a board inside it: its controls (R-ELEC-028) or its ports (R-ELEC-027 C2). They
+ * Openings in a part that a member drew, for what is on a board inside it: its controls (R-ELEC-028), its ports (R-ELEC-027
+ * C2) or the pictures of its displays (R-ELEC-038 C2). They
  * are the feature `board_cutouts` in the shell that it cuts. The settings name the `body`, the `board` by its step and what the
- * openings are `from` (`controls` or `ports`), `off` (IDs of controls or ports without one), `notches` (of ports), `clearance`,
+ * openings are `from` (`controls`, `ports` or `displays`), `off` (IDs of controls, ports or displays without one), `notches` (of ports), `clearance`,
  * `chamfer` and `caps`. Where the openings are follows from the board and the shell each time they are built.
  *
  * A control is measured along its own axis, away from the board: 0 is the face of the board that rests on standoffs, and for a control
@@ -31,7 +32,10 @@ inline constexpr double CAP_CLEARANCE = 0.4; ///< Across an opening, more than t
 inline constexpr double CAP_CHAMFER = 0.6;   ///< Around the outer edge of an opening (R-ELEC-028 C2).
 inline constexpr double LEAST_BETWEEN = 0.8; ///< Of wall between two openings (R-ELEC-028 C5); assumed.
 
-enum class CapShape { round, cross, stick };
+/** `window` is the picture of a display and not a cap: its `size` is its width and its `arm` its height. */
+enum class CapShape { round, cross, stick, window };
+/** What the openings of a step are for. */
+enum class OpeningsFor { controls, ports, displays };
 
 /** A cap as it was typed, in mm; a size that nobody typed is missing. One cap can sit on several controls. */
 struct Cap {
@@ -42,17 +46,17 @@ struct Cap {
     std::optional<double> height = {}; ///< Above the control.
     std::optional<double> neck = {}, thick = {}, pivot = {}, tilt = {}; ///< Of a stick: its diameter under the cap, how thick the cap is, the pivot above the board, and how far it tilts, in degrees.
 
-    bool sized() const { return size && (shape != CapShape::cross || arm); }
+    bool sized() const { return size && ((shape != CapShape::cross && shape != CapShape::window) || arm); }
     /** Whether all is known that the check of the tilt needs. */
     bool tilts() const { return size && height && neck && thick && pivot && tilt; }
 };
 
-/** A control, or several under one cap, for one opening. */
+/** A control, or several under one cap, for one opening; or a display, at the middle of its picture. */
 struct Capped {
     Cap cap;
     std::string id = {}, name = {}; ///< The first control, and what people call all of them.
     kernel::Point2 at = {};
-    double turn = 0;      ///< Degrees, of a cross.
+    double turn = 0;      ///< Degrees, of a cross or a window.
     bool top = true;
     double face = 0;      ///< Of the board on that side.
     std::optional<double> stands = {}; ///< The far end of the control; nothing when nobody knows it.
@@ -68,9 +72,9 @@ struct Ported {
 /** All openings of a step, before the shell is known. */
 struct Cutouts {
     std::string body = {}, board = {}, name = {}; ///< The shell, the board and what people call the board.
-    bool ports = false;
+    OpeningsFor from = OpeningsFor::controls;
     double clearance = CAP_CLEARANCE, chamfer = CAP_CHAMFER;
-    std::vector<Capped> controls = {};
+    std::vector<Capped> controls = {}; ///< Or the displays.
     std::vector<Ported> openings = {};
     kernel::Motion at = {}; ///< Where the board is in the project.
 };
@@ -79,10 +83,12 @@ struct Cutouts {
 std::variant<Cutouts, Refusal> cutouts_of(const Model &model, const Feature &feature);
 /** The controls of the library on a board: buttons, switches, sticks and knobs. */
 std::vector<const CarrierBody *> controls_of(const Model &model, const Carrier &carrier);
+/** What is on a board whose picture the library knows. */
+std::vector<const CarrierBody *> displays_of(const Carrier &carrier);
 /** The IDs of the up, down, left and right switch of the board when it has one of each; else empty. */
 std::vector<std::string> dpad_of(const Model &model, const Carrier &carrier);
 
-/** The name in files: `round`, `cross` or `stick`. */
+/** The name in files: `round`, `cross`, `stick` or `window`. */
 const char *name_of(CapShape shape);
 /** For a step, and back. */
 std::string cutouts_text(const Cutouts &all);

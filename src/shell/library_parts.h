@@ -28,6 +28,8 @@ class LibraryParts {
 public:
     /** The shelf of the router bases (R-LIB-016 C1), which the project type or a tool set has to show. */
     static constexpr auto ROUTER_SHELF = QLatin1StringView("router_bases");
+    /** The shelf of finished boards and displays (R-LIB-017, R-ELEC-038). */
+    static constexpr auto BOARD_SHELF = QLatin1StringView("boards");
 
     /** One part, as hc_library_text() has it. */
     struct Part {

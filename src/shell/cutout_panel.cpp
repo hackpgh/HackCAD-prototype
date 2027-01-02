@@ -3,6 +3,7 @@
 #include "length_field.h"
 #include "port_rows.h"
 #include "project.h"
+#include "screen_part.h"
 #include "stock_facts.h"
 #include "theme.h"
 #include "translations.h"
@@ -34,6 +35,7 @@ namespace {
 
 constexpr int ID = Qt::UserRole;
 constexpr double NEARLY = 0.005; ///< Less than this is level, in mm.
+const QString AROUND_CAP = u"0.4 mm"_s, AROUND_PICTURE = u"0 mm"_s; ///< The clearance to start from.
 
 QString degrees(double angle) { return QLocale().toString(angle, 'f', 1); }
 
@@ -50,11 +52,12 @@ void showIn(WrappedLabel &label, const QString &text, const QColor &colour = {})
 
 CutoutPanel::CutoutPanel(Project &project, QWidget *parent)
     : StockedPanel(project, parent, false), m_controls(operation_panel::rowList(u"cutoutControls"_s, tr("Controls of the board"))),
-      m_cross(new QCheckBox(tr("One cap for the whole D-pad"))), m_tilt(new QDoubleSpinBox), m_all(new QPushButton(tr("Use this size for all round caps without one"))),
+      m_cross(new QCheckBox(tr("One cap for the whole D-pad"))), m_tilt(new QDoubleSpinBox), m_all(new QPushButton(tr("Use this size for all round caps without one"))), m_measure(new QPushButton(tr("Measure my display"))),
       m_section(new CapSection), m_ports(new PortRows(project, u"cutoutPorts"_s, this)), m_into(new WrappedLabel), m_none(new WrappedLabel), m_about(new WrappedLabel),
       m_sizes(new WrappedLabel), m_above(new WrappedLabel), m_travel(new WrappedLabel), m_checked(new WrappedLabel) {
     auto &what = addGroup(tr("Openings for"), "DLG-ELEC-04.E7"_L1);
-    m_from = addChoice(what, u"cutoutFrom"_s, tr("Openings for"), tr("The buttons, switches and sticks on a board, or its ports"), {{tr("From board"), u"controls"_s}, {tr("Ports"), u"ports"_s}});
+    m_from = addChoice(what, u"cutoutFrom"_s, tr("Openings for"), tr("The buttons, switches and sticks on a board, its ports, or the pictures of its displays"),
+                       {{tr("From board"), u"controls"_s}, {tr("Ports"), u"ports"_s}, {tr("Displays"), u"displays"_s}});
     m_board = addChoice(what, u"cutoutBoard"_s, tr("Board"), tr("The board that lies under the shell"), {});
     m_board->setPlaceholderText(tr("Pick a board"));
     m_board->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed); // neither these words nor a long name widen the panel
@@ -67,6 +70,10 @@ CutoutPanel::CutoutPanel(Project &project, QWidget *parent)
     m_controlGroup->addRow(m_controls);
     m_none->setObjectName(u"cutoutNone"_s);
     m_controlGroup->addRow(m_none);
+    nameScreenPart(*m_measure, "DLG-ELEC-04.E11"_L1, m_measure->text());
+    m_measure->setToolTip(tr("For a display that the library does not know: seven readings with a calliper"));
+    connect(m_measure, &QPushButton::clicked, this, &CutoutPanel::measureWanted);
+    m_controlGroup->addRow(m_measure);
     m_cross->setObjectName(u"cutoutCross"_s);
     m_cross->setToolTip(tr("A D-pad is one cap in the shape of a cross on four switches. Untick this when each switch has a button of its own"));
     m_controlGroup->addRow(m_cross);
@@ -74,6 +81,7 @@ CutoutPanel::CutoutPanel(Project &project, QWidget *parent)
 
     auto &clearance = addGroup(tr("Clearance"), "DLG-ELEC-04.E2"_L1);
     lengths().add(clearance, u"clearance"_s, tr("Clearance: cap size +"), tr("clearance of the caps"), tr("How much wider than its cap each opening is, over the full width"));
+    m_clearanceName = qobject_cast<QLabel *>(clearance.itemAt(0, QFormLayout::LabelRole)->widget());
     auto &chamfer = addGroup(tr("Chamfer"), "DLG-ELEC-04.E3"_L1);
     lengths().add(chamfer, u"chamfer"_s, tr("Chamfer:"), tr("chamfer of the openings"), tr("A bevel around the outer edge of each opening; 0 for none"));
 
@@ -102,10 +110,13 @@ CutoutPanel::CutoutPanel(Project &project, QWidget *parent)
 
     m_ofControls = {m_controlGroup->parentWidget(), m_capGroup->parentWidget(), clearance.parentWidget(), chamfer.parentWidget(), m_stackGroup->parentWidget()};
     connect(m_from, &QComboBox::currentIndexChanged, this, [this] {
-        showKind();
+        changeKind();
         emit edited();
     });
-    connect(m_board, &QComboBox::currentIndexChanged, this, &CutoutPanel::edited);
+    connect(m_board, &QComboBox::currentIndexChanged, this, [this] {
+        suitKind();
+        emit edited();
+    });
     connect(m_ports, &PortRows::edited, this, &CutoutPanel::edited);
     connect(m_ports, &PortRows::pointedChanged, this, &CutoutPanel::currentChanged);
     connect(m_controls, &QListWidget::itemChanged, this, [this](const QListWidgetItem *item) {
@@ -170,7 +181,8 @@ void CutoutPanel::reset() {
 
 void CutoutPanel::load(const QJsonObject &settings, const QJsonObject &formulas) {
     sizes().load(settings, formulas);
-    for (const auto &[key, value] : {std::pair{u"clearance"_s, u"0.4 mm"_s}, {u"chamfer"_s, u"0.6 mm"_s}})
+    const auto clearance = settings["from"_L1] == "displays"_L1 ? AROUND_PICTURE : AROUND_CAP;
+    for (const auto &[key, value] : {std::pair{u"clearance"_s, clearance}, {u"chamfer"_s, u"0.6 mm"_s}})
         if (!settings.contains(key))
             sizes().start(key, value, value);
     m_caps = settings["caps"_L1].toArray();
@@ -204,6 +216,8 @@ void CutoutPanel::setShell(const QString &body) {
 }
 
 bool CutoutPanel::isForPorts() const { return m_from->currentData().toString() == "ports"_L1; }
+
+bool CutoutPanel::isForDisplays() const { return m_from->currentData().toString() == "displays"_L1; }
 
 LengthField *CutoutPanel::capField(const QString &key) const {
     const auto found = std::ranges::find(m_capFields, key, &CapField::key);
@@ -308,6 +322,7 @@ double CutoutPanel::live(const QString &key) const {
 }
 
 void CutoutPanel::showBoards(const QJsonArray &boards) {
+    m_boards = boards;
     const QSignalBlocker quiet(m_board);
     const auto was = chosenBoard();
     m_board->clear();
@@ -331,7 +346,10 @@ QString CutoutPanel::words(const QJsonObject &row) const {
         return above.toDouble() < -NEARLY ? tr("%1 · %2 below the case", "a control, and a length").arg(name, lengthWords(m_project, -above.toDouble())) : tr("%1 · level with the case").arg(name);
     if (row["beside"_L1].toBool())
         return tr("%1 · reaches over an edge or into another hole").arg(name);
-    return tr("%1 · opening %2", "a control, and a length").arg(name, lengthWords(m_project, row["size"_L1].toDouble() + m_preview["clearance"_L1].toDouble()));
+    const double more = m_preview["clearance"_L1].toDouble();
+    if (row["shape"_L1] == "window"_L1)
+        return tr("%1 · window %2 × %3", "a display, and two lengths").arg(name, lengthWords(m_project, row["size"_L1].toDouble() + more), lengthWords(m_project, row["arm"_L1].toDouble() + more));
+    return tr("%1 · opening %2", "a control, and a length").arg(name, lengthWords(m_project, row["size"_L1].toDouble() + more));
 }
 
 void CutoutPanel::showControls(const QJsonArray &rows) {
@@ -380,13 +398,13 @@ void CutoutPanel::showCap() {
     m_tilt->setValue(cap["tilt"_L1].toDouble());
     m_capGroup->setRowVisible(m_tilt, shape == "stick"_L1);
     m_capGroup->setRowVisible(m_all, shape == "round"_L1 && cap.contains("size"_L1) && std::ranges::any_of(m_rows, [](const auto &one) { return one["shape"_L1] == "round"_L1 && !one.toObject().contains("size"_L1); }));
-    m_capGroup->parentWidget()->setVisible(!isForPorts() && !of.isEmpty());
+    m_capGroup->parentWidget()->setVisible(!isForPorts() && !isForDisplays() && !of.isEmpty());
 }
 
 /** The section for what the fields say now: only how far a stick tilts waits for the core. */
 void CutoutPanel::showSection() {
     const auto of = row();
-    const bool isOpening = !isForPorts() && of["state"_L1] == "opening"_L1;
+    const bool isOpening = !isForPorts() && !isForDisplays() && of["state"_L1] == "opening"_L1;
     m_stackGroup->parentWidget()->setVisible(isOpening);
     m_travelGroup->parentWidget()->setVisible(isOpening && of["shape"_L1] == "stick"_L1);
     if (!isOpening)
@@ -439,8 +457,53 @@ void CutoutPanel::showKind() {
     for (auto *group : std::as_const(m_ofControls))
         group->setVisible(!isPorts);
     m_portGroup->parentWidget()->setVisible(isPorts);
+    const bool isWindow = isForDisplays();
+    m_controls->setAccessibleName(isWindow ? tr("Displays of the board") : tr("Controls of the board"));
+    m_controls->setToolTip(isWindow ? tr("Each ticked row is a window as large as the picture of a display, in the place of the picture")
+                                    : tr("Each ticked row is an opening. Click a row to type its cap and to see the section"));
+    m_controlGroup->setRowVisible(m_measure, isWindow);
+    m_clearanceName->setText(isWindow ? tr("Clearance: picture +") : tr("Clearance: cap size +"));
+    sizes().field(u"clearance"_s)->setAccessibleName(isWindow ? tr("clearance around the picture") : tr("clearance of the caps"));
     showCap();
     showSection();
+}
+
+/** The clearance of the other kind of opening goes, when nobody typed it. */
+void CutoutPanel::changeKind() {
+    const auto was = isForDisplays() ? AROUND_CAP : AROUND_PICTURE, now = isForDisplays() ? AROUND_PICTURE : AROUND_CAP;
+    if (!isForPorts() && sizes().field(u"clearance"_s)->liveFormula() == was)
+        sizes().start(u"clearance"_s, now, now);
+    showControls({}); // those of the other kind
+    showKind();
+}
+
+/** A board with displays and nothing else that can have an opening is one for windows. */
+void CutoutPanel::suitKind() {
+    for (const auto &board : std::as_const(m_boards))
+        if (board["feature"_L1].toString() == chosenBoard() && board["displays"_L1].toInt() > 0 && board["controls"_L1].toInt() == 0 && board["ports"_L1].toInt() == 0)
+            m_from->setCurrentIndex(m_from->findData(u"displays"_s));
+}
+
+/** Whether the picked board has no display, or none of the boards while none is picked; this is known before a shell is clicked. */
+bool CutoutPanel::hasNoDisplay() const {
+    return m_preview.contains("boards"_L1) && std::ranges::none_of(m_boards, [this](const auto &board) {
+        return (chosenBoard().isEmpty() || board["feature"_L1].toString() == chosenBoard()) && board["displays"_L1].toInt() > 0;
+    });
+}
+
+/** What the library does not know, and what nobody checks. */
+void CutoutPanel::showNotes(bool isAnswer) {
+    m_none->showText(isForDisplays()                  ? hasNoDisplay() ? tr("The library knows no display here. Measure yours: it takes seven readings.") : QString()
+                     : !isAnswer || !m_rows.isEmpty() ? QString()
+                                                      : tr("The library knows no buttons, switches or sticks on this board. Draw a sketch on the shell to cut an opening of your own."));
+    m_checked->showText(!isAnswer ? QString()
+                        : isForPorts()
+                            ? tr("The openings fit the sizes that HackCAD has for the ports. The housing of your plug is not checked: measure it before you print for hours.")
+                        : isForDisplays()
+                            ? tr("The window is as large as the picture, and around its middle. Not checked are cables and boards behind the display, and whether the glass rests on the shell. "
+                                 "Print a thin frame first.")
+                            : tr("Checked are the sizes that you typed against this shell. Not checked are how far a switch moves when it is pressed, your printer's accuracy, and whether the caps "
+                                 "touch each other. Print one opening first."));
 }
 
 void CutoutPanel::showShell() {
@@ -472,12 +535,7 @@ void CutoutPanel::showPreview(const QJsonObject &preview) {
     }
     showRefusal(preview["problem"_L1].toString(), {});
     const bool isAnswer = preview.contains("controls"_L1);
-    m_none->showText(!isAnswer || !m_rows.isEmpty() ? QString() : tr("The library knows no buttons, switches or sticks on this board. Draw a sketch on the shell to cut an opening of your own."));
-    m_checked->showText(!isAnswer ? QString()
-                        : isForPorts()
-                            ? tr("The openings fit the sizes that HackCAD has for the ports. The housing of your plug is not checked: measure it before you print for hours.")
-                            : tr("Checked are the sizes that you typed against this shell. Not checked are how far a switch moves when it is pressed, your printer's accuracy, and whether the caps "
-                                 "touch each other. Print one opening first."));
+    showNotes(isAnswer);
     showKind();
     settle();
 }

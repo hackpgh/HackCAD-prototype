@@ -5,7 +5,7 @@
 #include "core/library/plate.h"
 
 #include "core/library/part.h"
-#include "core/library/publish.h"
+#include "core/library/plain_file.h"
 
 #include <algorithm>
 #include <cmath>
@@ -23,23 +23,10 @@ using json::Array;
 using json::Object;
 using json::Value;
 using kernel::Point2;
+using namespace plain;
 
 /** How far two measures may be apart and still count as the same, in mm: more than rounding, less than anybody measures. */
 constexpr double SAME = 1e-6;
-
-/** The same number on every computer: without what sine and cosine leave in the last digits. */
-double rounded(double value) { return std::round(value * 1e6) / 1e6 + 0.0; }
-
-Value text(std::string value) { return {std::move(value)}; }
-Value at(double x, double y) { return {Array{{rounded(x)}, {rounded(y)}}}; }
-std::string in_mm(double value) { return json::write(Value{rounded(value)}) + " mm"; }
-
-Value circle(int number, Point2 centre, double diameter) {
-    return {Object{{"id", text("circle-" + std::to_string(number))},
-                   {"kind", text("circle")},
-                   {"center", at(centre.x, centre.y)},
-                   {"radius", {rounded(diameter / 2)}}}};
-}
 
 /** The outline of a plate and the ID of the region in it. */
 std::pair<Array, std::string> outline_of(const Plate &plate) {
@@ -75,30 +62,6 @@ std::pair<Array, std::string> outline_of(const Plate &plate) {
     return {std::move(entities), r > 0 ? "arc-1+line-2+arc-2+line-3+arc-3+line-4+arc-4+line-1" : "line-1+line-2+line-3+line-4"};
 }
 
-Value sketch(int number, Array entities) {
-    return {Object{{"id", text("sketch-" + std::to_string(number))},
-                   {"name", text("Sketch " + std::to_string(number))},
-                   {"type", text("sketch")},
-                   {"params", {Object{{"attachment", {Object{{"plane", text("top")}, {"offset", {0.0}}}}},
-                                      {"constraints", {Array{}}},
-                                      {"entities", {std::move(entities)}}}}}}};
-}
-
-Value extrude(int number, Array regions, double distance, bool down, const char *cuts_body) {
-    Object params{{"sketch", text("sketch-" + std::to_string(number))},
-                  {"regions", {std::move(regions)}},
-                  {"distance", {rounded(distance)}},
-                  {"reverse", {down}}};
-    if (cuts_body) {
-        params["operation"] = text("cut");
-        params["body"] = text(cuts_body);
-    }
-    return {Object{{"id", text("extrude-" + std::to_string(number))},
-                   {"name", text("Extrude " + std::to_string(number))},
-                   {"type", text("extrude")},
-                   {"params", {std::move(params)}}}};
-}
-
 /** The steps of a plate: its outline, and its holes and opening in one sketch. It lies on the face of the host, or `down` in it. */
 Value steps_of(const Plate &plate, bool down) {
     auto [outline, region] = outline_of(plate);
@@ -116,7 +79,7 @@ Value steps_of(const Plate &plate, bool down) {
         steps.push_back(sketch(2, std::move(circles)));
         steps.push_back(extrude(2, std::move(regions), plate.thickness, down, "extrude-1"));
     }
-    return {Object{{"id", text("part-1")}, {"name", text("plate")}, {"features", {std::move(steps)}}}};
+    return part_of("plate", std::move(steps));
 }
 
 Array footprint_of(const Plate &plate, bool recess) {
@@ -139,18 +102,6 @@ Array footprint_of(const Plate &plate, bool recess) {
 }
 
 // --- A plate that somebody measures.
-
-std::optional<double> number_in(const Value &described, const char *name) {
-    const auto *member = described.member(name);
-    const auto *number = member ? member->as<double>() : nullptr;
-    return number ? std::optional(*number) : std::nullopt;
-}
-
-std::string text_in(const Value &described, const char *name) {
-    const auto *member = described.member(name);
-    const auto *found = member ? member->as<std::string>() : nullptr;
-    return found ? *found : std::string();
-}
 
 bool is_on(const Value &described, const char *name) {
     const auto *member = described.member(name);
@@ -286,8 +237,7 @@ Value plate_file(const PlateFacts &facts, const Plate &plate) {
                 {"version", text("1.0.0")},
                 {"name", text(facts.name)},
                 {"shelf", text(ROUTER_SHELF)},
-                {"connectors", {Array{{Object{{"name", text("axis")}, {"kind", text("axis")}, {"at", {Array{{0.0}, {0.0}, {0.0}}}}, {"direction", {Array{{0.0}, {0.0}, {-1.0}}}}}},
-                                      {Object{{"name", text("seat")}, {"kind", text("seat")}, {"at", {Array{{0.0}, {0.0}, {0.0}}}}, {"direction", {Array{{0.0}, {0.0}, {1.0}}}}}}}}},
+                {"connectors", axis_and_seat()},
                 {"footprint", {footprint_of(plate, facts.recess)}},
                 {"metadata", {std::move(metadata)}},
                 {"part", steps_of(plate, facts.recess)}};
@@ -319,7 +269,7 @@ Value measured_plate(const Value &described) {
     if (measured.missing.empty() && measured.problem.empty() && all_inside)
         measured.problem = wrong_with(plate);
     const auto name = text_in(described, "name");
-    const auto id = name.find_first_not_of(' ') == std::string::npos ? std::string() : id_of_name(name);
+    const auto id = id_in(described);
     if (measured.missing.empty() && measured.problem.empty() && all_inside && id.empty())
         measured.missing = "name";
     Object answer{{"missing", text(measured.missing)},

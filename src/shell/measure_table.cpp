@@ -141,7 +141,7 @@ std::optional<QJsonArray> MeasureTable::rows() const {
             const auto value = numberIn(text);
             if (value && (column.mayBeZero || *value > 0))
                 row.insert(column.key, *value * unit);
-            else
+            else if (!column.mayBeEmpty || !text.trimmed().isEmpty())
                 isRead = false;
         }
         rows.append(row);

@@ -198,6 +198,8 @@ std::vector<CaseLink> case_links_from(const json::Value *value) {
 }
 
 Point2 middle_of(const PlacedPart &part, bool round) {
+    if (part.library && part.library->electronic->picture) // the window of a display is around its picture
+        return on_board(part.spot, part.rotation, part.library->electronic->picture_middle());
     if (round || part.outline.empty())
         return part.spot.at;
     const auto box = box_of(Flat{.core = part.outline});

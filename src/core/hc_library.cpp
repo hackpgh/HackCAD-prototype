@@ -5,8 +5,10 @@
 #include "hackcad/hc_api.h"
 
 #include "core/context.h"
+#include "core/electronics/traced_board.h"
 #include "core/hc_support.h"
 #include "core/library/build.h"
+#include "core/library/display.h"
 #include "core/library/plate.h"
 #include "core/library/view.h"
 #include "core/schema.h"
@@ -89,23 +91,34 @@ hc_status hc_library_details(hc_library *library, const char *part, const char *
     });
 }
 
-hc_status hc_measured_plate(const char *described, const char **answer) {
+namespace {
+
+/** Answers what somebody measured, which this definition of the schema describes. */
+hc_status measured(const char *described, const char **answer, const char *definition, json::Value (*made)(const json::Value &)) {
     if (answer)
         *answer = nullptr;
     if (!described || !answer)
-        return fail(HC_BAD_ARGUMENT, "A measured plate needs its measures and a place for the answer.");
+        return fail(HC_BAD_ARGUMENT, "A measured part needs its measures and a place for the answer.");
     return run([&] {
         const auto given = json::parse(described);
         if (!given)
             return fail(HC_BAD_ARGUMENT, "The measures are not JSON.");
-        if (const auto problem = schema::check(*given, *schema::definition("measured_plate")))
+        if (const auto problem = schema::check(*given, *schema::definition(definition)))
             return fail(HC_BAD_ARGUMENT, problem->c_str());
         thread_local std::string text;
-        text = json::write(library::measured_plate(*given));
+        text = json::write(made(*given));
         *answer = text.c_str();
         return HC_OK;
     });
 }
+
+} // namespace
+
+hc_status hc_measured_plate(const char *described, const char **answer) { return measured(described, answer, "measured_plate", library::measured_plate); }
+
+hc_status hc_measured_display(const char *described, const char **answer) { return measured(described, answer, "measured_display", library::measured_display); }
+
+hc_status hc_traced_board(const char *traced, const char **answer) { return measured(traced, answer, "traced_board", core::electronics::traced_board); }
 
 hc_status hc_library_mesh(const hc_library *library, const char *part, const char *size, double chord, double angle, const hc_mesh **mesh) {
     if (mesh)

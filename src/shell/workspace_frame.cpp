@@ -2,9 +2,12 @@
 
 #include "assembly_mode.h"
 #include "command_search.h"
+#include "cutout_mode.h"
+#include "cutout_panel.h"
 #include "interface_scale.h"
 #include "library_insert.h"
 #include "library_rail.h"
+#include "measure_display_dialog.h"
 #include "measure_plate_dialog.h"
 #include "publish_dialog.h"
 #include "model_tree.h"
@@ -94,6 +97,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     });
     connect(m_library, &LibraryRail::publishWanted, this, &WorkspaceFrame::publishTemplate);
     connect(m_library, &LibraryRail::measureWanted, this, &WorkspaceFrame::measurePlate);
+    connect(m_library, &LibraryRail::measureDisplayWanted, this, &WorkspaceFrame::measureDisplay);
     connect(m_library, &LibraryRail::projectWanted, this, &WorkspaceFrame::projectWanted);
     auto *inserting = new LibraryInsert(project, *m_library, *m_tree, this); // Insert on the details, and the modes in the tree (SCR-LIB-02)
     inserting->setPlacing([this](const QJsonObject &part) {
@@ -147,6 +151,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
                 [this](std::function<void()> then) { connect(m_area, &PanelArea::narrowChanged, this, [then = std::move(then)] { then(); }); },
                 m_types, *m_switch, *m_library});
     m_modes.onChange([this] { showModes(); });
+    connect(&m_modes.find<CutoutMode>()->panel(), &CutoutPanel::measureWanted, this, &WorkspaceFrame::measureDisplay);
     connect(m_toolBar, &ToolBar::setChanged, this, [this] {
         showLibrary();
         emit toolSetChanged();
@@ -457,6 +462,24 @@ void WorkspaceFrame::publishTemplate() {
 void WorkspaceFrame::measurePlate() {
     auto *dialog = new MeasurePlateDialog(m_project, *m_library, this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->open();
+}
+
+/** The display goes into My library, and from there into the project as soon as the library was read again (DLG-ELEC-08.I3). */
+void WorkspaceFrame::measureDisplay() {
+    auto *dialog = new MeasureDisplayDialog(m_project, *m_library, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &QDialog::accepted, this, [this, dialog] {
+        auto *once = new QObject(this);
+        connect(m_library, &LibraryRail::read, once, [this, once, id = dialog->part()] {
+            const auto *part = m_library->parts() ? m_library->parts()->part(id) : nullptr;
+            if (!part)
+                return; // it was being read already when the display was saved
+            once->deleteLater();
+            disconnect(m_library, nullptr, once, nullptr);
+            emit m_library->insertWanted({.part = part->id, .size = part->shownSize, .mode = part->mode, .settings = {}});
+        });
+    });
     dialog->open();
 }
 

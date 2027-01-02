@@ -99,7 +99,14 @@ json::Value document_json(const core::Model &model, const core::Part &part, cons
     core::Model alone;
     alone.units = model.units;
     alone.last_numbers = model.last_numbers;
-    alone.parts.push_back(std::make_shared<const core::Part>(part));
+    auto shared = part;
+    for (auto &feature : shared.features)
+        if (feature->params.contains("photo")) { // the photo of a traced board stays in the project of the member (R-ELEC-039 C6)
+            auto copy = *feature;
+            copy.params.erase("photo");
+            feature = std::make_shared<const core::Feature>(std::move(copy));
+        }
+    alone.parts.push_back(std::make_shared<const core::Part>(std::move(shared)));
     for (const auto *parameter : parameters) {
         auto copy = *parameter;
         copy.exposed = false;

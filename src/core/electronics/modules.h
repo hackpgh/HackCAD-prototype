@@ -32,6 +32,8 @@ struct Module {
     double height = 0;                   ///< Of its tallest part, in its frame.
     double below = 0;                    ///< How far parts reach under z = 0 of its frame, where nothing holds it.
     bool warm = false;
+    std::optional<library::Picture> picture = {}; ///< Of a display; its middle is at `picture_at`.
+    kernel::Point2 picture_at = {};
     bool joined = false; ///< It sits on a body and follows that.
     kernel::Motion at;
 
