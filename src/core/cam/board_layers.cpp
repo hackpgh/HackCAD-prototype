@@ -12,6 +12,7 @@
 #include <map>
 #include <numbers>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <variant>
@@ -235,6 +236,8 @@ class Import {
         if (widths)
             widths->emplace(inks, *scale);
         all_read(layer, drawing.unread, *scale);
+        if (drawing.texts)
+            say(layer, many(drawing.texts, "text is", "texts are") + " left out.");
         if (const auto left = artwork::counted(drawing, true); !left.open.empty()) {
             open(layer, left.open_lines, *scale);
             return {};
@@ -359,7 +362,7 @@ class Import {
             hole.size = std::round(hole.size * 1000) / 1000;
             const auto width = widths.of(*line);
             if (!width)
-                return no("holes", "The line around the hole at " + place(hole.at, units_) + " is not equally wide everywhere, so nobody knows how large the hole is. Draw it with a thin line.", hole.at);
+                return no("holes", "The line around the hole at " + place(hole.at, units_) + " is not equally wide everywhere, or its width is not clear, so nobody knows how large the hole is. Draw it with a thin line.", hole.at);
             hole.line = *width;
             drawn_.push_back(hole);
         }
@@ -423,6 +426,17 @@ class Import {
         return holes;
     }
 
+    /** Why nobody knows how wide a line is; nothing when its number says it. */
+    // trace: R-CAM-035.C11
+    static const char *fault_of(const artwork::Ink &ink, double width) {
+        using enum artwork::Ink::Line;
+        if (ink.line == changing)
+            return " is not equally wide everywhere, and HackCAD does not read that.";
+        if (ink.line == screen_wide)
+            return " is as wide as the screen says (non-scaling-stroke), so nobody knows its width on the board.";
+        return ink.line == stretched && width >= COPPER_LINE ? " is stretched, so that it is wider one way than the other, and HackCAD does not read that." : nullptr;
+    }
+
     bool copper(const std::string &layer, const LayerFile &file, Copper &out) {
         if (!fits(layer, file))
             return false;
@@ -445,12 +459,17 @@ class Import {
         std::vector<Outline> bare;
         std::size_t white = 0, faint = 0;
         std::vector<std::string> colours;
+        std::set<std::string> known_colours;
         for (const auto &ink : painted.inks) {
             std::vector<Outline> lines;
             for (const auto &line : ink.lines)
                 if (!line.empty())
                     lines.push_back(artwork::moved(line, {*scale, 0, 0, *scale, 0, 0}));
             const double width = ink.width * *scale;
+            if (const auto *fault = fault_of(ink, width); fault && !lines.empty()) {
+                const auto at = as_point(artwork::start_of(lines.front().front()));
+                return no(layer, "A line of the " + name_of(layer) + " at " + place(at, units_) + fault + " Turn it into a filled path in the program that made the file.", at);
+            }
             if (ink.paper) {
                 auto before = std::exchange(shapes_, {});
                 if (ink.filled && !area(layer, lines, ink.rule, width / 2))
@@ -465,12 +484,8 @@ class Import {
                 continue;
             }
             faint += ink.faint;
-            if (!ink.colour.empty() && std::ranges::find(colours, ink.colour) == colours.end())
+            if (!ink.colour.empty() && known_colours.insert(ink.colour).second)
                 colours.push_back(ink.colour);
-            if (ink.uneven) {
-                const auto at = as_point(artwork::start_of(lines.front().front()));
-                return no(layer, "A line of the " + name_of(layer) + " at " + place(at, units_) + " is not equally wide everywhere, and HackCAD does not read that. Turn it into a filled path in the program that made the file.", at);
-            }
             if (ink.filled) {
                 if (!area(layer, lines, ink.rule, width / 2))
                     return false;

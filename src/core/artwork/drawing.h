@@ -31,9 +31,10 @@ struct Unread {
     std::size_t count = 1;
     std::optional<kernel::Point2> at;  ///< The first one, in mm, when it has a place.
     bool area = false;                 ///< Whether it may cover or take away an area, so that a layer of copper is not complete without it.
+    bool hidden = false;               ///< The file has it and does not show it.
 };
 /** Adds one; a file with very many kinds gets one entry for the last of them. */
-void add_unread(std::vector<Unread> &to, std::string_view what, std::optional<kernel::Point2> at, bool area);
+Unread &add_unread(std::vector<Unread> &to, std::string_view what, std::optional<kernel::Point2> at, bool area);
 /** `HATCH`, or `HATCH (3)` for three of them. */
 std::string named(const Unread &unread);
 
@@ -50,6 +51,13 @@ struct Drawing {
 /** One element of a file the way it is painted, for those who need the width of its lines. */
 struct Ink {
     enum class End { round, flat, square };
+    /** What is known about the width of its line. */
+    enum class Line {
+        even,
+        changing,   ///< Not equally wide everywhere, and `width` is 0.
+        stretched,  ///< Under a scale that is not the same in all directions, so that it is wider one way than the other.
+        screen_wide ///< `vector-effect: non-scaling-stroke` under a scale: it is as wide as the screen that shows it says.
+    };
     std::vector<kernel::Outline> lines;
     bool filled = false;
     Inside rule = Inside::any_direction; ///< What is inside, when it is filled.
@@ -58,7 +66,7 @@ struct Ink {
     bool round_corners = false;          ///< Otherwise the corners of the line are pointed.
     bool paper = false;                  ///< Painted white.
     std::string colour = {};             ///< `#rrggbb`, or `gradient`; empty when the file does not say it or it is not read.
-    bool uneven = false;                 ///< Its line is not equally wide everywhere, and `width` is 0.
+    Line line = Line::even;
     bool faint = false;                  ///< Painted half transparent.
     bool dot = false;                    ///< A line without length, which its round or square ends make a filled shape.
 };
@@ -74,6 +82,9 @@ struct Runs {
     std::vector<Unread> unread = {};
     std::size_t curves = 0; ///< Counted while reading.
 };
+
+/** Whether a move makes a round dot longer one way than the other, by more than 1 %. */
+bool stretches(const Move &move);
 
 /** Why a drawing with too many curves is refused. */
 Refusal too_many_curves();

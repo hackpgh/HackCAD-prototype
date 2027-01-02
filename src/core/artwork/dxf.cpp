@@ -3,6 +3,7 @@
  * Outlines of DXF files (R-FEAT-027 C1, C2, C7): the lines and curves of the model space, blocks included, by the DXF reference of
  * AutoCAD. Text files only.
  */
+#include "core/artwork/colour.h"
 #include "core/artwork/drawing.h"
 #include "core/artwork/numbers.h"
 
@@ -15,6 +16,7 @@
 #include <numbers>
 #include <optional>
 #include <set>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -238,6 +240,8 @@ class Reader {
         std::optional<Pairs> entities;
         bool ended = false;
         while (pairs.next()) {
+            if (pairs.is(0, "EOF") || pairs.is(0, "SECTION"))
+                layer(pairs.now()); // a table without an end keeps its last layer
             if (pairs.is(0, "EOF")) {
                 ended = true;
                 break;
@@ -251,9 +255,7 @@ class Reader {
             } else if (section == "HEADER" && pairs.is(9, "$INSUNITS")) {
                 if (pairs.next())
                     units(static_cast<int>(std::clamp(whole_number(pairs.now().value).value_or(0), 0.0, 100.0)));
-            } else if (section == "TABLES" && pairs.is(0, "LAYER"))
-                layer_ = Layer{};
-            else if (section == "TABLES" && layer_ && pairs.now().code >= 0)
+            } else if (section == "TABLES")
                 layer(pairs.now());
             else if (section == "BLOCKS" && pairs.is(0, "BLOCK")) {
                 Item head;
@@ -283,6 +285,12 @@ class Reader {
     };
     struct Layer {
         std::string_view name;
+        bool hidden = false;
+        std::string colour, rgb;
+    };
+    /** What an INSERT gives to the entities of its block that leave their colour to it. */
+    struct Around {
+        std::string colour, layer;
     };
 
     void units(int code) {
@@ -293,14 +301,54 @@ class Reader {
         unit_ = runs_.has_units ? unit->second : 1;
     }
 
-    /** Layers that are switched off or frozen are not drawn. */
+    /** Layers that are switched off or frozen are not drawn. Their codes come in any order, so a layer is kept at its end. */
     void layer(const Pair &pair) {
-        if (pair.code == 0)
+        if (pair.code == 0) {
+            if (layer_) {
+                if (layer_->hidden)
+                    hidden_.insert(layer_->name);
+                colours_.emplace(layer_->name, layer_->rgb.empty() ? layer_->colour : layer_->rgb);
+            }
             layer_.reset();
+            if (pair.value == "LAYER")
+                layer_.emplace();
+        } else if (!layer_)
+            return;
         else if (pair.code == 2)
             layer_->name = pair.value;
-        else if ((pair.code == 62 && pair.value.starts_with('-')) || (pair.code == 70 && static_cast<int>(std::clamp(whole_number(pair.value).value_or(0), -1e6, 1e6)) % 2 == 1))
-            hidden_.insert(layer_->name);
+        else if (pair.code == 62) {
+            layer_->hidden |= pair.value.starts_with('-');
+            layer_->colour = numbered(pair.value);
+        } else if (pair.code == 420)
+            layer_->rgb = mixed(pair.value);
+        else if (pair.code == 70)
+            layer_->hidden |= static_cast<int>(std::clamp(whole_number(pair.value).value_or(0), -1e6, 1e6)) % 2 == 1;
+    }
+
+    /** A colour by its number, which each program may show a little differently. */
+    static std::string numbered(std::string_view value) { return "colour " + std::to_string(static_cast<int>(std::abs(std::clamp(whole_number(value).value_or(0), -1e6, 1e6)))); }
+    /** A colour by its red, green and blue. */
+    static std::string mixed(std::string_view value) { return text_of({.rgb = static_cast<unsigned>(std::clamp(whole_number(value).value_or(0), 0.0, 16'777'215.0))}); }
+
+    /** How an entity is painted: by itself, by its layer or by the INSERT around it. Empty when the file does not say it. */
+    // trace: R-CAM-035.C12
+    [[nodiscard]] std::string colour_of(const Item &item) const {
+        if (const auto rgb = item.text(420); !rgb.empty())
+            return mixed(rgb);
+        const auto number = item.text(62);
+        const int colour = number.empty() ? 256 : item.flags(62);
+        if (colour == 0)
+            return around_.colour;
+        if (colour != 256)
+            return numbered(number);
+        return layer_colour(item);
+    }
+    [[nodiscard]] std::string layer_colour(const Item &item) const {
+        const auto layer = item.text(8);
+        if (is_in_block_ && layer == "0")
+            return around_.layer;
+        const auto found = colours_.find(layer);
+        return found == colours_.end() ? std::string() : found->second;
     }
 
     /** Reads entities up to the end of the section or block. */
@@ -316,14 +364,18 @@ class Reader {
                 return std::nullopt;
             }
             if (line && !item.type.empty()) {
-                if (line->flags(70) & (16 | 64))
+                if (!shown(*line))
+                    hidden(*line, move, corners.empty() ? std::nullopt : std::optional(corners.front().at));
+                else if (line->flags(70) & (16 | 64))
                     unread("POLYLINE as a mesh", *line, move, true, corners.empty() ? Point2{} : corners.front().at);
-                else
+                else {
+                    colour_ = colour_of(*line);
                     take(polyline(std::exchange(corners, {}), line->flags(70) & 1), *line, move);
+                }
                 line.reset();
                 corners.clear();
             }
-            if (item.type == "POLYLINE" && shown(item)) {
+            if (item.type == "POLYLINE") {
                 line = item;
                 return std::nullopt;
             }
@@ -358,38 +410,56 @@ class Reader {
     }
 
     /** Names an entity that is not read as it is drawn. @param area whether it may be one @param at a point of it, when its first is none */
-    void unread(std::string what, const Item &item, const Move &move, bool area, std::optional<Point2> at = {}) {
+    Unread &unread(std::string what, const Item &item, const Move &move, bool area, std::optional<Point2> at = {}) {
         const auto first = at ? *at : item.point(10);
-        add_unread(runs_.unread, what.substr(0, 60), move.after(seen(item).value_or(Move{})).of(first), area);
+        return add_unread(runs_.unread, what.substr(0, 60), move.after(seen(item).value_or(Move{})).of(first), area);
+    }
+    static bool is_nothing(const Item &item) {
+        static const std::set<std::string_view> NOTHING{"SEQEND", "VERTEX", "VIEWPORT", "ENDSEC", "ENDBLK", "BLOCK"}; // no drawing of their own
+        return NOTHING.contains(item.type);
+    }
+    /** A point of an entity that does not begin with one. */
+    static std::optional<Point2> place_of(const Item &item) {
+        const auto points = item.points(10);
+        const bool raised = item.type == "HATCH" || item.type == "MPOLYGON"; // their first point is only a height
+        return raised && points.size() > 1 ? std::optional(points[1]) : std::nullopt;
+    }
+
+    /** Names what the file has and does not show. */
+    // trace: R-FEAT-027.C11
+    void hidden(const Item &item, const Move &move, std::optional<Point2> at = {}) {
+        const bool marks = item.type == "POINT" && item.text(8) == "DEFPOINTS"; // those of dimensions
+        const bool unseen = item.type == "ATTDEF" || (item.type == "ATTRIB" && (item.flags(70) & 1));
+        if (is_nothing(item) || marks || unseen)
+            return;
+        const std::string type(item.type.substr(0, 40));
+        unread(item.flags(67) == 1 ? type + " on a paper layout" : "hidden " + type, item, move, false, at ? at : place_of(item)).hidden = true;
     }
 
     /** What HackCAD has no outline for. */
     void other(const Item &item, const Move &move, int depth) {
-        static const std::set<std::string_view> NOTHING{"SEQEND", "VERTEX", "VIEWPORT", "ENDSEC", "ENDBLK", "BLOCK"}; // no drawing of their own
         // Words, measures and marks: lines or letters, but never copper.
         static const std::set<std::string_view> MARKS{"DIMENSION", "ARC_DIMENSION", "LARGE_RADIAL_DIMENSION", "LEADER", "MLEADER", "MULTILEADER", "TOLERANCE", "POINT", "RAY", "XLINE", "LIGHT", "ACAD_TABLE"};
-        if (NOTHING.contains(item.type))
+        if (is_nothing(item))
             return;
         if (item.type == "ATTRIB" || item.type == "ATTDEF") { // an ATTDEF in a block is only the place of the ATTRIB
             runs_.texts += (item.flags(70) & 1) == 0 && (item.type == "ATTRIB" || depth == 0);
             return;
         }
-        const auto points = item.points(10);
-        const bool raised = item.type == "HATCH" || item.type == "MPOLYGON"; // their first point is only a height
-        unread(std::string(item.type), item, move, !MARKS.contains(item.type), raised && points.size() > 1 ? std::optional(points[1]) : std::nullopt);
+        unread(std::string(item.type), item, move, !MARKS.contains(item.type), place_of(item));
     }
 
     /** A filled shape with three or four corners, of which the last two are the wrong way round. */
     void solid(const Item &item, const Move &move) {
         const auto side = seen(item);
         if (!side)
-            return unread(std::string(item.type) + " that is not flat", item, move, true);
+            return static_cast<void>(unread(std::string(item.type) + " that is not flat", item, move, true));
         const auto third = item.point(12), fourth = item.all(13).empty() ? third : item.point(13);
         const auto line = moved(polyline({{item.point(10)}, {item.point(11)}, {fourth}, {third}}, true), move.after(*side));
         if (line.empty())
             return;
         runs_.curves += line.size();
-        runs_.inks.push_back({.lines = {line}, .filled = true});
+        runs_.inks.push_back({.lines = {line}, .filled = true, .colour = colour_});
         runs_.filled.push_back({line});
         runs_.rules.push_back(Inside::any_direction);
     }
@@ -415,21 +485,27 @@ class Reader {
             return;
         const auto side = seen(item);
         if (!side)
-            return unread(std::string(item.type) + " that is not flat", item, move, true);
+            return static_cast<void>(unread(std::string(item.type) + " that is not flat", item, move, true));
         const auto width = width_of(item);
         put(line, move.after(*side), width.value_or(0));
-        runs_.inks.back().uneven = !width;
+        if (!width)
+            runs_.inks.back().line = Ink::Line::changing;
     }
     /** @param width of the line before it is moved; 0 when it has none */
     void put(const Outline &line, const Move &move, double width = 0) {
         runs_.lines.push_back(moved(line, move));
-        runs_.inks.push_back({.lines = {runs_.lines.back()}, .width = width > 0 ? width * move.scale() : 0});
+        runs_.inks.push_back({.lines = {runs_.lines.back()}, .width = width > 0 ? width * move.scale() : 0, .colour = colour_, .line = width > 0 && stretches(move) ? Ink::Line::stretched : Ink::Line::even});
         runs_.curves += runs_.lines.back().size();
     }
 
     std::optional<Refusal> entity(const Item &item, const Move &move, int depth) {
-        if (item.type.empty() || !shown(item))
+        if (item.type.empty())
             return std::nullopt;
+        if (!shown(item)) {
+            hidden(item, move);
+            return std::nullopt;
+        }
+        colour_ = colour_of(item);
         if (item.type == "LINE") {
             if (const auto a = item.point(10), b = item.point(11); a.x != b.x || a.y != b.y)
                 put({kernel::Line{a, b}}, move);
@@ -475,7 +551,7 @@ class Reader {
         if (!(ratio > 0) || (major.x == 0 && major.y == 0))
             return;
         if (!seen(item))
-            return unread("ELLIPSE that is not flat", item, move, true);
+            return static_cast<void>(unread("ELLIPSE that is not flat", item, move, true));
         const double from = item.number(41);
         double by = std::fmod(item.number(42, 2 * std::numbers::pi) - from, 2 * std::numbers::pi);
         if (by <= 1e-9)
@@ -519,6 +595,8 @@ class Reader {
             return Refusal{"This DXF file has too many blocks inside each other."};
         const auto turn = move.after(*side).after(turned(item.number(50), item.point(10)));
         const Move own{item.number(41, 1), 0, 0, item.number(42, 1), 0, 0};
+        const auto outside = std::exchange(around_, {colour_, layer_colour(item)});
+        const bool was_in_block = std::exchange(is_in_block_, true);
         const int columns = std::max(item.flags(70), 1), rows = std::max(item.flags(71), 1);
         for (int row = 0; row < rows; ++row)
             for (int column = 0; column < columns; ++column) {
@@ -528,12 +606,18 @@ class Reader {
                 if (auto why = walk(found->second.start, here.after({1, 0, 0, 1, -found->second.base.x, -found->second.base.y}), depth + 1))
                     return why;
             }
+        around_ = outside;
+        is_in_block_ = was_in_block;
         return std::nullopt;
     }
 
     std::string_view text_;
     std::map<std::string_view, Block> blocks_;
     std::set<std::string_view> hidden_;
+    std::map<std::string_view, std::string> colours_; ///< Of the layers.
+    Around around_;
+    std::string colour_; ///< Of the entity that is read.
+    bool is_in_block_ = false;
     std::optional<Layer> layer_;
     double unit_ = 1;
     Runs runs_{.filled = {}, .rules = {}, .lines = {}, .inks = {}, .has_units = false};

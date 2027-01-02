@@ -94,7 +94,12 @@ struct Style {
     std::string_view fill = "black", line = "black", colour = "black"; ///< As the file writes them; the last is `currentColor`.
     bool dashed = false, marked = false, faint = false;
     bool clipped = false, masked = false, filtered = false; ///< By this element itself.
+    bool away = false, clear = false;                       ///< `display: none`, and no opacity at all.
+    bool screen_wide = false;                               ///< Its line keeps its width on the screen, whatever scale it is under.
+    unsigned held = 0;                                      ///< Properties that an `!important` set, by their place in PROPERTIES.
 };
+constexpr std::array<std::string_view, 21> PROPERTIES{"color", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "fill-rule", "visibility", "display", "opacity", "fill-opacity", "stroke-opacity",
+                                                      "stroke-dasharray", "marker", "marker-start", "marker-mid", "marker-end", "clip-path", "mask", "filter", "vector-effect"};
 
 /** The name in `url(#name)`, `url` for something in another file, and nothing for a colour. */
 std::string_view id_of(std::string_view paint) {
@@ -134,9 +139,18 @@ Paint paint_of(std::string_view text, const Style &style) {
     return {id.empty() ? colour_of(is_word(text, "currentcolor") ? style.colour : text) : std::nullopt, id};
 }
 
-void set(Style &style, bool &hidden, std::string_view name, std::string_view value) {
-    value = trimmed(value.substr(0, value.find('!')));
-    if (value.empty() || value == "inherit")
+void set(Style &style, std::string_view name, std::string_view value) {
+    const auto mark = value.find('!');
+    const bool important = mark != std::string_view::npos && is_word(trimmed(value.substr(mark + 1)), "important");
+    value = trimmed(value.substr(0, mark));
+    const auto property = std::ranges::find(PROPERTIES, name);
+    if (value.empty() || property == PROPERTIES.end())
+        return;
+    const unsigned bit = 1U << static_cast<unsigned>(property - PROPERTIES.begin());
+    if ((style.held & bit) && !important)
+        return;
+    style.held |= important ? bit : 0;
+    if (value == "inherit")
         return;
     if (name == "fill") {
         style.filled = !is_word(value, "none");
@@ -158,9 +172,9 @@ void set(Style &style, bool &hidden, std::string_view name, std::string_view val
     else if (name == "visibility")
         style.shown = value == "visible";
     else if (name == "display")
-        hidden = hidden || value == "none";
+        style.away = value == "none";
     else if (name == "opacity") {
-        hidden = hidden || alpha_of(value) == 0;
+        style.clear = alpha_of(value) == 0;
         style.faint = style.faint || alpha_of(value) < 1;
     } else if (name == "fill-opacity")
         style.fill_alpha = alpha_of(value);
@@ -176,14 +190,16 @@ void set(Style &style, bool &hidden, std::string_view name, std::string_view val
         style.masked = value != "none";
     else if (name == "filter")
         style.filtered = value != "none";
+    else if (name == "vector-effect")
+        style.screen_wide = value.find("non-scaling-stroke") != std::string_view::npos;
 }
 
-void set_all(Style &style, bool &hidden, std::string_view declarations) {
+void set_all(Style &style, std::string_view declarations) {
     while (!declarations.empty()) {
         const auto end = std::min(declarations.find(';'), declarations.size());
         const auto one = declarations.substr(0, end);
         if (const auto colon = one.find(':'); colon != std::string_view::npos)
-            set(style, hidden, trimmed(one.substr(0, colon)), one.substr(colon + 1));
+            set(style, trimmed(one.substr(0, colon)), one.substr(colon + 1));
         declarations.remove_prefix(std::min(end + 1, declarations.size()));
     }
 }
@@ -432,6 +448,7 @@ class Reader {
         Tags root(text_);
         if (!root.next() || root.name() != "svg" || root.closes())
             return Refusal{"This is not an SVG file, or it is damaged."};
+        sheets_outside();
         if (auto why = prepare())
             return std::move(*why);
         const auto width = length_of(root.value("width")), height = length_of(root.value("height"));
@@ -465,6 +482,21 @@ class Reader {
         bool clipped = false, masked = false, filtered = false; ///< By an element around it.
     };
 
+    /** Names style sheets in other files, which stand before the drawing. */
+    // trace: R-FEAT-027.C11
+    void sheets_outside() {
+        auto rest = text_;
+        for (auto at = rest.find('<'); at != std::string_view::npos; at = rest.find('<')) {
+            rest.remove_prefix(at);
+            const bool comment = rest.starts_with("<!--");
+            if (!comment && !rest.starts_with("<?") && !rest.starts_with("<!"))
+                return;
+            if (rest.starts_with("<?xml-stylesheet"))
+                add_unread(runs_.unread, "xml-stylesheet", {}, true);
+            rest.remove_prefix(std::min(comment ? rest.find("-->") : rest.starts_with("<?") ? rest.find("?>") : 2, rest.size()));
+        }
+    }
+
     /** The names and the style sheets of the whole file. */
     std::optional<Refusal> prepare() {
         Tags tags(text_);
@@ -497,7 +529,7 @@ class Reader {
         return selector.find_first_of(" \t\r\n<>+~:[]{}*@&") == std::string_view::npos && selector.find_first_of(".#", 1) == std::string_view::npos;
     }
     static bool is_about_paint(std::string_view declarations) {
-        static constexpr std::array<std::string_view, 9> PAINT{"fill", "stroke", "opacity", "color", "display", "visibility", "clip-path", "mask", "marker"};
+        static constexpr std::array<std::string_view, 10> PAINT{"fill", "stroke", "opacity", "color", "display", "visibility", "clip-path", "mask", "marker", "vector-effect"};
         return std::ranges::any_of(PAINT, [&](std::string_view name) { return declarations.find(name) != std::string_view::npos; });
     }
 
@@ -541,35 +573,34 @@ class Reader {
     }
     static Refusal too_much_work() { return {"This drawing takes too long to read: its style sheet is too large, or it repeats its parts too often."}; }
 
-    void apply(Style &style, bool &hidden, const std::string &selector) {
+    void apply(Style &style, const std::string &selector) {
         const auto [from, to] = rules_.equal_range(selector);
         bool may = may_look_at(WORK_OF_A_SEARCH);
         for (auto rule = from; rule != to && may; ++rule) {
             may = may_look_at(WORK_OF_A_SEARCH + rule->second.size());
-            set_all(style, hidden, rule->second);
+            set_all(style, rule->second);
         }
     }
 
     /** The style of an element inside another; false when it is not shown at all. */
     bool styled(Style &style, const Tags &tag) {
-        bool hidden = false;
-        style.clipped = style.masked = style.filtered = false;
-        for (const std::string_view name : {"color", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "fill-rule", "visibility", "display", "opacity", "fill-opacity", "stroke-opacity",
-                                            "stroke-dasharray", "marker", "marker-start", "marker-mid", "marker-end", "clip-path", "mask", "filter"})
-            set(style, hidden, name, tag.value(name));
+        style.clipped = style.masked = style.filtered = style.away = style.clear = style.screen_wide = false;
+        for (const auto name : PROPERTIES)
+            set(style, name, tag.value(name));
+        style.held = 0; // what is around it does not hold here, and an attribute is never important
         if (!rules_.empty()) {
-            apply(style, hidden, std::string(tag.name()));
+            apply(style, std::string(tag.name()));
             auto classes = trimmed(tag.value("class"));
             while (!classes.empty() && work_ <= MOST_WORK) {
                 const auto end = std::min(classes.find_first_of(" \t\r\n"), classes.size());
-                apply(style, hidden, "." + std::string(classes.substr(0, end)));
+                apply(style, "." + std::string(classes.substr(0, end)));
                 classes = trimmed(classes.substr(end));
             }
             if (const auto id = tag.value("id"); !id.empty())
-                apply(style, hidden, "#" + std::string(id));
+                apply(style, "#" + std::string(id));
         }
-        set_all(style, hidden, tag.value("style"));
-        return !hidden;
+        set_all(style, tag.value("style"));
+        return !style.away && !style.clear;
     }
 
     /** Reads the element that `tags` is at, with all in it. */
@@ -704,7 +735,8 @@ class Reader {
         if (filled || stroked)
             unread(here, filled ? &fill : nullptr, width > 0 ? &line : nullptr, start_of(all.front().front()));
         const auto &first = filled ? fill : line;
-        const Ink ink{.lines = all, .filled = filled, .rule = style.rule, .width = width, .end = style.end, .round_corners = style.round_corners, .paper = first.is_white(), .colour = first.name(), .faint = faint};
+        const auto line_as = width > 0 ? line_of(here) : Ink::Line::even;
+        const Ink ink{.lines = all, .filled = filled, .rule = style.rule, .width = width, .end = style.end, .round_corners = style.round_corners, .paper = first.is_white(), .colour = first.name(), .line = line_as, .faint = faint};
         if (filled && width > 0 && fill.name() != line.name()) { // two colours: first the area, then its line
             runs_.inks.push_back(ink);
             runs_.inks.back().width = 0;
@@ -721,6 +753,14 @@ class Reader {
             std::ranges::move(all, std::back_inserter(runs_.lines));
     }
 
+    /** Whether the line of an element is as wide as its number and its scale say. */
+    // trace: R-CAM-035.C11
+    static Ink::Line line_of(const State &here) {
+        if (here.style.screen_wide && std::abs(here.move.scale() / UNIT - 1) > 0.01)
+            return Ink::Line::screen_wide;
+        return stretches(here.move) ? Ink::Line::stretched : Ink::Line::even;
+    }
+
     /** A line without length has a round or a square end, and that is all of it. */
     void end_of_nothing(const Point2 &at, const State &here, const Paint &line, bool faint) {
         const double half = here.style.width / 2;
@@ -735,7 +775,7 @@ class Reader {
         shape = moved(shape, here.move);
         runs_.curves += shape.size();
         unread(here, nullptr, &line, here.move.of(at));
-        runs_.inks.push_back({.lines = {std::move(shape)}, .filled = true, .paper = line.is_white(), .colour = line.name(), .faint = faint, .dot = true});
+        runs_.inks.push_back({.lines = {std::move(shape)}, .filled = true, .paper = line.is_white(), .colour = line.name(), .line = line_of(here) == Ink::Line::screen_wide ? Ink::Line::screen_wide : Ink::Line::even, .faint = faint, .dot = true});
     }
 
     std::string_view text_;

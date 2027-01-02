@@ -171,18 +171,24 @@ Joined joined(std::vector<Outline> lines, double within) {
     return all;
 }
 
-void add_unread(std::vector<Unread> &to, std::string_view what, std::optional<kernel::Point2> at, bool area) {
+Unread &add_unread(std::vector<Unread> &to, std::string_view what, std::optional<kernel::Point2> at, bool area) {
     constexpr std::size_t MOST_KINDS = 30;
     const auto same = [&](std::string_view name) { return std::ranges::find_if(to, [&](const Unread &one) { return one.what == name && one.area == area; }); };
     auto found = same(what);
     if (found == to.end() && to.size() >= MOST_KINDS)
         found = same(what = "something else");
-    if (found != to.end())
-        ++found->count;
-    else
-        to.push_back({.what = std::string(what), .at = at, .area = area});
+    if (found == to.end())
+        return to.emplace_back(Unread{.what = std::string(what), .at = at, .area = area});
+    ++found->count;
+    return *found;
 }
 std::string named(const Unread &unread) { return unread.what + (unread.count > 1 ? " (" + std::to_string(unread.count) + ")" : ""); }
+
+bool stretches(const Move &m) {
+    // The longest and the shortest half of the ellipse that a circle becomes: the sum of their squares, and their product.
+    constexpr double MOST = 1.01;
+    return m.a * m.a + m.b * m.b + m.c * m.c + m.d * m.d > (MOST + 1 / MOST) * std::abs(m.a * m.d - m.b * m.c);
+}
 
 Refusal too_large_a_file() { return {"This file is too large: HackCAD reads drawings up to 50 MB."}; }
 Refusal too_many_curves() { return {"This drawing is too large: HackCAD reads up to 100,000 lines and curves."}; }
@@ -281,7 +287,8 @@ std::variant<Drawing, Refusal> read_drawing(std::string_view name, std::string_v
         std::string what;
         for (const auto &one : drawing.unread)
             what += (what.empty() ? "" : ", ") + named(one);
-        return Refusal{"This file has no outlines that HackCAD reads. It has " + what + ". Turn that into paths or lines in the program that made it."};
+        const bool only_hidden = std::ranges::all_of(drawing.unread, [](const Unread &one) { return one.hidden; });
+        return Refusal{"This file has no outlines that HackCAD reads. It has " + what + ". " + (only_hidden ? "Show it, or move it to the model space," : "Turn that into paths or lines") + " in the program that made it."};
     }
     if (drawing.filled.empty() && drawing.loops.empty() && drawing.open.empty())
         return Refusal{drawing.texts ? "This file has no outlines, only text. Turn the text into paths in the program that made it."

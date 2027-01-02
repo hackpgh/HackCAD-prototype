@@ -113,7 +113,8 @@ TEST(Drawing, dxf_entities) {
     EXPECT_NEAR(area_of(shapes_of(blocks, false)), 2 + 8, 1e-9);
     EXPECT_NEAR(all_of(blocks).low.x, -14, 1e-9);
     // Hidden, on paper, and text.
-    EXPECT_EQ(refused("a.dxf", dxf("0\nCIRCLE\n67\n1\n40\n3\n0\nCIRCLE\n60\n1\n40\n3\n0\nTEXT\n1\nHi\n")), "This file has no outlines, only text. Turn the text into paths in the program that made it.");
+    EXPECT_EQ(refused("a.dxf", dxf("0\nCIRCLE\n67\n1\n40\n3\n0\nCIRCLE\n60\n1\n40\n3\n0\nTEXT\n1\nHi\n")), "This file has no outlines that HackCAD reads. It has CIRCLE on a paper layout, hidden CIRCLE. Show it, or move it to the model space, in the program that made it.");
+    EXPECT_EQ(refused("a.dxf", dxf("0\nTEXT\n1\nHi\n")), "This file has no outlines, only text. Turn the text into paths in the program that made it.");
     EXPECT_FALSE(good("a.dxf", dxf("0\nCIRCLE\n40\n3\n", "0")).has_units);
 }
 
@@ -333,11 +334,11 @@ TEST(Drawing, dxf_names_what_it_does_not_read) {
     EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nELLIPSE\n8\n0\n10\n1\n20\n1\n11\n2\n21\n0\n40\n0.5\n210\n1\n230\n0\n")).unread), "ELLIPSE that is not flat*");
     EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nPOLYLINE\n8\n0\n70\n64\n0\nVERTEX\n8\n0\n10\n7\n20\n1\n0\nVERTEX\n8\n0\n10\n8\n20\n1\n0\nSEQEND\n")).unread), "POLYLINE as a mesh*");
     EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nINSERT\n8\n0\n2\nGONE\n10\n1\n20\n1\n")).unread), "INSERT of a missing block*");
-    // In a block it is named where the block stands, and not at all on a layer that is switched off.
+    // In a block it is named where the block stands, and as hidden when the file does not show it.
     const auto block = good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nINSERT\n8\n0\n2\nB\n10\n10\n20\n20\n", "4", "0\nBLOCK\n2\nB\n10\n0\n20\n0\n" + hatch + "0\nENDBLK\n"));
     ASSERT_EQ(kinds(block.unread), "HATCH*");
     EXPECT_NEAR(block.unread[0].at->x, 15, 1e-9);
-    EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nHATCH\n60\n1\n10\n0\n20\n0\n0\nVIEWPORT\n10\n0\n20\n0\n")).unread), "");
+    EXPECT_EQ(kinds(good("a.dxf", dxf(line(0, 0, 4, 0) + "0\nHATCH\n60\n1\n10\n0\n20\n0\n0\nVIEWPORT\n10\n0\n20\n0\n")).unread), "hidden HATCH");
     // A file with nothing else says so.
     EXPECT_NE(refused("a.dxf", dxf(hatch)).find("HATCH"), std::string::npos) << refused("a.dxf", dxf(hatch));
 }
@@ -357,10 +358,10 @@ TEST(Drawing, dxf_solids_are_filled_shapes) {
 
 TEST(Drawing, dxf_lines_of_an_uneven_width_say_so) {
     const auto one = [](const std::string &widths) { return painted("a.dxf", dxf("0\nLWPOLYLINE\n8\n0\n10\n0\n20\n0\n" + widths + "10\n5\n20\n0\n", "4")).inks.at(0); };
-    EXPECT_TRUE(one("40\n1\n41\n2\n").uneven);
-    EXPECT_FALSE(one("40\n1\n41\n1\n").uneven);
+    EXPECT_EQ(one("40\n1\n41\n2\n").line, Ink::Line::changing);
+    EXPECT_EQ(one("40\n1\n41\n1\n").line, Ink::Line::even);
     EXPECT_NEAR(one("40\n1\n41\n1\n").width, 1, 1e-9);
-    EXPECT_FALSE(one("").uneven);
+    EXPECT_EQ(one("").line, Ink::Line::even);
 }
 
 /** Lines without length: their ends alone are seen. */
@@ -483,6 +484,42 @@ TEST(Drawing, svg_colours_are_compared_by_their_value) {
         EXPECT_TRUE(painted("a.svg", svg("<path fill='" + none + "'" + shape)).inks.empty()) << none;
     for (const std::string odd : {"var(--x)", "lab(100% 0 0)", "#ff", "#ggg", "whitish", "rgb(255,255)", "context-fill"})
         EXPECT_EQ(kinds(painted("a.svg", svg("<path fill='" + odd + "'" + shape)).unread), "colour \"" + odd + "\"*") << odd;
+}
+
+// trace: R-FEAT-027.TC-8, C11
+TEST(Drawing, dxf_hidden_things_are_counted) {
+    const auto kinds_in = [](const std::string &entities, const std::string &tables = "") { return kinds(good("a.dxf", tables + dxf(line(0, 0, 1, 0) + entities, "4")).unread); };
+    EXPECT_EQ(kinds_in("0\nCIRCLE\n8\n0\n60\n1\n10\n3\n20\n4\n40\n1\n0\nCIRCLE\n8\n0\n60\n1\n10\n3\n20\n4\n40\n1\n0\nHATCH\n60\n1\n"), "hidden CIRCLE (2), hidden HATCH");
+    EXPECT_EQ(kinds_in("0\nCIRCLE\n8\n0\n67\n1\n10\n3\n20\n4\n40\n1\n0\nVIEWPORT\n67\n1\n"), "CIRCLE on a paper layout");
+    const std::string tables = "0\nSECTION\n2\nTABLES\n0\nLAYER\n2\noff\n70\n0\n62\n-3\n0\nLAYER\n70\n1\n2\ncold\n62\n3\n0\nENDTAB\n0\nENDSEC\n";
+    const std::string poly = "0\nPOLYLINE\n8\ncold\n66\n1\n0\nVERTEX\n8\ncold\n10\n0\n20\n0\n0\nVERTEX\n8\ncold\n10\n6\n20\n0\n0\nSEQEND\n8\ncold\n";
+    EXPECT_EQ(kinds_in("0\nCIRCLE\n8\noff\n10\n3\n20\n4\n40\n1\n" + poly, tables), "hidden CIRCLE, hidden POLYLINE");
+    // A table without an end keeps its last layer too.
+    EXPECT_EQ(kinds_in("0\nCIRCLE\n8\noff\n10\n3\n20\n4\n40\n1\n", "0\nSECTION\n2\nTABLES\n0\nLAYER\n2\noff\n62\n-3\n"), "hidden CIRCLE");
+    // The marks of dimensions that no program prints stay unsaid.
+    EXPECT_EQ(kinds_in("0\nPOINT\n8\nDEFPOINTS\n10\n3\n20\n4\n"), "");
+    const auto place = good("a.dxf", dxf(line(0, 0, 1, 0) + "0\nCIRCLE\n8\n0\n60\n1\n10\n3\n20\n4\n40\n1\n", "4")).unread;
+    ASSERT_TRUE(place.size() == 1 && place[0].at);
+    EXPECT_NEAR(place[0].at->x, 3, 1e-9);
+    EXPECT_NEAR(place[0].at->y, 4, 1e-9);
+}
+
+// trace: R-FEAT-027.TC-8, C11
+TEST(Drawing, svg_important_styles_win_and_style_sheets_outside_are_named) {
+    const auto count = [](const std::string &text) { return good("a.svg", svg(text + "<rect width='3' height='3'/>")).filled.size(); };
+    const std::string path = R"(d="M0 0h9v9H0z"/>)";
+    EXPECT_EQ(count("<style>.a{fill:none!important}</style><path class='a' style='fill:red' " + path), 1U);
+    EXPECT_EQ(count("<style>.a{fill:none ! important}#b{fill:red}</style><path class='a' id='b' " + path), 1U);
+    // The more exact of two that are important, and a style that is important itself.
+    EXPECT_EQ(count("<style>.a{fill:none!important}#b{fill:red!important}</style><path class='a' id='b' " + path), 2U);
+    EXPECT_EQ(count("<style>.a{fill:none!important}</style><path class='a' style='fill:red !important' " + path), 2U);
+    // It holds for its own element, and not for what is in it.
+    EXPECT_EQ(count("<style>.a{fill:none!important}</style><g class='a'><path style='fill:red' " + path + "</g>"), 2U);
+    EXPECT_EQ(count("<style>.a{display:none!important}</style><path class='a' style='display:inline' " + path), 1U);
+    EXPECT_EQ(count("<style>.a{display:none}#b{display:inline}</style><path class='a' id='b' " + path), 2U);
+    const std::string sheet = "<?xml-stylesheet type='text/css' href='a.css'?>", drawing = svg("<rect width='3' height='3'/>");
+    EXPECT_EQ(kinds(good("a.svg", "<?xml version='1.0'?>\n" + sheet + drawing).unread), "xml-stylesheet*");
+    EXPECT_EQ(kinds(good("a.svg", "<?xml version='1.0'?><!-- " + sheet + " -->" + drawing).unread), "");
 }
 
 } // namespace

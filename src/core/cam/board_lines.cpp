@@ -24,6 +24,10 @@ constexpr double SAME = 0.01;     ///< Widths that differ less are one, in mm.
 constexpr double SQUARE = 0.02;   ///< Starts in the same or the next square of this size are one: gaps up to half of it are closed, in mm.
 
 std::string place(Point at, Units units) { return fine_length(at.x, units) + ", " + fine_length(at.y, units); }
+/** A thin line under an uneven scale is thin all the same. */
+bool is_known(const artwork::Ink &ink, double scale) {
+    return ink.line == artwork::Ink::Line::even || (ink.line == artwork::Ink::Line::stretched && ink.width * scale <= THIN + 1e-9);
+}
 double rounded(double size) { return std::round(size * 1000) / 1000 + 0.0; }
 std::pair<long long, long long> square_of(Point at) { return {std::llround(at.x / SQUARE), std::llround(at.y / SQUARE)}; } // the reader refuses numbers that are too large
 
@@ -31,12 +35,12 @@ std::pair<long long, long long> square_of(Point at) { return {std::llround(at.x 
 
 LineWidths::LineWidths(const std::vector<artwork::Ink> &inks, double scale) {
     for (const auto &ink : inks)
-        if (ink.width > 0 || ink.uneven)
+        if (ink.width > 0 || ink.line != artwork::Ink::Line::even)
             for (const auto &line : ink.lines)
                 if (!line.empty()) {
                     const auto at = artwork::start_of(line.front());
                     auto &here = starts_[square_of({at.x * scale, at.y * scale})];
-                    here = {std::max(here.width, ink.width * scale), here.known && !ink.uneven};
+                    here = {std::max(here.width, ink.width * scale), here.known && is_known(ink, scale)};
                 }
 }
 
@@ -107,7 +111,7 @@ ClosedLines closed_lines(const std::vector<artwork::Ink> &inks, double scale, co
     for (const auto &ink : inks) {
         if (ink.paper)
             continue;
-        if (ink.filled || ink.uneven)
+        if (ink.filled || ink.line == artwork::Ink::Line::changing)
             return {};
         const double width = ink.width * scale;
         if (width < COPPER_LINE - 1e-9)

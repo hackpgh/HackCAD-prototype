@@ -449,3 +449,56 @@ TEST(board_import, copper_that_can_only_be_traces_asks_nothing) {
     // Without a width there is nothing to choose.
     EXPECT_TRUE(says(good(with("top", R"(<path fill="none" stroke="black" stroke-width="0.05" d="M5 20h10v4h-10z"/>)")), "no width"));
 }
+
+// trace: R-CAM-035.TC-10, C11
+TEST(board_import, what_may_change_a_width_refuses_a_copper_layer) {
+    const auto why = [](const std::string &inside) { return bad(with("top", PAD + inside)).text; };
+    const auto fixed = why(R"(<path fill="none" stroke="black" stroke-width="2" vector-effect="non-scaling-stroke" d="M20 10h10"/>)");
+    EXPECT_NE(fixed.find("non-scaling-stroke"), std::string::npos) << fixed;
+    EXPECT_NE(fixed.find("at 20 mm, -10 mm"), std::string::npos) << fixed;
+    const auto stretched = why(R"x(<g transform="scale(2 1)"><path fill="none" stroke="black" stroke-width="1" d="M10 10h5"/></g>)x");
+    EXPECT_NE(stretched.find("stretch"), std::string::npos) << stretched;
+    EXPECT_NE(why(R"x(<path fill="none" stroke="black" stroke-width="1" transform="skewX(30)" d="M10 10h5"/>)x").find("stretch"), std::string::npos);
+    const std::string block = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n2\nA\n10\n0\n20\n0\n0\nLWPOLYLINE\n8\n0\n43\n1\n10\n0\n20\n0\n10\n5\n20\n0\n0\nENDBLK\n0\nENDSEC\n";
+    auto args = with_dxf("top", "");
+    args.insert_or_assign("top", file("top.dxf", "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n" + block + "0\nSECTION\n2\nENTITIES\n" + PAD_DXF + "0\nINSERT\n8\n0\n2\nA\n10\n20\n20\n10\n41\n2\n42\n1\n0\nENDSEC\n0\nEOF\n"));
+    EXPECT_NE(bad(args).text.find("stretch"), std::string::npos);
+    args.insert_or_assign("top", file("top.svg", R"(<?xml version="1.0"?><?xml-stylesheet href="board.css"?>)" + svg(PAD)));
+    EXPECT_NE(bad(args).text.find("xml-stylesheet"), std::string::npos);
+    // The same scale both ways, a turn, and a fixed width where nothing is scaled are read as they are drawn.
+    const auto plain = good(with("top", PAD + R"x(<path fill="none" stroke="black" stroke-width="1" transform="rotate(30) scale(2)" d="M10 0h5"/>)x"));
+    EXPECT_FALSE(says(plain, "stretch")) << notes_of(plain);
+    EXPECT_FALSE(says(good(with("top", PAD + R"(<path stroke="none" vector-effect="non-scaling-stroke" d="M20 10h10v5z"/>)")), "non-scaling-stroke"));
+    // For the size of a hole such a line counts too.
+    EXPECT_NE(bad(with("holes", R"(<circle cx="10" cy="22" r="0.5" fill="none" stroke="black" stroke-width="1" vector-effect="non-scaling-stroke"/>)")).text.find("at 10 mm, -22 mm"), std::string::npos);
+}
+
+// trace: R-CAM-035.TC-10, C11, C12
+TEST(board_import, hidden_things_texts_and_colours_of_files_are_said) {
+    const auto hidden = good(with_dxf("top", PAD_DXF + "0\nCIRCLE\n8\n0\n60\n1\n10\n20\n20\n12\n40\n1\n"));
+    EXPECT_TRUE(says(hidden, "top: Not read in the file of the top copper: hidden CIRCLE at 20 mm, 12 mm")) << notes_of(hidden);
+    EXPECT_FALSE(copper_at(hidden.board.top, 20, 12));
+    const auto two = good(with_dxf("top", "0\nCIRCLE\n8\n0\n62\n1\n10\n10\n20\n8\n40\n1\n0\nCIRCLE\n8\n0\n420\n255\n10\n20\n20\n8\n40\n1\n"));
+    EXPECT_TRUE(says(two, "2 colours")) << notes_of(two); // also of edges without a width
+    const auto solid = [](const std::string &colour, int x) {
+        const auto n = [](int v) { return std::to_string(v) + "\n"; };
+        return "0\nSOLID\n8\n0\n" + colour + "10\n" + n(x) + "20\n10\n11\n" + n(x + 2) + "21\n10\n12\n" + n(x) + "22\n14\n13\n" + n(x + 2) + "23\n14\n";
+    };
+    const auto colours = good(with_dxf("top", PAD_DXF + solid("62\n1\n", 15) + solid("420\n255\n", 20) + solid("62\n1\n", 25)));
+    EXPECT_TRUE(says(colours, "2 colours") && says(colours, "colour 1") && says(colours, "#0000ff")) << notes_of(colours);
+    EXPECT_FALSE(says(good(with_dxf("top", PAD_DXF + solid("", 15) + solid("62\n256\n", 20))), "colours"));
+    // Texts of the holes and the outline.
+    const auto holes = good(with("holes", R"(<circle cx="10" cy="22" r="0.5"/><text x="3" y="3">drill</text>)"));
+    EXPECT_TRUE(says(holes, "holes: 1 text is left out")) << notes_of(holes);
+    const auto outline = good(with("outline", R"(<rect width="40" height="30" fill="none" stroke="black" stroke-width="0.05"/><text x="3" y="3">a</text><text x="3" y="9">b</text>)"));
+    EXPECT_TRUE(says(outline, "outline: 2 texts are left out")) << notes_of(outline);
+}
+
+// trace: R-CAM-035.TC-10, C11
+TEST(board_import, an_important_style_wins_over_a_later_one) {
+    // Without its priority the rule would lose to the style of the element, and the field would be copper.
+    const auto one = good(with("top", "<style>.gap{fill:none !important}</style>" + PAD + R"(<rect class="gap" style="fill:black" x="20" y="10" width="5" height="5"/>)"));
+    EXPECT_FALSE(copper_at(one.board.top, 22, 18)) << notes_of(one);
+    const auto width = good(with("top", "<style>.w{stroke-width:2!important}</style>" + PAD + R"(<path class="w" fill="none" stroke="black" style="stroke-width:0.5" d="M20 10h10"/>)"));
+    EXPECT_TRUE(copper_at(width.board.top, 25, 20.9));
+}
