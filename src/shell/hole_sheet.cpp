@@ -43,11 +43,22 @@ void HoleSheet::read(const QJsonObject &board) {
     m_holes.reserve(holes.size());
     for (const auto &one : holes) {
         BoardHole hole{.name = one["hole"_L1].toString(), .row = {}, .column = 0, .at = {one["x"_L1].toDouble(), one["y"_L1].toDouble()}, .group = one["group"_L1].toInt()};
-        const auto digit = std::ranges::find_if(hole.name, [](QChar letter) { return letter.isDigit(); });
+        const auto colon = hole.name.indexOf(u':');
+        if (colon > 0)
+            hole.board = hole.name.left(colon).toInt();
+        const auto digit = std::find_if(hole.name.cbegin() + colon + 1, hole.name.cend(), [](QChar letter) { return letter.isDigit(); });
         hole.row = hole.name.left(digit - hole.name.cbegin());
         hole.column = hole.name.mid(hole.row.size()).toInt();
         m_holes << hole;
     }
+}
+
+QRectF HoleSheet::edgesOf(int board) const {
+    if (boards() == 1)
+        return {QPointF(-m_size.width() / 2, -m_size.height() / 2), m_size};
+    const auto place = [this](int of) { return std::ranges::find(m_holes, of, &BoardHole::board)->at.y(); }; // all are alike
+    const double step = place(1) - place(2), height = m_size.height() - step * (boards() - 1);
+    return {-m_size.width() / 2, m_size.height() / 2 - height - step * (board - 1), m_size.width(), height};
 }
 
 const BoardHole *HoleSheet::named(const QString &name) const {
@@ -84,13 +95,16 @@ const BoardHole *HoleSheet::next(const BoardHole &from, int right, int up) const
 // trace: SCR-ELEC-01.E2
 void HoleSheet::draw(QPainter &painter, const QTransform &view, const QFont &font) const {
     const double scale = std::abs(view.m11());
-    const auto board = view.mapRect(QRectF(QPointF(-m_size.width() / 2, -m_size.height() / 2), m_size));
-    painter.setPen(lineOf(isBreadboard() ? PLASTIC_EDGE : LAMINATE_EDGE, scaled(1.5)));
-    painter.setBrush(isBreadboard() ? PLASTIC : LAMINATE);
-    painter.drawRoundedRect(board, scale, scale);
-    if (const auto *inner = named(u"e1"_s), *outer = named(u"f1"_s); inner && outer && std::abs(outer->at.y() - inner->at.y()) > 2 * PITCH) {
-        const double middle = view.map((inner->at + outer->at) / 2).y(), half = 0.6 * PITCH * scale;
-        painter.fillRect(QRectF(board.left() + 1, middle - half, board.width() - 2, 2 * half), isBreadboard() ? GROOVE : LAMINATE.darker(107));
+    for (int number = 1; number <= boards(); ++number) {
+        const auto board = view.mapRect(edgesOf(number));
+        const auto before = number == 1 ? QString() : u"%1:"_s.arg(number);
+        painter.setPen(lineOf(isBreadboard() ? PLASTIC_EDGE : LAMINATE_EDGE, scaled(1.5)));
+        painter.setBrush(isBreadboard() ? PLASTIC : LAMINATE);
+        painter.drawRoundedRect(board, scale, scale);
+        if (const auto *inner = named(before + u"e1"_s), *outer = named(before + u"f1"_s); inner && outer && std::abs(outer->at.y() - inner->at.y()) > 2 * PITCH) {
+            const double middle = view.map((inner->at + outer->at) / 2).y(), half = 0.6 * PITCH * scale;
+            painter.fillRect(QRectF(board.left() + 1, middle - half, board.width() - 2, 2 * half), isBreadboard() ? GROOVE : LAMINATE.darker(107));
+        }
     }
     if (!isBreadboard())
         drawCopper(painter, view);
@@ -130,7 +144,37 @@ void HoleSheet::drawCopper(QPainter &painter, const QTransform &view) const {
         painter.drawEllipse(view.map(hole.at), 0.95 * scale, 0.95 * scale);
 }
 
-/** Every fifth column and every row by name, and what the rails carry (S6). Nothing that is read is mirrored on the underside. */
+/** Every fifth column and every row of one of the boards by name. */
+void HoleSheet::drawNumbers(QPainter &painter, const QTransform &view, int board) const {
+    const double pitch = PITCH * std::abs(view.m11());
+    const QPointF outwards(view.m11() < 0 ? -pitch : pitch, 0);
+    const auto put = [&](const QPointF &at, const QString &text) { painter.drawText(QRectF(at.x() - 30, at.y() - 12, 60, 24), Qt::AlignCenter, text); };
+    double left = std::numeric_limits<double>::max(), right = -left, top = right, bottom = left; // of the rows with letters
+    for (const auto &hole : m_holes)
+        if (hole.board == board && !hole.isRail()) {
+            left = std::min(left, hole.at.x());
+            right = std::max(right, hole.at.x());
+            top = std::max(top, hole.at.y());
+            bottom = std::min(bottom, hole.at.y());
+        }
+    for (const auto &hole : m_holes) {
+        if (hole.board != board || hole.isRail())
+            continue;
+        const auto at = view.map(hole.at);
+        if (hole.at.x() == left)
+            put(at - outwards, hole.printedRow());
+        if (hole.at.x() == right)
+            put(at + outwards, hole.printedRow());
+        if (hole.column != 1 && hole.column % 5 != 0)
+            continue;
+        if (hole.at.y() == top)
+            put(at - QPointF(0, pitch), QString::number(hole.column));
+        if (hole.at.y() == bottom)
+            put(at + QPointF(0, pitch), QString::number(hole.column));
+    }
+}
+
+/** The holes by name, and what the rails carry (S6). Nothing that is read is mirrored on the underside. */
 // trace: UXR-ELEC-004
 void HoleSheet::drawNames(QPainter &painter, const QTransform &view, const QFont &font) const {
     const double pitch = PITCH * std::abs(view.m11());
@@ -140,31 +184,13 @@ void HoleSheet::drawNames(QPainter &painter, const QTransform &view, const QFont
     painter.setFont(letters);
     painter.setPen(INK);
     const auto put = [&](const QPointF &at, const QString &text) { painter.drawText(QRectF(at.x() - 30, at.y() - 12, 60, 24), Qt::AlignCenter, text); };
-    double left = std::numeric_limits<double>::max(), right = -left, top = right, bottom = left; // of the rows with letters
-    for (const auto &hole : m_holes)
-        if (!hole.isRail()) {
-            left = std::min(left, hole.at.x());
-            right = std::max(right, hole.at.x());
-            top = std::max(top, hole.at.y());
-            bottom = std::min(bottom, hole.at.y());
-        }
-    for (const auto &hole : m_holes) {
-        if (hole.isRail())
-            continue;
-        const auto at = view.map(hole.at);
-        if (hole.at.x() == left)
-            put(at - outwards, hole.row);
-        if (hole.at.x() == right)
-            put(at + outwards, hole.row);
-        if (hole.column != 1 && hole.column % 5 != 0)
-            continue;
-        if (hole.at.y() == top)
-            put(at - QPointF(0, pitch), QString::number(hole.column));
-        if (hole.at.y() == bottom)
-            put(at + QPointF(0, pitch), QString::number(hole.column));
-    }
     const auto rails = m_board.value(u"rails").toArray();
     const double edge = view.mapRect(QRectF(QPointF(-m_size.width() / 2, 0), m_size)).left() - scaled(4.0);
+    for (int board = 1; board <= boards(); ++board) {
+        drawNumbers(painter, view, board);
+        if (boards() > 1)
+            painter.drawText(QRectF(scaled(2.0), view.map(edgesOf(board).center()).y() - 12, edge - scaled(2.0), 24), Qt::AlignRight | Qt::AlignVCenter, Words::tr("Board %1", "one of several breadboards side by side").arg(board));
+    }
     for (const auto &one : rails) {
         const auto rail = one["rail"_L1].toString();
         const auto sign = rail.endsWith(u'+') ? u"+"_s : u"−"_s;

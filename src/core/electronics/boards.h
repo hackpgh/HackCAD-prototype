@@ -79,6 +79,11 @@ std::vector<ApartView> jumper_apart_views();
 std::vector<Command> promote_commands();
 std::vector<NamedView> promote_views();
 std::vector<ApartView> promote_apart_views();
+
+/** Show as breadboard (R-ELEC-045): `show_as_breadboard` and the view `breadboard_plan`. */
+std::vector<Command> breadboard_commands();
+std::vector<NamedView> breadboard_views();
+std::vector<ApartView> breadboard_apart_views();
 /** The command that puts a board on the project that is ready to use (R-ELEC-013). */
 std::vector<Command> template_commands();
 std::vector<Command> proto_commands();
@@ -109,6 +114,8 @@ std::vector<ApartView> proto_apart_views();
 std::vector<NamedView> wiring_views();
 std::vector<ApartView> wiring_apart_views();
 
+/** The commands of the schematic (R-ELEC-046): `move_symbol`, `tidy_schematic` and `set_symbol_style`. */
+std::vector<Command> schematic_commands();
 /** The view `schematic`, which can be read apart. */
 std::vector<NamedView> schematic_views();
 std::vector<ApartView> schematic_apart_views();

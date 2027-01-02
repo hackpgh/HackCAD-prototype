@@ -34,6 +34,10 @@ struct MotionStudy;
 
 namespace core {
 
+namespace electronics {
+struct KeptSchematic;
+}
+
 namespace cam {
 struct Job;
 }
@@ -137,6 +141,8 @@ struct Model {
     std::vector<std::shared_ptr<const drawing::Sheet>> sheets = {};
     /** The netlist of an electronics project (A-ELEC-1 K1); null until the first layout or part makes one (R-ELEC-001 C1). */
     std::shared_ptr<const electronics::Netlist> netlist = {};
+    /** The style and the places of the symbols in the schematic (R-ELEC-046), of core/electronics/schematic_kept.h; null for American symbols where HackCAD puts them. */
+    std::shared_ptr<const electronics::KeptSchematic> schematic = {};
     /** The layouts of the circuit, in the order they were made (M-ELEC-2). */
     std::vector<std::shared_ptr<const electronics::Layout>> layouts = {};
     /**
@@ -168,7 +174,7 @@ struct Model {
 };
 
 /** A part, a feature, a parameter, a sheet, a job, the netlist, a layout, an instance, a sub-assembly, a joint of the assembly or one of the settings `units`, `type`, `toolSets`, `printer`, `print`, `stock`, `nextStock`,
- * `laidStock`, `variants`, `buildOrder`, `cutList`, `planSet` and `faceMarks`, as events name them. */
+ * `laidStock`, `variants`, `buildOrder`, `cutList`, `schematic`, `planSet` and `faceMarks`, as events name them. */
 struct Entity {
     std::string kind; ///< `part`, `feature`, `parameter`, `sheet`, `job`, `netlist`, `layout`, `instance`, `assembly`, `mate`, `placing`, `link`, `drive`, `study` or `setting`.
     std::string id;

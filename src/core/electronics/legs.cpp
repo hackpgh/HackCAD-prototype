@@ -39,27 +39,6 @@ double full_turn(double degrees) { return std::fmod(std::fmod(degrees, 360) + 36
 
 double angle_of(Point2 way) { return std::atan2(way.y, way.x) * 180 / std::numbers::pi; }
 
-/** Whether both leads can be bent to where the holes are. */
-bool bends(const Electronic &part) { return part.leads.has_value() && part.pads.size() == 2; }
-
-/** Whether all legs are through holes and match the grid with a little bending. */
-bool on_grid(const Electronic &part) {
-    const auto off = [](double way) { return std::abs(way - (std::round(way / PITCH) * PITCH)); };
-    return std::ranges::all_of(part.pads, [&](const Pad &pad) {
-        const auto from_first = minus(pad.at, part.pads.front().at);
-        return pad.hole_width > 0 && std::hypot(off(from_first.x), off(from_first.y)) <= BEND;
-    });
-}
-
-/** Whether the legs stand in more than one row and more than one column, as those of a chip do. */
-bool two_rows(const Electronic &part) {
-    const auto spread = [&](double Point2::*axis) {
-        const auto [least, most] = std::ranges::minmax(part.pads, {}, [&](const Pad &pad) { return pad.at.*axis; });
-        return most.at.*axis - least.at.*axis > PITCH / 2;
-    };
-    return part.pads.size() > 2 && spread(&Point2::x) && spread(&Point2::y);
-}
-
 std::string counted(std::size_t count, const std::string &part) {
     return count == 1 ? "One leg of " + part : std::to_string(count) + " legs of " + part;
 }
@@ -68,6 +47,12 @@ std::string holes_text(double holes) { return json::write({std::round(holes * 10
 
 /** Where on the board a group of holes is, as in "both leads are in column 18". */
 std::string place_text(const Run &run) {
+    if (run.board > 1) {
+        auto there = run;
+        there.board = 1;
+        there.rail = on_its_board(run.rail);
+        return place_text(there) + " of board " + std::to_string(run.board);
+    }
     if (run.kind == "column")
         return "in column " + std::to_string(run.column);
     if (run.kind == "rail")
@@ -84,7 +69,7 @@ public:
     }
 
     [[nodiscard]] Fit best() const {
-        if (m_aim.rotation || m_now || bends(m_electronic))
+        if (m_aim.rotation || m_now || has_bent_leads(m_electronic))
             return at(m_aim.rotation.value_or(m_now ? m_now->rotation : 0));
         auto straight = at(0);
         if (straight.reason.empty())
@@ -100,7 +85,7 @@ private:
         std::vector<Point2> result;
         for (const auto &pad : m_electronic.pads)
             result.push_back(turned(minus(pad.at, m_electronic.pads.front().at), rotation));
-        if (m_now && bends(m_electronic)) // moved: the leads stay as far apart as they are
+        if (m_now && has_bent_leads(m_electronic)) // moved: the leads stay as far apart as they are
             if (const auto *a = m_holes.named(m_now->holes.front().second), *b = m_holes.named(m_now->holes.back().second); a && b && a != b)
                 result.back() = turned({length(minus(b->at, a->at)), 0}, rotation);
         return result;
@@ -115,7 +100,7 @@ private:
         Fit result;
         const auto &pads = m_electronic.pads;
         const auto way = ways(rotation);
-        const bool lead = bends(m_electronic);
+        const bool lead = has_bent_leads(m_electronic);
         const auto first_place = m_aim.middle ? plus(*m_aim.middle, lead ? Point2{-way.back().x / 2, -way.back().y / 2} : turned(pads.front().at, rotation)) : Point2{};
         const auto *anchor = m_aim.middle ? m_holes.nearest(first_place, REACH) : m_holes.named(m_aim.hole);
         const auto start = anchor ? anchor->at : first_place;
@@ -142,7 +127,7 @@ private:
     }
 
     void judge(Fit &fit, bool lead) const {
-        if (!lead && !on_grid(m_electronic)) {
+        if (!lead && !stands_on_grid(m_electronic)) {
             for (auto &leg : fit.legs)
                 leg.reason = "off_grid";
             say(fit, "off_grid", "The legs of " + m_part + " do not match holes that are 2.54 mm apart, so it does not fit this board. Use an adapter board.");
@@ -155,6 +140,10 @@ private:
             fit.span = length(apart) / PITCH;
             if (length(apart) > CLOSE)
                 fit.placement.rotation = full_turn(std::round(angle_of(apart) * 1000) / 1000);
+        }
+        if (m_layout.boards > 1 && std::ranges::any_of(fit.legs, [&](const Leg &leg) { return !leg.hole.empty() && board_of(leg.hole) != board_of(fit.legs.front().hole); })) {
+            fit.legs.back().reason = "off_board";
+            say(fit, "off_board", m_part + " would stand on two boards, which are only drawn close together. Put it on one of them.");
         }
         used(fit);
         joined(fit, lead);
@@ -246,13 +235,31 @@ std::shared_ptr<const library::Part> library_of(const Model &model, const std::s
 /** The two holes of a part whose leads bend; nothing for other parts. */
 std::optional<std::pair<Point2, Point2>> lead_holes(const Model &model, const Holes &holes, const Placement &placement) {
     const auto part = library_of(model, placement.part);
-    if (!part || !bends(*part->electronic) || placement.holes.size() != 2)
+    if (!part || !has_bent_leads(*part->electronic) || placement.holes.size() != 2)
         return std::nullopt;
     const auto *a = holes.named(placement.holes.front().second), *b = holes.named(placement.holes.back().second);
     return a && b ? std::optional(std::pair{a->at, b->at}) : std::nullopt;
 }
 
 } // namespace
+
+bool has_bent_leads(const Electronic &part) { return part.leads.has_value() && part.pads.size() == 2; }
+
+bool stands_on_grid(const Electronic &part) {
+    const auto off = [](double way) { return std::abs(way - (std::round(way / PITCH) * PITCH)); };
+    return std::ranges::all_of(part.pads, [&](const Pad &pad) {
+        const auto from_first = minus(pad.at, part.pads.front().at);
+        return pad.hole_width > 0 && std::hypot(off(from_first.x), off(from_first.y)) <= BEND;
+    });
+}
+
+bool two_rows(const Electronic &part) {
+    const auto spread = [&](double Point2::*axis) {
+        const auto [least, most] = std::ranges::minmax(part.pads, {}, [&](const Pad &pad) { return pad.at.*axis; });
+        return most.at.*axis - least.at.*axis > PITCH / 2;
+    };
+    return part.pads.size() > 2 && spread(&Point2::x) && spread(&Point2::y);
+}
 
 std::optional<Fit> fit(const Model &model, const Layout &layout, const std::string &designator, const Aim &aim) {
     const auto part = library_of(model, designator);

@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 using namespace board_drawing;
@@ -27,6 +28,8 @@ namespace {
 
 constexpr double LEAST = 0.02, MOST = 12; ///< Pixels for a unit.
 constexpr double REACH = 6;               ///< How far beside a line a click still takes it, in pixels.
+constexpr double GRID_STEP = 10;               ///< A step of the grid of 2.54 mm, in units.
+constexpr int FAR_STEPS = 5;              ///< How far an arrow key moves a symbol with Shift.
 constexpr double DOT = 3.6;               ///< The radius of a dot where lines are joined, in units.
 
 QRectF boxOf(const QJsonValue &value) { return {QPointF(value[0].toDouble(), value[1].toDouble()), QPointF(value[2].toDouble(), value[3].toDouble())}; }
@@ -42,6 +45,8 @@ QSize SchematicPaper::sizeHint() const { return scaled(QSize(480, 360)); }
 
 void SchematicPaper::setDrawing(const QJsonObject &drawing) {
     m_drawing = drawing;
+    if (!isMoving())
+        m_moved.clear(); // it is where it was put now
     if (!m_isMoved)
         fit();
     update();
@@ -153,9 +158,19 @@ void SchematicPaper::mouseMoveEvent(QMouseEvent *event) {
     const auto moved = event->position() - m_pressed;
     if (!m_isDragged && moved.manhattanLength() < QApplication::startDragDistance())
         return;
-    if (m_isOnPart) { // a line cannot be drawn and a part not be moved
-        if (!m_isDragged)
-            emit readOnlyTried();
+    if (m_isOnPart) {
+        const auto part = markAt(m_pressed).part;
+        if (part.isEmpty()) { // a line cannot be drawn
+            if (!m_isDragged)
+                emit readOnlyTried();
+        } else if (!m_drawing[u"in_rows"].toBool()) {
+            const auto by = moved / m_zoom / GRID_STEP;
+            m_moved = part;
+            m_by = {int(std::lround(by.x())), int(std::lround(by.y()))};
+            update();
+        } else if (!m_isDragged) {
+            putSymbol(part, {1, 0}, 0); // which is refused with the reason
+        }
     } else {
         m_middle -= moved / m_zoom;
         m_pressed = event->position();
@@ -165,7 +180,67 @@ void SchematicPaper::mouseMoveEvent(QMouseEvent *event) {
     m_isDragged = true;
 }
 
-void SchematicPaper::mouseReleaseEvent(QMouseEvent *) { m_isDown = false; }
+void SchematicPaper::mouseReleaseEvent(QMouseEvent *) {
+    const bool wasMoving = isMoving();
+    m_isDown = false;
+    if (!wasMoving)
+        return;
+    const auto by = std::exchange(m_by, {});
+    if (by.isNull())
+        giveUp();
+    else
+        putSymbol(std::exchange(m_moved, {}), by, 0);
+}
+
+// Moving and turning a symbol ---------------------------------------------------------------------------------------------------------
+
+/** Asks for a symbol to stand beside its place, and turned to the next of the ways it can stand in. It is shown there until the drawing comes. */
+// trace: R-ELEC-046.C4, SCR-ELEC-03.I2
+void SchematicPaper::putSymbol(const QString &part, const QPoint &by, int turns) {
+    const auto found = partOf(part);
+    if (found.isEmpty())
+        return;
+    m_by = part == m_moved ? m_by + by : by;
+    m_moved = part;
+    const auto at = found[u"at"].toArray(), ways = found[u"turns"].toArray();
+    int turn = found[u"turn"].toInt();
+    if (turns > 0 && ways.size() < 2)
+        turn = (turn + 90) % 360; // which is refused with the reason
+    for (qsizetype i = 0; i < ways.size() && turns > 0; ++i)
+        if (ways[i].toInt() == turn) {
+            turn = ways[(i + turns) % ways.size()].toInt();
+            break;
+        }
+    update();
+    const QPoint to(at[0].toInt() + m_by.x(), at[1].toInt() + m_by.y());
+    emit symbolMoved(part, to, turn);
+}
+
+void SchematicPaper::giveUp() {
+    m_moved.clear();
+    m_by = {};
+    m_isDown = false; // what is held falls out of the hand
+    update();
+}
+
+/** How an arrow key moves a symbol; nothing for another key. */
+static QPoint stepsOf(const QKeyEvent &event) {
+    if (event.modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))
+        return {};
+    const int step = event.modifiers() & Qt::ShiftModifier ? FAR_STEPS : 1;
+    switch (event.key()) {
+    case Qt::Key_Left:
+        return {-step, 0};
+    case Qt::Key_Right:
+        return {step, 0};
+    case Qt::Key_Up:
+        return {0, -step};
+    case Qt::Key_Down:
+        return {0, step};
+    default:
+        return {};
+    }
+}
 
 /** The keys that change a board, which people try here too. */
 static bool changesBoards(const QKeyEvent &event) {
@@ -184,7 +259,12 @@ bool SchematicPaper::event(QEvent *event) {
 
 // trace: R-ELEC-015.C7, SCR-ELEC-03.I4
 void SchematicPaper::keyPressEvent(QKeyEvent *event) {
-    if (changesBoards(*event))
+    const auto steps = stepsOf(*event);
+    if (!m_mark.part.isEmpty() && !steps.isNull())
+        putSymbol(m_mark.part, steps, 0);
+    else if (!m_mark.part.isEmpty() && event->key() == Qt::Key_R && changesBoards(*event))
+        putSymbol(m_mark.part, {}, 1);
+    else if (changesBoards(*event))
         emit readOnlyTried();
     else
         QWidget::keyPressEvent(event);
@@ -252,13 +332,30 @@ void SchematicPaper::paintEvent(QPaintEvent *) {
             if (isLit(net["id"_L1].toString()) == lit)
                 drawNet(painter, net.toObject());
     for (const auto &part : parts)
-        drawPart(painter, part.toObject());
+        if (m_moved.isEmpty() || part["part"_L1].toString() != m_moved)
+            drawPart(painter, part.toObject());
+    drawMoved(painter);
     painter.restore();
     if (hasFocus()) {
         painter.setPen(QPen(palette().color(QPalette::Highlight), scaled(2.0)));
         painter.setBrush(Qt::NoBrush);
         painter.drawRect(QRectF(rect()).adjusted(1, 1, -1, -1));
     }
+}
+
+/** The symbol that is beside its place, with a line from each connected pin to where its net is joined now. */
+void SchematicPaper::drawMoved(QPainter &painter) const {
+    const auto part = partOf(m_moved);
+    if (part.isEmpty())
+        return;
+    const QPointF by = QPointF(m_by) * GRID_STEP;
+    painter.setPen(lineOf(viewColours(palette()).accent, 1.3, Qt::DashLine));
+    const auto pins = part[u"pins"].toArray();
+    for (const auto &pin : pins)
+        if (!pin["net"_L1].toString().isEmpty())
+            painter.drawLine(pointOf(pin["at"_L1]), pointOf(pin["at"_L1]) + by);
+    painter.translate(by);
+    drawPart(painter, part);
 }
 
 void SchematicPaper::drawStrokes(QPainter &painter, const QJsonValue &strokes, const QColor &colour, double width) const {

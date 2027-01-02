@@ -15,6 +15,7 @@
 #include "workspace_mode.h"
 
 #include <QHash>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
 #include <QObject>
@@ -208,11 +209,30 @@ private:
     void makeCopy();
     void showChanges(const QString &layout);
 
+    // A breadboard from the circuit, and what the schematic changes of itself, in board_mode_breadboard.cpp
+    void joinBreadboard();
+    void showBreadboardButtons();
+    void askBreadboard();
+    /** Works out a breadboard: a new one, or with a layout that one again. */
+    void planBreadboard(const QString &layout);
+    bool dropPlan();
+    void stopPlan();
+    void takePlan(const QJsonObject &plan);
+    void readMissing();
+    /** A command that is of the circuit and of no board; a refusal is said over the view. */
+    bool changeCircuit(const QString &type, const QJsonObject &args);
+    void askTidy();
+    void takeTidy(const QJsonObject &drawing);
+    void markSelected();
+    /** What kind of board a layout is; empty when there is none. */
+    QString typeOf(const QString &layout) const;
+
     // The views of the circuit, in board_mode_views.cpp
     void joinViews();
     void setViews(CircuitView main, std::optional<CircuitView> beside);
     void placeViews();
     void readViews();
+    void takeDrawing(const QJsonObject &drawing);
     void takeLooked(const QJsonObject &board);
     void leaveLostBoard();
     void showSides();
@@ -226,6 +246,8 @@ private:
     void applyMark();
     QStringList partsOf(const CircuitMark &mark) const;
     QString drawingHint() const;
+    /** Whether the circuit has parts. */
+    bool hasParts() const { return !m_circuit[u"parts"].toArray().isEmpty(); }
     QList<QPair<QString, QString>> sketches() const;
 
     const ModeHost m_host;
@@ -263,6 +285,9 @@ private:
     QJsonObject m_jumperPads, m_jumperEnds; ///< The pads of new jumpers, and what a jumper is looked for or is to become a trace.
     CaseKeeping *m_keeping = nullptr;
     QString m_lostOpenings; ///< The parts whose opening is gone, as they were named last.
+    QTimer m_planPatience;               ///< Until it says that the parts are still being placed.
+    std::optional<QString> m_plansFor;   ///< The breadboard that is drawn again; empty for a new one, none while nothing is worked out.
+    bool m_tidies = false;               ///< The symbols are being put in order.
     std::optional<Question> m_next; ///< Asked while the last preview was still worked out.
-    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs, m_drawer, m_lookedReader, m_lookedProtoReader, m_assist, m_jumperPlan, m_jumperTrace, m_caseReader; ///< Last, as they deliver to what is above.
+    ApartReader m_reader, m_protoReader, m_checker, m_trace, m_spot, m_legs, m_drawer, m_lookedReader, m_lookedProtoReader, m_assist, m_jumperPlan, m_jumperTrace, m_caseReader, m_planner, m_missingReader, m_tidyReader; ///< Last, as they deliver to what is above.
 };

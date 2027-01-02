@@ -5,6 +5,7 @@
 #pragma once
 
 #include "circuit_mark.h"
+#include "widget_forwards.h"
 
 #include <QHash>
 #include <QList>
@@ -53,6 +54,13 @@ public:
     /** The board beside the open one. */
     BoardPaper &looked() const { return *m_looked; }
 
+    /** Whether "Show as breadboard" is offered where there is no breadboard, as the circuit has parts for one. */
+    void offerBreadboard(bool isOffered);
+    /** The button for a breadboard of the whole circuit while a board with holes is open; empty for none. */
+    void setBreadboardButton(const QString &words, const QString &tip);
+    /** Shows which symbols the schematic has: "ansi" or "iec". */
+    void showStyle(const QString &style);
+
     /** What a view is called: "Schematic". */
     static QString nameOf(CircuitView view);
 
@@ -63,6 +71,12 @@ signals:
     void besideWanted(std::optional<CircuitView> view);
     /** "Add board" was clicked in a view without a board. */
     void boardWanted();
+    /** "Show as breadboard", or the button of setBreadboardButton(), was clicked. */
+    void breadboardWanted();
+    /** Other symbols were chosen for the schematic. */
+    void styleWanted(const QString &style);
+    /** "Tidy layout" was clicked. */
+    void tidyWanted();
     /** "Edit here" was clicked over the board that is only looked at. */
     void editWanted();
 
@@ -79,6 +93,7 @@ private:
 
     Column addColumn(const QString &name, QWidget *content);
     QWidget *makeSwitch();
+    void addDrawingFields();
     void showWords();
     QWidget *makeOffer(CircuitView view);
     const Column &columnOf(const Pane &pane) const;
@@ -93,5 +108,7 @@ private:
     QHash<CircuitView, QToolButton *> m_buttons;
     QHash<CircuitView, QAction *> m_beside;
     QAction *m_alone = nullptr;
+    QPushButton *m_offered = nullptr, *m_breadboard = nullptr;
+    QComboBox *m_style = nullptr;
     bool m_isSplit = false;
 };

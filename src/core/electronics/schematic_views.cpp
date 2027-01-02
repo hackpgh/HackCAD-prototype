@@ -1,7 +1,8 @@
 #include "core/electronics/boards.h"
-#include "core/electronics/placed.h"
 #include "core/electronics/schematic.h"
-#include "core/library/part.h"
+#include "core/electronics/schematic_kept.h"
+#include "core/electronics/schematic_maker.h"
+#include "core/json_fields.h"
 
 #include <functional>
 #include <string>
@@ -12,14 +13,6 @@ namespace core::electronics {
 namespace {
 
 using namespace schematic;
-
-/** The symbol the library names for a part. The copy a project keeps may be older than the symbols. */
-std::string symbol_of(const Model &model, const std::string &id) {
-    if (const auto kept = electronic_part(model, id); kept && !kept->electronic->symbol.empty())
-        return kept->electronic->symbol;
-    const auto *built_in = library::find_part(library::builtin_library(), id);
-    return built_in && built_in->electronic ? built_in->electronic->symbol : std::string();
-}
 
 json::Value number(int value) { return {double(value)}; }
 json::Value point(At at) { return {json::Array{number(at.x), number(at.y)}}; }
@@ -48,7 +41,10 @@ json::Value shown_stroke(const Stroke &stroke) {
 json::Value shown_text(const Text &text) { return {json::Object{{"text", {text.text}}, {"kind", {text.kind}}, {"box", edges(text.box)}}}; }
 
 json::Value shown_pin(const DrawnPin &pin) {
-    return {json::Object{{"number", {pin.number}}, {"name", {pin.name}}, {"at", point(pin.at)}, {"way", {std::string(word_for(pin.way))}}, {"net", {pin.net}}}};
+    json::Object one{{"number", {pin.number}}, {"name", {pin.name}}, {"at", point(pin.at)}, {"way", {std::string(word_for(pin.way))}}, {"net", {pin.net}}};
+    if (!pin.group.empty())
+        one.emplace("group", json::Value{pin.group});
+    return {std::move(one)};
 }
 
 json::Value shown_part(const DrawnPart &part) {
@@ -58,6 +54,9 @@ json::Value shown_part(const DrawnPart &part) {
                          {"symbol", {part.symbol}},
                          {"body", edges(part.body)},
                          {"area", edges(part.area)},
+                         {"at", {json::Array{number(part.at.x / STEP), number(part.at.y / STEP)}}},
+                         {"turn", number(part.turn)},
+                         {"turns", list_of(part.turns, number)},
                          {"pins", list_of(part.pins, shown_pin)},
                          {"strokes", list_of(part.strokes, shown_stroke)},
                          {"texts", list_of(part.texts, shown_text)}}};
@@ -78,12 +77,17 @@ json::Value shown_net(const DrawnNet &net) {
                          {"captions", list_of(net.captions, shown_text)}}};
 }
 
-json::Value read_schematic(const Model &model, const json::Value & /*args*/, const std::function<bool()> &stop) {
-    const auto drawing = model.netlist ? draw(*model.netlist, [&](const Part &part) { return symbol_of(model, part.library); }, stop) : Drawing{};
+json::Value read_schematic(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
+    const auto drawn = schematic_of(model, json_fields::yes(args, "tidy", false), stop);
+    const auto &drawing = *drawn;
     return {json::Object{{"parts", list_of(drawing.parts, shown_part)},
                          {"nets", list_of(drawing.nets, shown_net)},
                          {"order", list_of(drawing.order, [](const std::string &part) { return json::Value{part}; })},
                          {"bounds", edges(drawing.bounds)},
+                         {"controller", {drawing.controller}},
+                         {"style", {std::string(model.schematic && model.schematic->iec ? "iec" : "ansi")}},
+                         {"placed_by_hand", {model.schematic && !model.schematic->places.empty()}},
+                         {"in_rows", {drawing.parts.size() > MOST_ARRANGED}},
                          {"problem", {drawing.problem}}}};
 }
 

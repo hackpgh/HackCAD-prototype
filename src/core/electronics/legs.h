@@ -40,6 +40,15 @@ struct Fit {
     std::optional<double> span; ///< Between the leads of a part with two of them, in holes.
 };
 
+/** Whether both leads can be bent to where the holes are. */
+bool has_bent_leads(const library::Electronic &part);
+
+/** Whether all legs are through holes, and match holes 2.54 mm apart with a little bending. */
+bool stands_on_grid(const library::Electronic &part);
+
+/** Whether the legs stand in more than one row and more than one column, as those of a chip do. */
+bool two_rows(const library::Electronic &part);
+
 /** How a part of the circuit would sit; nothing when the library has no footprint of it. */
 std::optional<Fit> fit(const Model &model, const Layout &layout, const std::string &designator, const Aim &aim);
 

@@ -234,6 +234,32 @@ class Router {
         return good;
     }
 
+    /** The pin that is the furthest from one along the lines of a net, and how far that is. */
+    std::pair<Node, int> furthest_from(std::size_t net, Node start, const std::vector<Node> &pins) {
+        std::vector<State> open{{start, -1}}; // the way it was reached: in a net of lines no way leads back
+        std::vector<int> away{0};
+        std::pair<Node, int> result{start, 0};
+        for (std::size_t i = 0; i < open.size(); ++i)
+            for (int way = 0; way < 4; ++way) {
+                const auto [node, from] = open[i];
+                if ((from >= 0 && way == (from + 2) % 4) || edge(node, way) != std::int32_t(net))
+                    continue;
+                const auto there = next(node, way);
+                open.push_back({there, way});
+                away.push_back(away[i] + STEP);
+                if (away.back() > result.second && std::ranges::find(pins, there) != pins.end())
+                    result = {there, away.back()};
+            }
+        return result;
+    }
+
+    [[nodiscard]] int longest_of(std::size_t net) {
+        std::vector<Node> pins;
+        for (const auto &pin : m_lines[net])
+            pins.push_back(node_at(pin_of(pin).at));
+        return furthest_from(net, furthest_from(net, pins.front(), pins).first, pins).second;
+    }
+
     /** The pieces of a net put together to lines as long as they go, and its dots. */
     Route drawn(std::size_t net) {
         Route result;
@@ -257,6 +283,7 @@ class Router {
         for (const auto node : nodes)
             if (ends_at(node, one) > 2)
                 result.dots.push_back(at_node(node));
+        result.longest = longest_of(net);
         return result;
     }
 
@@ -276,6 +303,26 @@ class Router {
 };
 
 } // namespace
+
+std::vector<std::vector<int>> crossings_of(const std::vector<std::optional<Route>> &routes) {
+    struct Line {
+        std::size_t net;
+        At from, to;
+    };
+    std::vector<Line> level, upright;
+    for (std::size_t net = 0; net < routes.size(); ++net)
+        if (routes[net])
+            for (const auto &line : routes[net]->lines)
+                (line.points.front().y == line.points.back().y ? level : upright).push_back({net, line.points.front(), line.points.back()});
+    std::vector<std::vector<int>> counts(routes.size(), std::vector<int>(routes.size(), 0));
+    for (const auto &a : level)
+        for (const auto &b : upright)
+            if (a.net != b.net && a.from.x < b.from.x && b.from.x < a.to.x && b.from.y < a.from.y && a.from.y < b.to.y) {
+                ++counts[a.net][b.net];
+                ++counts[b.net][a.net];
+            }
+    return counts;
+}
 
 std::vector<std::optional<Route>> route(const std::vector<Shape> &parts, const std::vector<std::vector<PinPlace>> &lines, const std::function<bool()> &stop) {
     return Router(parts, lines).all(stop);

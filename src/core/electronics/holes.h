@@ -33,15 +33,29 @@ inline constexpr int MOST_PROTO = 100;
 /** The power rails, as a layout and a hole name them, from the top of the board to the bottom. */
 inline constexpr std::array<std::string_view, 4> RAILS{"-", "+", "bottom-", "bottom+"};
 
+/** From one of several full breadboards to the next, in mm: a whole number of holes, so that they are drawn with a little room between. */
+inline constexpr double BOARD_STEP = 22 * PITCH;
+
+/** The rails of a board as its layout and its holes name them: RAILS, then those of a second board with `2:` before them, and so on. */
+std::vector<std::string> rails_of(const Layout &layout);
+
+/** Which of several boards a hole or a rail is on, from 1: those after the first have their number before the name, as in `2:a7`. */
+int board_of(std::string_view hole);
+
+/** A name on one of several boards, without and with the number of the board. */
+std::string_view on_its_board(std::string_view hole);
+std::string on_board_number(int board, std::string_view hole);
+
 /** The name of a row, from 0: `a` to `z`, then `aa`. */
 std::string row_name(int row);
 
 /** Holes in a line that the board makes one conductor: half a column, a rail, a strip or a single pad. */
 struct Run {
     std::string kind; ///< `column`, `rail`, `strip` or `pad`.
-    std::string rail; ///< Of a rail: one of RAILS.
+    std::string rail; ///< Of a rail: one of rails_of().
     int column = 0, last_column = 0;
     std::string row, last_row;
+    int board = 1; ///< Of several.
 };
 
 struct Hole {
@@ -78,7 +92,7 @@ bool has_underside(std::string_view type);
 /** The holes of a proto board; none for a milled board, or one from a file with more columns or rows than MOST_PROTO. */
 Holes holes_of(const Layout &layout);
 
-/** The rail a hole is on, one of RAILS; empty for any other hole. */
+/** The rail a hole is on, one of rails_of(); empty for any other hole. */
 std::string rail_of(std::string_view hole);
 
 } // namespace core::electronics

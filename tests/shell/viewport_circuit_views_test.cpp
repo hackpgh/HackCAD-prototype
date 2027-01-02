@@ -9,12 +9,19 @@
 #include "schematic_paper.h"
 
 #include <QAbstractButton>
+#include <QComboBox>
+#include <QFile>
+#include <QJsonDocument>
 #include <QLabel>
+#include <QListWidget>
 #include <QMenu>
+#include <QTemporaryDir>
+#include <QTimer>
 #include <QTreeWidget>
 
 #include <algorithm>
 #include <cstdlib>
+#include <functional>
 #include <memory>
 #include <utility>
 
@@ -30,12 +37,20 @@ struct ViewsBench : ProtoBench {
     const CircuitPanel &words() const { return *window.findChild<CircuitPanel *>(); }
 
     /** Clicks the button of this name that can be seen. */
-    void press(const QString &name) const {
+    QAbstractButton *button(const QString &name) const {
         const auto all = mode().page().findChildren<QAbstractButton *>(name);
         const auto found = std::ranges::find_if(all, [](const auto *one) { return one->isVisible(); });
-        QVERIFY2(found != all.end(), qPrintable(name));
-        QTest::mouseClick(*found, Qt::LeftButton);
+        return found == all.end() ? nullptr : *found;
+    }
+    void press(const QString &name) const {
+        auto *wanted = button(name);
+        QVERIFY2(wanted, qPrintable(name));
+        QTest::mouseClick(wanted, Qt::LeftButton);
         [this] { QVERIFY(ready()); }();
+    }
+    QString textOn(const QString &name) const {
+        const auto *wanted = button(name);
+        return wanted ? wanted->text() : QString();
     }
     /** Chooses what stands beside the first view, in the menu of Split. */
     void split(const QString &name) const {
@@ -98,6 +113,46 @@ struct ViewsBench : ProtoBench {
     QString hint() const { return mode().hint().value_or(QString()); }
     QString netlist() const { return QString::fromUtf8(project.query(u"netlist"_s, "{}").value_or("")); }
 
+    /** The boards with holes that the project has, by what the switcher of boards calls their kind. */
+    QStringList layouts() const {
+        QStringList result;
+        const auto all = QJsonDocument::fromJson(netlist().toUtf8())[u"layouts"].toArray();
+        for (const auto &one : all)
+            result << one[u"type"].toString();
+        return result;
+    }
+    /** The step of the grid that a symbol stands at. */
+    QPoint stepOf(const QString &part) const {
+        const auto at = found(u"parts", u"part", part)[u"at"].toArray();
+        return {at[0].toInt(), at[1].toInt()};
+    }
+    /** Drags a symbol by steps of the grid, and lets go only when `drops`. */
+    void drag(const QString &part, const QPoint &steps, bool drops = true) const {
+        const auto body = found(u"parts", u"part", part)[u"body"].toArray();
+        QVERIFY2(body.size() == 4, qPrintable(part));
+        const QPointF from((body[0].toDouble() + body[2].toDouble()) / 2, (body[1].toDouble() + body[3].toDouble()) / 2);
+        const auto start = drawing().toWidget(from).toPoint(), end = drawing().toWidget(from + QPointF(steps) * 10).toPoint();
+        QTest::mousePress(&drawing(), Qt::LeftButton, {}, start);
+        QTest::mouseMove(&drawing(), (start + end) / 2);
+        QTest::mouseMove(&drawing(), end);
+        if (!drops)
+            return;
+        QTest::mouseRelease(&drawing(), Qt::LeftButton, {}, end);
+        [this] { QVERIFY(ready()); }();
+    }
+    /** Whether each connected pin of a part has an end of a line, a label or a dot of its net where it is. */
+    bool isJoined(const QString &part) const {
+        const auto pins = found(u"parts", u"part", part)[u"pins"].toArray();
+        return std::ranges::all_of(pins, [this](const auto &pin) {
+            const auto net = found(u"nets", u"id", pin[u"net"].toString());
+            const auto lines = net[u"lines"].toArray();
+            const auto labels = net[u"labels"].toArray();
+            const auto at = pin[u"at"].toArray();
+            return pin[u"net"].toString().isEmpty() || std::ranges::any_of(lines, [&at](const auto &line) { return line.toArray().first() == at || line.toArray().last() == at; }) ||
+                   std::ranges::any_of(labels, [&at](const auto &label) { return label[u"strokes"][0][u"points"][0].toArray() == at; });
+        });
+    }
+
     /** A milled board, layout-2, with a trace between R3 and R4, which the circuit then no longer joins. */
     bool extraOnBoard() const {
         const auto on = [this](const QString &type, QJsonObject args) {
@@ -141,6 +196,14 @@ private slots:
     void aConnectionThatIsTooMuchIsNamed();
     void aViewWithoutABoardOffersOne();
     void theSchematicIsReadOnly();
+    void theBreadboardIsMadeOnceAndKept();
+    void aProtoBoardLeadsToABreadboard();
+    void whatTakesLongCanBeStopped();
+    void aPartWithoutLegsIsNamed();
+    void aSymbolIsDraggedAndTurned();
+    void theStyleOfTheSymbolsIsKept();
+    void tidyLayoutAsksFirst();
+    void aPartOfTheModelIsLit();
     void twoBoardsSideBySide();
     void tabGoesThroughTheParts();
     void anOpenBoardThatGoesLeavesTheOthers();
@@ -253,6 +316,228 @@ void ViewportCircuitViewsTest::aViewWithoutABoardOffersOne() {
     QCOMPARE(bench.views(), QStringList{u"Board"_s});
     bench.press(u"viewBreadboard"_s);
     QVERIFY(bench.paper().isVisible());
+}
+
+// R-ELEC-045 TC-3
+void ViewportCircuitViewsTest::theBreadboardIsMadeOnceAndKept() {
+    const ViewsBench bench;
+    QVERIFY(bench.nightLight());
+    QVERIFY(bench.make(u"add_layout"_s, {{u"type"_s, u"milled"_s}, {u"width"_s, 80}, {u"height"_s, 50}}));
+    QVERIFY(bench.make(u"delete_layout"_s, {{u"layout"_s, u"layout-1"_s}}) && bench.ready());
+    QCOMPARE(bench.layouts(), QStringList{u"milled"_s});
+    emit bench.window.findChild<ModelTree *>()->boardWanted(u"layout-2"_s);
+    QVERIFY(bench.ready());
+    bench.press(u"viewBoard"_s);
+    bench.press(u"viewBreadboard"_s);
+    QCOMPARE(bench.textOn(u"showAsBreadboard"_s), u"Show as breadboard"_s);
+    QVERIFY(bench.hint().startsWith(u"Click Show as breadboard"_s));
+    bench.press(u"showAsBreadboard"_s);
+    QCOMPARE(bench.layouts(), (QStringList{u"milled"_s, u"breadboard-half"_s}));
+    QVERIFY(bench.paper().isVisible());
+    QCOMPARE(bench.paper().board()[u"parts"].toArray().size(), 6);
+    QCOMPARE(bench.paper().board()[u"open"].toInt(), 0);
+    QVERIFY2(bench.mode().page().said().contains(u"yours to change"_s), qPrintable(bench.mode().page().said()));
+    QVERIFY(treeRow(bench, u"Half breadboard"_s) || treeRow(bench, u"Breadboard layout"_s));
+
+    // A part is moved, another view is opened, and the breadboard again: it is the same one.
+    const auto before = bench.holesOf(u"S1"_s);
+    const auto hole = before.first();
+    const auto numberAt = hole.indexOf(QRegularExpression(u"[0-9]"_s));
+    const auto elsewhere = hole.left(numberAt) + QString::number(28);
+    QVERIFY2(bench.make(u"place_in_holes"_s, {{u"layout"_s, bench.mode().layout()}, {u"part"_s, u"S1"_s}, {u"hole"_s, elsewhere}}) && bench.ready(), qPrintable(bench.project.problem()));
+    const auto moved = bench.holesOf(u"S1"_s);
+    QVERIFY(moved != before);
+    bench.press(u"viewSchematic"_s);
+    bench.press(u"viewBreadboard"_s);
+    QCOMPARE(bench.holesOf(u"S1"_s), moved);
+    QCOMPARE(bench.layouts().size(), 2);
+
+    // Drawn again only after a question, in its place, and in one step back.
+    bench.press(u"SCR-ELEC-01.E19"_s);
+    QCOMPARE(bench.holesOf(u"S1"_s), moved);
+    QCOMPARE(bench.mode().page().said(),
+             u"Draw this breadboard again? The parts and wires on it are replaced, also those you placed or moved. Undo brings them back."_s);
+    QCOMPARE((QStringList{bench.textOn(u"boardFix1"_s), bench.textOn(u"boardFix2"_s)}), (QStringList{u"Draw again"_s, u"Keep it"_s}));
+    bench.press(u"boardFix2"_s);
+    QCOMPARE(bench.mode().page().said(), QString());
+    bench.press(u"SCR-ELEC-01.E19"_s);
+    bench.press(u"boardFix1"_s);
+    QCOMPARE(bench.holesOf(u"S1"_s), before);
+    QCOMPARE(bench.layouts().size(), 2);
+    bench.project.undo();
+    QVERIFY(bench.ready());
+    QCOMPARE(bench.holesOf(u"S1"_s), moved);
+}
+
+// SCR-ELEC-01 E19 over a board with holes that is no breadboard
+void ViewportCircuitViewsTest::aProtoBoardLeadsToABreadboard() {
+    const ViewsBench bench;
+    QVERIFY(bench.nightLight());
+    QVERIFY(bench.make(u"add_layout"_s, {{u"type"_s, u"perfboard"_s}, {u"columns"_s, 30}, {u"rows"_s, 18}}));
+    QVERIFY(bench.make(u"delete_layout"_s, {{u"layout"_s, u"layout-1"_s}}) && bench.ready());
+    emit bench.window.findChild<ModelTree *>()->boardWanted(u"layout-2"_s);
+    QVERIFY(bench.ready());
+    QCOMPARE(bench.textOn(u"SCR-ELEC-01.E19"_s), u"Show as breadboard"_s);
+    bench.press(u"SCR-ELEC-01.E19"_s);
+    QCOMPARE(bench.layouts(), (QStringList{u"perfboard"_s, u"breadboard-half"_s}));
+    QCOMPARE(bench.textOn(u"SCR-ELEC-01.E19"_s), u"Draw again…"_s);
+}
+
+// What is worked out beside the window ends with Stop and with Esc, and then nothing has changed
+void ViewportCircuitViewsTest::whatTakesLongCanBeStopped() {
+    const ViewsBench bench;
+    QVERIFY(bench.nightLight() && bench.ready());
+    bench.press(u"viewBreadboard"_s);
+    auto *patience = bench.mode().findChild<QTimer *>(u"planPatience"_s);
+    QVERIFY(patience);
+    patience->setInterval(0); // says at once that it works
+    const auto before = bench.holesOf(u"S1"_s);
+    const auto stopsBy = [&bench](const std::function<void()> &stop) {
+        bench.press(u"SCR-ELEC-01.E19"_s);
+        QTest::mouseClick(bench.button(u"boardFix1"_s), Qt::LeftButton);
+        QTRY_COMPARE(bench.mode().page().said(), u"Finding a place for every part and wire…"_s);
+        QCOMPARE(bench.textOn(u"boardFix1"_s), u"Stop"_s);
+        stop();
+        QCOMPARE(bench.mode().page().said(), u"Stopped. Nothing has changed."_s);
+        QVERIFY(bench.ready());
+        QTest::qWait(300); // a result that comes late is not taken
+        QCOMPARE(bench.mode().page().said(), u"Stopped. Nothing has changed."_s);
+    };
+    QVERIFY(bench.make(u"place_in_holes"_s, {{u"layout"_s, bench.mode().layout()}, {u"part"_s, u"S1"_s}, {u"hole"_s, before.first().left(1) + u"28"_s}}) && bench.ready());
+    const auto moved = bench.holesOf(u"S1"_s);
+    QVERIFY(moved != before);
+    stopsBy([&bench] { QTest::mouseClick(bench.button(u"boardFix1"_s), Qt::LeftButton); });
+    QCOMPARE(bench.holesOf(u"S1"_s), moved);
+    stopsBy([&bench] { QTest::keyClick(&bench.paper(), Qt::Key_Escape); });
+    QCOMPARE(bench.holesOf(u"S1"_s), moved);
+}
+
+// R-ELEC-045 TC-2, C4 in the window
+void ViewportCircuitViewsTest::aPartWithoutLegsIsNamed() {
+    const ViewsBench bench;
+    QVERIFY(bench.nightLight());
+    const QJsonArray pins{QJsonObject{{u"number"_s, u"A4"_s}, {u"name"_s, u"VBUS"_s}}};
+    QVERIFY(bench.make(u"add_electronic_part"_s, {{u"library"_s, u"usb-c-power"_s}, {u"prefix"_s, u"J"_s}, {u"value"_s, u""_s}, {u"pins"_s, pins}}));
+    QVERIFY(bench.make(u"delete_layout"_s, {{u"layout"_s, u"layout-1"_s}}) && bench.ready());
+    bench.window.tools().start(u"route"_s);
+    if (bench.mode().dialog())
+        bench.mode().dialog()->reject();
+    QVERIFY(bench.make(u"add_layout"_s, {{u"type"_s, u"milled"_s}, {u"width"_s, 80}, {u"height"_s, 50}}) && bench.ready());
+    emit bench.window.findChild<ModelTree *>()->boardWanted(u"layout-2"_s);
+    bench.press(u"viewBreadboard"_s);
+    bench.press(u"showAsBreadboard"_s);
+    QVERIFY2(bench.mode().page().said().contains(u"J1 is not shown"_s), qPrintable(bench.mode().page().said()));
+    const auto *list = bench.window.findChild<QListWidget *>(u"SCR-ELEC-01.E20"_s);
+    QVERIFY(list && list->isVisible());
+    QCOMPARE(list->count(), 1);
+    QCOMPARE(list->item(0)->text(), u"J1 is soldered onto the surface of a board and has no legs for holes."_s);
+    bench.press(u"viewBoard"_s);
+    QVERIFY(!list->isVisible());
+}
+
+// R-ELEC-046 TC-3, C4
+void ViewportCircuitViewsTest::aSymbolIsDraggedAndTurned() {
+    const ViewsBench bench;
+    QVERIFY(bench.nightLight());
+    bench.press(u"viewSchematic"_s);
+    const auto circuit = bench.netlist();
+    const auto before = bench.stepOf(u"R1"_s), other = bench.stepOf(u"D1"_s);
+    QVERIFY(bench.isJoined(u"R1"_s));
+    bench.drag(u"R1"_s, {4, -9});
+    QVERIFY2(bench.stepOf(u"R1"_s) == before + QPoint(4, -9), qPrintable(bench.mode().page().said()));
+    QVERIFY(bench.isJoined(u"R1"_s));
+    QCOMPARE(bench.stepOf(u"D1"_s), other);
+    QCOMPARE(bench.netlist(), circuit);
+
+    // The keys do the same.
+    QTest::keyClick(&bench.drawing(), Qt::Key_Up);
+    QVERIFY(bench.ready());
+    QCOMPARE(bench.stepOf(u"R1"_s), before + QPoint(4, -10));
+    const auto turn = bench.found(u"parts", u"part", u"R1"_s)[u"turn"].toInt();
+    QTest::keyClick(&bench.drawing(), Qt::Key_R);
+    QVERIFY(bench.ready());
+    QVERIFY2(bench.found(u"parts", u"part", u"R1"_s)[u"turn"].toInt() != turn, qPrintable(bench.mode().page().said()));
+    QVERIFY(bench.isJoined(u"R1"_s));
+    bench.project.undo();
+    bench.project.undo();
+    QVERIFY(bench.ready());
+    QCOMPARE(bench.stepOf(u"R1"_s), before + QPoint(4, -9));
+
+    // Where no room is it goes back, and the page says why; Esc lets go of a symbol that is held.
+    const auto to = bench.stepOf(u"U1"_s) - bench.stepOf(u"R1"_s);
+    bench.drag(u"R1"_s, to);
+    QCOMPARE(bench.stepOf(u"R1"_s), before + QPoint(4, -9));
+    QVERIFY(!bench.mode().page().said().isEmpty());
+    bench.drag(u"R1"_s, {6, 0}, false);
+    QVERIFY(bench.drawing().isMoving());
+    QTest::keyClick(&bench.drawing(), Qt::Key_Escape);
+    QVERIFY(!bench.drawing().isMoving());
+    QTest::mouseRelease(&bench.drawing(), Qt::LeftButton);
+    QVERIFY(bench.ready());
+    QCOMPARE(bench.stepOf(u"R1"_s), before + QPoint(4, -9));
+}
+
+// R-ELEC-046 TC-3, C5, C6
+void ViewportCircuitViewsTest::theStyleOfTheSymbolsIsKept() {
+    const ViewsBench bench;
+    QVERIFY(bench.nightLight());
+    bench.press(u"viewSchematic"_s);
+    auto *style = bench.mode().page().findChild<QComboBox *>(u"SCR-ELEC-03.E4"_s);
+    QVERIFY(style && style->isVisible());
+    QCOMPARE(style->currentText(), u"ANSI"_s);
+    const auto zigzag = bench.found(u"parts", u"part", u"R1"_s)[u"strokes"].toArray();
+    bench.drag(u"R1"_s, {4, -9});
+    const auto place = bench.stepOf(u"R1"_s);
+    style->setCurrentIndex(style->findText(u"IEC"_s));
+    emit style->activated(style->currentIndex());
+    QVERIFY(bench.ready());
+    QCOMPARE(bench.drawing().drawing()[u"style"].toString(), u"iec"_s);
+    QVERIFY(bench.found(u"parts", u"part", u"R1"_s)[u"strokes"].toArray() != zigzag);
+    const QTemporaryDir folder;
+    const auto path = folder.filePath(u"night-light.hackcad"_s);
+    QVERIFY(bench.project.save(path) && bench.project.open(path) && bench.ready());
+    emit bench.window.findChild<ModelTree *>()->schematicWanted();
+    QVERIFY(bench.ready());
+    QCOMPARE(style->currentText(), u"IEC"_s);
+    QCOMPARE(bench.stepOf(u"R1"_s), place);
+}
+
+// R-ELEC-046 C7
+void ViewportCircuitViewsTest::tidyLayoutAsksFirst() {
+    const ViewsBench bench;
+    QVERIFY(bench.nightLight());
+    bench.press(u"viewSchematic"_s);
+    const auto before = bench.stepOf(u"R1"_s);
+    bench.drag(u"R1"_s, {4, -9});
+    bench.press(u"SCR-ELEC-03.E5"_s);
+    QCOMPARE(bench.mode().page().said(), u"This moves symbols you placed."_s);
+    QCOMPARE((QStringList{bench.textOn(u"boardFix1"_s), bench.textOn(u"boardFix2"_s)}), (QStringList{u"Tidy layout"_s, u"Keep them"_s}));
+    QCOMPARE(bench.stepOf(u"R1"_s), before + QPoint(4, -9));
+    bench.press(u"boardFix2"_s);
+    QCOMPARE(bench.stepOf(u"R1"_s), before + QPoint(4, -9));
+    bench.press(u"SCR-ELEC-03.E5"_s);
+    bench.press(u"boardFix1"_s);
+    QCOMPARE(bench.stepOf(u"R1"_s), before);
+    bench.project.undo();
+    QVERIFY(bench.ready());
+    QCOMPARE(bench.stepOf(u"R1"_s), before + QPoint(4, -9));
+}
+
+// UXR-ELEC-001 C1, from the 3D view
+void ViewportCircuitViewsTest::aPartOfTheModelIsLit() {
+    const ViewsBench bench;
+    QVERIFY(bench.nightLight());
+    QFile library(u"" HACKCAD_DATA "/library/lipo-battery.json"_s);
+    QVERIFY(library.open(QIODevice::ReadOnly));
+    const auto file = QString::fromUtf8(library.readAll());
+    QVERIFY2(bench.make(u"insert_part"_s, {{u"file"_s, file}, {u"as"_s, u"part"_s}}) && bench.ready(), qPrintable(bench.project.problem()));
+    QVERIFY(bench.net(u"MOTOR"_s, u"signal"_s, {}) && bench.ready()); // with the next change of the circuit the body becomes a part of it
+    const auto parts = QJsonDocument::fromJson(bench.netlist().toUtf8())[u"parts"].toArray();
+    const auto part = parts.last();
+    QVERIFY(!part[u"body"].toString().isEmpty());
+    bench.press(u"viewSchematic"_s);
+    bench.window.selection().set({{.body = part[u"body"].toString().toStdString()}});
+    QCOMPARE(bench.drawing().litParts(), QStringList{part[u"designator"].toString()});
 }
 
 // R-ELEC-015 TC-3

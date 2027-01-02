@@ -101,6 +101,7 @@ void BoardMode::assist(const QString &net) {
 
 /** Ends the search without a word; gives the net that it was for. */
 std::optional<QString> BoardMode::dropSearch() {
+    dropPlan();
     m_patience.stop();
     for (auto *reader : {&m_assist, &m_jumperPlan, &m_jumperTrace})
         reader->cancel();

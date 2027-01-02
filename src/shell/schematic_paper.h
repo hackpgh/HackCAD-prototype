@@ -17,8 +17,8 @@
 class QPainter;
 
 /**
- * Draws what the view `schematic` of the core gives and says what is clicked. Nothing can be changed here: who tries to is told so
- * by readOnlyTried().
+ * Draws what the view `schematic` of the core gives and says what is clicked. A symbol can be dragged and turned; the circuit itself
+ * cannot be changed here: who tries to is told so by readOnlyTried().
  */
 class SchematicPaper : public QWidget {
     Q_OBJECT
@@ -41,6 +41,10 @@ public:
     CircuitMark markAt(const QPointF &at) const;
     QPointF toWidget(const QPointF &at) const;
     QPointF toDrawing(const QPointF &at) const;
+    /** Whether a symbol is held by the pointer. */
+    bool isMoving() const { return m_isDown && m_isOnPart && m_isDragged && !m_moved.isEmpty(); }
+    /** Puts a symbol that is held, or whose new place was refused, back where the drawing has it. */
+    void giveUp();
     /** What screen readers were told last. */
     const QString &said() const { return m_said; }
     /** What is said about a part: "R1, 220 Ω, 1: D9, 2: LED anode". */
@@ -51,8 +55,10 @@ public:
 signals:
     /** Something was chosen, or nothing any more. */
     void markPicked(const CircuitMark &mark);
-    /** Somebody tried to draw, delete or move something. */
+    /** Somebody tried to draw or delete something. */
     void readOnlyTried();
+    /** A symbol is to stand at this step of the grid, turned by these degrees. */
+    void symbolMoved(const QString &part, const QPoint &to, int turn);
 
 protected:
     bool event(QEvent *event) override;
@@ -67,6 +73,8 @@ protected:
 
 private:
     QJsonObject partOf(const QString &designator) const;
+    void putSymbol(const QString &part, const QPoint &by, int turns);
+    void drawMoved(QPainter &painter) const;
     void drawPart(QPainter &painter, const QJsonObject &part) const;
     void drawNet(QPainter &painter, const QJsonObject &net) const;
     void drawStrokes(QPainter &painter, const QJsonValue &strokes, const QColor &colour, double width) const;
@@ -80,4 +88,6 @@ private:
     bool m_isMoved = false;
     QPointF m_pressed; ///< Where the button went down, while m_isDown.
     bool m_isDown = false, m_isOnPart = false, m_isDragged = false;
+    QString m_moved; ///< The symbol that is held, or that waits for the drawing with its new place.
+    QPoint m_by;     ///< By how many steps of the grid it is beside its place in the drawing.
 };

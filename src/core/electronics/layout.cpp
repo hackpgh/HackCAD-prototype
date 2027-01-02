@@ -59,6 +59,10 @@ std::string type_name(std::string_view type) {
     return kind ? std::string(kind->name) : std::string(type);
 }
 
+std::string layout_name(const Layout &layout) {
+    return layout.boards > 1 ? std::to_string(layout.boards) + " full breadboards" : type_name(layout.type);
+}
+
 bool is_proto_board(std::string_view type) { return type != "milled"; }
 
 json::Value to_json(const Layout &layout) {
@@ -103,6 +107,8 @@ json::Value to_json(const Layout &layout) {
                         {"wires", {std::move(wires)}},
                         {"bridges", {std::move(bridges)}},
                         {"cuts", text_list(layout.cuts)}};
+    if (layout.boards > 1)
+        fields.emplace("boards", json::Value{double(layout.boards)});
     if (!layout.rails.empty()) {
         json::Object rails;
         for (const auto &[rail, net] : layout.rails)
@@ -131,7 +137,7 @@ std::variant<Layout, Refusal> layout_of(const json::Value &value) {
                   .bridges = {},
                   .cuts = texts(value.member("cuts")),
                   .unknown = others(value, {"id", "type", "netlist", "columns", "rows", "width", "height", "placements", "wires",
-                                            "bridges", "cuts", "rails"})};
+                                            "bridges", "cuts", "rails", "boards"})};
     if (const auto *rails = value.member("rails"); rails && rails->as<json::Object>())
         for (const auto &[rail, net] : *rails->as<json::Object>())
             if (const auto *id = net.as<std::string>(); id && !id->empty())
@@ -145,6 +151,10 @@ std::variant<Layout, Refusal> layout_of(const json::Value &value) {
     }
     if (!kind_of(layout.type))
         return Refusal{"The layout " + layout.id + " is of a type HackCAD does not know: " + layout.type};
+    if (const auto boards = number_of(value, "boards", 1); boards >= 1 && boards <= MOST_BOARDS && (boards == 1 || layout.type == "breadboard-full"))
+        layout.boards = int(boards);
+    else
+        return Refusal{"The layout " + layout.id + " is made of more boards than HackCAD knows: 1 to " + std::to_string(MOST_BOARDS) + " full breadboards."};
     if (number_of(value, "columns", 0) > double(MOST_HOLES) || number_of(value, "rows", 0) > double(MOST_HOLES))
         return Refusal{"The layout " + layout.id + " has more than " + std::to_string(MOST_HOLES) + " columns or rows."};
     for (const auto &one : items(value, "placements")) {

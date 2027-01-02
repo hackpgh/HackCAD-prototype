@@ -95,7 +95,12 @@ inline Set electronics() {
              {"insert_board_template", R"({"template":"game-controller"})"},
              {"link_board", R"({"file":)" + linked_work::kicad(kicad_board::pocket_arcade()) + "}"},
              {"reload_board", R"({"layout":"layout-7","file":)" + linked_work::kicad(kicad_board::pocket_arcade(9)) + "}"},
-             {"copy_linked_board", R"({"layout":"layout-7"})"}}};
+             {"copy_linked_board", R"({"layout":"layout-7"})"},
+             // The circuit as a breadboard, and a symbol of its schematic elsewhere.
+             {"show_as_breadboard", "{}"},
+             {"move_symbol", R"({"part":"R1","at":[-400,-400],"turn":1})"},
+             {"tidy_schematic", "{}"},
+             {"set_symbol_style", R"({"style":"iec"})"}}};
 }
 
 } // namespace examples

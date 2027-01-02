@@ -19,7 +19,11 @@ namespace core::electronics::schematic {
 struct Route {
     std::vector<Stroke> lines;
     std::vector<At> dots;
+    int longest = 0; ///< From one of its pins to another along the lines.
 };
+
+/** How often the line of one net crosses others, for the nets that have lines; 0 for the others. */
+std::vector<std::vector<int>> crossings_of(const std::vector<std::optional<Route>> &routes);
 
 /** By net of `lines`: its lines, or nothing for one that would go too far or finds no way. */
 std::vector<std::optional<Route>> route(const std::vector<Shape> &parts, const std::vector<std::vector<PinPlace>> &lines, const std::function<bool()> &stop);

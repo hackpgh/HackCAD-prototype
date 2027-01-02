@@ -54,6 +54,14 @@ QString runText(const QJsonObject &run) {
     const int column = run[u"column"].toInt(), lastColumn = run[u"last_column"].toInt(column);
     if (kind == "rail"_L1)
         return capital(railText(run[u"rail"].toString()));
+    if (const auto board = run[u"board"]; board.isDouble()) { // one of several breadboards
+        auto there = run;
+        there.remove(u"board"_s);
+        for (const auto *name : {"row", "last_row"})
+            if (const auto key = QLatin1StringView(name); there.contains(key))
+                there[key] = there[key].toString().section(u':', -1);
+        return Words::tr("%1 of board %2", "holes, and which of several breadboards they are on").arg(runText(there)).arg(board.toInt());
+    }
     if (kind == "column"_L1)
         return row == last ? Words::tr("Column %1, row %2").arg(column).arg(row) : Words::tr("Column %1, rows %2–%3", "holes of a breadboard").arg(column).arg(row, last);
     if (kind == "strip"_L1 && column != lastColumn)
@@ -86,6 +94,8 @@ QString typeText(const QString &type) {
 }
 
 QString railText(const QString &rail) {
+    if (const auto colon = rail.indexOf(u':'); colon > 0)
+        return Words::tr("%1 of board %2", "a power rail, and which of several breadboards it is on").arg(railText(rail.mid(colon + 1)), rail.left(colon));
     const auto sign = rail.endsWith(u'+') ? u"+"_s : u"−"_s;
     return rail.startsWith("bottom"_L1) ? Words::tr("bottom %1 rail").arg(sign) : Words::tr("top %1 rail").arg(sign);
 }

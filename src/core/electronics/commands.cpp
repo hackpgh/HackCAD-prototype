@@ -190,7 +190,7 @@ Outcome connect_pins(const Model &before, const json::Value &args) {
 std::vector<Command> commands() {
     std::vector<Command> all{{"add_layout", &add_layout}, {"add_electronic_part", &add_electronic_part}, {"set_part_value", &set_part_value}, {"delete_electronic_part", &delete_electronic_part},
                              {"add_net", &add_net},       {"add_to_net", &add_to_net},                   {"connect_pins", &connect_pins}};
-    for (const auto &some : {board_commands(), route_commands(), jumper_commands(), promote_commands(), template_commands(), proto_commands(), wire_commands(), wiring_commands(), cable_commands(), pin_commands(), module_commands(), enclosure_commands(), cutout_commands(), case_commands(), linked_commands()})
+    for (const auto &some : {board_commands(), route_commands(), jumper_commands(), promote_commands(), breadboard_commands(), schematic_commands(), template_commands(), proto_commands(), wire_commands(), wiring_commands(), cable_commands(), pin_commands(), module_commands(), enclosure_commands(), cutout_commands(), case_commands(), linked_commands()})
         all.insert(all.end(), some.begin(), some.end());
     return all;
 }

@@ -45,6 +45,10 @@ void BoardMode::joinViews() {
         m_triedToEdit = true;
         announce();
     });
+    connect(&views.schematic(), &SchematicPaper::symbolMoved, this, [this](const QString &part, const QPoint &to, int turn) {
+        if (!changeCircuit(u"move_symbol"_s, {{u"part"_s, part}, {u"at"_s, QJsonArray{to.x(), to.y()}}, {u"turn"_s, turn}}))
+            m_page->views().schematic().giveUp();
+    });
     connect(&m_host.tree, &ModelTree::schematicWanted, this, [this] {
         m_host.tools.endActive();
         setViews(CircuitView::Schematic, std::nullopt);
@@ -132,6 +136,7 @@ void BoardMode::placeViews() {
     m_page->showViews(panes);
     m_host.tools.holdOne(u"route"_s, isInView(CircuitView::Board) || isInView(CircuitView::Breadboard) ? QString() : tr("Read-only in this version. Change connections on the breadboard or board."));
     holdLinked();
+    showBreadboardButtons();
     readViews();
 }
 
@@ -140,6 +145,11 @@ void BoardMode::readViews() {
         m_drawer.read({});
     if (const auto view = viewOf(m_looked))
         (*view == CircuitView::Board ? m_lookedReader : m_lookedProtoReader).read({{u"layout"_s, m_looked}});
+}
+
+void BoardMode::takeDrawing(const QJsonObject &drawing) {
+    m_page->views().schematic().setDrawing(drawing);
+    m_page->views().showStyle(drawing[u"style"].toString());
 }
 
 void BoardMode::takeLooked(const QJsonObject &board) {
@@ -239,6 +249,8 @@ QString BoardMode::drawingHint() const {
     if (isBoardInView())
         return {};
     if (!isInView(CircuitView::Schematic))
-        return tr("Click Add board to make one");
+        return m_main == CircuitView::Breadboard && hasParts() ? tr("Click Show as breadboard to get your circuit on one, or Add board to begin with an empty one") : tr("Click Add board to make one");
+    if (!m_mark.part.isEmpty())
+        return tr("Drag the part or press an arrow key to move it, press R to turn it. Its lines follow, and the circuit stays the same");
     return tr("Click a part or a line to light it up in every view. Drag the paper to move it, turn the wheel to zoom");
 }

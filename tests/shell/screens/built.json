@@ -2010,7 +2010,14 @@
     "E13": { "state": "underside", "except": { "Underside (flipped on X)": "painted on the board; viewport_wires_test reads it" } },
     "E16": {},
     "E17": {},
-    "E18": {}
+    "E18": {},
+    "E19": { "state": "made from the circuit", "except": {
+      "Show as breadboard": "over a proto board; viewport_circuit_views_test reads it",
+      "Draw this breadboard again? The parts and wires on it are replaced, also those you placed or moved. Undo brings them back.": "asked in the line under the board; viewport_circuit_views_test reads it",
+      "Draw again": "the answer to the question; viewport_circuit_views_test reads it",
+      "Keep it": "the answer to the question; viewport_circuit_views_test reads it"
+    } },
+    "E20": { "state": "made from the circuit" }
   },
   "SCR-ELEC-02": {
     "E1": { "except": { "There is no circuit board to mill yet.": "shown without a milled board; viewport_circuit_views_test reads it", "Add board": "shown without a milled board; viewport_circuit_views_test clicks it" } },
@@ -2037,6 +2044,11 @@
     "E1": {},
     "E2": {},
     "E3": { "in": "E2" },
+    "E4": {},
+    "E5": { "except": {
+      "This moves symbols you placed.": "asked in the line under the schematic; viewport_circuit_views_test reads it",
+      "Keep them": "the answer to the question; viewport_circuit_views_test reads it"
+    } },
     "E6": { "state": "read-only" }
   },
   "SCR-ELEC-04": {

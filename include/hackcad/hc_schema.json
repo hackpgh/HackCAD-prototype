@@ -290,6 +290,10 @@
         { "$ref": "#/$defs/command:add_via" },
         { "$ref": "#/$defs/command:apply_routes" },
         { "$ref": "#/$defs/command:promote_board" },
+        { "$ref": "#/$defs/command:show_as_breadboard" },
+        { "$ref": "#/$defs/command:move_symbol" },
+        { "$ref": "#/$defs/command:tidy_schematic" },
+        { "$ref": "#/$defs/command:set_symbol_style" },
         { "$ref": "#/$defs/command:make_jumper" },
         { "$ref": "#/$defs/command:make_trace" },
         { "$ref": "#/$defs/command:add_jumper" },
@@ -6453,6 +6457,78 @@
         }
       }
     },
+    "command:show_as_breadboard": {
+      "description": "Makes a breadboard layout of the circuit and keeps it: the smallest of a half breadboard and one to four full ones on which all parts find room, with the parts in allowed holes and the wires that the circuit needs (R-ELEC-045). The circuit and its boards stay as they are, and the breadboard does not follow them. With `layout` that breadboard is drawn again in its place. Refused with `breadboard_exists` when there is one and `layout` does not name it.",
+      "properties": {
+        "type": { "const": "show_as_breadboard" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "command:move_symbol": {
+      "description": "Puts a symbol of the schematic elsewhere and turns it; the circuit stays as it is (R-ELEC-046 C4). All other symbols keep the places they have in the view `schematic`. Refused when another symbol or its names are in the way, or when the symbol cannot be drawn that way round.",
+      "properties": {
+        "type": { "const": "move_symbol" },
+        "args": {
+          "type": "object",
+          "required": ["part", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "description": "Its designator.", "type": "string" },
+            "at": { "$ref": "#/$defs/symbol_place" },
+            "turn": { "$ref": "#/$defs/symbol_turn" }
+          }
+        }
+      }
+    },
+    "symbol_place": { "description": "The middle of a symbol in the schematic, x to the right and y down, in steps of 2.54 mm.", "type": "array", "items": { "type": "integer", "minimum": -20000, "maximum": 20000 } },
+    "symbol_turn": { "description": "Quarters clockwise.", "type": "integer", "minimum": 0, "maximum": 3 },
+    "command:tidy_schematic": {
+      "description": "Places every symbol of the schematic afresh, also those that a member moved (R-ELEC-046 C7): what the view `schematic` shows with `tidy`.",
+      "properties": {
+        "type": { "const": "tidy_schematic" },
+        "args": { "type": "object", "additionalProperties": false, "properties": {} }
+      }
+    },
+    "command:set_symbol_style": {
+      "description": "Draws the symbols of the schematic of this project in the American style or in that of IEC 60617 (R-ELEC-046 C6). No symbol moves.",
+      "properties": {
+        "type": { "const": "set_symbol_style" },
+        "args": {
+          "type": "object",
+          "required": ["style"],
+          "additionalProperties": false,
+          "properties": {
+            "style": { "$ref": "#/$defs/symbol_style" }
+          }
+        }
+      }
+    },
+    "symbol_style": { "enum": ["ansi", "iec"] },
+    "schematic_kept": {
+      "description": "What a project keeps of its schematic: the style of the symbols and, once a member moved one, the places of all by designator. Connections are never in it.",
+      "type": "object",
+      "required": ["style"],
+      "properties": {
+        "style": { "$ref": "#/$defs/symbol_style" },
+        "places": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["at"],
+            "properties": {
+              "at": { "$ref": "#/$defs/symbol_place" },
+              "turn": { "$ref": "#/$defs/symbol_turn" }
+            }
+          }
+        }
+      }
+    },
     "command:make_jumper": {
       "description": "Puts the jumper that the view `jumper_plan` found on a milled board, with the copper to its pads, as one step (R-ELEC-018 C2). With `trace` it takes the place of that trace. A board that would be worse is refused.",
       "properties": {
@@ -6739,7 +6815,7 @@
         }
       }
     },
-    "rail": { "description": "A power rail: the upper two, `-` and `+`, or the lower two, as the board lies with column 1 at the left.", "enum": ["-", "+", "bottom-", "bottom+"] },
+    "rail": { "description": "A power rail: the upper two, `-` and `+`, or the lower two, as the board lies with column 1 at the left. Those of a second full breadboard on the same layout have `2:` before the name, and so on.", "enum": ["-", "+", "bottom-", "bottom+", "2:-", "2:+", "2:bottom-", "2:bottom+", "3:-", "3:+", "3:bottom-", "3:bottom+", "4:-", "4:+", "4:bottom-", "4:bottom+"] },
     "rail_names": {
       "description": "Names for the nets of power rails.",
       "type": "object",
@@ -6748,11 +6824,23 @@
         "-": { "$ref": "#/$defs/rail_name" },
         "+": { "$ref": "#/$defs/rail_name" },
         "bottom-": { "$ref": "#/$defs/rail_name" },
-        "bottom+": { "$ref": "#/$defs/rail_name" }
+        "bottom+": { "$ref": "#/$defs/rail_name" },
+        "2:-": { "$ref": "#/$defs/rail_name" },
+        "2:+": { "$ref": "#/$defs/rail_name" },
+        "2:bottom-": { "$ref": "#/$defs/rail_name" },
+        "2:bottom+": { "$ref": "#/$defs/rail_name" },
+        "3:-": { "$ref": "#/$defs/rail_name" },
+        "3:+": { "$ref": "#/$defs/rail_name" },
+        "3:bottom-": { "$ref": "#/$defs/rail_name" },
+        "3:bottom+": { "$ref": "#/$defs/rail_name" },
+        "4:-": { "$ref": "#/$defs/rail_name" },
+        "4:+": { "$ref": "#/$defs/rail_name" },
+        "4:bottom-": { "$ref": "#/$defs/rail_name" },
+        "4:bottom+": { "$ref": "#/$defs/rail_name" }
       }
     },
     "rail_name": { "type": "string", "minLength": 1 },
-    "hole": { "description": "A hole of a proto board: its row and column, such as `a18`, or its rail and the number along it, such as `+3`.", "type": "string", "minLength": 2 },
+    "hole": { "description": "A hole of a proto board: its row and column, such as `a18`, or its rail and the number along it, such as `+3`. On a second full breadboard of the same layout `2:` comes before it, as in `2:a18`, and so on.", "type": "string", "minLength": 2 },
     "layout_type": { "enum": ["breadboard-full", "breadboard-half", "breadboard-mini", "perfboard", "stripboard", "buspattern", "milled"] },
     "layout_holes": { "description": "1 to 100; the command refuses another number as `size_out_of_range` (R-ELEC-003 C5).", "type": "integer" },
     "board_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 2000 },
@@ -7084,6 +7172,7 @@
         },
         "bridges": { "type": "array", "items": { "type": "object", "required": ["from", "to"], "properties": { "from": { "type": "string" }, "to": { "type": "string" } } } },
         "cuts": { "type": "array", "items": { "type": "string" } },
+        "boards": { "description": "How many full breadboards the layout is made of, one when it is left out (R-ELEC-045 C2).", "type": "integer", "minimum": 1, "maximum": 4 },
         "rails": { "description": "The net on each power rail that has one.", "type": "object", "additionalProperties": { "type": "string" } }
       }
     },
@@ -7918,7 +8007,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly", "mate", "placing", "link", "drive", "study"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer`, `machine`, `stock`, `nextStock`, `laidStock`, `buildOrder`, `cutList`, `schematic`, `planSet` or `faceMarks` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting", "sheet", "job", "netlist", "layout", "instance", "assembly", "mate", "placing", "link", "drive", "study"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -8002,6 +8091,7 @@
         "sheets": { "description": "The drawing sheets, in the order they were made (M-DRW-1). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/sheet" } },
         "jobs": { "description": "The machining jobs, in the order they were made (M-CAM-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/cam_job" } },
         "netlist": { "description": "The netlist of an electronics project (A-ELEC-1 K1). Missing until the first layout or part makes it.", "$ref": "#/$defs/netlist" },
+        "schematic": { "description": "The style and the places of the symbols in the schematic (R-ELEC-046). Missing for American symbols where HackCAD puts them.", "$ref": "#/$defs/schematic_kept" },
         "layouts": { "description": "The layouts of the circuit, in the order they were made (M-ELEC-2). Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/layout" } }
       }
     },
@@ -11085,7 +11175,8 @@
               "column": { "description": "The first; on a rail the number along it.", "type": "integer" },
               "last_column": { "type": "integer" },
               "row": { "type": "string" },
-              "last_row": { "type": "string" }
+              "last_row": { "type": "string" },
+              "board": { "description": "Of a layout of several full breadboards, which one; left out on the first.", "type": "integer" }
             }
           }
         },
@@ -11103,9 +11194,10 @@
       }
     },
     "query:schematic": {
-      "description": "The arguments of the view `schematic`: none.",
+      "description": "The arguments of the view `schematic`: with `tidy` all symbols are placed afresh, and nothing is kept.",
       "type": "object",
-      "additionalProperties": false
+      "additionalProperties": false,
+      "properties": { "tidy": { "type": "boolean" } }
     },
     "schematic_point": { "description": "x to the right and y down, in units of which 10 are a step of the grid.", "type": "array", "items": { "type": "integer" } },
     "schematic_box": { "description": "Its left, top, right and bottom edge.", "type": "array", "items": { "type": "integer" } },
@@ -11130,23 +11222,30 @@
       "additionalProperties": false,
       "properties": {
         "text": { "type": "string" },
-        "kind": { "enum": ["label", "pin", "number", "mark", "net"] },
+        "kind": { "enum": ["label", "pin", "number", "mark", "group", "net"] },
         "box": { "$ref": "#/$defs/schematic_box" }
       }
     },
     "view:schematic": {
-      "description": "The schematic of the circuit, worked out from the netlist and kept nowhere (R-ELEC-015). Lines of two nets may cross at right angles; only a dot joins. `order` has the parts as one reads. `problem` says why nothing is drawn.",
+      "description": "The schematic of the circuit, worked out from the netlist (R-ELEC-015, R-ELEC-046); the project keeps only its style and the places of symbols that were moved. With the argument `tidy` it is as `tidy_schematic` would leave it. Lines of two nets may cross at right angles; only a dot joins. `order` has the parts as one reads. `controller` is the part in the middle, empty without one. `placed_by_hand` is true once the places are kept, and `in_rows` for a circuit too large to be arranged. `problem` says why nothing is drawn.",
       "type": "object",
-      "required": ["parts", "nets", "order", "bounds", "problem"],
+      "required": ["parts", "nets", "order", "bounds", "controller", "style", "placed_by_hand", "in_rows", "problem"],
       "additionalProperties": false,
       "properties": {
+        "controller": { "type": "string" },
+        "style": { "$ref": "#/$defs/symbol_style" },
+        "placed_by_hand": { "type": "boolean" },
+        "in_rows": { "type": "boolean" },
         "parts": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["part", "value", "library", "symbol", "body", "area", "pins", "strokes", "texts"],
+            "required": ["part", "value", "library", "symbol", "body", "area", "at", "turn", "turns", "pins", "strokes", "texts"],
             "additionalProperties": false,
             "properties": {
+              "at": { "$ref": "#/$defs/symbol_place" },
+              "turn": { "$ref": "#/$defs/symbol_turn" },
+              "turns": { "description": "The turns it can be drawn in.", "type": "array", "items": { "$ref": "#/$defs/symbol_turn" } },
               "part": { "type": "string" },
               "value": { "type": "string" },
               "library": { "type": "string" },
@@ -11164,6 +11263,7 @@
                     "name": { "type": "string" },
                     "at": { "$ref": "#/$defs/schematic_point" },
                     "way": { "enum": ["right", "down", "left", "up"] },
+                    "group": { "description": "What a pin of a controller is for (R-ELEC-046 C2).", "enum": ["power", "ground", "analog", "digital", "bus", "other"] },
                     "net": { "description": "Its ID; empty for a pin on none.", "type": "string" }
                   }
                 }
@@ -11353,7 +11453,8 @@
               "column": { "description": "The first; on a rail the number along it.", "type": "integer" },
               "last_column": { "type": "integer" },
               "row": { "type": "string" },
-              "last_row": { "type": "string" }
+              "last_row": { "type": "string" },
+              "board": { "description": "Of a layout of several full breadboards, which one; left out on the first.", "type": "integer" }
             }
           }
         },
@@ -11505,6 +11606,38 @@
         "points": { "type": "array", "items": { "$ref": "#/$defs/board_point" } },
         "drill": { "$ref": "#/$defs/board_mm" },
         "size": { "$ref": "#/$defs/board_mm" }
+      }
+    },
+    "query:breadboard_plan": {
+      "description": "The view `breadboard_plan` has no arguments.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "view:breadboard_plan": {
+      "description": "What `show_as_breadboard` would make; nothing changes. `problem` says why it makes none and is empty when it does. `left_out` are the parts that the breadboard does not show, each with the reason in a sentence. `existing` is the newest breadboard of the project, empty without one. `name` says which breadboards, `placed` counts the parts on them, `unmade` the connections that found no way, and `flexible` those on one board that only a flexible wire makes.",
+      "type": "object",
+      "required": ["problem", "left_out", "existing"],
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "left_out": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "reason", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "part": { "type": "string" },
+              "reason": { "enum": ["no_legs", "unknown", "surface", "off_grid", "too_close", "too_wide", "no_room"] },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "existing": { "type": "string" },
+        "name": { "type": "string" },
+        "placed": { "type": "integer" },
+        "unmade": { "type": "integer" },
+        "flexible": { "type": "integer" }
       }
     },
     "query:promote_plan": {
@@ -11728,12 +11861,13 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["designator", "library", "value", "pins", "ratings"],
+            "required": ["designator", "library", "value", "body", "pins", "ratings"],
             "additionalProperties": false,
             "properties": {
               "designator": { "type": "string" },
               "library": { "type": "string" },
               "value": { "type": "string" },
+              "body": { "type": "string" },
               "pins": { "type": "array", "items": { "$ref": "#/$defs/electronic_pin" } },
               "ratings": { "$ref": "#/$defs/ratings" }
             }

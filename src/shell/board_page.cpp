@@ -57,7 +57,7 @@ BoardPage::BoardPage(QWidget &view, bool needsWindow) : QFrame(&view), m_paper(n
     m_message = new QWidget;
     m_message->setObjectName(u"boardMessage"_s);
     auto *row = new QHBoxLayout(m_message);
-    setScaledMargins(*row, 8, 4, 110, 4); // The block with the count of what is unmade or unrouted stands in this corner, beside the buttons.
+    setScaledMargins(*row, 8, 4, 140, 4); // The block with the count of what is unmade or unrouted stands in this corner, beside the buttons.
     m_words = new QLabel;
     m_words->setObjectName(u"boardWords"_s);
     m_words->setTextFormat(Qt::PlainText);

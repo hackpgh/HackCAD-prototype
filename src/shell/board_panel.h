@@ -76,6 +76,9 @@ public:
     /** Hides everything but that list, while the board itself is not shown. */
     void showOnlyHeights(bool only);
 
+    /** Says why parts of the circuit are not on the breadboard, as the view `breadboard_plan` tells it. */
+    void showMissing(const QJsonArray &leftOut);
+
 signals:
     /** A KiCad file shall be linked instead (R-ELEC-013 C4). */
     void linkWanted();

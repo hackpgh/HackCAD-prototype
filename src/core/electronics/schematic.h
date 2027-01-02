@@ -1,11 +1,11 @@
 /**
  * @file
- * The schematic of a circuit (R-ELEC-015, SCR-ELEC-03): symbols, lines, dots and names worked out from the netlist alone each time it
- * is shown, and kept nowhere, so that it cannot say anything else than the circuit (A-ELEC-1 K1).
+ * The schematic of a circuit (R-ELEC-015, R-ELEC-046, SCR-ELEC-03): symbols, lines, dots and names worked out from the netlist each
+ * time it is shown, so that it cannot say anything else than the circuit (A-ELEC-1 K1). Kept are only the places of the symbols, once a
+ * member moved one, and the style (schematic_kept.h).
  *
- * All is in whole units, STEP to a step of the grid, x to the right and y down, and every choice between equals falls by a fixed
- * order: the same circuit gives the same drawing on every system. The place of a part follows from the parts before it alone, so that
- * a part that is added moves none.
+ * All is in whole units, STEP to a step of the grid of 2.54 mm, x to the right and y down, and every choice between equals falls by a
+ * fixed order: the same circuit gives the same drawing on every system.
  */
 #pragma once
 
@@ -13,9 +13,15 @@
 
 #include <cstddef>
 #include <functional>
+#include <map>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
+
+namespace library {
+struct Electronic;
+}
 
 namespace core::electronics::schematic {
 
@@ -25,6 +31,10 @@ inline constexpr int STEP = 10;
 inline constexpr std::size_t MOST_DRAWN_PINS = 100000;
 /** Nets of more pins get names in place of lines. */
 inline constexpr std::size_t MOST_LINE_PINS = 8;
+/** A net gets names when one of its lines would cross others more often than this, */
+inline constexpr int MOST_CROSSINGS = 3;
+/** or would be longer than half the drawing is wide and than this: in a small drawing a line round a part is easier to read than names. */
+inline constexpr int SHORT_LINE = 30 * STEP;
 /** Parts after this many are put in rows, and nets are names only: a drawing nobody reads at a glance, but every pin is there. */
 inline constexpr std::size_t MOST_ARRANGED = 500;
 
@@ -40,6 +50,8 @@ struct Box {
 };
 /** Whether two boxes share more than an edge. */
 bool overlap(const Box &a, const Box &b);
+/** Whether two areas are so near that there is no room for the lines between them, which takes three steps. */
+bool too_close(const Box &a, const Box &b);
 /** The box round both. */
 Box around(const Box &a, const Box &b);
 
@@ -60,7 +72,7 @@ struct Stroke {
 struct Text {
     std::string text;
     Box box;
-    std::string kind; ///< `label` of a part, `pin` for its name, `number` of a pin, `mark` in a symbol, or `net` for the name beside a line.
+    std::string kind; ///< `label` of a part, `pin` for its name, `number` of a pin, `mark` in a symbol, `group` over pins of one group, or `net` for the name beside a line.
     bool operator==(const Text &) const = default;
 };
 
@@ -69,6 +81,8 @@ struct DrawnPin {
     At at;                 ///< The outer end of its lead.
     Way way = Way::right;  ///< Outward.
     std::string net;       ///< The ID; empty for a pin on none.
+    std::string group;     ///< Of a controller: one of `power`, `ground`, `analog`, `digital`, `bus` and `other` (R-ELEC-046 C2); empty for other parts.
+    bool bent = false;     ///< To the side, with room for the sign of a supply above it or of a ground below it.
     bool operator==(const DrawnPin &) const = default;
 };
 
@@ -80,6 +94,9 @@ struct DrawnPart {
     std::vector<DrawnPin> pins;
     std::vector<Stroke> strokes;
     std::vector<Text> texts;
+    At at;                  ///< Where the middle of its symbol is.
+    int turn = 0;           ///< Quarters clockwise.
+    std::vector<int> turns; ///< Those it can be drawn in; a box stands one way only, so that its names can be read.
     bool operator==(const DrawnPart &) const = default;
 };
 
@@ -111,6 +128,7 @@ struct Drawing {
     std::vector<DrawnNet> nets;   ///< Likewise.
     std::vector<std::string> order; ///< The designators as one reads: from top to bottom, and in a row from left to right.
     Box bounds;
+    std::string controller; ///< The designator of the part in the middle; empty when none is.
     std::string problem; ///< Why nothing is drawn; empty else.
     bool operator==(const Drawing &) const = default;
 };
@@ -118,10 +136,28 @@ struct Drawing {
 /** The symbols there are, as a library file names them in `electronic.symbol`. */
 bool is_symbol(std::string_view name);
 
-/** Gives the symbol that the library names for a part; empty for a box. */
-using SymbolOf = std::function<std::string(const Part &)>;
+/** Gives what the library knows of a part; null for nothing, and the part is a box. */
+using LooksOf = std::function<std::shared_ptr<const library::Electronic>(const Part &)>;
+
+/** The place that a member gave a symbol, and its turn (R-ELEC-046 C4). */
+struct Kept {
+    At at;
+    int turn = 0;
+    bool operator==(const Kept &) const = default;
+};
+/** By designator. */
+using Places = std::map<std::string, Kept, std::less<>>;
+
+/** How a circuit is to be drawn. */
+struct Wish {
+    bool iec = false;     ///< The symbols of IEC 60617 in place of the American ones (R-ELEC-046 C6).
+    Places places = {};   ///< They win over the places worked out.
+    bool lines = true;    ///< Without them only the symbols get their places.
+    bool tidy = false;    ///< Each part after those it is connected to, for a fresh layout; else in the order of the netlist, which keeps the others in place when one is added.
+    bool operator==(const Wish &) const = default;
+};
 
 /** Draws a circuit; `stop` ends it early with an empty drawing. */
-Drawing draw(const Netlist &netlist, const SymbolOf &symbol_of, const std::function<bool()> &stop = {});
+Drawing draw(const Netlist &netlist, const LooksOf &looks_of, const Wish &wish = {}, const std::function<bool()> &stop = {});
 
 } // namespace core::electronics::schematic

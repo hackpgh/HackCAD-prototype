@@ -19,7 +19,7 @@ namespace core::electronics {
 
 /** A rail whose net has no name, and nothing that gives it one: the member is asked (C3). */
 struct NamelessRail {
-    std::string rail; ///< One of RAILS.
+    std::string rail; ///< One of rails_of().
     std::vector<std::string> pins;
 };
 

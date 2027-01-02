@@ -26,15 +26,6 @@ using Outcome = std::variant<Applied, Refusal>;
 using json_fields::number_of;
 using json_fields::text_of;
 
-/** The net of a role with the most pins, the older one when two have as many; null when there is none (R-ELEC-003 C7). */
-const Net *largest(const Netlist &netlist, std::string_view role) {
-    const Net *best = nullptr;
-    for (const auto &net : netlist.nets)
-        if (net.role == role && (!best || net.pins.size() > best->pins.size()))
-            best = &net;
-    return best;
-}
-
 /** Gives a rail without a net that of the first leg in it (R-ELEC-003 C7). */
 void name_rails(const Model &model, Layout &layout, const Placement &placed) {
     if (!has_rails(layout.type))
@@ -111,7 +102,7 @@ Outcome delete_layout(const Model &before, const json::Value &args) {
         return project_commands::unknown("layout", id);
     if (!is_proto_board(layout->type))
         return Refusal{"A milled board is deleted with its part."};
-    Applied result{before, type_name(layout->type)};
+    Applied result{before, layout_name(*layout)};
     std::erase_if(result.model.layouts, [&](const auto &one) { return one->id == id; });
     return result;
 }
@@ -134,9 +125,9 @@ std::optional<Refusal> begin_proto(const Model &model, Layout &layout, const jso
     }
     if (!has_rails(layout.type) || !model.netlist)
         return std::nullopt;
-    if (const auto *supply = largest(*model.netlist, "supply"))
+    if (const auto *supply = largest_net(*model.netlist, "supply"))
         layout.rails.emplace("+", supply->id);
-    if (const auto *ground = largest(*model.netlist, "ground"))
+    if (const auto *ground = largest_net(*model.netlist, "ground"))
         layout.rails.emplace("-", ground->id);
     return std::nullopt;
 }

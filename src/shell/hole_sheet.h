@@ -16,12 +16,15 @@ class QTransform;
 
 /** One hole of the board. */
 struct BoardHole {
-    QString name; ///< `a18`, or `+3` and `bottom-3` on a rail.
-    QString row;  ///< `a`, or `+` and `bottom-`.
+    QString name; ///< `a18`, or `+3` and `bottom-3` on a rail; on the second of several breadboards `2:a18`.
+    QString row;  ///< `a`, or `+` and `bottom-`; with the number of the board before it, as in the name.
+    int board = 1;
     int column = 0;
     QPointF at;    ///< In mm from the middle of the board, y up.
     int group = 0; ///< What is joined to it (R-ELEC-005 C1).
     bool isRail() const { return row.endsWith(u'+') || row.endsWith(u'-'); }
+    /** The row as it is printed on the board: without its number. */
+    QString printedRow() const { return row.section(u':', -1); }
 };
 
 /** The holes that the view `proto_board` of the core lists. Points of the widget come from the transform that is handed in. */
@@ -53,7 +56,12 @@ public:
 private:
     void drawCopper(QPainter &painter, const QTransform &view) const;
     void drawNames(QPainter &painter, const QTransform &view, const QFont &font) const;
+    void drawNumbers(QPainter &painter, const QTransform &view, int board) const;
     bool isBreadboard() const { return m_board[u"type"].toString().startsWith(u"breadboard"); }
+    /** How many breadboards stand side by side. */
+    int boards() const { return m_holes.isEmpty() ? 1 : m_holes.last().board; }
+    /** The edges of one of them, in mm. */
+    QRectF edgesOf(int board) const;
 
     QJsonObject m_board;
     QList<BoardHole> m_holes;

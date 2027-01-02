@@ -122,6 +122,9 @@ std::optional<std::string> code_name_problem(std::string_view name);
 /** The net that holds a pin, given as `<designator>.<number>`; null when the pin is on none. */
 const Net *net_of(const Netlist &netlist, std::string_view pin);
 
+/** The net of a role with the most pins, the older one when two have as many; null when there is none (R-ELEC-003 C7). */
+const Net *largest_net(const Netlist &netlist, std::string_view role);
+
 /** Whether a pin, as `<designator>.<number>`, is one of a part of the netlist. */
 bool has_pin(const Netlist &netlist, std::string_view pin);
 

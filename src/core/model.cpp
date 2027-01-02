@@ -7,6 +7,7 @@
 #include "core/assembly/motion_study.h"
 #include "core/cam/job.h"
 #include "core/electronics/linked.h"
+#include "core/electronics/schematic_kept.h"
 #include "core/exchange/import_commands.h"
 #include "core/params/names.h"
 #include "core/params/parameters.h"
@@ -162,6 +163,8 @@ std::optional<Refusal> read_circuit(const json::Value &document, Model &model, s
                 return Refusal{"`id` of a net is used twice or does not fit `lastNumbers`: " + net.id};
         model.netlist = std::make_shared<const electronics::Netlist>(std::move(netlist));
     }
+    if (const auto *value = document.member("schematic"))
+        model.schematic = std::make_shared<const electronics::KeptSchematic>(electronics::kept_schematic_of(*value));
     const auto *layouts = document.member("layouts");
     if (layouts && layouts->as<json::Array>()->size() > electronics::MOST_LAYOUTS)
         return Refusal{"The file has more than " + std::to_string(electronics::MOST_LAYOUTS) + " layouts."};
@@ -323,6 +326,8 @@ Changes compare(const Model &before, const Model &after) {
         result.changed.push_back({"setting", "buildOrder"});
     if (before.cut_list != after.cut_list)
         result.changed.push_back({"setting", "cutList"});
+    if (before.schematic != after.schematic)
+        result.changed.push_back({"setting", "schematic"});
     if (before.plan_set != after.plan_set)
         result.changed.push_back({"setting", "planSet"});
     if (before.face_marks != after.face_marks)
@@ -460,6 +465,8 @@ json::Value to_json(const Model &model) {
     }
     if (model.netlist)
         known.emplace("netlist", electronics::to_json(*model.netlist));
+    if (model.schematic)
+        known.emplace("schematic", electronics::to_json(*model.schematic));
     if (!model.layouts.empty()) {
         json::Array layouts;
         for (const auto &layout : model.layouts)
@@ -506,6 +513,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         "geometry",
         "sheets",
         "netlist",
+        "schematic",
         "layouts",
         "stock",
         "nextStock",

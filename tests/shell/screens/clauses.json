@@ -768,7 +768,9 @@
       "E15": "Export circuit | — | in the menu of the view (right-click), in the File menu and in the search of an electronics project; saves the circuit as a `.json` file for HackBench; grey, with \"The circuit has no parts yet.\", while the netlist has no parts",
       "E16": "Back to 3D | — | at the right of the view switcher; closes the views of the circuit and shows the model again; the board stays in the model tree",
       "E17": "Power rails | the nets of the circuit | heading \"Power rails\" with a list of nets for each rail, \"no net\" first; shown for a breadboard with rails and for a bus-pattern board, also while no part is selected",
-      "E18": "Delete this board | — | takes the layout away; its parts stay in the circuit"
+      "E18": "Delete this board | — | takes the layout away; its parts stay in the circuit",
+      "E19": "Draw a breadboard | the circuit | a button beside the view switcher while the view Breadboard shows a board with holes. Over a proto board it reads \"Show as breadboard\" and opens the breadboard of the project, or makes one when there is none. Over a breadboard it reads \"Draw again…\" and asks first: \"Draw this breadboard again? The parts and wires on it are replaced, also those you placed or moved. Undo brings them back.\" with \"Draw again\" and \"Keep it\"",
+      "E20": "Not shown here | the parts of the circuit that cannot stand on a breadboard | heading \"Not shown here\" in the properties; one line for each part with the reason, for example \"J1 is soldered onto the surface of a board and has no legs for holes.\"; gone when every part has a place"
     },
     "not_in_mockup": []
   },
@@ -803,10 +805,10 @@
     "title": "Schematic view",
     "clauses": {
       "E1": "View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01",
-      "E2": "Symbols | one per part in the netlist | ANSI symbols, with designator and value and the names of the pins that need one; IEC symbols when the project asks for it are not built yet (#133)",
+      "E2": "Symbols | one per part in the netlist | ANSI or IEC symbols, as E4 has it, with designator and value and the names of the pins that need one; a controller is a box with its pins in groups: power, ground, analog, digital and bus",
       "E3": "Nets | the netlist | lines with a dot where three or more ends meet, and none where lines only cross; a supply, a ground and a long run have the name of the net at every pin instead of lines",
-      "E4": "Symbol style | \"ANSI\", \"IEC\" | in the view's menu; kept with the project. Not built yet (#133)",
-      "E5": "Tidy layout | — | lays out every symbol again after \"This moves symbols you placed.\" is confirmed. Not built yet (#133)",
+      "E4": "Symbol style | \"ANSI\", \"IEC\" | a list after the word \"Symbols\" in the strip of the view; kept with the project, and a new project starts with ANSI",
+      "E5": "Tidy layout | — | a button in the strip of the view; lays out every symbol again after \"This moves symbols you placed.\" is confirmed with \"Tidy layout\"; \"Keep them\" leaves all as it is; one undo brings the old places back",
       "E6": "Read-only note | — | \"Read-only in this version. Change connections on the breadboard or board.\""
     },
     "not_in_mockup": []

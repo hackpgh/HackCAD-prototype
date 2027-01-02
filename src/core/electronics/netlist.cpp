@@ -111,6 +111,14 @@ std::optional<std::string> code_name_problem(std::string_view name) {
     return std::nullopt;
 }
 
+const Net *largest_net(const Netlist &netlist, std::string_view role) {
+    const Net *best = nullptr;
+    for (const auto &net : netlist.nets)
+        if (net.role == role && (!best || net.pins.size() > best->pins.size()))
+            best = &net;
+    return best;
+}
+
 const Net *net_of(const Netlist &netlist, std::string_view pin) {
     for (const auto &net : netlist.nets)
         if (std::find(net.pins.begin(), net.pins.end(), pin) != net.pins.end())

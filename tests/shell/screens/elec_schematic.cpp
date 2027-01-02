@@ -1,5 +1,6 @@
 // The schematic (SCR-ELEC-03) in the whole window: the night light drawn from its netlist, a part selected beside its breadboard,
-// a net selected, what it says when a key would change it (I4), and a circuit without parts (S1).
+// a net selected, what it says when a key would change it (I4), IEC symbols (E4), a symbol in the hand with the lines that will follow
+// it (I2), the question before the symbols are laid out again (E5), and a circuit without parts (S1).
 #include "screen_states.h"
 
 #include "board_mode.h"
@@ -27,7 +28,8 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 using joinery_table::run;
 
-const QString SPLIT = u"beside the breadboard"_s, NET = u"net"_s, REFUSED = u"read-only"_s, EMPTY = u"empty"_s;
+const QString SPLIT = u"beside the breadboard"_s, NET = u"net"_s, REFUSED = u"read-only"_s, EMPTY = u"empty"_s, IEC = u"IEC symbols"_s, HELD = u"a symbol in the hand"_s,
+              TIDY = u"tidy layout"_s;
 
 bool nightLight(Project &project) {
     const auto place = [&project](const QString &library, const QString &hole, const QString &toHole = {}, const QString &value = {}) {
@@ -83,6 +85,22 @@ void openSchematic(Opened &opened, const QString &state) {
     }
     if (!isRead())
         return;
+    if (state == IEC && (!run(project, u"set_symbol_style"_s, {{u"style"_s, u"iec"_s}}) || !isRead()))
+        return;
+    settleLayout();
+    if (state == TIDY)
+        mode.page().findChild<QAbstractButton *>(u"SCR-ELEC-03.E5"_s)->click();
+    if (state == HELD) {
+        const auto parts = drawing.drawing()[u"parts"].toArray();
+        for (const auto &part : parts) {
+            if (part[u"part"].toString() != u"R1"_s)
+                continue;
+            const auto body = part[u"body"];
+            const QPointF middle((body[0].toDouble() + body[2].toDouble()) / 2, (body[1].toDouble() + body[3].toDouble()) / 2);
+            QTest::mousePress(&drawing, Qt::LeftButton, {}, drawing.toWidget(middle).toPoint());
+            QTest::mouseMove(&drawing, drawing.toWidget(middle + QPointF(60, -80)).toPoint());
+        }
+    }
     settleLayout();
     opened.window = std::move(window);
 }
@@ -91,7 +109,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-ELEC-03"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{SPLIT, NET, REFUSED, EMPTY};
+    screen.states = QStringList{SPLIT, NET, REFUSED, IEC, HELD, TIDY, EMPTY};
     screen.pictureStates = screen.states;
     screen.open = openSchematic;
     return screen;

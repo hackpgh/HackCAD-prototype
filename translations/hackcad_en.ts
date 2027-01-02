@@ -2702,6 +2702,14 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Click Show as breadboard to get your circuit on one, or Add board to begin with an empty one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the part or press an arrow key to move it, press R to turn it. Its lines follow, and the circuit stays the same</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Click a part or a line to light it up in every view. Drag the paper to move it, turn the wheel to zoom</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2895,6 +2903,86 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>%1 in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Putting the symbols in order…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finding a place for every part and wire…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw again…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes this breadboard new from the circuit. You are asked first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show as breadboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens your circuit on a breadboard, and makes one if there is none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw this breadboard again? The parts and wires on it are replaced, also those you placed or moved. Undo brings them back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopped. Nothing has changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The breadboard could not be worked out. Nothing has changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This breadboard is yours to change. It does not follow later changes of the circuit board.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not shown; the properties say why.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts are not shown; the properties say which and why.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 connection is still open, as there was no hole left for its wire.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 connections are still open, as there was no hole left for their wires.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This moves symbols you placed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tidy layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The symbols could not be put in order. Nothing has changed.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3809,6 +3897,11 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 of board %2</source>
+        <comment>holes, and which of several breadboards they are on</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Column %1, row %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3848,6 +3941,11 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Breadboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of board %2</source>
+        <comment>a power rail, and which of several breadboards it is on</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4725,6 +4823,34 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Symbols</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ANSI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IEC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How the parts are drawn. ANSI is usual in North America: a resistor is a zigzag line. IEC is usual in Europe: a resistor is a box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbol style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tidy layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts all symbols in order again, also those you moved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>There is no circuit board to mill yet.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4734,6 +4860,14 @@ Stop at once if one goes the wrong way, goes much farther than 1 mm, or does not
     </message>
     <message>
         <source>Add board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show as breadboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Makes a breadboard with the parts and wires of your circuit, which you can change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10797,6 +10931,11 @@ Click to choose, Shift-click to add, Alt-click for its own value; drag onto anot
 </context>
 <context>
     <name>HoleSheet</name>
+    <message>
+        <source>Board %1</source>
+        <comment>one of several breadboards side by side</comment>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>%1 (no net)</source>
         <comment>%1 is + or −, a rail of the board</comment>
@@ -20214,6 +20353,14 @@ Setup %3 · %4 · %5</source>
     </message>
     <message>
         <source>Power rails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not shown here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts that cannot be shown on a breadboard, and why</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

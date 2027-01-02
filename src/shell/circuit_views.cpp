@@ -6,16 +6,19 @@
 #include "screen_part.h"
 
 #include <QAction>
+#include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
 #include <QPainter>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QSplitter>
 #include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <initializer_list>
 #include <optional>
 #include <utility>
 
@@ -106,6 +109,7 @@ CircuitViews::CircuitViews(BoardPaper *edited, QWidget *strip) : m_looked(new Bo
     m_schematic->setObjectName(u"SCR-ELEC-03.E2"_s);
     m_schematic->setAccessibleName(tr("Schematic"));
     m_drawing = addColumn(u"viewDrawing"_s, m_schematic);
+    addDrawingFields();
     for (const auto view : {CircuitView::Board, CircuitView::Breadboard})
         m_offers.insert(view, addColumn(u"viewOffer"_s + keyOf(view), makeOffer(view)));
 }
@@ -147,8 +151,47 @@ QWidget *CircuitViews::makeSwitch() {
     split->setToolTip(tr("Show two views side by side. What you click in one lights up in the other"));
     split->setPopupMode(QToolButton::InstantPopup);
     split->setMenu(menu);
+    m_breadboard = new QPushButton;
+    m_breadboard->setObjectName(u"SCR-ELEC-01.E19"_s);
+    m_breadboard->setAutoDefault(false);
+    m_breadboard->hide();
+    connect(m_breadboard, &QPushButton::clicked, this, &CircuitViews::breadboardWanted);
+    m_row->addWidget(m_breadboard);
     m_row->addStretch(1); // the view has its own buttons on the right
     return bar;
+}
+
+/** What changes the look of the schematic, over it. */
+// trace: SCR-ELEC-03.E4, E5
+void CircuitViews::addDrawingFields() {
+    auto *label = new QLabel(tr("Symbols"));
+    m_style = new QComboBox;
+    m_style->addItem(tr("ANSI"), u"ansi"_s);
+    m_style->addItem(tr("IEC"), u"iec"_s);
+    m_style->setToolTip(tr("How the parts are drawn. ANSI is usual in North America: a resistor is a zigzag line. IEC is usual in Europe: a resistor is a box"));
+    nameScreenPart(*m_style, "SCR-ELEC-03.E4"_L1, tr("Symbol style"));
+    label->setBuddy(m_style);
+    connect(m_style, &QComboBox::activated, this, [this] { emit styleWanted(m_style->currentData().toString()); });
+    auto *tidy = new QPushButton(tr("Tidy layout"));
+    nameScreenPart(*tidy, "SCR-ELEC-03.E5"_L1, tidy->text());
+    tidy->setToolTip(tr("Puts all symbols in order again, also those you moved"));
+    tidy->setAutoDefault(false);
+    connect(tidy, &QPushButton::clicked, this, &CircuitViews::tidyWanted);
+    for (auto *one : std::initializer_list<QWidget *>{label, m_style, tidy})
+        m_drawing.head->addWidget(one, 0, Qt::AlignTop);
+}
+
+void CircuitViews::showStyle(const QString &style) {
+    const QSignalBlocker quiet(m_style);
+    m_style->setCurrentIndex(m_style->findData(style));
+}
+
+void CircuitViews::offerBreadboard(bool isOffered) { m_offered->setVisible(isOffered); }
+
+void CircuitViews::setBreadboardButton(const QString &words, const QString &tip) {
+    m_breadboard->setText(words);
+    m_breadboard->setToolTip(tip);
+    m_breadboard->setVisible(!words.isEmpty());
 }
 
 void CircuitViews::addButton(QWidget *button) { m_row->insertWidget(m_row->count() - 1, button); }
@@ -182,7 +225,7 @@ CircuitViews::Column CircuitViews::addColumn(const QString &name, QWidget *conte
 }
 
 /** What a view says that has nothing to show, with what can be made there. */
-// trace: R-ELEC-014.C7
+// trace: R-ELEC-014.C7, SCR-ELEC-01.S9
 QWidget *CircuitViews::makeOffer(CircuitView view) {
     auto *offer = new QWidget;
     auto *layout = new QVBoxLayout(offer);
@@ -197,6 +240,14 @@ QWidget *CircuitViews::makeOffer(CircuitView view) {
     layout->addStretch(1);
     layout->addWidget(words);
     layout->addWidget(add, 0, Qt::AlignCenter);
+    if (view == CircuitView::Breadboard) {
+        m_offered = new QPushButton(tr("Show as breadboard"));
+        m_offered->setObjectName(u"showAsBreadboard"_s);
+        m_offered->setToolTip(tr("Makes a breadboard with the parts and wires of your circuit, which you can change"));
+        m_offered->setAutoDefault(false);
+        connect(m_offered, &QPushButton::clicked, this, &CircuitViews::breadboardWanted);
+        layout->addWidget(m_offered, 0, Qt::AlignCenter);
+    }
     layout->addStretch(1);
     return offer;
 }

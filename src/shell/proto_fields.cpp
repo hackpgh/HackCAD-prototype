@@ -11,6 +11,7 @@
 #include <QJsonArray>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QPushButton>
 #include <QVBoxLayout>
 
@@ -41,10 +42,11 @@ QLineEdit *field(const QString &name, const QString &spoken) {
 
 } // namespace
 
-ProtoFields::ProtoFields(QWidget *parent) : QWidget(parent), m_partBox(makePart()), m_railsBox(makeRails()) {
+ProtoFields::ProtoFields(QWidget *parent) : QWidget(parent), m_partBox(makePart()), m_railsBox(makeRails()), m_missingBox(makeMissing()) {
     auto *layout = operation_panel::panelLayout(*this);
     layout->addWidget(m_partBox);
     layout->addWidget(m_railsBox);
+    layout->addWidget(m_missingBox);
     auto *remove = button({}, tr("Delete this board"));
     nameScreenPart(*remove, "SCR-ELEC-01.E18"_L1, remove->text());
     remove->setToolTip(tr("Deletes this layout. The parts and their connections stay in the circuit"));
@@ -131,6 +133,31 @@ QWidget *ProtoFields::makeRails() {
     return box;
 }
 
+QWidget *ProtoFields::makeMissing() {
+    auto *box = new QWidget;
+    box->setObjectName(u"protoMissingBox"_s);
+    auto *layout = operation_panel::panelLayout(*box);
+    auto *heading = operation_panel::headingOf(tr("Not shown here"));
+    layout->addWidget(heading);
+    m_missing = operation_panel::rowList(u"SCR-ELEC-01.E20"_s, tr("Parts that cannot be shown on a breadboard, and why"));
+    showsWordsFrom(*m_missing, WordsFrom::core);
+    heading->setBuddy(m_missing);
+    layout->addWidget(m_missing);
+    box->hide();
+    return box;
+}
+
+// trace: R-ELEC-045.C4
+void ProtoFields::showMissing(const QJsonArray &leftOut) {
+    const auto parts = m_board.value(u"parts").toArray();
+    m_missing->clear();
+    for (const auto &one : leftOut)
+        if (std::ranges::none_of(parts, [&one](const auto &part) { return part["part"_L1].toString() == one["part"_L1].toString(); }))
+            m_missing->addItem(one["text"_L1].toString());
+    m_missingBox->setVisible(m_missing->count() > 0);
+    operation_panel::fitRows(*m_missing);
+}
+
 void ProtoFields::showBoard(const QJsonObject &board, const QString &selected) {
     m_board = board;
     m_part = {};
@@ -188,6 +215,8 @@ void ProtoFields::showHeld(const QJsonObject &preview) {
 void ProtoFields::showRails() {
     const auto rails = m_board.value(u"rails").toArray(), nets = m_board.value(u"nets").toArray();
     m_railsBox->setVisible(!rails.isEmpty());
+    for (int row = 0; row < m_rails->rowCount(); ++row) // another board may have fewer breadboards side by side
+        m_rails->setRowVisible(row, row < rails.size());
     for (const auto &one : rails) {
         const auto rail = one["rail"_L1].toString(), name = u"rail"_s + rail;
         auto *list = m_railsBox->findChild<QComboBox *>(name);

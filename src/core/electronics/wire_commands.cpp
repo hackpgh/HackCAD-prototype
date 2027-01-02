@@ -79,6 +79,8 @@ std::optional<Refusal> put_wire(Applied &result, Layout &layout, const json::Val
     Wire wire{.from = text_of(args, "from"), .to = text_of(args, "to"), .bends = texts_of(args, "bends"), .style = text_of(args, "style"), .colour = {}, .net = {}, .below = text_of(args, "side") == "bottom", .unknown = {}};
     if (wire.style.empty())
         wire.style = "flat";
+    if (board_of(wire.from) != board_of(wire.to)) // the boards do not stand at a fixed distance
+        wire.style = "flexible";
     if (wire.below && !has_underside(layout.type))
         return Refusal{"A " + type_name(layout.type) + " has no pads below to solder a wire to."};
     if (layout.wires.size() >= MOST_ON_LAYOUT)

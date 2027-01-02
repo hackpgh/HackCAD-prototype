@@ -513,6 +513,8 @@ void BoardPanel::showBoard(const QJsonObject &board, const QString &selected, co
         reveal(!m_part->isHidden() ? m_part : !m_hole->isHidden() ? m_hole : !m_jumper->isHidden() ? m_jumper : m_route);
 }
 
+void BoardPanel::showMissing(const QJsonArray &leftOut) { m_proto->showMissing(leftOut); }
+
 void BoardPanel::showParts() {
     showSelected();
     showRoute();

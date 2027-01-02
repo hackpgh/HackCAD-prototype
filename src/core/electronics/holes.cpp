@@ -68,15 +68,21 @@ private:
         m_holes.all.push_back({.name = std::move(name), .at = at, .group = m_holes.joined.size() - 1});
     }
 
+    /** One board below the other, the first on top. */
     void rows_and_rails(const Pattern &pattern) {
         m_holes.width = pattern.width + (m_layout.type == "buspattern" ? (m_layout.columns - 1) * PITCH : 0);
-        m_holes.height = pattern.height;
+        m_holes.height = pattern.height + ((m_layout.boards - 1) * BOARD_STEP);
+        for (int board = 1; board <= m_layout.boards; ++board)
+            one_board(pattern, board, ((m_layout.boards + 1) / 2.0 - board) * BOARD_STEP);
+    }
+
+    void one_board(const Pattern &pattern, int board, double middle) {
         for (int column = 1; column <= m_layout.columns; ++column)
             for (const int half : {0, 1}) {
                 const int first = half * HALF;
-                begin({.kind = "column", .rail = {}, .column = column, .last_column = column, .row = row_name(first), .last_row = row_name(first + HALF - 1)});
+                begin({.kind = "column", .rail = {}, .column = column, .last_column = column, .row = row_name(first), .last_row = row_name(first + HALF - 1), .board = board});
                 for (int row = first; row < first + HALF; ++row)
-                    add(row_name(row) + std::to_string(column), {across(column), half == 0 ? (row * PITCH) - OUTER_ROW : ((row - HALF) * PITCH) + INNER_ROW});
+                    add(on_board_number(board, row_name(row) + std::to_string(column)), {across(column), middle + (half == 0 ? (row * PITCH) - OUTER_ROW : ((row - HALF) * PITCH) + INNER_ROW)});
             }
         if (pattern.rail == 0)
             return;
@@ -84,9 +90,10 @@ private:
         const std::array<double, RAILS.size()> heights{outer, inner, -inner, -outer}; // as RAILS: red is the lower one of each pair
         const int count = pattern.rail_holes == 0 ? m_layout.columns : pattern.rail_holes;
         for (std::size_t rail = 0; rail < RAILS.size(); ++rail) {
-            begin({.kind = "rail", .rail = std::string(RAILS[rail]), .column = 1, .last_column = count, .row = {}, .last_row = {}});
+            const auto name = on_board_number(board, RAILS[rail]);
+            begin({.kind = "rail", .rail = name, .column = 1, .last_column = count, .row = {}, .last_row = {}, .board = board});
             for (int i = 0; i < count; ++i)
-                add(std::string(RAILS[rail]) + std::to_string(i + 1), {across(pattern.first + i + (pattern.rail_holes == 0 ? 0 : i / RAIL_GROUP)), heights[rail]});
+                add(name + std::to_string(i + 1), {across(pattern.first + i + (pattern.rail_holes == 0 ? 0 : i / RAIL_GROUP)), middle + heights[rail]});
         }
     }
 
@@ -101,7 +108,7 @@ private:
                 auto name = row_name(row) + std::to_string(column);
                 const bool cut = strips && std::ranges::find(m_layout.cuts, name) != m_layout.cuts.end();
                 if (!goes_on || cut)
-                    begin({.kind = strips && !cut ? "strip" : "pad", .rail = {}, .column = column, .last_column = column, .row = row_name(row), .last_row = row_name(row)});
+                    begin({.kind = strips && !cut ? "strip" : "pad", .rail = {}, .column = column, .last_column = column, .row = row_name(row), .last_row = row_name(row), .board = 1});
                 m_holes.joined.back().runs.front().last_column = column;
                 goes_on = strips && !cut;
                 add(std::move(name), {across(column), ((m_layout.rows - 1) / 2.0 - row) * PITCH});
@@ -145,7 +152,25 @@ private:
     Holes m_holes;
 };
 
+/** How many signs at the start of a name are the number of the board and its colon. */
+std::size_t number_length(std::string_view hole) { return hole.size() > 2 && hole[1] == ':' && hole[0] >= '2' && hole[0] <= '9' ? 2 : 0; }
+
 } // namespace
+
+int board_of(std::string_view hole) { return number_length(hole) == 0 ? 1 : hole.front() - '0'; }
+
+std::string_view on_its_board(std::string_view hole) { return hole.substr(number_length(hole)); }
+
+std::string on_board_number(int board, std::string_view hole) { return (board == 1 ? std::string() : std::to_string(board) + ":") + std::string(hole); }
+
+std::vector<std::string> rails_of(const Layout &layout) {
+    std::vector<std::string> result;
+    if (has_rails(layout.type))
+        for (int board = 1; board <= layout.boards; ++board)
+            for (const auto rail : RAILS)
+                result.push_back(on_board_number(board, rail));
+    return result;
+}
 
 std::string row_name(int row) {
     constexpr int letters = 26;
@@ -186,7 +211,7 @@ Holes holes_of(const Layout &layout) {
 std::string rail_of(std::string_view hole) {
     while (!hole.empty() && std::isdigit(static_cast<unsigned char>(hole.back())) != 0)
         hole.remove_suffix(1);
-    return std::ranges::find(RAILS, hole) == RAILS.end() ? std::string() : std::string(hole);
+    return std::ranges::find(RAILS, on_its_board(hole)) == RAILS.end() ? std::string() : std::string(hole);
 }
 
 } // namespace core::electronics

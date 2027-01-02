@@ -76,13 +76,20 @@ struct Layout {
     std::map<std::string, std::string, std::less<>> rails = {}; ///< The ID of the net on each power rail that has one, by its name (holes.h).
     json::Object unknown = {};
     Board board = {}; ///< Of a milled board only.
+    int boards = 1;   ///< Full breadboards beside one another that this layout is made of (R-ELEC-045 C2).
 };
 
 /** The size of a proto board of a type whose size is fixed, as columns and rows of its main field; nothing for other types. */
 std::optional<std::pair<int, int>> fixed_size(std::string_view type);
 
+/** The most full breadboards one layout is made of. */
+inline constexpr int MOST_BOARDS = 4;
+
 /** What people call a layout of a type, such as `Half breadboard`. */
 std::string type_name(std::string_view type);
+
+/** The same for one layout; of several boards, `2 full breadboards`. */
+std::string layout_name(const Layout &layout);
 
 /** Whether a type is a proto board, which counts holes, rather than a milled board, which has a size in mm. */
 bool is_proto_board(std::string_view type);

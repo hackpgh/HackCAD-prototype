@@ -93,6 +93,8 @@ json::Object joined_json(const Model &model, const Holes &holes, const Contents 
             one.emplace("row", json::Value{run.row});
             one.emplace("last_row", json::Value{run.last_row});
         }
+        if (run.board > 1)
+            one.emplace("board", json::Value{double(run.board)});
         runs.push_back({std::move(one)});
     }
     for (const auto &leg : contents.legs[group])
@@ -238,16 +240,15 @@ json::Value read_proto(const Model &model, const json::Value &args) {
         if (auto part = proto_part(model, with_spot(model, holes, placement), at, span_of(model, holes, placement)); part.as<json::Object>())
             parts.push_back(std::move(part));
     }
-    if (has_rails(layout->type))
-        for (const auto rail : RAILS) {
-            const auto net = layout->rails.find(rail);
-            const auto id = net == layout->rails.end() ? std::string() : net->second;
-            rails.push_back({json::Object{{"rail", {std::string(rail)}}, {"net", {id}}, {"shown", {shown(model, id)}}}});
-        }
+    for (const auto &rail : rails_of(*layout)) {
+        const auto net = layout->rails.find(rail);
+        const auto id = net == layout->rails.end() ? std::string() : net->second;
+        rails.push_back({json::Object{{"rail", {rail}}, {"net", {id}}, {"shown", {shown(model, id)}}}});
+    }
     return {json::Object{{"layout", {layout->id}},
                          {"problem", {holes.all.empty() ? "This board has more than " + std::to_string(MOST_PROTO) + " columns or rows, which HackCAD cannot draw." : std::string()}},
                          {"type", {layout->type}},
-                         {"name", {type_name(layout->type)}},
+                         {"name", {layout_name(*layout)}},
                          {"columns", {double(layout->columns)}},
                          {"rows", {double(layout->rows)}},
                          {"width", {holes.width}},

@@ -276,6 +276,22 @@ inline Walk electronics() {
             return commands::make(type, on_board + R"(,"opening":{"feature":")" + body + R"(","path":")" + body + "/region(circle-1)/end+" + features[3]->id + R"(/circle-1/side"}})");
         return commands::make(type, type == "settle_case_links" ? "{}" : on_board + "}");
     });
+    // The circuit as a breadboard and the places of its symbols, after all that goes by the last board.
+    const auto shown = std::make_shared<std::size_t>(0);
+    walk.waiting.emplace_back([cased, shown](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        static constexpr std::array<const char *, 4> VIEWS = {"show_as_breadboard", "move_symbol", "tidy_schematic", "set_symbol_style"};
+        const auto replaced = *json::parse(chosen)->member("type")->as<std::string>();
+        if (*cased < 4 || *shown == VIEWS.size() || !step.types.count(replaced) || waits(replaced))
+            return std::nullopt;
+        const std::string type = VIEWS[(*shown)++];
+        if (type == "move_symbol")
+            return commands::make(type, R"({"part":")" + step.model.netlist->parts.front().designator + R"(","at":[400,400]})");
+        // The template brought a breadboard, which is then drawn again.
+        const auto there = std::ranges::find_if(step.model.layouts, [](const auto &layout) { return layout->type.starts_with("breadboard"); });
+        if (type == "show_as_breadboard" && there != step.model.layouts.end())
+            return commands::make(type, R"({"layout":")" + (*there)->id + "\"}");
+        return commands::make(type, type == "set_symbol_style" ? R"({"style":"iec"})" : "{}");
+    });
     return walk;
 }
 

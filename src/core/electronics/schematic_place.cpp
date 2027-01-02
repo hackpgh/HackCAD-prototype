@@ -17,7 +17,9 @@ namespace {
 constexpr int GAP = 5 * STEP;           ///< Between two areas: room for lines side by side.
 constexpr int LINK = 8;                 ///< A step of a line counts as this many steps of a larger sheet.
 constexpr int BEND = 3, BEHIND = 6;     ///< In steps of a line: one that is not straight, and one that must go round a part.
-constexpr int WRONG_WAY = 6;            ///< For a quarter that a ground pin is turned from down, or a supply pin from up.
+constexpr int WRONG_WAY = 6;            ///< For a ground pin that points to the side and not down, or a supply pin that does and not up,
+constexpr int NO_ROOM = 18;             ///< one without the room for its sign there, which gets a flag,
+constexpr int OPPOSITE = 24;            ///< and one that points the other way.
 constexpr int UPRIGHT = 4;              ///< For a part that stands without a reason.
 constexpr int ROW_WIDTH = 12000;        ///< Of the rows of parts after MOST_ARRANGED.
 
@@ -48,8 +50,6 @@ int cost_of(At from, Way way, const Target &target) {
     return dx + dy + (dx != 0 && dy != 0 ? BEND : 0) + behind(from, way, target.at) + behind(target.at, target.way, from);
 }
 
-int size_of(const Box &box) { return std::max(2 * (box.right - box.left), 3 * (box.bottom - box.top)) / STEP; }
-
 /** How badly the pins on supply and ground of a shape point. */
 int turned_wrong(const Shape &shape, const std::vector<std::string> &roles) {
     int cost = 0;
@@ -61,7 +61,7 @@ int turned_wrong(const Shape &shape, const std::vector<std::string> &roles) {
         any = true;
         const auto right_way = ground ? Way::down : Way::up;
         const auto way = shape.pins[i].way;
-        cost += way == right_way ? 0 : along(way).y == 0 ? WRONG_WAY : 2 * WRONG_WAY;
+        cost += way == right_way ? 0 : !is_level(way) ? OPPOSITE : shape.pins[i].bent ? WRONG_WAY : NO_ROOM;
     }
     return any ? cost : shape.turn % 2 == 1 ? UPRIGHT : 0;
 }
@@ -71,20 +71,42 @@ class Placer {
     Placer(const Wanted &wanted, const std::function<bool()> &stop) : m_wanted(wanted), m_stop(stop) {}
 
     std::vector<Shape> all() {
-        for (std::size_t part = 0; part < m_wanted.shapes.size(); ++part) {
+        const auto count = m_wanted.shapes.size();
+        m_done.resize(count);
+        m_there.assign(count, false);
+        for (std::size_t part = 0; part < count; ++part)
+            if (const auto &kept = m_wanted.kept[part])
+                put_where_kept(part, *kept);
+        std::vector<std::size_t> order{m_wanted.controller};
+        order.insert(order.end(), m_wanted.order.begin(), m_wanted.order.end());
+        for (const auto part : order) {
+            if (part == NO_PART || m_there[part])
+                continue;
             if (m_stop && m_stop())
-                break;
+                return {};
             if (part < MOST_ARRANGED)
                 arrange(part);
-            else
-                put_in_row(part);
         }
+        for (auto part = MOST_ARRANGED; part < count; ++part)
+            put_in_row(part);
         return std::move(m_done);
     }
 
   private:
-    void put(const Shape &shape, At at) {
+    /** Twice as wide as from the controller to the far edge, so that it stays in the middle; else just as wide as the box. */
+    [[nodiscard]] int size_of(const Box &box) const {
+        int wide = box.right - box.left;
+        if (m_wanted.controller != NO_PART && m_there[m_wanted.controller]) {
+            const auto &body = m_done[m_wanted.controller].body;
+            const int middle = (body.left + body.right) / 2;
+            wide = 2 * std::max(middle - box.left, box.right - middle);
+        }
+        return std::max(2 * wide, 3 * (box.bottom - box.top)) / STEP;
+    }
+
+    void put(std::size_t part, const Shape &shape, At at) {
         auto one = shape;
+        one.at = at;
         one.body = moved(one.body, at);
         one.area = moved(one.area, at);
         for (auto &pin : one.pins)
@@ -93,8 +115,27 @@ class Placer {
             move(stroke, at);
         for (auto &text : one.texts)
             text.box = moved(text.box, at);
-        m_bounds = m_done.empty() ? one.area : around(m_bounds, one.area);
-        m_done.push_back(std::move(one));
+        m_bounds = m_count == 0 ? one.area : around(m_bounds, one.area);
+        m_done[part] = std::move(one);
+        m_there[part] = true;
+        ++m_count;
+    }
+
+    /** Where a member put it; further down when a part there takes more room than it did, as one with a longer name. */
+    void put_where_kept(std::size_t part, const Kept &kept) {
+        const auto &shapes = m_wanted.shapes[part];
+        const auto found = std::ranges::find(shapes, kept.turn, &Shape::turn);
+        const auto &shape = found == shapes.end() ? shapes.front() : *found;
+        At at = kept.at;
+        const auto taken = [&] {
+            for (std::size_t other = 0; other < part; ++other)
+                if (m_there[other] && too_close(m_done[other].area, moved(shape.area, at)))
+                    return true;
+            return false;
+        };
+        while (taken())
+            at.y += STEP;
+        put(part, shape, at);
     }
 
     void put_in_row(std::size_t part) {
@@ -106,7 +147,7 @@ class Placer {
         }
         const At at{m_row->x - shape.area.left, m_row->y - shape.area.top};
         m_row->x += shape.area.right - shape.area.left + GAP;
-        put(shape, at);
+        put(part, shape, at);
     }
 
     std::vector<Pull> pulls_on(std::size_t part) const {
@@ -117,7 +158,7 @@ class Placer {
                 continue;
             Pull pull{.pin = pin, .targets = {}};
             for (const auto &other : m_wanted.pins[nets[pin]])
-                if (other.part < part) {
+                if (m_there[other.part]) {
                     const auto &there = m_done[other.part];
                     pull.targets.push_back({exit_of(there.area, there.pins[other.pin]), there.pins[other.pin].way});
                 }
@@ -131,7 +172,10 @@ class Placer {
     /** The heights at which the part can touch another, stand in line with one, or have a straight line. */
     std::set<int> rows_for(const Shape &shape, const std::vector<Pull> &pulls) const {
         std::set<int> rows;
-        for (const auto &one : m_done) {
+        for (std::size_t part = 0; part < m_done.size(); ++part) {
+            if (!m_there[part])
+                continue;
+            const auto &one = m_done[part];
             rows.insert(one.area.bottom + GAP - shape.area.top);
             rows.insert(one.area.top - GAP - shape.area.bottom);
             rows.insert(one.area.top - shape.area.top);
@@ -143,29 +187,36 @@ class Placer {
     }
 
     /** The places across at one height that are free: next to other parts, and those with a straight line. */
-    std::vector<int> free_in_row(const Shape &shape, const std::vector<Pull> &pulls, int y) const {
+    std::vector<int> free_in_row(const Shape &shape, int side, const std::vector<Pull> &pulls, int y) const {
         std::vector<Span> taken;
-        for (const auto &one : m_done)
-            if (shape.area.top + y < one.area.bottom + GAP && one.area.top - GAP < shape.area.bottom + y)
+        for (std::size_t part = 0; part < m_done.size(); ++part)
+            if (const auto &one = m_done[part]; m_there[part] && shape.area.top + y < one.area.bottom + GAP && one.area.top - GAP < shape.area.bottom + y)
                 taken.push_back({one.area.left - GAP - shape.area.right, one.area.right + GAP - shape.area.left});
         std::set<int> wanted{m_bounds.left - shape.area.left};
         for (const auto &one : taken)
             wanted.insert({one.from, one.to});
+        int least = std::numeric_limits<int>::min(), most = std::numeric_limits<int>::max();
+        if (side != 0 && m_wanted.controller != NO_PART && m_there[m_wanted.controller]) {
+            const auto &middle = m_done[m_wanted.controller].area;
+            int &limit = side < 0 ? most : least;
+            limit = side < 0 ? middle.left - GAP - shape.area.right : middle.right + GAP - shape.area.left;
+            wanted.insert(limit);
+        }
         for (const auto &pull : pulls)
             for (const auto &target : pull.targets)
                 wanted.insert(target.at.x - exit_of(shape.area, shape.pins[pull.pin]).x);
         std::vector<int> free;
         for (const int x : wanted)
-            if (std::ranges::none_of(taken, [&](const Span &one) { return one.from < x && x < one.to; }))
+            if (least <= x && x <= most && std::ranges::none_of(taken, [&](const Span &one) { return one.from < x && x < one.to; }))
                 free.push_back(x);
         return free;
     }
 
     void arrange(std::size_t part) {
         const auto &shapes = m_wanted.shapes[part];
-        if (m_done.empty()) {
+        if (m_count == 0) {
             const auto best = std::ranges::min_element(shapes, {}, [&](const Shape &shape) { return turned_wrong(shape, m_wanted.roles[part]); });
-            put(*best, {});
+            put(part, *best, {});
             return;
         }
         const auto pulls = pulls_on(part);
@@ -192,7 +243,7 @@ class Placer {
             for (const auto &[at_least, y] : rows) {
                 if (at_least >= least)
                     break;
-                for (const int x : free_in_row(shape, pulls, y)) {
+                for (const int x : free_in_row(shape, m_wanted.side[part], pulls, y)) {
                     int cost = fixed + size_of(around(m_bounds, moved(shape.area, {x, y}))) - size;
                     for (const auto &pull : pulls) {
                         const auto &pin = shape.pins[pull.pin];
@@ -210,12 +261,14 @@ class Placer {
                 }
             }
         }
-        put(*best, best_at); // there is one always: below all others
+        put(part, *best, best_at); // there is one always: beside all others
     }
 
     const Wanted &m_wanted;
     const std::function<bool()> &m_stop;
-    std::vector<Shape> m_done;
+    std::vector<Shape> m_done; ///< By part,
+    std::vector<bool> m_there; ///< of those that have their places.
+    std::size_t m_count = 0;
     Box m_bounds;
     std::optional<At> m_row;
     int m_first_width = 0;

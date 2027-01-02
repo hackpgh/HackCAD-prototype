@@ -24,7 +24,7 @@ namespace core::electronics {
 /** A pin in a hole, or a hole of a power rail that carries a net. */
 struct Terminal {
     std::string pin;  ///< Such as `U1.D2`; empty for a rail.
-    std::string rail; ///< One of RAILS; empty for a pin.
+    std::string rail; ///< One of rails_of(); empty for a pin.
     std::string hole;
     kernel::Point2 at;
     std::size_t group = 0; ///< In Wiring::bare.
