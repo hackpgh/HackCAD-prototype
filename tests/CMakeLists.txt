@@ -124,6 +124,19 @@ target_include_directories(circuit_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${
 target_link_libraries(circuit_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(circuit_tests)
 
+# The auto-placement spike (R-ELEC-019): an experiment that the app does not have. Its tests, and the program that is run by hand.
+add_library(auto_place STATIC EXCLUDE_FROM_ALL spikes/auto_place/bench.cpp spikes/auto_place/bench.h spikes/auto_place/boards.cpp spikes/auto_place/boards.h
+    spikes/auto_place/connect.cpp spikes/auto_place/connect.h spikes/auto_place/measure.cpp spikes/auto_place/measure.h spikes/auto_place/picture.cpp
+    spikes/auto_place/picture.h spikes/auto_place/place.cpp spikes/auto_place/place.h spikes/auto_place/report.cpp spikes/auto_place/report.h
+    spikes/auto_place/walk.cpp spikes/auto_place/walk.h)
+target_include_directories(auto_place PUBLIC "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
+target_link_libraries(auto_place PUBLIC hackcad_core PRIVATE hackcad_warnings)
+add_executable(auto_place_spike EXCLUDE_FROM_ALL spikes/auto_place/main.cpp)
+target_link_libraries(auto_place_spike PRIVATE auto_place hackcad_warnings)
+add_executable(auto_place_tests spikes/auto_place/auto_place_test.cpp)
+target_link_libraries(auto_place_tests PRIVATE auto_place hackcad_warnings)
+hackcad_add_core_tests(auto_place_tests)
+
 # Boards of KiCad that a project links to (R-ELEC-020 to R-ELEC-022), on files written by the tests themselves.
 add_executable(kicad_tests core/kicad/kicad_board.h core/kicad/kicad_read_test.cpp core/kicad/linked_board_test.cpp core/kicad/linked_file_test.cpp core/kicad/linked_text.h core/kicad/linked_work.h core/kicad/step_board_test.cpp)
 target_include_directories(kicad_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tests")
