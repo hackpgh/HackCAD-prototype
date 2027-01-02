@@ -68,6 +68,8 @@ The two halves of a breadboard are 7.62 mm apart (from row e to row f), so a chi
 
 A project can hold several layouts of the same circuit. Each has its own placements and wires, and each starts with the circuit's parts listed under Parts to place. On a new breadboard the top + rail takes the main supply net and the top − rail the main ground net, when the circuit has them. Other rails have no net until a leg with a net is put into them or the member picks one under Power rails in the panel. A board that is added before the circuit has nets starts without them, and they are not filled in later. A proto board can be deleted; the circuit stays.
 
+A layout that is made by Show as breadboard (R-ELEC-045) can be two to four full breadboards, one below the other. They are one layout, but no hole of one is joined to a hole of another. The Add board dialog offers single boards only.
+
 **Rationale.** The map of joined holes is what makes the shorted-part warning, the hover help and the count of open connections possible. The breadboards are those of BusBoard Prototype Systems, from its data sheets BB830 Rev 7, BB400 Rev 7 and BB170 Rev 4.00 (checked 2026-12-28): hole counts, the place of the rail holes and rails that run through from end to end. The BB830 sheet gives no size in millimetres; 165.1 × 52.7 mm is measured from its drawing. Other makers split the rails of a full board in the middle; on such a board the two halves need a wire that HackCAD does not ask for. The bus-pattern board follows the data sheet SB400 Rev 4.00, without its two extra rails and the pads along its centre line. Perfboard and stripboard have the size of their holes, columns × rows × 2.54 mm. The size limits and the 24 × 18 start size are our own.
 
 **Verification.** Core tests count holes and groups for each type and check spacing. A shell test adds a half breadboard through the dialog as in step 1 of the night light tutorial.
@@ -109,7 +111,7 @@ Three limits are known. Holes under the body of a part are not blocked, only the
 
 A tooltip says which holes these are and what is plugged into them: "Column 19, rows f–j: LDR1 leg, R2 leg". If the holes belong to a net, its name is added. Moving to a hole with the arrow keys gives the same text to a screen reader.
 
-On a stripboard and a perfboard the words are "Strip c, columns 1–24" and "Hole c4". The holes of a rail are counted along the rail, so "−16" is the sixteenth hole and not column 16. Cuts, bridges and wires are counted, whether drawn in the app or held by a project file.
+On a stripboard and a perfboard the words are "Strip c, columns 1–24" and "Hole c4". The holes of a rail are counted along the rail, so "−16" is the sixteenth hole and not column 16. On a layout of several breadboards the words end with the number of the board, such as "of board 2". Cuts, bridges and wires are counted, whether drawn in the app or held by a project file.
 
 **Rationale.** The proposals call this the most useful single aid for breadboard work (SRC-28#p10): members see how a breadboard is wired inside without having to learn it first.
 
@@ -893,13 +895,15 @@ The move itself is never blocked. As long as an overlap remains, the board canno
 
 **Requires:** R-ELEC-007, R-ELEC-014
 
-**Requirement.** Any board can be shown as a breadboard. HackCAD places the circuit's parts on a half breadboard (or a full one, or several, if they do not fit) and adds wires until every connection is made. Chips and controller boards sit across the channel, and the main supply and ground use the top rails. All positions follow the normal rules for placing parts.
+**Requirement.** Any board can be shown as a breadboard. HackCAD places the circuit's parts on a half breadboard (or a full one, or two to four full ones in one layout, if they do not fit) and adds wires until every connection is made. Chips and controller boards sit across the channel, and the main supply and ground use the top rails. All positions follow the normal rules for placing parts.
 
-The picture is kept with the project and can be tidied like any breadboard. Making it changes neither the board nor the circuit. Parts that cannot go on a breadboard, such as surface-mounted ones, are listed. If the project already has a breadboard, that one is opened; drawing it again needs a confirmation.
+The breadboard is a layout of its own. It is kept with the project, can be changed like any breadboard, and does not follow later changes of the board it was made from; the app says so in the line under it. Making it changes neither the board nor the circuit. Parts that cannot go on a breadboard are listed under Not shown here, each with the reason: soldered onto a surface, wires in place of legs, legs off the grid of 2.54 mm such as plugs with a pitch of 2 mm, too wide to reach the holes beside them, or no room.
 
-**Rationale.** Members who cannot read a schematic always have a version they recognise (SRC-28#p12). A jumper on the board is only a connection here. The limit of four breadboards is assumed.
+The breadboard is worked out beside the window, which stays usable. Stop or Esc ends it, and then nothing has changed. The same circuit gives the same breadboard on every computer. If the finished layout would join two nets or leave one open, HackCAD says so and keeps nothing, or counts what is open. If the project already has a breadboard, that one is opened; drawing it again needs a confirmation, replaces it in its place and is one step to undo.
 
-**Verification.** Core tests make breadboards for both tutorial circuits and count open connections. A shell test uses it from a project that started with a board.
+**Rationale.** Members who cannot read a schematic always have a version they recognise (SRC-28#p12). A jumper on the board is only a connection here. The limit of four breadboards is assumed. The rails of many full breadboards are parted in the middle. On every rail of a full board that carries a net HackCAD adds a short wire from hole 25 to hole 26 of the rail, which does no harm on a board with rails that run through.
+
+**Verification.** Core tests make breadboards for the night light, a larger circuit and circuits at random, and a walk of their own over holes, rails, legs and wires compares each with its netlist, also with parted rails. A shell test uses it from a project that started with a board.
 
 ---
 
@@ -907,17 +911,19 @@ The picture is kept with the project and can be tidied like any breadboard. Maki
 
 **Requires:** R-ELEC-015
 
-**Requirement.** The schematic gets a proper layout: supply at the top, ground at the bottom, the controller in the middle with its pins grouped by function, inputs on its left and outputs on its right. Lines that would be long or cross many others are replaced by matching net labels.
+**Requirement.** The schematic gets a proper layout: supply at the top, ground at the bottom, the controller in the middle with its pins grouped by function, inputs on its left and outputs on its right. Lines that would be long or cross many others are replaced by matching net labels. In a small drawing a line of up to 30 steps stays, because it is easier to follow than two labels.
 
-Symbols can be moved and turned to tidy the drawing, and their lines follow. The positions are kept in the project, and nothing that happens on a board or breadboard disturbs them. Tidy layout starts over, after a question.
+Symbols can be moved and turned, with the mouse or with the arrow keys and R, and their lines follow. From the first move on the positions of all symbols are kept in the project, and nothing that happens on a board or breadboard disturbs them. Until then the drawing is worked out from the circuit each time, so a new connection to the controller can arrange it anew. Controllers and other boxes can be moved but not turned. A symbol cannot be put on or close to another one. Tidy layout starts over, after a question.
 
-Symbols are ANSI to start with, as used in the US. IEC symbols can be chosen for the project; R1 then changes from a zigzag to a box.
+Symbols are ANSI to start with, as used in the US. IEC symbols can be chosen for the project; R1 then changes from a zigzag to a box. Parts without a symbol of their own are a box with named pins in both styles.
+
+A circuit of more than 500 parts is too large for a drawing that can be read at a glance. The parts after the 500th stand in rows, with net labels only, and no symbol of it can be moved. Tidy layout works beside the window and can be stopped.
 
 Connections still cannot be changed here. Printing and exporting the schematic come after 1.0.
 
-**Rationale.** This completes the first drawing of R-ELEC-015. The schematic is generated from nets, so moving a symbol is only a matter of looks (SRC-28#p15). When a line becomes a label is assumed.
+**Rationale.** This completes the first drawing of R-ELEC-015. The schematic is generated from nets, so moving a symbol is only a matter of looks (SRC-28#p15). When a line becomes a label is assumed, and so is the limit of 500 parts. The ANSI shapes follow IEEE Std 315-1975 by way of redrawings that name clause and page (checked 2026-12-30). IEC 60617 itself was not read: the IEC shapes follow the symbol library of KiCad 10.0.9, pictures on Wikimedia Commons and the numbers listed by the German Wikipedia (checked 2027-01-01). Not confirmed are the sign for pushing at a button, the number of the motor symbol and the second contact of the change-over switch in IEC, and in ANSI the motor, the supply bar and the flag of a net.
 
-**Verification.** Core tests check the order of symbols and that positions persist. A shell test moves a symbol and changes the style.
+**Verification.** Core tests check the order of symbols, that positions persist, and with positions at random that no line touches one of another net. A shell test moves a symbol and changes the style.
 
 ---
 

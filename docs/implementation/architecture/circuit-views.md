@@ -4,8 +4,8 @@ title: Three views of the circuit and the schematic
 
 # Three views of the circuit and the schematic
 
-How Board, Breadboard and Schematic show one circuit, how a click goes across them, and how the schematic is drawn, as the code on `main` is built (#128).
-It implements R-ELEC-014 (three views of one netlist) and R-ELEC-015 (first schematic) on the pages SCR-ELEC-01 to SCR-ELEC-03, for A-ELEC-1 and UXR-ELEC-001.
+How Board, Breadboard and Schematic show one circuit, how a click goes across them, and how the schematic is drawn, as the code on `main` is built (#128, #133).
+It implements R-ELEC-014 (three views of one netlist), R-ELEC-015 (first schematic) and R-ELEC-046 (layout, moving and styles of its symbols) on the pages SCR-ELEC-01 to SCR-ELEC-03, for A-ELEC-1 and UXR-ELEC-001.
 [The project netlist](electronics.md) is the only truth. No view keeps a copy: each is read again from the core when the project changes.
 
 ## What a member can do
@@ -16,11 +16,18 @@ It implements R-ELEC-014 (three views of one netlist) and R-ELEC-015 (first sche
   and says when a board does not have it: "Board: D1 is not on this board". Esc takes the light away.
 - A view without a board of its kind offers **Add board**.
 - What a board still lacks is a dashed line. Copper or a wire that joins what the circuit keeps apart has a red outline and the words "Extra connection". Nothing is rewired by itself.
-- The **schematic** can be read, moved and zoomed, not changed. A key or a tool that would change it says where to do it instead. Tab goes from part to part and reads it aloud.
+- The connections of the **schematic** cannot be changed there. A key or a tool that would change them says where to do it instead. Tab goes from part to part and reads it aloud.
+- **Symbols can be moved**: drag one, or choose it and press the arrow keys; **R** turns it. Its lines are dashed while it is in the hand and are drawn anew when it is let go. It cannot be put on another symbol.
+  Each move is one undo step and changes nothing in the circuit.
+- **Symbols** in the strip above the schematic chooses ANSI or IEC for the project. **Tidy layout** arranges every symbol anew after "This moves symbols you placed."; Undo brings the old places back.
+- **Show as breadboard** draws a breadboard from the circuit: [Show as breadboard](show-as-breadboard.md).
+- A body chosen in the 3D view is lit in the views of the circuit when it is a part of the circuit. The other way round, a part chosen in a circuit view does not select its body.
 
 ## Limits
 
-- Symbols cannot be moved, and there is no choice of IEC symbols and no Tidy layout (R-ELEC-046, #133). "Show as breadboard" is not offered yet (R-ELEC-045, #133).
+- Until a symbol is moved or Tidy layout is used, the drawing is worked out anew with each change of the circuit. Joining a part to the controller or adding the first controller can then arrange it anew.
+  After that every symbol stays, and HackCAD places only parts that are added later.
+- Controllers and other boxes can be moved but not turned. In a circuit of more than 500 parts no symbol can be moved.
 - Which board of a kind was open last is remembered until the project is closed; after that the newest is shown.
 - Placing a part while the schematic is shown brings the last board back. The pin map can be opened from the schematic: it is a tool of its own that changes the circuit.
 - The drawing is not printed or exported.
@@ -54,12 +61,21 @@ circuit:
 
 ### Where things go
 
-- A part takes its place among the parts before it in the netlist, near those it is connected to. So a part that is added moves none. Taking one connection away moved 14 % of the parts on
-  average in random circuits. A name longer than five letters on a pin that had none can make the room of a part wider and move parts near it.
+- Places that a member gave come first and are never changed. Then comes the controller, in the middle: the first part that the library knows as a controller. Parts that drive it, such as buttons and
+  sensors, go to its left; parts that it drives, such as LEDs and motors, to its right. A part that says nothing of itself, such as a resistor, goes to the side of what it is joined to.
+- The pins of the controller are in groups: power on top, ground below, analog, digital and bus at the sides, and "Other" for the rest.
+- Ground signs point down and supply signs up where there is room; otherwise the pin has a flag with the name.
+- A part takes its place among the parts before it in the netlist, near those it is connected to. So a part that is added without connections moves none.
 - All sums are in whole units and every choice between equals has a fixed order, so the drawing is the same on every system. A test holds one drawing to a fixed sum.
 - A supply and a ground are never lines: each pin has its own mark. A net of 2 to 8 pins is drawn as lines when a way of reasonable length is found for all of it, otherwise every pin has a
-  flag with the name.
-- After 500 parts the rest stand in rows with names only. A circuit of more than 100,000 pins is not drawn, and a sentence says so. 200 parts took 66 ms and 3000 took 113 ms on one Mac.
+  flag with the name. A line also becomes names when it would cross more than 3 others, or be longer than both half the drawing and 30 steps.
+- After 500 parts the rest stand in rows with names only. A circuit of more than 100,000 pins is not drawn, and a sentence says so. 200 parts took 72 ms and 3000 took 167 ms on one Mac.
+- Tidy layout and moves are worked out beside the window. Stop or Esc ends them, and nothing has changed then.
+
+### What the project keeps
+
+The member `schematic` of the document holds the style and, by designator, the place of each symbol in steps of 2.54 mm and its turn in quarters (`schematic_kept.h`). No connection is in it, so an old place can
+never make the drawing say something else than the circuit. The commands are `move_symbol`, `tidy_schematic` and `set_symbol_style`.
 
 ## Symbols and their source
 
@@ -82,6 +98,21 @@ standard as inactive since 2019-11-07, without a replacement, according to [Wiki
 **Not confirmed** in these sources, and drawn as is usual: the circle with an M for a motor, the bar of a supply, the dashed frame of the housing of a potentiometer, the shape of the flag
 round the name of a net, and the size of a dot.
 
+### IEC symbols
+
+IEC 60617 itself was not read. The shapes follow the symbol library of KiCad 10.0.9 (`Device.kicad_symdir` in [kicad-symbols](https://gitlab.com/kicad/libraries/kicad-symbols)) and pictures of contacts on Wikimedia
+Commons. The numbers are those in the [list of the German Wikipedia](<https://de.wikipedia.org/wiki/Liste_der_Schaltzeichen_(Elektrik/Elektronik)>), an article marked there as lacking references (all checked 2027-01-01).
+
+| Drawn | Number |
+|---|---|
+| Resistor: a box | 04-01-01 |
+| Potentiometer: a box with a sliding contact | 04-01-07 |
+| Photoresistor: a box with two arrows | 05-06-01 |
+| LED | 05-03-02 |
+
+**Not confirmed**: the sign for pushing at a button, the number of the motor symbol, and the second contact of the changeover switch, which is drawn as in ANSI. Parts without a symbol are the same box in both styles.
+Both styles take the same room and have their leads at the same places, so changing the style moves nothing.
+
 A part of the library names its symbol in `electronic.symbol`. A part without one is a box with its pins by name.
 
 ## Differences between boards
@@ -96,8 +127,9 @@ A part of the library names its symbol in `electronic.symbol`. A part without on
 | Test | What it proves |
 |---|---|
 | `tests/core/schematic_test.cpp` | R-ELEC-015 TC-1 and TC-2; the rules above on 300 random circuits; 200 parts and the largest circuits |
+| `tests/core/schematic_layout_test.cpp` | R-ELEC-046 TC-1 and TC-2, and the styles; the same rules with places at random |
 | `tests/core/view_differences_test.cpp` | R-ELEC-014 TC-1; a trace that outlives its net |
-| `tests/shell/viewport_circuit_views_test.cpp` | R-ELEC-014 TC-2 and R-ELEC-015 TC-3 with the mouse and keyboard, at 100 and 200 percent |
+| `tests/shell/viewport_circuit_views_test.cpp` | R-ELEC-014 TC-2, R-ELEC-015 TC-3, R-ELEC-045 TC-3 and R-ELEC-046 TC-3 with the mouse and keyboard, at 100 and 200 percent |
 | `tests/shell/screens/elec_schematic.cpp` | The clauses of SCR-ELEC-03 |
 
 ## Revision history
@@ -105,3 +137,4 @@ A part of the library names its symbol in `electronic.symbol`. A part without on
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The page: the switcher, Split, the light across views, the schematic with its symbols and rules, extra copper (#128) |
+| 2 | 2027-01-02 | Moving and turning symbols, the layout round the controller, Tidy layout, ANSI and IEC, Show as breadboard (#133) |

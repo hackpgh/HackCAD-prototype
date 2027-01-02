@@ -75,6 +75,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Promote and jumpers](architecture/promote-and-jumpers.md)
 - [Route assist and the ready game controller](architecture/route-assist.md)
 - [Breadboards and other proto boards](architecture/proto-boards.md)
+- [Show as breadboard](architecture/show-as-breadboard.md)
 - [The wiring list and the pin map](architecture/wiring.md)
 - [Electronics modules and the mounting plate](architecture/electronics-modules.md)
 - [A case around a board](architecture/enclosures.md)

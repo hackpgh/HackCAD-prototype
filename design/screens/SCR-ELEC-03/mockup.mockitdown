@@ -3,7 +3,7 @@ import "hackcad/shell"
 import "hackcad/elec"
 @Screen(title: "night-light — HackCAD", id: "SCR-ELEC-03", device: .wide)
 
-AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Click a part or a line to light it up in every view. Drag the paper to move it, turn the wheel to zoom") tools: {
+AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Drag the part or press an arrow key to move it, press R to turn it. Its lines follow, and the circuit stays the same") tools: {
   ToolSets()
   Separator()
   ToolButton("Board"); ToolButton("Place part"); ToolButton("Wire"); ToolButton("Promote ▾"); ToolButton("Design check"); ToolButton("Build sheet")
@@ -31,7 +31,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
       ToolButton("Split ▾")
       Spacer()
       PushButton("Back to 3D")
-      Label("Symbol style:"); ComboBox(items: ["ANSI", "IEC"], currentText: "ANSI").frame(width: 80).id("E4"); Callout(4)
+      Label("Symbols"); ComboBox(items: ["ANSI", "IEC"], currentText: "ANSI").frame(width: 80).id("E4"); Callout(4)
       ToolButton("Tidy layout").border(.separator).id("E5"); Callout(5)
       ToolButton("☰", checked: true)
     }

@@ -151,9 +151,9 @@ SCR-CAM-04 | screens | active | pending r5 | - | Setup sheet
 SCR-CAM-05 | screens | active | pending r10 | - | Board milling
 SCR-CAM-06 | screens | active | pending r3 | - | Tool library
 SCR-DRAW-01 | screens | active | 0.17.4 r12 | - | Drawing workspace
-SCR-ELEC-01 | screens | active | pending r9 | - | Breadboard view
+SCR-ELEC-01 | screens | active | pending r11 | - | Breadboard view
 SCR-ELEC-02 | screens | active | pending r11 | - | Board view
-SCR-ELEC-03 | screens | active | pending r2 | - | Schematic view
+SCR-ELEC-03 | screens | active | pending r4 | - | Schematic view
 SCR-ELEC-04 | screens | active | pending r4 | - | Linked board panel
 SCR-ELEC-05 | screens | active | 0.4.0 r1 | - | Layout result card and fix chip
 SCR-ELEC-06 | screens | active | pending r5 | - | Wiring list

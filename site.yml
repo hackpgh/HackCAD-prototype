@@ -171,6 +171,7 @@ nav:
       - Promote and jumpers: implementation/architecture/promote-and-jumpers.md
       - Route assist and the ready game controller: implementation/architecture/route-assist.md
       - Breadboards and other proto boards: implementation/architecture/proto-boards.md
+      - Show as breadboard: implementation/architecture/show-as-breadboard.md
       - The wiring list and the pin map: implementation/architecture/wiring.md
       - Electronics modules and the mounting plate: implementation/architecture/electronics-modules.md
       - A case around a board: implementation/architecture/enclosures.md

@@ -3,7 +3,7 @@ id: R-ELEC-005
 title: Joined holes shown on hover
 status: active
 version: pending
-rev: 2
+rev: 3
 page: REQ.ELEC
 slot: reqs
 order: 5
@@ -11,7 +11,7 @@ source: [F-ELEC-3.C5, F-ELEC-3.AC4, SRC-28#p10]
 requires: [R-ELEC-004]
 constrained_by: [A-ELEC-1, A-REND-1, A-UI-1]
 design: [SCR-ELEC-01.E5, SCR-ELEC-01.A1]
-hash: dfb1cda6487f
+hash: 12d2bd12b831
 pins: [specification@0.21.3]
 refs: [A-ELEC-1, A-REND-1, A-UI-1]
 ---

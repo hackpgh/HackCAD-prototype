@@ -31,6 +31,7 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
   VBoxLayout(spacing: 0) {
     ViewStrip {
       ViewSwitcher(view: "Breadboard").id("E1"); Callout(1)
+      PushButton("Draw again…").id("E19"); Callout(19)
       PushButton("Fit"); PushButton("Back to 3D").id("E16"); Callout(16)
       ToolButton("Wire", checked: true).border(.separator).id("E12"); Callout(12)
       ToolButton("Promote ▾").border(.separator).id("E10"); Callout(10)
@@ -93,6 +94,25 @@ AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected
     }
     .id("E17")
     HBoxLayout { PushButton("Delete this board").id("E18"); Callout(18) }
+  }
+  OtherState(when: "Drawn from a circuit with a part that no breadboard takes", width: 300) {
+    VBoxLayout(spacing: 4) {
+      HBoxLayout { Callout(20); Label("Not shown here").bold() }
+      ListWidget { ListWidgetItem("J1 is soldered onto the surface of a board and has no legs for holes.") }.frame(height: 44)
+    }
+    .id("E20")
+  }
+  OtherState(when: "The circuit is only on a milled board yet", width: 420) {
+    VBoxLayout(spacing: 4) {
+      Label("There is no breadboard or proto board yet.")
+      HBoxLayout { PushButton("Add board"); PushButton("Show as breadboard"); Spacer() }
+    }
+  }
+  OtherState(when: "Draw again… was clicked", width: 560) {
+    VBoxLayout(spacing: 4) {
+      Label("Draw this breadboard again? The parts and wires on it are replaced, also those you placed or moved. Undo brings them back.")
+      HBoxLayout { PushButton("Draw again"); PushButton("Keep it"); Spacer() }
+    }
   }
   OtherState(when: "A wire is selected", width: 260) {
     VBoxLayout(spacing: 4) { Label("Wire a18 to a5 · flat jumper · 1.3 in · D2"); HBoxLayout { PushButton("Delete the wire"); Spacer() } }

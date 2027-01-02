@@ -35,6 +35,7 @@ page, its panel and the library parts are those of [circuit boards](circuit-boar
 - Taking a wire away leaves its connection open. **Remove the connection too** takes it out of the circuit.
 - **Power rails** in the panel gives each rail a net. **Delete this board** takes the board away; the circuit stays.
 - **Promote** makes a milled board or a perfboard of it, with the parts in the same arrangement ([Promote and jumpers](promote-and-jumpers.md)).
+- **Show as breadboard** goes the other way and draws a breadboard from the circuit ([Show as breadboard](show-as-breadboard.md)).
 
 A project can have several boards of the same circuit. A part that is new is added to the circuit, so it shows up as "not on the board yet" on the others.
 
@@ -170,3 +171,4 @@ With 30 parts and 60 connections on a board, working out the view after a wire t
 | 2 | 2026-12-30 | Wires, solder bridges, strip cuts, the underside, open and extra connections, and the next connection (#127) |
 | 3 | 2026-12-30 | The switcher over the board (#128) |
 | 4 | 2027-01-01 | Promote (#129) |
+| 5 | 2027-01-02 | Show as breadboard, on [its own page](show-as-breadboard.md) (#133) |
