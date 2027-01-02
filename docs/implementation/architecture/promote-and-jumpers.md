@@ -114,7 +114,7 @@ holes, so 0.1 in is too short and 0.3 in is more than needed.
 
 ## Known limits
 
-- Nothing lays out the board by itself (#131): connections start open, and parts can overlap after they were drawn together. The design check names them.
+- Nothing lays out the board by itself (#131). [An experiment](auto-placement-spike.md) shows that it can work. Connections start open, and parts can overlap after they were drawn together. The design check names them.
 - An overlap cannot be selected to make a jumper of it (#132). The trace or the connection can.
 - A jumper cannot be dragged. Delete it and add it elsewhere.
 - Clicking a jumper in the model tree opens its board and does not select the jumper.
@@ -136,3 +136,4 @@ holes, so 0.1 in is too short and 0.3 in is more than needed.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2027-01-01 | The page: a breadboard promoted to a board, and jumpers (#129) |
+| 2 | 2027-01-02 | Link to the experiment with automatic placement (#130) |
