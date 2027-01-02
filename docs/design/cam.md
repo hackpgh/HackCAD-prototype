@@ -1369,7 +1369,9 @@ A board drawn in another program becomes a part with copper on it, and a job in 
 
 **What cannot be read is said.** Copper that HackCAD does not read would be cut away. So E3 names what a file has beyond filled shapes and lines, and stops the job when that may be copper, such as a hatch or a clip path. It also names every hole without copper, and says when a bottom fits the holes both ways. Then only the member can compare E5 with the drawing.
 
-The files stay as they are: the project keeps what was read. A changed file is imported again as a new board.
+A file can draw a hole as a ring with a wide line. Then nobody but the member knows which edge of the line is the hole, so a list stands below the file with the question, and the findings name the first ring with its three sizes. The list is not there when the lines are thin.
+
+The files stay as they are: the project keeps what was read. A changed file is imported again as a new board. What was chosen about the lines of a layer is kept with the board, and a file of the same name is read the same way; the list shows it and can be changed.
 
 **Mockup.**
 
@@ -1395,6 +1397,7 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", hint: "The size 
       FormRow("Top copper:") { HStack(spacing: 4) { PushButton("top.svg"); Text("×") } }
       FormRow("Bottom copper:") { PushButton("Choose a file…") }
       FormRow("Holes:") { HStack(spacing: 4) { PushButton("holes.dxf"); Text("×") } }
+      FormRow("Size of the holes:") { ComboBox("Inside the line") }
       FormRow("Board outline:") { HStack(spacing: 4) { PushButton("outline.svg"); Text("×") } }
       FormRow("Unit of the files:") { ComboBox("Millimetres") }
       FormRow("Thickness:") { LineEdit("1.6 mm") }
@@ -1447,9 +1450,9 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", hint: "The size 
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Files of the board | files | A row each for "Top copper", "Bottom copper", "Holes" and "Board outline" with "Choose a file…" or the file's name and a cross that leaves the layer out; "The bottom is drawn as seen from below" once a bottom is chosen; "Unit of the files" when a file does not name one; "Thickness" (1.6 mm), "Copper" (0.035 mm) and "Machine" |
+| Files of the board | files | A row each for "Top copper", "Bottom copper", "Holes" and "Board outline" with "Choose a file…" or the file's name and a cross that leaves the layer out; "The bottom is drawn as seen from below" once a bottom is chosen; "Size of the holes" below the holes when they are drawn as rings with a line that changes their size, with "Inside the line", "Middle of the line" and "Outside the line"; "Unit of the files" when a file does not name one; "Thickness" (1.6 mm), "Copper" (0.035 mm) and "Machine" |
 | What the files hold | files | The size of the board, how many pieces of copper each side has and the holes counted by size, before anything is made |
-| Findings | files | What is wrong, by layer and place, such as an outline that is not closed; what is only worth knowing stands below it |
+| Findings | files | What is wrong, by layer and place, such as an outline that is not closed, or holes drawn as wide rings, whose size has to be chosen; what is only worth knowing stands below it |
 | Make the job | - | Puts the board into the project and plans the isolation, the holes and the outline in their order; off while E3 names something wrong or files are missing |
 | Picture | files | One side of the copper as lines, with the outline and the holes, and below it "Top copper, seen from above" or "Bottom copper, seen from above through the board"; the bottom as soon as one is chosen, because that is the side that can be the wrong way round |
 | Dust | fixed text | "Milling circuit board makes fine glass dust: use dust extraction and a fitting dust mask, and do not blow or sweep it off." |

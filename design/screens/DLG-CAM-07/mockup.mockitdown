@@ -19,6 +19,7 @@ AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", hint: "The size 
       FormRow("Top copper:") { HStack(spacing: 4) { PushButton("top.svg"); Text("×") } }
       FormRow("Bottom copper:") { PushButton("Choose a file…") }
       FormRow("Holes:") { HStack(spacing: 4) { PushButton("holes.dxf"); Text("×") } }
+      FormRow("Size of the holes:") { ComboBox("Inside the line") }
       FormRow("Board outline:") { HStack(spacing: 4) { PushButton("outline.svg"); Text("×") } }
       FormRow("Unit of the files:") { ComboBox("Millimetres") }
       FormRow("Thickness:") { LineEdit("1.6 mm") }

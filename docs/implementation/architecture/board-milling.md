@@ -56,7 +56,7 @@ The bottom is kept as seen from above, and is turned over only in the setup that
 | Layer | What counts |
 |---|---|
 | Copper | Filled shapes, closed outlines and lines with a width of 0.1 mm or more. Holes in a shape are free of copper; an island in such a hole is copper again. Shapes that touch are one net |
-| Holes | Circles, or round outlines (the radius may differ by 0.02 mm) |
+| Holes | Circles, or round outlines (the radius may differ by 0.02 mm). See below for circles with a wide line |
 | Outline | One closed line around the board; closed lines inside it are cut-outs |
 
 - **Units:** a file that names its unit is read in it. For one that does not, the panel asks: millimetres, inches or pixels.
@@ -67,6 +67,20 @@ The bottom is kept as seen from above, and is turned over only in the setup that
 - **A hole without copper on either side** is named with its place. That is right for a screw; for the leg of a part, copper is missing in the files.
 - **Holes are not plated.** A board with two sides of copper says so: solder a wire or the leg of the part on both sides.
 - A closed DXF outline inside another one is read as free of copper, and a note says so.
+
+### Holes drawn as rings
+
+A program can draw a hole as a circle with a wide line. The hole may be as wide as the inside of the ring, the middle of its line or the outside. The file does not say which, and the drill depends on it.
+
+| Width of the line | What happens |
+|---|---|
+| Up to 0.05 mm, or a filled circle without a line | The middle of the line is the edge of the hole. Nothing is said, as a drill may differ by as much |
+| Over 0.05 and up to 0.1 mm | The same, and a note names the first ring with its place and its three sizes |
+| Over 0.1 mm | **Size of the holes** appears below the file. There is no job until **Inside the line**, **Middle of the line** or **Outside the line** is chosen |
+
+- The choice counts for all rings of the file. Holes with thin lines keep their size. The limits are values of our own.
+- It is kept with the board in the project. A file of the same name in the same project is read the same way, and the list shows it; another choice replaces it. A file with another name is asked about again.
+- A choice that leaves nothing of a hole is refused with its place.
 
 ### What is not read
 
@@ -173,7 +187,7 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 - **On a large board** one click or Update job can hold the window for about 0.3 s. The search for gaps runs in the background.
 - **A job saved before 2027-01-01** does not know for which thickness its depths were typed. Update job leaves them; a cut that does not go through is named before the files.
 - **Each machine has to be marked** for circuit boards once, in its setup. None is marked at first, and a copy of a machine does not take the mark over.
-- **A hole that is drawn as a wide ring** is read at the middle of its line, so it can be too large (#442).
+- **Rings of both kinds in one file**, some meant inside the line and some outside, cannot be told apart: one choice counts for the file. Split the file, or correct the sizes where it was drawn.
 - **An SVG contour drawn with a line of 0.1 mm or more** is read as a trace along that line, without a note (#443). Look at the picture and at the number of pieces of copper.
 - **Nets are pieces of copper.** Files have no names of nets, so a trace that is broken by mistake is not found.
 - **A blank that is not flat** is known only when a member measures a [height map](height-map.md) of each side.
@@ -185,12 +199,12 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 | `copper_test.cpp` | Nets, gaps and distances against a calculation with points |
 | `board_isolation_test.cpp` | On random copper on both sides, the moves are drawn on a raster of their own: no trace loses copper, and all nets are apart or their gap is named. Widths, offers, refusals, files in mm and inches |
 | `board_drill_test.cpp` | The order, the holes of both sides on their pads, drills that are missing, a hole into a trace, tabs, copper near the edge, the finished G-code |
-| `board_import_test.cpp` | Open and crossing outlines, units, mirroring, nested copper, kinds that are not read, white over copper, holes without copper, a bottom that fits both ways |
+| `board_import_test.cpp` | Open and crossing outlines, units, mirroring, nested copper, kinds that are not read, white over copper, holes without copper, a bottom that fits both ways, holes drawn as rings |
 | `project_board_test.cpp` | Boards of the project: copper of every kind, both sides and holes at places worked out by hand, the revision mark, Update job, a deleted board, gaps, what is left out, openings |
 | `viewport_mill_board_test.cpp` | The same in the window, with the mouse |
 | `drawing_test.cpp` | The readers: every kind that is named, solids, dots, what is transparent |
 | `project_board_update_test.cpp` | Boards that change size, place or thickness: pins, depths, tabs, small openings, and what is refused or named |
-| `viewport_board_milling_test.cpp` | Both panels, the list of gaps, the offer, two setups |
+| `viewport_board_milling_test.cpp` | Both panels, the choice for rings and that it is kept, the list of gaps, the offer, two setups |
 
 ## Revision history
 
@@ -203,3 +217,4 @@ from the model as it is now, and posting compares the marks, so old G-code is no
 | 5 | 2027-01-01 | After a review (#125): an update makes pins, depths and tabs right for the new board and lists what it changed; small openings; cuts that do not go through |
 | 6 | 2027-01-01 | Holes and pads of jumpers (#129) |
 | 7 | 2027-01-01 | The isolation can follow a height map (#101) |
+| 8 | 2027-01-02 | Holes drawn as wide rings: the member chooses the edge, and the board keeps it (#442) |
