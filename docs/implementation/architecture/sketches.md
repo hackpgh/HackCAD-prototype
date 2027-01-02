@@ -35,7 +35,7 @@ flowchart TD
 | `src/shell/plane_buttons.h` | `PlaneButtons`: Top (XY), Front (XZ) and Right (YZ) in the hint bar while a new sketch waits, SCR-SKETCH-01.E15 |
 | `src/shell/sketch_mode.h` | `SketchMode`: the open sketch, the camera, and the way out |
 | `src/shell/sketch_helpers.h` | `SketchHelpers`: all that the mode keeps in the view, and [the rule](#who-deletes-what) for what joins it |
-| `src/shell/sketch_tool.h` | `SketchTool`: what every [family of tools](#families-of-tools) offers to the mode |
+| `src/shell/sketch_tool.h` | `SketchTool`: what every [family of tools](#families-of-tools) offers to the mode. `SKETCH_STATE_TOOL_OVERRIDES` declares what a family without buttons overrides, as placing a shape and using another sketch (#463) |
 | `src/shell/sketch_canvas.h` | `SketchCanvas`: what an open sketch looks like, and `straightOn()` for the camera |
 | `src/shell/sketch_axes.h` | `axesOf()` and `SketchAxes`: [the axes](#the-axes) of an open sketch |
 | `src/shell/sketch_rulers.h` | `SketchRulers`: [the rulers](#the-rulers) along two edges of the view |
@@ -346,3 +346,4 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The entity that a sketch is (audit, #402) |
+| 2 | 2027-01-02 | `sketch_tool.h`: one declaration of the overrides of a family that is a state; nothing visible changed (refactor, #463) |

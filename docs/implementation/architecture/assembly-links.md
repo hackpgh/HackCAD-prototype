@@ -51,7 +51,7 @@ flowchart TD
 | `src/core/assembly/solver_ratios.cpp` | Free movements that go together, in the equations of the solver and in how far a drive gets |
 | `src/shell/link_panel.h`, `drive_box.h`, `link_mode.h` | The panel, its part Drive, and what they do to the project |
 | `src/shell/joint_drive.h` | Brings a joint to one value after another in the view, by hand or as its motor does |
-| `src/shell/assembly_links.h` | The view `links` as the window reads it |
+| `src/shell/assembly_links.h` | The view `links` as the window reads it; `LinkList::addedSince()` finds the link that a command has made (#463) |
 
 ## How a link is held
 
@@ -106,3 +106,4 @@ the same results were tested on one computer only.
 | 3 | 2026-12-30 | Making gears has a page of its own (#109) |
 | 2 | 2026-12-30 | What ends a run without keeping it (#104) |
 | 1 | 2026-12-30 | First version (#108) |
+| 2 | 2027-01-02 | `LinkList::addedSince()`, used by the link, gear and belt panels; nothing visible changed (refactor, #463) |

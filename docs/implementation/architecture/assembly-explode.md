@@ -42,7 +42,7 @@ flowchart TD
 | `src/core/assembly/placed_parts.h` | Every body of the assembly with where it stands |
 | `src/core/assembly/interference.h` | The check, and the key that tells whether its result is out of date |
 | `src/core/assembly/meant.h` | Which overlaps are meant, and why |
-| `src/shell/explode_mode.h`, `explode_panel.h` | The panel, Space, the marks |
+| `src/shell/explode_mode.h`, `explode_panel.h` | The panel, Space, the marks; on closing, `give_back_view.h` (`giveBackView()`, shared with the motion panel) takes the view back and gives back the properties (#463) |
 | `src/shell/explode_controls.h`, `exploded_view.h` | The slider, the list and the moved copies, shared with the test fit |
 | `src/shell/interference_check.h` | Runs the check beside the window |
 
@@ -93,3 +93,4 @@ R-ASM-009 C9 allows 30 s. Many pairs in it stand the same way to each other. 500
 | 3 | 2027-01-01 | What two bodies share is worked out in `meetings.cpp`, which motion studies ask too (#111) |
 | 2 | 2026-12-30 | Links and motors beside the exploded view, and linked joints when all are open or closed (#104, #108) |
 | 1 | 2026-12-30 | The page: Explode and interference of the assembly (#104) |
+| 2 | 2027-01-02 | `give_back_view.h`: what Explode and Motion do with the view when they close; nothing visible changed (refactor, #463) |

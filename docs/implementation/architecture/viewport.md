@@ -43,7 +43,7 @@ flowchart TD
 | `src/render/ghosts.h` | `find_ghosts()`: the edges of the top that the model hides from below; `dashes()`: lines cut into dashes |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/viewport_input.cpp` (it and `viewport.cpp` take the renderer names from `viewport_names` of `viewport.h`) | The pointer, hover, drag and wheel members of `Viewport` (`startDrag()`, the left, middle and wheel gestures [below](#scrolling-and-dragging)), with the helpers only they use; `viewport.cpp` keeps the rest and `viewport.h` is one header for both |
-| `src/shell/view_layer.h` | `ViewLayer` and `ViewLayers`: what works in the view on top of the camera, [in which order](#layers) |
+| `src/shell/view_layer.h` | `ViewLayer` and `ViewLayers`: what works in the view on top of the camera, [in which order](#layers). `VIEW_LAYER_DRAG_OVERRIDES` (draw, hover, press, move, release) and `VIEW_LAYER_KEY_OVERRIDES` (draw, hover, press, release, key) declare what such layers override (#463) |
 | `src/shell/ground_grid.h` | `GroundGrid`: [the grid on the ground plane](#the-ground-grid), SCR-SHELL-06.E12 and E13 (R-VIEW-016) |
 | `src/shell/bottom_view.h` | `BottomView`: the label, the marks and the ghosts of the [view from below](#the-view-from-below), SCR-SHELL-06.E4, E5 and S1 |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
@@ -583,3 +583,4 @@ Without a device the programs that need one are reported as skipped, with the re
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-30 | The words of the selection hint as the app says them (audit, #402) |
+| 2 | 2027-01-02 | `view_layer.h`: one declaration of the overrides of layers that take presses; nothing visible changed (refactor, #463) |
