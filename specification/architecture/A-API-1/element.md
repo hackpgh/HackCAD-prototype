@@ -2,14 +2,14 @@
 id: A-API-1
 title: C interface
 status: active
-version: 0.21.3
-rev: 24
+version: pending
+rev: 25
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: 6d7da254b3e8
+hash: 16e50ee4bd57
 refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
@@ -66,6 +66,7 @@ P30: provides: `hc_load_saw_profiles`, `hc_saw_profiles_text` and `hc_free_saw_p
 P31: provides: `hc_read_library`, `hc_request_library`, `hc_change_space_library` and `hc_space_library_answer` — the space library with its requests and earlier versions, and changes to it; they belong to no context
 P32: provides: `hc_read_samples`, `hc_change_samples`, `hc_publish_sample`, `hc_sample_offer`, `hc_new_from_sample` and `hc_new_from_starter` — the sample projects and templates: list, approve, publish and open them
 P33: provides: `hc_messages` — the texts that answers carry by ID, with their values, as the source of the translations
+P34: provides: `hc_read_depths`, `hc_take_pixels`, `hc_open_depths`, `hc_get_depths`, `hc_grey_of_depths`, `hc_write_depths` and `hc_free_depths` — read a PNG or TIFF picture as a depth picture with progress and a way to stop, take the pixels of one that the shell unpacked, open one from its kept text, give its text, a report and a small grey picture, and write it as PNG with 16 bits; they belong to no context and may run on any thread, one at a time for one depth picture
 K1: Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface
 K2: A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message
 K3: The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON

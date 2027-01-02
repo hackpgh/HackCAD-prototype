@@ -89,7 +89,7 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 
 - **The travel was not compared with the real machine.** Nobody has measured it yet. That has to be done before the first cut (R-CAM-004 TC-M1), and so
   has a look at which router, Z axis and firmware settings the machine at the space has.
-- **No reliefs.** Relief stands in the toolbar and says that it comes in a later version.
+- **No cuts for reliefs** (#99). Relief in the toolbar makes the [body](reliefs.md). The list of what stays uncut names it, and so does the message with the G-code.
 - **The blank is a box** along the axes of the model. A blank body, such as a casting, counts with its outer box, for the paths too; only the [simulation](toolpath-simulation.md) and the check of the grip take its real shape.
 - **Room for clamps** beside the blank is not part of this check; nor is the height of the blank against the travel in Z. The simulation finds a move that goes further than the machine, also in Z.
 - **A piece from the stock library** has to be as thick as the part or thicker: "3/4 in" plywood is 23/32 in, so it does not hold a part of exactly 3/4 in.
@@ -114,3 +114,4 @@ The smaller figure was taken where sources differ. Because the travel is in whol
 | 11 | 2026-12-31 | The list says when posted files no longer match the job (#96) |
 | 12 | 2026-12-31 | A circuit board from files can be milled; it has its own page (#100) |
 | 13 | 2026-12-31 | New machine, Finish setup and Change setup (#97) |
+| 14 | 2027-01-01 | A job names the reliefs it does not cut (#98) |

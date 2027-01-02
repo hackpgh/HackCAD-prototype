@@ -82,7 +82,6 @@ erDiagram
     enum material
     list_map_ tools
     map operation_need
-    map heightField
   }
   Cuttingtool {
     string id PK
@@ -772,7 +771,7 @@ Whether a machine is ready is not a field: it is worked out from the others each
 
 #### M-CAM-2 — Job, setup and operation
 
-The plan for cutting something. A job picks a machine and stock; each setup is one way the stock is held (side, zero, pins); each operation is one tool doing one thing (SRC-15#p57). Toolpaths are computed and not stored. The geometry can be model features, the layers of a board, or a height field made from a depth map.
+The plan for cutting something. A job picks a machine and stock; each setup is one way the stock is held (side, zero, pins); each operation is one tool doing one thing (SRC-15#p57). Toolpaths are computed and not stored. The geometry can be model features, the layers of a board, or, once reliefs are milled, a relief. The depth picture of a relief is not kept here but in its step in the model (M-FEAT-1), with its size, depth, base, polarity and smoothing.
 
 **Level.** entity · **Realizes.** F-CAM-1, F-CAM-2, F-CAM-7, F-CAM-8
 
@@ -787,14 +786,13 @@ The plan for cutting something. A job picks a machine and stock; each setup is o
 | F7 | setup.pins: list<Pin> — registration pins with position and diameter; empty when there are none |
 | F8 | setup.operations: list<Operation> — in cutting order |
 | F9 | operation.type: enum — face, pocket, contour, drill, peck_drill, spot, bore, tap, countersink, engrave, v_carve, relief_rough, relief_finish, isolation or outline |
-| F10 | operation.geometry: list<PersistentRef> — faces and edges of the body that is cut; board layers and a height field come with their operations |
+| F10 | operation.geometry: list<PersistentRef> — faces and edges of the body that is cut; board layers come with their operation |
 | F11 | operation.settings: map — depths, stepover, tabs, side, the preset (gentle, normal or fast), and any feed, speed or depth per pass the user changed |
 | F13 | operation.on: bool — an operation that is off stays in the list and is not cut |
 | F14 | operation.tool: string · optional — empty while no bit is chosen |
 | F15 | material: enum · optional — what is cut, as the bits name it; empty to go by the stock |
 | F16 | tools: list<map> — each bit that the operations use, once, with its number and a copy of its data; numbers stay until somebody asks for new ones |
 | F17 | operation.need: map — what the cut asks of its bit: the narrowest place, an inside corner, a hole, a screw head with its angle, or a line width |
-| F12 | heightField: map · optional — image, size, maximum depth, base thickness, polarity and smoothing |
 | R1 | machine: → M-CAM-1 (1) — where it runs, by ID, with the name kept beside it for a computer without that machine |
 | R2 | stock: → M-STOCK-1 (0..1) — what is cut |
 | R3 | tools: → M-CAM-3 (0..*) — tools used by the operations |

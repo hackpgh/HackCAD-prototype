@@ -6,7 +6,8 @@ title: Decoration and inlay
 
 How a member puts text, a drawing or a measuring scale on a part, writes text in a sketch, and makes an inlay with its insert, as the code on `main`
 is built (#80). It implements R-FEAT-027, R-FEAT-028, R-FEAT-029, R-SKT-042 and R-WOOD-015, the work of A-EVAL-1, A-KERN-1, A-XCH-1, A-FILE-1, A-SKT-1
-and A-UI-1, on the screens SCR-MODEL-14, SCR-SKETCH-05 and SCR-WOOD-07.
+and A-UI-1, on the screens SCR-MODEL-14, SCR-SKETCH-05 and SCR-WOOD-07. Here each shape has one depth; a picture whose shades become depths is a
+[relief](reliefs.md).
 
 ## What a member can do
 
@@ -120,3 +121,4 @@ files, at 100 % and at 200 %. The screens are compared with their clauses by `te
 | 3 | 2026-12-30 | Every number of a drawing is checked, and one limit for style sheets and copies (#381) |
 | 4 | 2026-12-31 | What is not read is named; `SOLID` and `TRACE` are filled shapes (#100) |
 | 5 | 2026-12-31 | Style rules, colours and damaged paths that are not read are named (#100) |
+| 6 | 2027-01-01 | A carved picture is another thing, with its own page (#98) |

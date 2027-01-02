@@ -3,17 +3,17 @@ id: A-KERN-1
 title: Kernel adapter
 status: active
 version: pending
-rev: 4
+rev: 5
 page: ARCH.1
 slot: elements
 order: 4
 level: component
 realizes: [F-FEAT-1, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-7, F-FEAT-9, F-XCH-3, F-DRW-1]
-hash: f8b08298ff08
+hash: a809ee40941c
 ---
 
-P1: provides: solids — make, extrude, revolve, sweep, loft, boolean, fillet, chamfer, shell, draft, split, thread
-P2: provides: measure — volume, area, bounding box, centre of mass, distance, interference volume, face and edge counts
+P1: provides: solids — make, extrude, revolve, sweep, loft, boolean, fillet, chamfer, shell, draft, split, thread, and a carving: a smooth surface over a grid of at most 400 × 400 heights, closed to a body, flat or round a cylinder or a cone
+P2: provides: measure — volume and area (of a body with a surface of more than 100 spans by the kernel's plain method, as its adaptive one takes most of a minute), bounding box, centre of mass, distance, interference volume, face and edge counts
 P3: provides: `tessellate(shape, chord, angle)` — triangles per face and polylines per edge
 P4: provides: hidden-line projection of a shape on a plane, as visible and hidden 2D curves
 P5: provides: STEP read (AP203, AP214 and AP242) and write (AP242 and AP214), and binary shape storage for the cache

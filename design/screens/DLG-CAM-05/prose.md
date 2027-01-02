@@ -1,1 +1,1 @@
-A few choices turn a picture into a body that can be cut.
+A few choices turn a picture, or a body seen from one side, into a relief: a body that can be trimmed, joined, printed and exported. HackCAD has no cuts for reliefs yet, so a milling job leaves it uncut, and the panel and the job say so. A relief has nothing to do with the height map of a circuit board ([[DLG-CAM-06]]).

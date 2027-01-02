@@ -2,14 +2,14 @@
 id: A-XCH-1
 title: Importers and exporters
 status: active
-version: 0.21.2
-rev: 4
+version: pending
+rev: 5
 page: ARCH.1
 slot: elements
 order: 11
 level: component
 realizes: [F-XCH-1, F-XCH-2, F-XCH-3, F-XCH-4, F-FEAT-11]
-hash: 2cd63bc733ab
+hash: d3e327152a88
 refs: [A-DRW-1, A-KERN-1, A-PRT-1]
 ---
 
@@ -17,7 +17,7 @@ P1: provides: mesh export — STL and 3MF from tessellated bodies with colours, 
 P2: provides: solid exchange — STEP in and out
 P3: provides: flat export — DXF, SVG and PDF from faces, sketches, sheets and layers
 P4: provides: table export — CSV from named columns and rows
-P5: provides: import — STEP as parts or references, and STL, OBJ and 3MF meshes as reference bodies, as the arguments of one command with the geometry in it; SVG and DXF as curves with their layers
+P5: provides: import — STEP as parts or references, and STL, OBJ and 3MF meshes as reference bodies, as the arguments of one command with the geometry in it; SVG and DXF as curves with their layers; PNG and TIFF pictures as depth pictures with up to 16 bits, read by HackCAD's own readers with the size checked first, and depth pictures out as PNG with 16 bits
 P6: provides: pre-export check — open loops, unit and size problems
 P7: provides: export by process — the bodies that are made, grouped by how they are made; each group has a maker for its files, and one without a maker is listed and not written
 U1: uses A-KERN-1 — tessellation, STEP and face outlines

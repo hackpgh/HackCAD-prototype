@@ -88,15 +88,13 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-010 | Write DXF files | 0.20.18 | 0.20.18 | 2026-12-22 | #71 |
 | R-XCH-013 | HackPGH laser profile | 0.21.0 | 0.21.0 | 2026-12-25 | #71 |
 
-## Not started (32)
+## Not started (30)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-030 | Open the last autosave of a damaged file | — | 0.21.0 |  |  |
 | R-APP-913 | All nine tutorials pass from start to end | — | 0.2.0 |  |  |
 | R-APP-914 | Finished tutorial projects ship in the gallery | — | 0.2.0 |  |  |
-| R-CAM-031 | Grayscale image to relief body | — | 0.2.0 |  |  |
-| R-CAM-032 | Depth map from a model or mesh | — | 0.2.0 |  |  |
 | R-CAM-033 | Relief roughing and finishing | — | 0.2.0 |  |  |
 | R-CAM-034 | Lost detail and relief calculation time | — | 0.2.0 |  |  |
 | R-CAM-039 | Touching nets block posting | — | 0.2.0 |  |  |
@@ -125,7 +123,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 
-## Implemented (298)
+## Implemented (300)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -198,6 +196,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-CAM-028 | One-page setup sheet | 0.2.0 | 0.2.0 | 2026-12-31 | #100 |
 | R-CAM-029 | Guided setup of an unknown machine | 0.3.0 | 0.3.0 | 2026-12-31 | #97 |
 | R-CAM-030 | Air-cut test and corrections | 0.3.0 | 0.3.0 | 2026-12-31 | #97 |
+| R-CAM-031 | Grayscale image to relief body | 0.2.0 | 0.2.0 | 2027-01-01 | #98 |
+| R-CAM-032 | Depth map from a model or mesh | 0.2.0 | 0.2.0 | 2027-01-01 | #98 |
 | R-CAM-035 | Isolation cuts around copper | 0.2.0 | 0.2.0 | 2026-12-31 | #125 |
 | R-CAM-036 | Board sequence: drilling, flip and outline | 0.3.0 | 0.3.0 | 2027-01-01 | #125 |
 | R-CAM-037 | Height map for shallow cuts | 0.3.0 | 0.3.0 | 2027-01-01 | #101 |

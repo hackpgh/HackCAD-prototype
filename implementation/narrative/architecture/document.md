@@ -26,6 +26,7 @@ flowchart TD
 |---|---|
 | `include/hackcad/hc_api.h` | The C functions, the only header a shell may include |
 | `include/hackcad/hc_library.h` | Included by `hc_api.h`: `hc_status`, `hc_context`, `hc_mesh`, and the functions of the printer profiles, the libraries and the samples. It compiles on its own, as C and as C++; a new declaration goes to `hc_api.h` unless it belongs to one of those |
+| `include/hackcad/hc_depths.h` | Included by `hc_api.h`: reads, shows and writes the depth picture of a [relief](reliefs.md), without a document and on any thread |
 | `include/hackcad/hc_schema.json` | The published JSON Schema of every command, event and view |
 | `src/core/document.h` | `Document`: the log, undo, redo, events, preview |
 | `src/core/commands.h` | The command types and what each does |
@@ -102,6 +103,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `height_map` | `setup`, `machines` | [The height map of a setup](height-map.md): its points and readings, whether a probe or a hand measures, the probing program, and what is wrong; also read apart |
 | `text_outlines` | `words`; optional `font`, `letters`, `align` | The outlines of [words while they are typed](decoration.md) |
 | `artwork` | `feature` | What a step that raises or engraves something is made of ([Decoration and inlay](decoration.md)) |
+| `depths_of_relief` | `feature` | The depth picture that a [relief](reliefs.md) was made from, to change it without the file |
+| `depths_of_model` | `body`; optional `direction`, `spacing` | The depth picture of a body seen from one side, its size and depth, and the share that is hidden ([Reliefs](reliefs.md)); only read apart |
 | `turning` | `feature`; optional `square` | The sketch of a [turning profile](turning.md), and how much of the blank would stay square |
 | `turning_template` | `body`, `paper` | The pages of the full-size [template](turning.md) of a turned part; also read apart |
 | `board_check` | `layout` | What is wrong on a [circuit board](circuit-boards.md); also read apart |
@@ -296,6 +299,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `import_board` | `outline` and `top`, `bottom` or both, each with `name`, `text` and, when the file names none, `unit`; optional `holes`, `thickness`, `copper`, `bottomFromBelow`, `name`, and `job` as `add_board_job` takes it ([Milling a circuit board](board-milling.md)) | Undo, the board as a part, with its job when asked |
 | `add_board_job` | `machine`, `body` of a board; optional `bits` | Undo, the job with its setups, isolation, holes and outline |
 | `change_height_map`, `set_heights`, `load_heights` | `setup` with `on`, `columns` and `rows`; the readings of points, or the `text` of a file of results ([Height map](height-map.md)) | Undo |
+| `add_carved_relief`, `edit_carved_relief` | `depths` as text, `width`, `depth`; optional `height`, `base`, `high`, `smoothing`, `fade`, `stock`, `raised`, a `face` with `at`, `x`, `y` and `angle` ([Reliefs](reliefs.md)) | Undo |
 | `add_model_operations` | `setup` | Undo, an [operation for each shape](toolpaths.md#which-cuts-a-part-asks-for) that has none yet |
 | `add_operation`, `change_operation`, `move_operation`, `delete_operation` | `setup` and `type`, or `operation`; optional `name`, `bit` or `tool`, `need`, `settings`, `depthFromBlank` ([a typed depth](toolpaths.md#from-where-a-depth-counts)), `limits` of the machine, `geometry`, `on`; to move it `to` and another `setup` | Undo, the operation |
 | `renumber_tools` | `job` | Undo; the bits of the job are T1, T2 and so on in the order of use |
@@ -381,6 +385,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `cam` | `cam/commands.cpp`: `add_`/`change_`/`delete_` `job`, `setup`, `operation`, `move_operation`, `add_model_operations` and `renumber_tools` ([Machining jobs](machining-jobs.md)) | `cam/views.cpp`: `jobs`, `job_plan`; `cam/choice_view.cpp`: `bit_choice`; `cam/toolpaths_view.cpp`: `toolpaths`; `cam/turn_view.cpp`: `setup_turn`; `cam/side_export.cpp`: `side_export` | `tests/core/examples/cam.h` |
 | `board_milling` | `cam/board_commands.cpp`: `import_board`, `add_board_job` ([Milling a circuit board](board-milling.md)) | `cam/board_views.cpp`: `board_import`, `board_milling` (both also read apart) | `tests/core/examples/board_milling.h` |
 | `height_map` | `cam/height_commands.cpp`: `change_height_map`, `set_heights`, `load_heights` ([Height map](height-map.md)) | `cam/height_views.cpp`: `height_map` (also read apart) | `tests/core/examples/height_map.h` |
+| `carving` | `carving/commands.cpp`: `add_carved_relief`, `edit_carved_relief` ([Reliefs](reliefs.md)) | `carving/views.cpp`: `depths_of_relief`, `depths_of_model` (only read apart) | `tests/core/examples/carving.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;
@@ -519,3 +524,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 | 13 | 2026-12-31 | The commands and views of a board that is milled (#100) |
 | 14 | 2027-01-01 | The view and the commands of lift mechanisms (#114) |
 | 15 | 2027-01-01 | The views and the commands of motion studies (#111) |
+| 16 | 2027-01-01 | The views and the commands of reliefs, `hc_depths.h` (#98) |

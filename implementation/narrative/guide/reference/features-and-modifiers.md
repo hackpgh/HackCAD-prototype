@@ -48,6 +48,7 @@ Operation (on Extrude, Revolve, Sweep, Loft) decides what the new shape does to 
 | Combine | Click the body to keep, then the others · Join, Cut or Intersect · Keep the other bodies | Boolean between bodies of one part. Bodies that do not touch, or touch only on an edge, cannot be joined |
 | Engrave / emboss | A face · Text, a drawing file (SVG or DXF), a sketch or a scale · Emboss (raise) or Engrave (sink) with a height or depth | Raises shapes or cuts them in. Follows flat, round and conical faces. Drag it to move it; it snaps to the middle of a flat face. Through cuts a stencil. In the toolbar it is Text (Woodworking and 3D print) and Engrave (Woodworking) |
 | Inlay | A closed shape of a sketch, or a drawing file on a face · Pocket depth, Insert stock, Fit | Makes a pocket and an insert that fits it in one step, with corners as round as the bit leaves them |
+| Relief | A grayscale picture (PNG, TIFF, or JPEG where it can be read), or a model seen from one side · Width, Maximum depth, Base, High is, Smoothing, Edge fade · on its own or on a flat or round face | Carves the shades as heights into a body of its own: white is high, black is low. An ordinary photo gives light and shadow, not its shape: use a depth picture. 16 bits give the smoothest slopes. Print or export it; [HackCAD cannot mill it yet](../../architecture/reliefs.md) |
 
 ## Fits at a glance
 

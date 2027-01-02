@@ -1122,14 +1122,14 @@ VStack(alignment: .leading, spacing: 16) {
 
 **Kind:** Panel · **Use cases:** [UC-CAM-02](#uc-cam-02) · **Status:** draft
 
-**Purpose.** A few choices turn a picture into a body that can be cut.
+**Purpose.** A few choices turn a picture, or a body seen from one side, into a relief: a body that can be trimmed, joined, printed and exported. HackCAD has no cuts for reliefs yet, so a milling job leaves it uncut, and the panel and the job say so. A relief has nothing to do with the height map of a circuit board ([[DLG-CAM-06]]).
 
 **Mockup.**
 
 ```mockitdown
 import QtWidgets
 import "hackcad/shell"
-import "hackcad/cam"
+import "hackcad/model"
 @Screen(title: "flying toaster — HackCAD", id: "DLG-CAM-05", device: .wide)
 
 struct SliderRow: View {
@@ -1144,44 +1144,41 @@ struct SliderRow: View {
   }
 }
 
-AppWindow(tab: "CAM", type: "3D print", units: "mm · 0.01", selected: "Top face of the stock selected") tools: {
-  CamTools(on: "Relief")
+AppWindow(type: "3D print", selected: "Top face of Plaque selected", hint: "Click a face to put it there · Enter adds the relief · Esc cancels") tools: {
+  PrintTools(); ToolButton("Relief", checked: true)
 } left: {
-  Label("Job").bold()
-  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 200 × 150 mm ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
-  VStack(alignment: .leading, spacing: 0) {
-    SetupRow(name: "Setup A · top")
-    OpRow(name: "1 Face · top", bit: "T1 · 1 in surfacing")
-    Spacer()
-  }
-  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator)
+  LeftPanel(shelves: ["Hardware", "Electronics"]) { TreeWidgetItem("Plaque").selected() }
 } viewport: {
   ZStack { Viewport(picture: "DLG-CAM-05/relief.svg", cube: "shared/cube-iso.svg") }.id("E6")
 } right: {
   Label("Relief")
-  VBoxLayout(alignment: .leading, spacing: 11) {
-    HStack(spacing: 6) { Text("Source").bold(); Callout(1) }
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 10) {
-        Image("DLG-CAM-05/toaster-grey.svg").resizable().frame(width: 96, height: 66)
-        VStack(alignment: .leading, spacing: 4) { Text("toaster.png").bold(); Text("8-bit").foregroundStyle(.secondary) }
-      }
-      HStack(spacing: 6) { PushButton("Choose image", default: false); PushButton("From a model") }
-    }
-    .id("E1").ref("F-CAM-7.AC1")
-    AmberLine(text: "This picture has 256 levels, so steps of 0.04 mm may show. Smoothing hides them.")
+  VBoxLayout(alignment: .leading, spacing: 9) {
     HStack(alignment: .top, spacing: 6) {
-      FormLayout {
-        FormRow("Width:") { LineEdit("160 mm") }
-        FormRow("Height:") { LineEdit("110 mm") }
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 6) { PushButton("Choose image", default: false); PushButton("From a model") }
+        HStack(spacing: 10) {
+          Image("DLG-CAM-05/toaster-grey.svg").resizable().frame(width: 96, height: 66)
+          VStack(alignment: .leading, spacing: 4) { Text("toaster.png").bold(); Text("320 × 220 pixels"); Text("8-bit").foregroundStyle(.secondary) }
+        }
+        PushButton("Save depth picture…")
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).id("E1").ref("F-CAM-7.AC1")
+      Callout(1)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 6) {
+        FormLayout { FormRow("Width") { LineEdit("160 mm") } }
+        CheckBox("Keep the shape of the picture", checked: true)
+        FormLayout { FormRow("Height") { Text("110 mm") } }
       }
       .frame(maxWidth: .infinity).id("E2")
       Callout(2)
     }
     HStack(alignment: .top, spacing: 6) {
       FormLayout {
-        FormRow("Maximum depth:") { LineEdit("10 mm") }
-        FormRow("Base:") { LineEdit("9 mm") }
+        FormRow("Maximum depth") { LineEdit("10 mm") }
+        FormRow("Base") { LineEdit("9 mm") }
+        FormRow("Stock thickness") { LineEdit("") }
       }
       .frame(maxWidth: .infinity).id("E3")
       Callout(3)
@@ -1192,12 +1189,22 @@ AppWindow(tab: "CAM", type: "3D print", units: "mm · 0.01", selected: "Top face
     }
     HStack(alignment: .top, spacing: 6) {
       VStack(alignment: .leading, spacing: 8) {
-        SliderRow(name: "Smoothing", value: 30, text: "0.5 mm")
-        SliderRow(name: "Edge fade", value: 40, text: "2 mm")
+        SliderRow(name: "Smoothing", value: 0, text: "")
+        SliderRow(name: "Edge fade", value: 0, text: "")
       }
       .frame(maxWidth: .infinity).id("E5")
       Callout(5)
     }
+    HStack(alignment: .top, spacing: 6) {
+      FormLayout {
+        FormRow("Place") { Text("On the picked face") }
+        FormRow("Direction") { ComboBox(items: ["Up", "Down"], currentText: "Up") }
+      }
+      .frame(maxWidth: .infinity).id("E8")
+      Callout(8)
+    }
+    Text("This picture has 256 levels, so steps of 0.04 mm may show. Smoothing hides them.")
+    Text("HackCAD has no cuts for reliefs yet: a milling job leaves it uncut. It can be printed or exported.")
     Spacer()
     HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Create relief", default: true).id("E7"); Callout(7) }
   }
@@ -1212,8 +1219,10 @@ AppWindow(tab: "CAM", type: "3D print", units: "mm · 0.01", selected: "Top face
 
 - state empty: no source yet → "Choose a grayscale picture, or use a model"
 - state coarse: an 8-bit image gives visible steps → "This picture has 256 levels, so steps of 0.04 mm may show. Smoothing hides them."
-- state too deep: depth plus base is more than the stock → red field "Leaves nothing below the carving"
-- state unreadable: the file cannot be read → "HackCAD can read PNG, JPEG and TIFF pictures"
+- state too deep: depth plus base is more than the stock → red field and "Leaves nothing below the carving", with both thicknesses
+- state unreadable: the file cannot be read → "HackCAD can read PNG, JPEG and TIFF pictures", or what else is wrong with it, with the name of the file
+- state from a model: → the sizes of the model, "True scale" that brings them back, and the share of the surface that is not carved because it lies under an overhang
+- state rounded: the relief is more than 0.05 mm off the picture somewhere → by how much, and on what share of the area
 
 **Elements.**
 
@@ -1221,20 +1230,23 @@ AppWindow(tab: "CAM", type: "3D print", units: "mm · 0.01", selected: "Top face
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Source | file or model | Choose image (PNG, JPEG or TIFF) or From a model, with the view direction |
-| Width and height | image shape | Linked, so that the picture keeps its shape |
-| Maximum depth and base | member | Depth of the deepest point, and the thickness left below it |
-| High is | member | White or Black |
+| Source | file or body | "Choose image" (PNG, JPEG or TIFF, also dropped on the view) or "From a model" with "Body" and "Seen from"; then a small picture of the heights, its name, size and "8-bit" or "16-bit", and "Save depth picture…", a PNG with 16 bits |
+| Width and height | image shape | "Keep the shape of the picture" is ticked, and the height follows from the width; without it both are typed |
+| Maximum depth and base | member | Depth of the deepest point, and the thickness left below it; "Stock thickness" may be left empty, and then it is not checked |
+| High is | member | "White" or "Black" |
 | Smoothing and edge fade | member | Sliders with values in mm |
-| Preview | height field | The relief on the stock, updated while values change |
-| Create relief | - | Adds the body and the two operations |
+| Preview | the relief | The relief where it will be, updated while values change |
+| Create relief | - | Adds the body, and says that HackCAD cannot mill it yet |
+| Place | the face that was clicked, or none | "At the origin", "On the picked face" or "Around the picked face", with a cross that leaves the face; "Direction" is "Up" or "Down" |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Relief in the CAM toolbar, with a stock face selected or not
+- entry: Relief in the CAM toolbar, last in the Model toolbar of every project type, or found with Search tools, with a face selected or not; it opens in the Model workspace
 - A colour picture is turned to grey, and the panel says so
+- A click on a flat or a round face puts the relief there; on a round one it lies around the place of the click
+- Picking the relief in the history opens the same panel with its values
 
 ### DLG-CAM-06 Height map { #dlg-cam-06 }
 
@@ -1460,7 +1472,7 @@ The place where a job is built. The setup list stands in the properties panel, s
 
 **As built (#92).** A new job already lists what the model asks to be cut, in a safe order; each cut waits for its bit. The list is narrow: the whole line of a cut, with its bit and state, is on hover and in the line below when the cut is selected. The mark for "out of date" (S4) comes with the simulation (#95).
 
-**As built (#93).** Every cut from the top has a toolpath and a tool of its own, now also spot drilling, tapping and countersinking. There is no tool for peck drilling, because Drill lifts a deep hole's chips out by itself. Reliefs are not built.
+**As built (#93).** Every cut from the top has a toolpath and a tool of its own, now also spot drilling, tapping and countersinking. There is no tool for peck drilling, because Drill lifts a deep hole's chips out by itself. Relief makes a body (DLG-CAM-05) and needs no job; it has no toolpath yet, and a job names it as uncut (#98).
 
 **As built (#425).** A setup counts on what the setups before leave of the blank. That is an assumption, because the program does not know what was really cut. So the setup says what has to be cut first and how thick the blank is then (S8).
 

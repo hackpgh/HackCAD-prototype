@@ -204,6 +204,7 @@ one `finish_loft()` (since #237).
   Long, thin, leaning cylinders also get very many triangles, up to 300,000.
 - **Volumes.** Exact to rounding for straight and leaning extrudes, and to about 0.2 parts in a million where round faces
   cut each other, in 300 random pairs. The surface area uses the plain method and was not compared there.
+- **A spline surface with more than 100 spans** is measured by the plain method, as the exact one takes up to 45 s ([Reliefs](reliefs.md#volume-and-mesh-of-a-surface-with-many-spans)).
 - **Speed.** An outline of 1,000 straight pieces takes 0.2 s to extrude, one of 4,000 takes 1.7 s (Apple silicon): the check
   for crossings compares every pair.
 - **Revolve, sweep and loft:** no edge of a body as an axis or a path yet; a followed face must start flat. Laying a

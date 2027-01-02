@@ -2,10 +2,10 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.21.3 r24 | ARCH.1 | C interface
+A-API-1 | architecture | active | pending r25 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | pending r4 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
-A-CAM-1 | architecture | active | pending r5 | ARCH.1 | Toolpath engine
+A-CAM-1 | architecture | active | pending r6 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
 A-DOC-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Document store and command log
@@ -15,7 +15,7 @@ A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and rout
 A-EVAL-1 | architecture | active | 0.21.3 r7 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | pending r1 | ARCH.1 | Hints, error coach and tutorial engine
-A-KERN-1 | architecture | active | pending r4 | ARCH.1 | Kernel adapter
+A-KERN-1 | architecture | active | pending r5 | ARCH.1 | Kernel adapter
 A-LIB-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
@@ -28,7 +28,7 @@ A-SOLV-1 | architecture | active | pending r8 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.21.4 r7 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | 0.21.4 r15 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.21.4 r4 | ARCH.1 | Woodworking
-A-XCH-1 | architecture | active | 0.21.2 r4 | ARCH.1 | Importers and exporters
+A-XCH-1 | architecture | active | pending r5 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
 ADR-2 | decisions | active | 0.2.0 r0 | ARCH.3 | A C++20 core behind a C interface
 ADR-3 | decisions | active | 0.2.0 r0 | ARCH.3 | Open CASCADE behind a kernel adapter
@@ -40,7 +40,7 @@ M-ASM-1 | model | active | 0.21.4 r2 | ARCH.2 | Component instance
 M-ASM-2 | model | active | 0.21.4 r1 | ARCH.2 | Joint
 M-BODY-1 | model | active | 0.21.2 r2 | ARCH.2 | Body
 M-CAM-1 | model | active | 0.21.4 r2 | ARCH.2 | Machine profile
-M-CAM-2 | model | active | 0.21.4 r2 | ARCH.2 | Job, setup and operation
+M-CAM-2 | model | active | pending r3 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.21.4 r1 | ARCH.2 | Cutting tool
 M-DOC-1 | model | active | pending r10 | ARCH.2 | Document
 M-DRW-1 | model | active | 0.21.4 r3 | ARCH.2 | Drawing sheet
@@ -144,8 +144,8 @@ R-CAM-027 | requirements | active | pending r2 | REQ.CAM | Dry run on by default
 R-CAM-028 | requirements | active | pending r2 | REQ.CAM | One-page setup sheet
 R-CAM-029 | requirements | active | pending r2 | REQ.CAM | Guided setup of an unknown machine
 R-CAM-030 | requirements | active | pending r5 | REQ.CAM | Air-cut test and corrections
-R-CAM-031 | requirements | active | 0.2.0 r0 | REQ.CAM | Grayscale image to relief body
-R-CAM-032 | requirements | active | 0.2.0 r0 | REQ.CAM | Depth map from a model or mesh
+R-CAM-031 | requirements | active | pending r2 | REQ.CAM | Grayscale image to relief body
+R-CAM-032 | requirements | active | pending r2 | REQ.CAM | Depth map from a model or mesh
 R-CAM-033 | requirements | active | 0.2.0 r0 | REQ.CAM | Relief roughing and finishing
 R-CAM-034 | requirements | active | 0.2.0 r0 | REQ.CAM | Lost detail and relief calculation time
 R-CAM-035 | requirements | active | pending r4 | REQ.CAM | Isolation cuts around copper

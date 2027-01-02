@@ -10,4 +10,4 @@ verifies: [C4, C5, C6]
 
 **When** maps are made.
 
-**Then** the first gives a map that differs only at the gap; the second reports the hidden part under the cap.
+**Then** the first gives a map that differs only at the gap; the second reports the hidden part under the cap as a share of the surface, without the one it stands on.

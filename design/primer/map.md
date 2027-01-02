@@ -7,7 +7,7 @@ DLG-CAM-01 | screens | active | pending r4 | - | Job setup
 DLG-CAM-02 | screens | active | pending r2 | - | Add setup
 DLG-CAM-03 | screens | active | pending r6 | - | Post G-code
 DLG-CAM-04 | screens | active | pending r10 | - | Machine setup
-DLG-CAM-05 | screens | active | 0.4.0 r1 | - | Relief
+DLG-CAM-05 | screens | active | pending r2 | - | Relief
 DLG-CAM-06 | screens | active | pending r5 | - | Height map
 DLG-CAM-07 | screens | active | pending r2 | - | Import copper layers
 DLG-DRAW-01 | screens | active | 0.16.11 r2 | - | New sheet
@@ -144,7 +144,7 @@ SCR-ASM-01 | screens | active | pending r10 | - | Assembly workspace
 SCR-ASM-02 | screens | active | pending r2 | - | Explode and interference
 SCR-ASM-03 | screens | active | pending r4 | - | Bill of materials
 SCR-ASM-04 | screens | active | pending r2 | - | Position panel
-SCR-CAM-01 | screens | active | pending r12 | - | CAM workspace
+SCR-CAM-01 | screens | active | pending r13 | - | CAM workspace
 SCR-CAM-02 | screens | active | pending r9 | - | Operation panel
 SCR-CAM-03 | screens | active | pending r3 | - | Simulation
 SCR-CAM-04 | screens | active | pending r5 | - | Setup sheet

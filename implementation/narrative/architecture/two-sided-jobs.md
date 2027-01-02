@@ -85,7 +85,7 @@ flowchart TD
 - **The part does not turn in the animation.** Only the blank does; the part stays where it is, faint.
 - **Pins cannot be dragged** in the view. Their distance from the edge is typed.
 - **The setup sheet does not draw the clamps.** It asks to keep them away from the holes of the pins and from what is cut. The [simulation](toolpath-simulation.md#jobs-with-two-sides) checks the clamps that were entered.
-- **Reliefs** (#98, #99) are not built, so they are neither in a path nor in a drawing.
+- **[Reliefs](reliefs.md)** have no cuts yet (#99), so they are not in a path. The job names them as uncut.
 - **Round bits leave round corners.** The drawing has the corner as it is in the model.
 
 ## Where the numbers come from
@@ -110,3 +110,4 @@ The 1 mm between a bit and a pin and the longest length of a pin are our own cho
 | 1 | 2026-12-31 | The page: turned setups, pins, the setup sheet as a preview and the drawing of a side (#94) |
 | 2 | 2026-12-31 | The simulation of both sides, clamps and pins (#94) |
 | 3 | 2026-12-31 | The setup sheet is printed (#96) |
+| 4 | 2027-01-01 | Reliefs are bodies now, without cuts (#98) |

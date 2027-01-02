@@ -3,13 +3,13 @@ id: SCR-CAM-01
 title: CAM workspace
 status: active
 version: pending
-rev: 12
+rev: 13
 maturity: draft
 area: CAM
 kind: Workspace
 serves: [F-CAM-1, F-CAM-2 (E3 E4 I4)]
 satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC6, F-CAM-2.AC1, F-CAM-2.AC5]
-hash: 2cd88214fc0d
+hash: f62488377f7d
 pins: [definition@0.12.4]
 refs: [DLG-CAM-01, DLG-CAM-02, DLG-CAM-03, SCR-CAM-02, SCR-CAM-03]
 ---

@@ -99,6 +99,8 @@ typed length differ by more than 3 %, a warning says that the photo was probably
 | Time | 30 seconds |
 | A file that ends too early | Refused: Qt itself would show the rest in grey and call it good |
 
+The checks of the first bytes, the time and the end of the file are in `picture_bytes.h`, which the [pictures of reliefs](reliefs.md#pictures-from-strangers) use too.
+
 All of it runs apart from the window (`LatestJob`), and closing the dialog ends it. The limits are our own values.
 
 **Which photos open.** PNG opens everywhere. JPEG opens with the plugin of Qt where there is one, otherwise with Image I/O of macOS (`photo_system_mac.mm`), which
@@ -155,3 +157,4 @@ a project that is published or sent takes the photo along.
 | 2 | 2026-12-31 | The check of E-stops, batteries and cables is on its own page (#123) |
 | 3 | 2027-01-01 | Enclosures are on their own page (#122) |
 | 4 | 2027-01-01 | Board from a photo (#124) |
+| 5 | 2027-01-01 | The checks of picture files are shared with reliefs (#98) |

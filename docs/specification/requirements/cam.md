@@ -663,17 +663,19 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Requirement.** The shade of each pixel becomes a depth. The relief that results is a body like any other, so it can be trimmed or combined with a pocket.
 
-- The importer and exporter must read PNG, JPEG and TIFF pictures in 8 and 16 bits, must turn colours into grey by luminance, and must keep all 16 bits where they exist.
+- The importer and exporter must read PNG pictures, and TIFF pictures that are plain or packed with LZW or Deflate, in 8 and 16 bits by itself, and take the pixels of a JPEG picture from a shell that can read one; it must turn colours into grey by luminance, the same on every computer, and must keep all 16 bits where they exist.
 - The toolpath engine must set the depth in proportion to the grey value between 0 and the maximum depth, with white high by default, and black high when chosen.
-- The toolpath engine must keep the picture's proportions unless the member unlinks width and height, and must refuse a width, a height or a depth that is not greater than zero.
-- The toolpath engine must refuse a depth plus base that is greater than the stock's thickness.
-- The toolpath engine must apply smoothing and edge fade without exceeding the original highest and lowest depth.
-- The toolpath engine must make the relief a body that can be trimmed by a sketch, combined with a pocket, and placed on a flat or a singly curved face.
+- The toolpath engine must take the width from the middle of the first column to the middle of the last one, must keep the picture's proportions unless the member unlinks width and height, and must refuse a width, a height, a depth or a base that is not greater than zero.
+- The toolpath engine must refuse a depth plus base that is greater than the stock's thickness, when one is given.
+- The toolpath engine must apply smoothing up to a quarter and edge fade up to half of the shorter side, without exceeding the original highest and lowest depth.
+- The toolpath engine must make the relief a body that can be trimmed by a sketch, combined with a pocket, and placed on a flat face, on a cylinder or on a cone. Without a face it lies under the XY plane, with its middle at the origin.
 - The importer and exporter must refuse a file that cannot be read, is empty or has more than 100 million pixels, with the reason, and leave the project unchanged.
+- The toolpath engine must keep the samples of the picture in the project, at most 1 048 576 of them, and nothing else of the file, so that a relief is rebuilt and changed without it.
+- The toolpath engine must tell how far the relief is off the samples, and must say wherever a relief could be expected to be milled that it is not milled yet.
 
-**Rationale.** A 16-bit picture avoids visible steps (SRC-16#p25): over 10 mm, 8 bits give steps of 0.04 mm. White high and the pixel limit are assumed.
+**Rationale.** A 16-bit picture avoids visible steps (SRC-16#p25): over 10 mm, 8 bits give steps of 0.04 mm. White high and the pixel limit are assumed. The project keeps samples and not the file, because a file can hold a place, a name or a date, and because every system unpacks a JPEG a little differently. The body is one smooth surface and not a facet for each pixel, because the kernel takes seconds and gigabytes for a few thousand facets; the page Reliefs of the implementation site has the measurements.
 
-**Verification.** GoogleTest uses generated pictures with known values and damaged files. A black-to-white ramp gives an even slope from the full depth to zero.
+**Verification.** GoogleTest uses generated pictures with known values and damaged files, and files written by another program. A black-to-white ramp gives an even slope from the full depth to zero.
 
 ---
 
@@ -683,11 +685,12 @@ A profile of the space or of the member takes the place of the shipped one with 
 
 **Requirement.** A sculpted shape seen from above becomes a relief without being modelled again.
 
-- The toolpath engine must make a depth map from a body or an imported mesh by measuring its highest surface along a chosen direction on a grid of 0.1 mm by default.
+- The toolpath engine must make a depth map from a body or an imported mesh by measuring its highest surface along a chosen direction on a grid of 0.1 mm by default, and a coarser one for a large model, which it tells.
 - The toolpath engine must scale the depth to the chosen maximum while the proportions in width and height are kept, and must offer true scale.
 - The toolpath engine must work with a mesh that has holes or flipped faces, and must treat places without a surface as the base.
 - The toolpath engine must report surfaces hidden under an overhang as "not carved", with their share of the area.
 - The toolpath engine must be able to save the depth map as a 16-bit PNG.
+- The toolpath engine must keep a relief as it is when its model changes, and must refuse a model that is flat from the chosen side.
 
 **Rationale.** Members sculpt in Blender (SRC-15#p55), and those meshes are often not closed. The 0.1 mm grid is the resolution in the performance target (SRC-15#p56).
 
